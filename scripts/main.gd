@@ -1,0 +1,412 @@
+extends Node3D
+
+const EngineRules = preload("res://scripts/blackjack_engine.gd")
+const AudioDirector = preload("res://scripts/audio_director.gd")
+const ENCOUNTERS := [
+	{"name": "THE DEALER", "title": "The House Always Watches", "health": 12},
+	{"name": "THE SHARK", "title": "A Debt With Teeth", "health": 16},
+	{"name": "THE REAPER", "title": "One Last Hand", "health": 22}
+]
+
+var deck: Array = []
+var player_hand: Array = []
+var dealer_hand: Array = []
+var mode := "survival"
+var encounter_index := 0
+var player_health := 20
+var enemy_health := 12
+var second_chance_used := false
+var double_active := false
+var round_finished := false
+var game_active := false
+var status_message := "Choose your table."
+var audio: Node
+
+var root_ui: Control
+var menu_panel: PanelContainer
+var game_panel: PanelContainer
+var title_label: Label
+var subtitle_label: Label
+var dealer_cards_label: Label
+var player_cards_label: Label
+var dealer_score_label: Label
+var player_score_label: Label
+var player_health_label: Label
+var enemy_health_label: Label
+var status_label: Label
+var hit_button: Button
+var stand_button: Button
+var double_button: Button
+var trump_button: Button
+var next_button: Button
+var mode_label: Label
+
+func _ready() -> void:
+	_build_3d_table()
+	audio = AudioDirector.new()
+	add_child(audio)
+	_build_interface()
+	_show_menu()
+
+func _build_3d_table() -> void:
+	var world := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.025, 0.018, 0.025)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.48, 0.42, 0.40)
+	environment.ambient_light_energy = 0.55
+	world.environment = environment
+	add_child(world)
+
+	var table := MeshInstance3D.new()
+	var table_mesh := CylinderMesh.new()
+	table_mesh.top_radius = 5.8
+	table_mesh.bottom_radius = 5.8
+	table_mesh.height = 0.45
+	table.mesh = table_mesh
+	table.position = Vector3(0, -1.0, 0)
+	var table_material := StandardMaterial3D.new()
+	table_material.albedo_color = Color(0.055, 0.20, 0.15)
+	table_material.roughness = 0.82
+	table.material_override = table_material
+	add_child(table)
+
+	var rim := MeshInstance3D.new()
+	var rim_mesh := CylinderMesh.new()
+	rim_mesh.top_radius = 6.0
+	rim_mesh.bottom_radius = 6.0
+	rim_mesh.height = 0.12
+	rim.mesh = rim_mesh
+	rim.position = Vector3(0, -1.27, 0)
+	var rim_material := StandardMaterial3D.new()
+	rim_material.albedo_color = Color(0.42, 0.23, 0.10)
+	rim_material.metallic = 0.55
+	rim_material.roughness = 0.34
+	rim.material_override = rim_material
+	add_child(rim)
+
+	var camera := Camera3D.new()
+	camera.position = Vector3(0, 7.2, 10.8)
+	camera.rotation_degrees = Vector3(-31, 0, 0)
+	camera.current = true
+	camera.fov = 43.0
+	add_child(camera)
+
+	var key_light := DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-48, -28, 0)
+	key_light.light_energy = 1.25
+	key_light.shadow_enabled = true
+	add_child(key_light)
+
+	var fill := OmniLight3D.new()
+	fill.position = Vector3(0, 3.5, -2.0)
+	fill.light_color = Color(0.75, 0.18, 0.12)
+	fill.light_energy = 1.1
+	fill.omni_range = 9.0
+	add_child(fill)
+
+func _build_interface() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	root_ui = Control.new()
+	root_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(root_ui)
+
+	menu_panel = PanelContainer.new()
+	menu_panel.set_anchors_preset(Control.PRESET_CENTER)
+	menu_panel.position = Vector2(-300, -225)
+	menu_panel.size = Vector2(600, 450)
+	menu_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.035, 0.025, 0.03, 0.94), Color(0.55, 0.34, 0.16)))
+	root_ui.add_child(menu_panel)
+
+	var menu_box := VBoxContainer.new()
+	menu_box.add_theme_constant_override("separation", 18)
+	menu_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	menu_panel.add_child(menu_box)
+	menu_box.add_child(_label("BLACKJACK REQUIEM", 38, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER))
+	menu_box.add_child(_label("EVERY HAND HAS A PRICE", 15, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER))
+	menu_box.add_child(HSeparator.new())
+	menu_box.add_child(_label("A dark-fantasy blackjack survival game.", 17, Color(0.86, 0.83, 0.78), HORIZONTAL_ALIGNMENT_CENTER))
+	var survival := _button("SURVIVAL  —  Endure the table", 21)
+	survival.pressed.connect(func(): _start_game("survival"))
+	menu_box.add_child(survival)
+	var dungeon := _button("DUNGEON RUN  —  Descend through encounters", 21)
+	dungeon.pressed.connect(func(): _start_game("dungeon"))
+	menu_box.add_child(dungeon)
+	menu_box.add_child(_label("Offline • Single-player • Local progression", 13, Color(0.58, 0.56, 0.53), HORIZONTAL_ALIGNMENT_CENTER))
+
+	game_panel = PanelContainer.new()
+	game_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	game_panel.offset_left = 28
+	game_panel.offset_top = 22
+	game_panel.offset_right = -28
+	game_panel.offset_bottom = -22
+	game_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.025, 0.022, 0.025, 0.88), Color(0.34, 0.25, 0.17)))
+	root_ui.add_child(game_panel)
+
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 10)
+	game_panel.add_child(content)
+	var top := HBoxContainer.new()
+	content.add_child(top)
+	title_label = _label("BLACKJACK REQUIEM", 25, Color(0.91, 0.76, 0.52))
+	top.add_child(title_label)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(spacer)
+	mode_label = _label("SURVIVAL", 15, Color(0.72, 0.66, 0.59))
+	top.add_child(mode_label)
+	var exit_button := _button("MENU", 14)
+	exit_button.pressed.connect(_show_menu)
+	top.add_child(exit_button)
+
+	subtitle_label = _label("THE HOUSE ALWAYS WATCHES", 16, Color(0.78, 0.42, 0.31), HORIZONTAL_ALIGNMENT_CENTER)
+	content.add_child(subtitle_label)
+	var stats := HBoxContainer.new()
+	stats.alignment = BoxContainer.ALIGNMENT_CENTER
+	stats.add_theme_constant_override("separation", 34)
+	content.add_child(stats)
+	player_health_label = _label("YOU  ♥ 20", 17, Color(0.80, 0.85, 0.75))
+	stats.add_child(player_health_label)
+	enemy_health_label = _label("OPPONENT  ♥ 12", 17, Color(0.88, 0.55, 0.48))
+	stats.add_child(enemy_health_label)
+
+	var hands := HBoxContainer.new()
+	hands.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	hands.add_theme_constant_override("separation", 24)
+	content.add_child(hands)
+	var dealer_box := _hand_box("OPPONENT")
+	hands.add_child(dealer_box)
+	dealer_cards_label = dealer_box.get_node("Cards") as Label
+	dealer_score_label = dealer_box.get_node("Score") as Label
+	var player_box := _hand_box("YOUR HAND")
+	hands.add_child(player_box)
+	player_cards_label = player_box.get_node("Cards") as Label
+	player_score_label = player_box.get_node("Score") as Label
+
+	status_label = _label("Choose your action.", 17, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER)
+	content.add_child(status_label)
+	var controls := HBoxContainer.new()
+	controls.alignment = BoxContainer.ALIGNMENT_CENTER
+	controls.add_theme_constant_override("separation", 10)
+	content.add_child(controls)
+	hit_button = _button("HIT", 18)
+	hit_button.pressed.connect(_hit)
+	controls.add_child(hit_button)
+	stand_button = _button("STAND", 18)
+	stand_button.pressed.connect(_stand)
+	controls.add_child(stand_button)
+	double_button = _button("DOUBLE", 18)
+	double_button.pressed.connect(_double_down)
+	controls.add_child(double_button)
+	trump_button = _button("TRUMP: SECOND CHANCE", 16)
+	trump_button.pressed.connect(_use_trump)
+	controls.add_child(trump_button)
+	next_button = _button("NEXT HAND", 17)
+	next_button.pressed.connect(_next_hand)
+	controls.add_child(next_button)
+	content.add_child(_label("TRUMP CARDS  •  PASSIVES  •  CLASS ABILITIES", 12, Color(0.57, 0.54, 0.50), HORIZONTAL_ALIGNMENT_CENTER))
+
+func _hand_box(heading: String) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.add_theme_stylebox_override("panel", _panel_style(Color(0.08, 0.065, 0.06, 0.92), Color(0.30, 0.24, 0.18)))
+	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 16)
+	panel.add_child(box)
+	box.add_child(_label(heading, 14, Color(0.68, 0.60, 0.48), HORIZONTAL_ALIGNMENT_CENTER))
+	var cards := _label("—", 25, Color(0.95, 0.91, 0.84), HORIZONTAL_ALIGNMENT_CENTER)
+	cards.name = "Cards"
+	cards.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(cards)
+	var score := _label("TOTAL  —", 17, Color(0.82, 0.76, 0.65), HORIZONTAL_ALIGNMENT_CENTER)
+	score.name = "Score"
+	box.add_child(score)
+	return panel
+
+func _label(value: String, font_size: int, color: Color, alignment: int = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var label := Label.new()
+	label.text = value
+	label.horizontal_alignment = alignment
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return label
+
+func _button(value: String, font_size: int) -> Button:
+	var button := Button.new()
+	button.text = value
+	button.custom_minimum_size = Vector2(130, 48)
+	button.add_theme_font_size_override("font_size", font_size)
+	button.add_theme_color_override("font_color", Color(0.94, 0.87, 0.74))
+	button.add_theme_stylebox_override("normal", _panel_style(Color(0.16, 0.095, 0.07), Color(0.52, 0.33, 0.16)))
+	button.add_theme_stylebox_override("hover", _panel_style(Color(0.27, 0.14, 0.09), Color(0.78, 0.55, 0.25)))
+	button.add_theme_stylebox_override("pressed", _panel_style(Color(0.08, 0.06, 0.05), Color(0.78, 0.55, 0.25)))
+	return button
+
+func _panel_style(fill: Color, border: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 18
+	style.content_margin_right = 18
+	style.content_margin_top = 14
+	style.content_margin_bottom = 14
+	return style
+
+func _show_menu() -> void:
+	game_active = false
+	menu_panel.visible = true
+	game_panel.visible = false
+
+func _start_game(selected_mode: String) -> void:
+	mode = selected_mode
+	encounter_index = 0
+	player_health = 20
+	second_chance_used = false
+	game_active = true
+	menu_panel.visible = false
+	game_panel.visible = true
+	mode_label.text = "SURVIVAL" if mode == "survival" else "DUNGEON RUN"
+	_start_encounter()
+
+func _start_encounter() -> void:
+	var encounter: Dictionary = ENCOUNTERS[mini(encounter_index, ENCOUNTERS.size() - 1)]
+	enemy_health = int(encounter.health)
+	subtitle_label.text = str(encounter.title)
+	status_message = "The next hand decides who pays."
+	_start_hand()
+
+func _start_hand() -> void:
+	deck = EngineRules.create_deck()
+	player_hand = [EngineRules.draw_card(deck), EngineRules.draw_card(deck)]
+	dealer_hand = [EngineRules.draw_card(deck), EngineRules.draw_card(deck)]
+	double_active = false
+	round_finished = false
+	status_message = "Your move. Hit, stand, or double."
+	_update_ui()
+	audio.card_draw()
+	if EngineRules.is_blackjack(player_hand):
+		_stand()
+
+func _hit() -> void:
+	if round_finished or not game_active:
+		return
+	player_hand.append(EngineRules.draw_card(deck))
+	audio.card_draw()
+	if EngineRules.hand_value(player_hand) > 21:
+		status_message = "BUST. Use Second Chance to rewind your last card." if not second_chance_used else "BUST."
+		if second_chance_used:
+			_resolve_round()
+	_update_ui()
+
+func _stand() -> void:
+	if round_finished or not game_active:
+		return
+	dealer_hand = EngineRules.dealer_play(deck, dealer_hand)
+	_resolve_round()
+
+func _double_down() -> void:
+	if round_finished or not game_active or player_hand.size() != 2:
+		return
+	double_active = true
+	player_hand.append(EngineRules.draw_card(deck))
+	audio.card_draw()
+	if EngineRules.hand_value(player_hand) > 21:
+		_resolve_round()
+	else:
+		_stand()
+
+func _use_trump() -> void:
+	if round_finished or second_chance_used or not game_active:
+		return
+	if EngineRules.hand_value(player_hand) <= 21:
+		status_message = "Second Chance activates only after a bust."
+		_update_ui()
+		return
+	second_chance_used = true
+	if player_hand.size() > 2:
+		player_hand.pop_back()
+	status_message = "SECOND CHANCE — your last card is rewound."
+	audio.select()
+	_update_ui()
+
+func _resolve_round() -> void:
+	if round_finished:
+		return
+	round_finished = true
+	var player_total := EngineRules.hand_value(player_hand)
+	var dealer_total := EngineRules.hand_value(dealer_hand)
+	var damage := 3 if not double_active else 6
+	if player_total > 21:
+		player_health -= damage
+		status_message = "BUST. The house collects %d health." % damage
+		audio.lose()
+	elif dealer_total > 21 or player_total > dealer_total:
+		enemy_health -= damage
+		status_message = "YOU WIN THE HAND. Opponent loses %d health." % damage
+		audio.win()
+	elif player_total < dealer_total:
+		player_health -= damage
+		status_message = "THE HOUSE WINS. You lose %d health." % damage
+		audio.lose()
+	else:
+		status_message = "PUSH. Neither side takes damage."
+	_update_ui()
+	if enemy_health <= 0:
+		status_message = "OPPONENT DEFEATED. The table falls silent."
+		encounter_index += 1
+	if player_health <= 0:
+		status_message = "YOUR RUN ENDS HERE. Start a new run from the menu."
+	next_button.text = "NEXT ENCOUNTER" if enemy_health <= 0 else "NEXT HAND"
+	if player_health <= 0:
+		next_button.text = "RUN ENDED"
+	_set_action_buttons(false)
+	next_button.visible = player_health > 0
+
+func _next_hand() -> void:
+	if not game_active or player_health <= 0:
+		return
+	if enemy_health <= 0:
+		if mode == "dungeon" and encounter_index >= ENCOUNTERS.size():
+			status_message = "DUNGEON CLEARED. You conquered every table."
+			_update_ui()
+			next_button.visible = false
+			return
+		_start_encounter()
+	else:
+		_start_hand()
+	next_button.visible = false
+
+func _set_action_buttons(enabled: bool) -> void:
+	hit_button.disabled = not enabled
+	stand_button.disabled = not enabled
+	double_button.disabled = not enabled or player_hand.size() != 2
+	trump_button.disabled = not enabled or second_chance_used
+	next_button.visible = not enabled
+
+func _update_ui() -> void:
+	dealer_cards_label.text = EngineRules.format_hand(dealer_hand, not round_finished)
+	player_cards_label.text = EngineRules.format_hand(player_hand)
+	dealer_score_label.text = "TOTAL  %s" % ("?" if not round_finished else str(EngineRules.hand_value(dealer_hand)))
+	player_score_label.text = "TOTAL  %d" % EngineRules.hand_value(player_hand)
+	player_health_label.text = "YOU  ♥ %d" % player_health
+	enemy_health_label.text = "%s  ♥ %d" % [str(ENCOUNTERS[mini(encounter_index, ENCOUNTERS.size() - 1)].name), enemy_health]
+	status_label.text = status_message
+	_set_action_buttons(not round_finished and game_active and player_health > 0)
+	if round_finished:
+		hit_button.disabled = true
+		stand_button.disabled = true
+		double_button.disabled = true
+		trump_button.disabled = true
+		next_button.visible = player_health > 0
+	elif EngineRules.hand_value(player_hand) > 21 and not second_chance_used:
+		hit_button.disabled = true
+		stand_button.disabled = true
+		double_button.disabled = true
+		trump_button.disabled = false

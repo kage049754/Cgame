@@ -1,15 +1,32 @@
-# Cgame
+# BLACKJACK REQUIEM
 
-A clean starting point for the next game project.
+A dark-fantasy blackjack survival game built with **Godot 4 / GDScript**.
 
-The previous project implementation has been cleared. The repository and its MIT license are retained.
+## Chosen direction
+- **Presentation:** 2D card-table interface with a generated 3D cinematic table and lighting.
+- **Modes:** Survival and Dungeon Run.
+- **Platforms:** Android and Windows are the target platforms.
+- **Offline-first:** Core gameplay and progression are designed to work locally without an account or network connection.
+- **References:** Mechanics and design ideas from the earlier ♠ Twenty One and Dungeon Dealer projects are being consolidated here. This is a fresh Godot implementation, not a copy of either project's source.
 
-## Project setup
+## Current prototype
+- Shuffled 52-card deck and blackjack hand scoring.
+- Ace soft/hard handling and natural blackjack detection.
+- Dealer stands on 17.
+- Hit, Stand, Double Down.
+- A first Trump Card prototype: Second Chance.
+- Player health versus opponent health.
+- Survival and Dungeon Run entry points.
+- Procedurally generated 3D table, lighting, and UI-generated cards.
+- Procedurally synthesized UI/gameplay tones.
 
-The game concept, engine configuration, platforms, and development roadmap will be defined before implementation.
+## Run
+Open this folder in Godot 4.4 or later and run the main scene.
 
-## Development principles
+## Automated checks
+Run the engine checks with:
 
-- Prefer free and open-source tools.
-- Keep source, tests, and build workflows in this repository.
-- Verify actual builds and gameplay behavior; a successful compile alone is not feature verification.
+    godot --headless --path . --editor --quit
+    godot --headless --path . --script tests/test_blackjack.gd
+
+A successful import or export is not proof that gameplay works. Each milestone must include engine validation and focused gameplay tests.
