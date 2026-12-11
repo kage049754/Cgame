@@ -8,8 +8,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  validate:
-    name: Import and gameplay rules
+  validate-and-export:
+    name: Import, rules, Android and Windows exports
     runs-on: ubuntu-latest
     container:
       image: barichello/godot-ci:4.4.1
@@ -22,3 +22,25 @@ jobs:
         run: godot --headless --path . --editor --quit
       - name: Run blackjack rule tests
         run: godot --headless --path . --script tests/test_blackjack.gd
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/BlackjackRequiem-debug.apk
+      - name: Export Windows desktop build
+        run: |
+          mkdir -p build/windows
+          godot --headless --path . --export-release "Windows Desktop" build/windows/BlackjackRequiem.exe
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackjack-requiem-android-debug
+          path: build/BlackjackRequiem-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackjack-requiem-windows-x64
+          path: build/windows/
+          if-no-files-found: error
+          retention-days: 14

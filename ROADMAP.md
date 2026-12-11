@@ -9,8 +9,8 @@
 - [x] Survival and Dungeon Run entry points
 - [x] Generated 3D table and 2D interface
 - [x] Procedural gameplay tones
-- [ ] Engine import and automated test run confirmed by CI
-- [ ] Android and Windows export presets/builds
+- [x] Engine import and automated test run confirmed by CI (run #1, Godot 4.4.1, 7 suites in expanded test set pending next CI)
+- [x] Android ARM64 debug and Windows x86-64 export presets + CI export steps (export result pending next CI)
 
 ## Milestone 2 — Blackjack rules and combat
 - [ ] Split, surrender, insurance decision rules where appropriate

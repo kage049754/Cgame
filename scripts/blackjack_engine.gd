@@ -33,10 +33,34 @@ static func is_soft(hand: Array) -> bool:
 		total += int(card.get("value", 0))
 		if card.get("rank", "") == "A":
 			aces += 1
-	return aces > 0 and total <= 21
+	while total > 21 and aces > 0:
+		total -= 10
+		aces -= 1
+	return aces > 0
 
 static func is_blackjack(hand: Array) -> bool:
 	return hand.size() == 2 and hand_value(hand) == 21
+
+static func compare_hands(player: Array, dealer: Array) -> int:
+	var player_total := hand_value(player)
+	var dealer_total := hand_value(dealer)
+	var player_bust := player_total > 21
+	var dealer_bust := dealer_total > 21
+	if player_bust:
+		return -1
+	if dealer_bust:
+		return 1
+	var player_natural := is_blackjack(player)
+	var dealer_natural := is_blackjack(dealer)
+	if player_natural and not dealer_natural:
+		return 1
+	if dealer_natural and not player_natural:
+		return -1
+	if player_total > dealer_total:
+		return 1
+	if player_total < dealer_total:
+		return -1
+	return 0
 
 static func draw_card(deck: Array) -> Dictionary:
 	if deck.is_empty():
