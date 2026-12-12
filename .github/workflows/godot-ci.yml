@@ -13,23 +13,72 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: barichello/godot-ci:4.4.1
+    env:
+      ANDROID_HOME: /usr/lib/android-sdk
+      ANDROID_SDK_ROOT: /usr/lib/android-sdk
+      JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Install Android build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends openjdk-17-jdk-headless unzip curl
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
+          sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+
+      - name: Install matching Godot export templates
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          curl -fL "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz" -o /tmp/godot-templates.tpz
+          mkdir -p /tmp/godot-templates
+          unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
+          cp /tmp/godot-templates/templates/* "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+
+      - name: Configure Godot Android editor settings
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "/usr/lib/android-sdk"
+          export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
       - name: Godot version
         run: godot --version
+
       - name: Import project
         run: godot --headless --path . --editor --quit
+
       - name: Run blackjack rule tests
         run: godot --headless --path . --script tests/test_blackjack.gd
+
       - name: Export Android debug APK
         run: |
           mkdir -p build
           godot --headless --path . --export-debug "Android" build/BlackjackRequiem-debug.apk
+
+      - name: Verify Android APK structure
+        run: |
+          test -s build/BlackjackRequiem-debug.apk
+          unzip -tq build/BlackjackRequiem-debug.apk
+          unzip -l build/BlackjackRequiem-debug.apk | grep -q "lib/arm64-v8a/"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging build/BlackjackRequiem-debug.apk | grep "package: name='org.kage049754.blackjackrequiem'"
+
       - name: Export Windows desktop build
         run: |
           mkdir -p build/windows
           godot --headless --path . --export-release "Windows Desktop" build/windows/BlackjackRequiem.exe
+          test -s build/windows/BlackjackRequiem.exe
+
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
@@ -37,6 +86,7 @@ jobs:
           path: build/BlackjackRequiem-debug.apk
           if-no-files-found: error
           retention-days: 14
+
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
         with:

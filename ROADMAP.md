@@ -9,14 +9,17 @@
 - [x] Survival and Dungeon Run entry points
 - [x] Generated 3D table and 2D interface
 - [x] Procedural gameplay tones
-- [x] Engine import and automated test run confirmed by CI (run #1, Godot 4.4.1, 7 suites in expanded test set pending next CI)
-- [x] Android ARM64 debug and Windows x86-64 export presets + CI export steps (export result pending next CI)
+- [x] Godot 4.4.1 import and initial rules test (CI run #1)
+- [x] Expanded 7-suite blackjack rules tests (CI run #2)
+- [ ] Android ARM64 debug APK export and package/native-library verification
+- [ ] Windows x86-64 export and executable verification
+- [ ] Runtime UI/rendering and basic mode-flow validation
 
 ## Milestone 2 — Blackjack rules and combat
 - [ ] Split, surrender, insurance decision rules where appropriate
 - [ ] Refine natural blackjack and dealer edge cases
 - [ ] Trump Card framework and effect validation
-- [ ] Restore prior card concepts: One-Up, Shield, Perfect Draw, Exchange, Destroy, Reincarnation, Bless, Go For 27, Iron Veil, Second Chance, Loaded Draw, Blood Pact
+- [ ] Trump Card effects: Iron Veil, Second Chance, Loaded Draw, Blood Pact, plus additional original effects
 - [ ] Combat balancing and status effects
 
 ## Milestone 3 — Classes and builds

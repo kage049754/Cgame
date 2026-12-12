@@ -4,38 +4,34 @@
 **Engine:** Godot 4 / GDScript  
 **Branch:** main
 
-## Repository inspection
-- The repository root initially contained only README.md and LICENSE.
-- The reset commit is retained in history; the new implementation starts from the clean main branch.
-- The MIT license is retained.
-
-## Implemented in the first source commit
+## Implemented
 - Godot project configuration and main scene.
 - Procedural 3D blackjack table, camera, and lighting.
 - 2D menu and card-table interface.
-- Deck creation/shuffle, card drawing, ace-aware hand totals, blackjack check.
-- Dealer draw logic (stands on 17).
-- Hit, Stand, Double Down, and a Second Chance Trump Card prototype.
-- Player/opponent health loop and Survival/Dungeon Run mode entry points.
-- Procedural short audio tones.
-- Initial engine-level test script and CI workflow.
+- 52-card deck creation and shuffle, ace-aware hand totals, natural blackjack comparison.
+- Dealer draw logic (stands on hard and soft 17).
+- Hit, Stand, Double Down, and a limited Second Chance prototype.
+- Player/opponent health loop and Survival/Dungeon Run entry points.
+- Procedural short gameplay tones.
+- Automated rule tests.
 
 ## Verified by GitHub Actions
-- Run #1 (`48841572812`) completed successfully on Godot 4.4.1.
-- Project import completed successfully.
-- Initial blackjack rule test completed and printed `BLACKJACK REQUIEM TESTS: PASS`.
-- No artifacts were produced by run #1.
+- Run #1 (`48841572812`) completed successfully on Godot 4.4.1; project import and original rules test passed.
+- Run #2 (`48843928204`) imported the project and passed all 7 expanded blackjack test suites.
+- Run #2 Android export failed before producing an APK. The actual log reported missing Godot 4.4.1 Android export templates, missing Java SDK configuration, missing debug keystore configuration, and an Android build-tools version mismatch.
+- Windows export was skipped because the Android export step failed first.
+- No Android or Windows artifacts have yet been verified.
 
-## Current changes awaiting CI
-- Added Android ARM64 debug and Windows x86-64 export presets and export steps.
-- Expanded rules tests for soft aces, natural-blackjack precedence, dealer S17, and empty-deck behavior.
-- Corrected soft-ace detection for multiple-ace hands and natural-blackjack comparison.
+## Latest corrective commit
+- Added the missing Windows Desktop x86-64 export preset.
+- Updated CI to install JDK 17 and Android SDK platform/build tools, generate a CI-only debug keystore, install matching Godot 4.4.1 export templates, and configure Godot's Android editor settings.
+- Added APK integrity, ARM64 native-library, and package-name checks before artifact upload.
 
 ## Not yet verified
-- Expanded test suite and Android/Windows exports (next CI run).
+- Corrected Android/Windows export pipeline (awaiting the next CI result).
 - Runtime UI interaction and 3D rendering.
-- APK installation on emulator or physical device.
+- APK installation and gameplay on emulator or physical device.
 - Windows launch validation.
-- Full card art, 3D character models, animations, full music and sound library.
+- Full card art, 3D character models, animations, original music, and complete sound library.
 
-Do not describe these items as complete until there is a successful build or test artifact and the relevant behavior has been inspected.
+Do not describe exports or gameplay behavior as complete until the relevant build and runtime checks have passed.
