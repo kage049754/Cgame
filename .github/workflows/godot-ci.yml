@@ -72,6 +72,12 @@ jobs:
       - name: Run Trump Card effect tests
         run: godot --headless --path . --script tests/test_trump_cards.gd
 
+      - name: Run class system tests
+        run: godot --headless --path . --script tests/test_class_system.gd
+
+      - name: Run progression tests
+        run: godot --headless --path . --script tests/test_progression.gd
+
       - name: Run scene and mode-flow smoke tests
         run: |
           godot --headless --path . --quit-after 600 --script tests/test_game_flow.gd 2>&1 | tee /tmp/game-flow.log
