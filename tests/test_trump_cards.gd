@@ -92,6 +92,7 @@ func _test_blood_pact() -> void:
 func _test_perfect_draw() -> void:
 	_begin_suite()
 	var state := _base_state()
+	state.deck = [_card("2", 2), _card("6", 6, "♥"), _card("8", 8, "♦")]
 	var result := TrumpCards.apply_effect("perfect_draw", state)
 	_check(bool(result.success), "Perfect Draw activates when an exact 21 card is available.")
 	_check(Rules.hand_value(result.state.player_hand) == 21, "Perfect Draw selects a card that makes exactly 21.")
