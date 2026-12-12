@@ -23,6 +23,12 @@ var next_damage_bonus := 0
 var trump_card_ids := ["second_chance", "iron_veil", "loaded_draw", "blood_pact"]
 var selected_trump_index := 0
 var double_active := false
+var split_hands: Array = []
+var split_double_flags: Array = []
+var split_hand_index := 0
+var split_count := 0
+var split_active := false
+var player_actions_taken := 0
 var round_finished := false
 var game_active := false
 var status_message := "Choose your table."
@@ -43,6 +49,8 @@ var status_label: Label
 var hit_button: Button
 var stand_button: Button
 var double_button: Button
+var split_button: Button
+var surrender_button: Button
 var trump_button: Button
 var trump_cycle_button: Button
 var next_button: Button
@@ -207,6 +215,12 @@ func _build_interface() -> void:
 	double_button = _button("DOUBLE", 18)
 	double_button.pressed.connect(_double_down)
 	controls.add_child(double_button)
+	split_button = _button("SPLIT", 16)
+	split_button.pressed.connect(_split_hand)
+	controls.add_child(split_button)
+	surrender_button = _button("SURRENDER", 14)
+	surrender_button.pressed.connect(_surrender)
+	controls.add_child(surrender_button)
 	trump_button = _button("TRUMP: SECOND CHANCE", 16)
 	trump_button.pressed.connect(_use_trump)
 	controls.add_child(trump_button)
@@ -302,6 +316,12 @@ func _start_hand() -> void:
 	player_hand = [EngineRules.draw_card(deck), EngineRules.draw_card(deck)]
 	dealer_hand = [EngineRules.draw_card(deck), EngineRules.draw_card(deck)]
 	double_active = false
+	split_hands.clear()
+	split_double_flags.clear()
+	split_hand_index = 0
+	split_count = 0
+	split_active = false
+	player_actions_taken = 0
 	round_finished = false
 	status_message = "Your move. Hit, stand, or double."
 	_update_ui()
@@ -315,16 +335,23 @@ func _start_hand() -> void:
 func _hit() -> void:
 	if round_finished or not game_active:
 		return
+	player_actions_taken += 1
 	player_hand.append(EngineRules.draw_card(deck))
+	if split_active:
+		split_hands[split_hand_index] = player_hand.duplicate(true)
 	audio.card_draw()
 	if EngineRules.hand_value(player_hand) > 21:
-		status_message = "BUST. Use Second Chance to rewind your last card." if not second_chance_used else "BUST."
-		if second_chance_used:
-			_resolve_round()
+		status_message = "BUST. Play Second Chance or accept the bust."
+		if second_chance_used or not TrumpCards.can_play("second_chance", _trump_state()):
+			_finish_current_split_hand()
 	_update_ui()
 
 func _stand() -> void:
 	if round_finished or not game_active:
+		return
+	player_actions_taken += 1
+	if split_active:
+		_finish_current_split_hand()
 		return
 	dealer_hand = EngineRules.dealer_play(deck, dealer_hand)
 	_resolve_round()
@@ -332,13 +359,74 @@ func _stand() -> void:
 func _double_down() -> void:
 	if round_finished or not game_active or player_hand.size() != 2:
 		return
-	double_active = true
+	player_actions_taken += 1
+	if split_active:
+		split_double_flags[split_hand_index] = true
+	else:
+		double_active = true
 	player_hand.append(EngineRules.draw_card(deck))
+	if split_active:
+		split_hands[split_hand_index] = player_hand.duplicate(true)
 	audio.card_draw()
-	if EngineRules.hand_value(player_hand) > 21:
+	if split_active:
+		_finish_current_split_hand()
+	elif EngineRules.hand_value(player_hand) > 21:
 		_resolve_round()
 	else:
 		_stand()
+
+func _split_hand() -> void:
+	if round_finished or not game_active or split_active or player_actions_taken > 0 or split_count >= 1:
+		return
+	if deck.size() < 2 or not EngineRules.can_split(player_hand, split_count, 1):
+		return
+	split_hands = EngineRules.split_hand(player_hand)
+	for hand in split_hands:
+		hand.append(EngineRules.draw_card(deck))
+	split_double_flags = [false, false]
+	split_active = true
+	split_count += 1
+	split_hand_index = 0
+	player_hand = split_hands[0].duplicate(true)
+	player_actions_taken = 0
+	double_active = false
+	status_message = "SPLIT — PLAY HAND 1 OF 2."
+	_update_ui()
+
+func _finish_current_split_hand() -> void:
+	if not split_active:
+		dealer_hand = EngineRules.dealer_play(deck, dealer_hand)
+		_resolve_round()
+		return
+	split_hands[split_hand_index] = player_hand.duplicate(true)
+	if split_hand_index + 1 < split_hands.size():
+		split_hand_index += 1
+		player_hand = split_hands[split_hand_index].duplicate(true)
+		player_actions_taken = 0
+		double_active = false
+		status_message = "SPLIT — PLAY HAND %d OF %d." % [split_hand_index + 1, split_hands.size()]
+		_update_ui()
+		return
+	dealer_hand = EngineRules.dealer_play(deck, dealer_hand)
+	_resolve_round()
+
+func _surrender() -> void:
+	if round_finished or not game_active or split_active:
+		return
+	if not EngineRules.can_surrender(player_hand, dealer_hand, player_actions_taken, true):
+		return
+	var base_damage := 3 if not double_active else 6
+	var surrender_damage := int(ceil(float(base_damage) / 2.0))
+	var absorbed := mini(shield, surrender_damage)
+	shield -= absorbed
+	var taken := surrender_damage - absorbed
+	player_health -= taken
+	round_finished = true
+	status_message = "SURRENDER — half damage. Iron Veil absorbs %d; you lose %d health." % [absorbed, taken]
+	audio.lose()
+	_update_ui()
+	next_button.text = "NEXT HAND"
+	next_button.visible = player_health > 0
 
 func _trump_state() -> Dictionary:
 	return {
@@ -374,6 +462,7 @@ func _use_trump() -> void:
 		_update_ui()
 		return
 	var state: Dictionary = result.state
+	player_actions_taken += 1
 	player_hand = state.get("player_hand", player_hand)
 	deck = state.get("deck", deck)
 	player_health = int(state.get("player_health", player_health))
@@ -389,23 +478,48 @@ func _resolve_round() -> void:
 	if round_finished:
 		return
 	round_finished = true
-	var outcome := EngineRules.compare_hands(player_hand, dealer_hand)
-	var damage := 3 if not double_active else 6
-	if outcome < 0:
-		var absorbed := mini(shield, damage)
-		shield -= absorbed
-		var taken := damage - absorbed
-		player_health -= taken
-		status_message = "THE HOUSE WINS. Iron Veil absorbs %d; you lose %d health." % [absorbed, taken]
-		audio.lose()
-	elif outcome > 0:
-		var dealt := damage + next_damage_bonus
-		enemy_health -= dealt
-		next_damage_bonus = 0
-		status_message = "YOU WIN THE HAND. Opponent loses %d health." % dealt
-		audio.win()
+	var hands_to_resolve: Array = [player_hand.duplicate(true)]
+	var doubles_to_resolve: Array = [double_active]
+	var was_split := split_active
+	if split_active:
+		split_hands[split_hand_index] = player_hand.duplicate(true)
+		hands_to_resolve = split_hands.duplicate(true)
+		doubles_to_resolve = split_double_flags.duplicate()
+		split_active = false
+	var wins := 0
+	var losses := 0
+	var pushes := 0
+	for index in range(hands_to_resolve.size()):
+		var hand: Array = hands_to_resolve[index]
+		var outcome := EngineRules.compare_hands(hand, dealer_hand, was_split)
+		var damage := 6 if bool(doubles_to_resolve[index]) else 3
+		if outcome < 0:
+			losses += 1
+			var absorbed := mini(shield, damage)
+			shield -= absorbed
+			player_health -= damage - absorbed
+			audio.lose()
+		elif outcome > 0:
+			wins += 1
+			var dealt := damage + next_damage_bonus
+			enemy_health -= dealt
+			next_damage_bonus = 0
+			audio.win()
+		else:
+			pushes += 1
+	if was_split:
+		status_message = "SPLIT COMPLETE — %d WIN, %d LOSS, %d PUSH." % [wins, losses, pushes]
+	elif wins > 0:
+		status_message = "YOU WIN THE HAND."
+	elif losses > 0:
+		status_message = "THE HOUSE WINS THE HAND."
 	else:
 		status_message = "PUSH. Neither side takes damage."
+	split_hands.clear()
+	split_double_flags.clear()
+	split_hand_index = 0
+	split_active = false
+	double_active = false
 	_update_ui()
 	if enemy_health <= 0:
 		status_message = "OPPONENT DEFEATED. The table falls silent."
@@ -436,6 +550,8 @@ func _set_action_buttons(enabled: bool) -> void:
 	hit_button.disabled = not enabled
 	stand_button.disabled = not enabled
 	double_button.disabled = not enabled or player_hand.size() != 2
+	split_button.disabled = not enabled or split_active or player_actions_taken > 0 or split_count >= 1 or not EngineRules.can_split(player_hand, split_count, 1)
+	surrender_button.disabled = not enabled or split_active or not EngineRules.can_surrender(player_hand, dealer_hand, player_actions_taken, true)
 	trump_button.disabled = not enabled or not _can_use_selected_trump()
 	trump_cycle_button.disabled = not game_active or player_health <= 0
 	next_button.visible = not enabled
@@ -455,10 +571,17 @@ func _update_ui() -> void:
 		hit_button.disabled = true
 		stand_button.disabled = true
 		double_button.disabled = true
+		split_button.disabled = true
+		surrender_button.disabled = true
 		trump_button.disabled = true
 		next_button.visible = player_health > 0
 	elif EngineRules.hand_value(player_hand) > 21:
 		hit_button.disabled = true
-		stand_button.disabled = true
+		stand_button.disabled = false
+		stand_button.text = "ACCEPT BUST"
 		double_button.disabled = true
+		split_button.disabled = true
+		surrender_button.disabled = true
 		trump_button.disabled = not _can_use_selected_trump()
+	else:
+		stand_button.text = "STAND"

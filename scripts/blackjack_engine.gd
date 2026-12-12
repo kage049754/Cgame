@@ -41,14 +41,14 @@ static func is_soft(hand: Array) -> bool:
 static func is_blackjack(hand: Array) -> bool:
 	return hand.size() == 2 and hand_value(hand) == 21
 
-static func compare_hands(player: Array, dealer: Array) -> int:
+static func compare_hands(player: Array, dealer: Array, player_is_split: bool = false) -> int:
 	var player_total := hand_value(player)
 	var dealer_total := hand_value(dealer)
 	if player_total > 21:
 		return -1
 	if dealer_total > 21:
 		return 1
-	var player_natural := is_blackjack(player)
+	var player_natural := not player_is_split and is_blackjack(player)
 	var dealer_natural := is_blackjack(dealer)
 	if player_natural and not dealer_natural:
 		return 1

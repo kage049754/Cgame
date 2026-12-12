@@ -11,6 +11,7 @@ func _initialize() -> void:
 	_test_soft_ace_detection()
 	_test_blackjack()
 	_test_natural_blackjack_precedence()
+	_test_split_twenty_one_is_not_natural()
 	_test_bust_comparison()
 	_test_split_rules()
 	_test_surrender_rules()
@@ -72,6 +73,12 @@ func _test_natural_blackjack_precedence() -> void:
 	_check(Rules.compare_hands(natural, ordinary_21) == 1, "Natural blackjack beats a three-card 21.")
 	_check(Rules.compare_hands(natural, natural) == 0, "Two naturals push.")
 	_check(Rules.compare_hands(ordinary_21, natural) == -1, "Ordinary 21 loses to natural.")
+
+func _test_split_twenty_one_is_not_natural() -> void:
+	_begin_suite()
+	var split_twenty_one := [_card("A", 11), _card("10", 10)]
+	var dealer_natural := [_card("A", 11), _card("K", 10, "♥")]
+	_check(Rules.compare_hands(split_twenty_one, dealer_natural, true) == -1, "A split 21 loses to dealer natural blackjack.")
 
 func _test_bust_comparison() -> void:
 	_begin_suite()
