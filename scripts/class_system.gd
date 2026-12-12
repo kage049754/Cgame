@@ -35,7 +35,7 @@ static func class_ids() -> Array[String]:
 static func is_valid_class(class_id: String) -> bool:
 	return CLASS_DEFINITIONS.has(class_id)
 
-static func get_class(class_id: String) -> Dictionary:
+static func get_class_data(class_id: String) -> Dictionary:
 	if not CLASS_DEFINITIONS.has(class_id):
 		return {}
 	return CLASS_DEFINITIONS[class_id].duplicate(true)

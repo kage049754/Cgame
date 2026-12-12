@@ -43,7 +43,7 @@ func _test_catalog() -> void:
 	_check(Classes.class_ids().size() == 3, "Knight, Rogue, and Dealer are defined.")
 	for class_id in ["knight", "rogue", "dealer"]:
 		_check(Classes.is_valid_class(class_id), "Class ID must validate: " + class_id)
-		_check(not Classes.get_class(class_id).is_empty(), "Class metadata must exist: " + class_id)
+		_check(not Classes.get_class_data(class_id).is_empty(), "Class metadata must exist: " + class_id)
 	_check(not Classes.is_valid_class("necromancer"), "Unknown class IDs must be rejected.")
 
 func _test_passives() -> void:
