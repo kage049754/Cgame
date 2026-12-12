@@ -38,10 +38,10 @@ jobs:
           unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
           cp /tmp/godot-templates/templates/* "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
 
-      - name: Configure Godot Android editor settings
+      - name: Configure Godot 4.4 Android editor settings
         run: |
           mkdir -p "$HOME/.config/godot"
-          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
 
           [resource]
@@ -51,6 +51,13 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
+          test -f "$HOME/.config/godot/editor_settings-4.4.tres"
+          test -x "$JAVA_HOME/bin/java"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          test -x "$ANDROID_HOME/build-tools/34.0.0/aapt"
+          test -x "$ANDROID_HOME/build-tools/34.0.0/apksigner"
+          test -f "$HOME/.android/debug.keystore"
+          test -f "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk"
 
       - name: Godot version
         run: godot --version
@@ -64,7 +71,7 @@ jobs:
       - name: Export Android debug APK
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/BlackjackRequiem-debug.apk
+          godot --headless --verbose --path . --export-debug "Android" build/BlackjackRequiem-debug.apk
 
       - name: Verify Android APK structure
         run: |

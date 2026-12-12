@@ -10,7 +10,7 @@
 - [x] Generated 3D table and 2D interface
 - [x] Procedural gameplay tones
 - [x] Godot 4.4.1 import and initial rules test (CI run #1)
-- [x] Expanded 7-suite blackjack rules tests (CI runs #2 and #3)
+- [x] Expanded 7-suite blackjack rules tests (CI runs #2–#4)
 - [ ] Android ARM64 debug APK export and package/native-library verification
 - [ ] Windows x86-64 export and executable verification
 - [ ] Runtime UI/rendering and basic mode-flow validation
