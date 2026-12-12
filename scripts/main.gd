@@ -619,7 +619,16 @@ func _use_trump() -> void:
 	next_damage_bonus = int(state.get("next_damage_bonus", next_damage_bonus))
 	used_trump_cards = state.get("used_trump_cards", used_trump_cards)
 	second_chance_used = used_trump_cards.has("second_chance")
-	status_message = str(result.message)
+	var combo := ClassSystem.apply_trump_combo(selected_class_id, card_id, {
+		"shield": shield,
+		"next_damage_bonus": next_damage_bonus
+	})
+	if bool(combo.triggered):
+		shield = int(combo.state.get("shield", shield))
+		next_damage_bonus = int(combo.state.get("next_damage_bonus", next_damage_bonus))
+		status_message = str(result.message) + " " + str(combo.message)
+	else:
+		status_message = str(result.message)
 	audio.select()
 	_update_ui()
 

@@ -57,6 +57,20 @@ static func outgoing_damage(class_id: String, damage: int, hand: Array, was_spli
 		result["damage"] = damage + 2
 	return result
 
+static func apply_trump_combo(class_id: String, card_id: String, source_state: Dictionary) -> Dictionary:
+	var state := source_state.duplicate(true)
+	var message := ""
+	if class_id == "knight" and card_id == "iron_veil":
+		state["shield"] = int(state.get("shield", 0)) + 2
+		message = "AEGIS SYNERGY: IRON VEIL GRANTS +2 EXTRA SHIELD."
+	elif class_id == "rogue" and card_id == "loaded_draw":
+		state["next_damage_bonus"] = int(state.get("next_damage_bonus", 0)) + 2
+		message = "AMBUSH SYNERGY: LOADED DRAW PRIMES +2 BONUS DAMAGE."
+	elif class_id == "dealer" and card_id == "perfect_draw":
+		state["next_damage_bonus"] = int(state.get("next_damage_bonus", 0)) + 2
+		message = "HOUSE SYNERGY: PERFECT DRAW PRIMES +2 BONUS DAMAGE."
+	return {"triggered": not message.is_empty(), "state": state, "message": message}
+
 static func can_use_ability(class_id: String, state: Dictionary) -> bool:
 	if not CLASS_DEFINITIONS.has(class_id) or bool(state.get("ability_used", false)):
 		return false

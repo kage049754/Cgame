@@ -12,6 +12,7 @@ func _initialize() -> void:
 	_test_knight_ability()
 	_test_rogue_ability()
 	_test_dealer_ability()
+	_test_trump_combos()
 	if failures == 0:
 		print("CLASS SYSTEM TESTS: PASS (%d suites)" % suites)
 	else:
@@ -82,3 +83,14 @@ func _test_dealer_ability() -> void:
 	_check(bool(result.success), "Dealer Stacked Deck should activate.")
 	_check(Rules.hand_value(result.state.player_hand) == 21, "Dealer draws the best safe card.")
 	_check(result.state.deck.size() == 2, "Dealer ability removes the chosen card from the deck.")
+
+func _test_trump_combos() -> void:
+	_begin_suite()
+	var knight := Classes.apply_trump_combo("knight", "iron_veil", {"shield": 3, "next_damage_bonus": 0})
+	_check(bool(knight.triggered) and int(knight.state.shield) == 5, "Knight Iron Veil combo adds two extra shield.")
+	var rogue := Classes.apply_trump_combo("rogue", "loaded_draw", {"shield": 0, "next_damage_bonus": 0})
+	_check(bool(rogue.triggered) and int(rogue.state.next_damage_bonus) == 2, "Rogue Loaded Draw combo primes two bonus damage.")
+	var dealer := Classes.apply_trump_combo("dealer", "perfect_draw", {"shield": 0, "next_damage_bonus": 1})
+	_check(bool(dealer.triggered) and int(dealer.state.next_damage_bonus) == 3, "Dealer Perfect Draw combo stacks two bonus damage.")
+	var no_combo := Classes.apply_trump_combo("knight", "blood_pact", {"shield": 0, "next_damage_bonus": 0})
+	_check(not bool(no_combo.triggered), "Non-matching class and Trump Card do not trigger a combo.")
