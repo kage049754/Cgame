@@ -3,6 +3,8 @@ extends Node3D
 const EngineRules = preload("res://scripts/blackjack_engine.gd")
 const AudioDirector = preload("res://scripts/audio_director.gd")
 const TrumpCards = preload("res://scripts/trump_card_system.gd")
+const ClassSystem = preload("res://scripts/class_system.gd")
+const ProgressionStore = preload("res://scripts/progression_store.gd")
 const ENCOUNTERS := [
 	{"name": "THE DEALER", "title": "The House Always Watches", "health": 12},
 	{"name": "THE SHARK", "title": "A Debt With Teeth", "health": 16},
@@ -33,6 +35,12 @@ var round_finished := false
 var game_active := false
 var status_message := "Choose your table."
 var audio: Node
+var progression_state: Dictionary = {}
+var selected_class_id := "knight"
+var class_ability_used := false
+var rogue_passive_used := false
+var class_selector: OptionButton
+var class_ability_button: Button
 
 var root_ui: Control
 var menu_panel: PanelContainer
@@ -64,6 +72,10 @@ var next_button: Button
 var mode_label: Label
 
 func _ready() -> void:
+	progression_state = ProgressionStore.load_state()
+	selected_class_id = str(progression_state.get("selected_class", "knight"))
+	if not ProgressionStore.is_class_unlocked(progression_state, selected_class_id):
+		selected_class_id = "knight"
 	_build_3d_table()
 	audio = AudioDirector.new()
 	add_child(audio)
@@ -150,6 +162,12 @@ func _build_interface() -> void:
 	menu_box.add_child(_label("EVERY HAND HAS A PRICE", 15, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER))
 	menu_box.add_child(HSeparator.new())
 	menu_box.add_child(_label("A dark-fantasy blackjack survival game.", 17, Color(0.86, 0.83, 0.78), HORIZONTAL_ALIGNMENT_CENTER))
+	menu_box.add_child(_label("CHOOSE YOUR CLASS", 13, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER))
+	class_selector = OptionButton.new()
+	class_selector.custom_minimum_size = Vector2(360, 46)
+	class_selector.item_selected.connect(_on_class_selected)
+	menu_box.add_child(class_selector)
+	_refresh_class_selector()
 	var survival := _button("SURVIVAL  —  Endure the table", 21)
 	survival.pressed.connect(func(): _start_game("survival"))
 	menu_box.add_child(survival)
@@ -241,6 +259,9 @@ func _build_interface() -> void:
 	surrender_button = _button("SURRENDER", 14)
 	surrender_button.pressed.connect(_surrender)
 	controls.add_child(surrender_button)
+	class_ability_button = _button("CLASS ABILITY", 14)
+	class_ability_button.pressed.connect(_use_class_ability)
+	controls.add_child(class_ability_button)
 	trump_button = _button("TRUMP: SECOND CHANCE", 16)
 	trump_button.pressed.connect(_use_trump)
 	controls.add_child(trump_button)
@@ -306,8 +327,40 @@ func _panel_style(fill: Color, border: Color) -> StyleBoxFlat:
 
 func _show_menu() -> void:
 	game_active = false
+	progression_state = ProgressionStore.load_state()
+	_refresh_class_selector()
 	menu_panel.visible = true
 	game_panel.visible = false
+
+func _refresh_class_selector() -> void:
+	if class_selector == null:
+		return
+	class_selector.clear()
+	var selected_index := 0
+	for class_id in ClassSystem.class_ids():
+		var definition := ClassSystem.get_class_definition(class_id)
+		var unlocked := ProgressionStore.is_class_unlocked(progression_state, class_id)
+		var label := str(definition.get("name", class_id))
+		if not unlocked:
+			label += " — LOCKED"
+		class_selector.add_item(label)
+		class_selector.set_item_metadata(class_selector.item_count - 1, class_id)
+		if class_id == selected_class_id:
+			selected_index = class_selector.item_count - 1
+	class_selector.select(selected_index)
+
+func _on_class_selected(index: int) -> void:
+	if index < 0 or index >= class_selector.item_count:
+		return
+	var class_id := str(class_selector.get_item_metadata(index))
+	if not ProgressionStore.is_class_unlocked(progression_state, class_id):
+		_refresh_class_selector()
+		return
+	selected_class_id = class_id
+	progression_state["selected_class"] = selected_class_id
+	ProgressionStore.save_state(progression_state)
+	var definition := ClassSystem.get_class_definition(selected_class_id)
+	status_message = "%s — %s: %s" % [definition.name, definition.passive_name, definition.passive_description]
 
 func _start_game(selected_mode: String) -> void:
 	mode = selected_mode
@@ -318,6 +371,8 @@ func _start_game(selected_mode: String) -> void:
 	shield = 0
 	next_damage_bonus = 0
 	selected_trump_index = 0
+	class_ability_used = false
+	rogue_passive_used = false
 	game_active = true
 	menu_panel.visible = false
 	game_panel.visible = true
@@ -325,6 +380,8 @@ func _start_game(selected_mode: String) -> void:
 	_start_encounter()
 
 func _start_encounter() -> void:
+	class_ability_used = false
+	rogue_passive_used = false
 	var encounter: Dictionary = ENCOUNTERS[mini(encounter_index, ENCOUNTERS.size() - 1)]
 	enemy_health = int(encounter.health)
 	subtitle_label.text = str(encounter.title)
@@ -484,6 +541,27 @@ func _surrender() -> void:
 	next_button.text = "NEXT HAND"
 	next_button.visible = player_health > 0
 
+func _class_state() -> Dictionary:
+	return {"player_hand": player_hand, "deck": deck, "player_health": player_health, "enemy_health": enemy_health, "shield": shield, "ability_used": class_ability_used}
+
+func _use_class_ability() -> void:
+	if not game_active or round_finished or insurance_offer:
+		return
+	var result := ClassSystem.use_ability(selected_class_id, _class_state())
+	if not bool(result.get("success", false)):
+		return
+	var state: Dictionary = result.state
+	player_hand = state.get("player_hand", player_hand)
+	deck = state.get("deck", deck)
+	player_health = int(state.get("player_health", player_health))
+	enemy_health = int(state.get("enemy_health", enemy_health))
+	shield = int(state.get("shield", shield))
+	class_ability_used = bool(state.get("ability_used", true))
+	player_actions_taken += 1
+	status_message = str(result.message)
+	audio.select()
+	_update_ui()
+
 func _trump_state() -> Dictionary:
 	return {
 		"player_hand": player_hand,
@@ -551,13 +629,16 @@ func _resolve_round() -> void:
 		var damage := 6 if bool(doubles_to_resolve[index]) else 3
 		if outcome < 0:
 			losses += 1
-			var absorbed := mini(shield, damage)
+			var adjusted_damage := ClassSystem.incoming_damage(selected_class_id, damage)
+			var absorbed := mini(shield, adjusted_damage)
 			shield -= absorbed
-			player_health -= damage - absorbed
+			player_health -= adjusted_damage - absorbed
 			audio.lose()
 		elif outcome > 0:
 			wins += 1
-			var dealt := damage + next_damage_bonus
+			var class_result := ClassSystem.outgoing_damage(selected_class_id, damage + next_damage_bonus, hand, was_split, rogue_passive_used)
+			var dealt := int(class_result.get("damage", damage))
+			rogue_passive_used = bool(class_result.get("passive_used", rogue_passive_used))
 			enemy_health -= dealt
 			next_damage_bonus = 0
 			audio.win()
@@ -579,6 +660,9 @@ func _resolve_round() -> void:
 	_update_ui()
 	if enemy_health <= 0:
 		status_message = "OPPONENT DEFEATED. The table falls silent."
+		var dungeon_clear := mode == "dungeon" and encounter_index == ENCOUNTERS.size() - 1
+		progression_state = ProgressionStore.record_victory(progression_state, dungeon_clear)
+		ProgressionStore.save_state(progression_state)
 		encounter_index += 1
 	if player_health <= 0:
 		status_message = "YOUR RUN ENDS HERE. Start a new run from the menu."
@@ -609,6 +693,7 @@ func _set_action_buttons(enabled: bool) -> void:
 	split_button.disabled = not enabled or insurance_offer or split_active or player_actions_taken > 0 or split_count >= 1 or not EngineRules.can_split(player_hand, split_count, 1)
 	surrender_button.disabled = not enabled or insurance_offer or split_active or not EngineRules.can_surrender(player_hand, dealer_hand, player_actions_taken, true)
 	trump_button.disabled = not enabled or insurance_offer or not _can_use_selected_trump()
+	class_ability_button.disabled = not enabled or insurance_offer or not ClassSystem.can_use_ability(selected_class_id, _class_state())
 	trump_cycle_button.disabled = not game_active or player_health <= 0 or insurance_offer
 	next_button.visible = not enabled
 
@@ -622,7 +707,15 @@ func _update_ui() -> void:
 	player_health_label.text = "YOU  ♥ %d" % player_health
 	enemy_health_label.text = "%s  ♥ %d" % [str(ENCOUNTERS[mini(encounter_index, ENCOUNTERS.size() - 1)].name), enemy_health]
 	status_label.text = status_message
-	var active_effects: Array[String] = []
+	var class_definition := ClassSystem.get_class_definition(selected_class_id)
+	class_ability_button.text = str(class_definition.get("ability_name", "CLASS ABILITY")).to_upper()
+	var active_effects: Array[String] = ["CLASS: " + str(class_definition.get("name", selected_class_id)).to_upper()]
+	if selected_class_id == "knight":
+		active_effects.append("IRON RESOLVE: -1 INCOMING")
+	elif selected_class_id == "rogue" and not rogue_passive_used:
+		active_effects.append("OPPORTUNIST: +2 NEXT WIN")
+	elif selected_class_id == "dealer":
+		active_effects.append("HOUSE EDGE: +2 NATURAL")
 	if shield > 0:
 		active_effects.append("IRON VEIL SHIELD %d" % shield)
 	if next_damage_bonus > 0:
@@ -639,6 +732,7 @@ func _update_ui() -> void:
 		double_button.disabled = true
 		split_button.disabled = true
 		surrender_button.disabled = true
+		class_ability_button.disabled = true
 		trump_button.disabled = true
 		next_button.visible = player_health > 0
 	elif EngineRules.hand_value(player_hand) > 21:
