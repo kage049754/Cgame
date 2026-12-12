@@ -11,10 +11,10 @@
 - [x] Procedural gameplay tones
 - [x] Original vector game emblem/icon
 - [x] Godot 4.4.1 project import and 7-suite blackjack rules tests
-- [x] Android ARM64 debug APK export, signing, package metadata, ZIP integrity, and native-library checks (CI run #5)
-- [x] Windows x86-64 export and PE executable architecture inspection (CI run #5)
-- [ ] Scene/mode-flow smoke test in CI (new test added; pending next run)
-- [ ] Emulator/device launch, UI rendering, safe areas, and gameplay validation
+- [x] Scene/mode-flow smoke test, with no engine errors (CI run #7)
+- [x] Android ARM64 debug APK export, signing, package metadata, ZIP integrity, and native-library checks (CI run #7)
+- [x] Windows x86-64 export and PE executable architecture inspection (CI run #7)
+- [ ] Emulator/device launch, rendered UI, safe areas, and gameplay validation
 
 ## Milestone 2 — Blackjack rules and combat
 - [ ] Split, surrender, insurance decision rules where appropriate

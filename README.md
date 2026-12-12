@@ -28,8 +28,8 @@ Run the engine checks with:
 
     godot --headless --path . --editor --quit
     godot --headless --path . --script tests/test_blackjack.gd
-    godot --headless --path . --script tests/test_game_flow.gd
+    godot --headless --path . --quit-after 600 --script tests/test_game_flow.gd
 
 Android export requires the matching Godot 4.4.1 export templates, JDK 17, and the Android SDK components configured by the GitHub Actions workflow. The project enables ETC2/ASTC texture import for Android compatibility.
 
-A successful import or export is not proof that gameplay works. Each milestone must include engine validation and focused gameplay tests.
+The current build has passed headless rule and mode-flow checks plus Android/Windows export and static artifact inspection. Emulator/physical-device playtesting and visual rendering validation remain open.
