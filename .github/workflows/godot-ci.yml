@@ -26,7 +26,7 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends openjdk-17-jdk-headless unzip curl
           yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
-          sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "build-tools;34.0.0" "platforms;android-34" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
           mkdir -p "$HOME/.android"
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
 
@@ -71,7 +71,7 @@ jobs:
           test -s build/BlackjackRequiem-debug.apk
           unzip -tq build/BlackjackRequiem-debug.apk
           unzip -l build/BlackjackRequiem-debug.apk | grep -q "lib/arm64-v8a/"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging build/BlackjackRequiem-debug.apk | grep "package: name='org.kage049754.blackjackrequiem'"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/BlackjackRequiem-debug.apk | grep "package: name='org.kage049754.blackjackrequiem'"
 
       - name: Export Windows desktop build
         run: |

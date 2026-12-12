@@ -17,14 +17,15 @@
 
 ## Verified by GitHub Actions
 - Run #1 (`48841572812`) completed successfully on Godot 4.4.1; project import and original rules test passed.
-- Run #2 (`48843928204`) imported the project and passed all 7 expanded blackjack test suites.
-- Run #2 Android export failed before producing an APK. The actual log reported missing Godot 4.4.1 Android export templates, missing Java SDK configuration, missing debug keystore configuration, and an Android build-tools version mismatch.
-- Windows export was skipped because the Android export step failed first.
+- Run #2 (`48843928204`) imported the project and passed all 7 expanded blackjack test suites. Android export failed because export templates, Java, and signing configuration were missing.
+- Run #3 (`48913829716`) installed JDK 17, Android SDK packages, Godot export templates, and a CI debug keystore; project import and all 7 rule suites passed. Android export still failed during SDK configuration. Its log showed Godot falling back to build-tools 33.0.2 because the installed 35.0.0 package did not match Godot 4.4's expected target SDK tooling.
+- Windows export was skipped in both failed runs because the Android export step runs first.
 - No Android or Windows artifacts have yet been verified.
 
 ## Latest corrective commit
-- Added the missing Windows Desktop x86-64 export preset.
-- Updated CI to install JDK 17 and Android SDK platform/build tools, generate a CI-only debug keystore, install matching Godot 4.4.1 export templates, and configure Godot's Android editor settings.
+- Added the Windows Desktop x86-64 export preset.
+- Changed CI Android dependencies to the Godot 4.4 documented toolchain: platform-tools, build-tools 34.0.0, Android platform 34, command-line tools, CMake 3.10.2.4988404, and NDK 23.2.8568313.
+- Retained JDK 17, matching Godot 4.4.1 export templates, CI-only debug keystore, and Godot editor settings.
 - Added APK integrity, ARM64 native-library, and package-name checks before artifact upload.
 
 ## Not yet verified
