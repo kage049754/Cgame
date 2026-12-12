@@ -40,6 +40,9 @@ static func get_class_data(class_id: String) -> Dictionary:
 		return {}
 	return CLASS_DEFINITIONS[class_id].duplicate(true)
 
+static func get_class_definition(class_id: String) -> Dictionary:
+	return get_class_data(class_id)
+
 static func incoming_damage(class_id: String, damage: int) -> int:
 	if class_id == "knight":
 		return maxi(0, damage - 1)

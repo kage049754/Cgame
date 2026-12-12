@@ -15,6 +15,8 @@ func _run() -> void:
 
 	var menu := game.get("menu_panel") as Control
 	var panel := game.get("game_panel") as Control
+	var class_selector := game.get("class_selector") as OptionButton
+	var class_ability_button := game.get("class_ability_button") as Button
 	var effects := game.get("effects_label") as Label
 	var dealer_cards := game.get("dealer_cards_label") as Label
 	var player_cards := game.get("player_cards_label") as Label
@@ -22,6 +24,9 @@ func _run() -> void:
 	var player_score := game.get("player_score_label") as Label
 	_check(menu != null and menu.visible, "Main menu should be visible on first launch.")
 	_check(panel != null and not panel.visible, "Game panel should be hidden on first launch.")
+	_check(class_selector != null and class_selector.item_count == 3, "Class selector should list Knight, Rogue, and Dealer.")
+	_check(class_ability_button != null, "Class ability button should exist.")
+	_check(str(game.get("selected_class_id")) == "knight", "Knight should be the default unlocked class.")
 	_check(effects != null, "Combat status label should be present.")
 	_check(dealer_cards != null, "Opponent card label must be connected to the UI.")
 	_check(player_cards != null, "Player card label must be connected to the UI.")
@@ -65,6 +70,10 @@ func _run() -> void:
 
 	game.call("_start_game", "survival")
 	_check(str(game.get("mode")) == "survival", "Survival selection should be retained.")
+	game.set("shield", 0)
+	game.set("class_ability_used", false)
+	game.call("_use_class_ability")
+	_check(int(game.get("shield")) == 4 and bool(game.get("class_ability_used")), "Knight Aegis Guard should add four shield in the live game.")
 	_check(int(game.get("player_health")) == 20, "A fresh Survival run should reset player health.")
 	game.set("used_trump_cards", [])
 	game.set("second_chance_used", false)
