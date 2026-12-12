@@ -90,7 +90,7 @@ func _run() -> void:
 	_check(int(game.get("shield")) == 3, "Iron Veil should add three shield points in the live game.")
 	_check(effects.text.contains("IRON VEIL SHIELD 3"), "Iron Veil status should be visible in the HUD.")
 	game.call("_stand")
-	_check(int(game.get("player_health")) == 20 and int(game.get("shield")) == 0, "Iron Veil should fully absorb a normal three-point loss.")
+	_check(int(game.get("player_health")) == 20 and int(game.get("shield")) == 1, "Knight reduces the incoming hit by one before Iron Veil absorbs the remainder.")
 
 	game.set("used_trump_cards", [])
 	game.set("player_health", 20)

@@ -529,7 +529,7 @@ func _surrender() -> void:
 	if not EngineRules.can_surrender(player_hand, dealer_hand, player_actions_taken, true):
 		return
 	var base_damage := 3 if not double_active else 6
-	var surrender_damage := int(ceil(float(base_damage) / 2.0))
+	var surrender_damage := ClassSystem.incoming_damage(selected_class_id, int(ceil(float(base_damage) / 2.0)))
 	var absorbed := mini(shield, surrender_damage)
 	shield -= absorbed
 	var taken := surrender_damage - absorbed
@@ -560,7 +560,22 @@ func _use_class_ability() -> void:
 	player_actions_taken += 1
 	status_message = str(result.message)
 	audio.select()
+	if enemy_health <= 0:
+		_record_encounter_victory()
+		round_finished = true
+		_update_ui()
+		_set_action_buttons(false)
+		next_button.visible = player_health > 0
+		return
 	_update_ui()
+
+func _record_encounter_victory() -> void:
+	var dungeon_clear := mode == "dungeon" and encounter_index == ENCOUNTERS.size() - 1
+	progression_state = ProgressionStore.record_victory(progression_state, dungeon_clear)
+	ProgressionStore.save_state(progression_state)
+	encounter_index += 1
+	status_message = "DUNGEON CLEARED. ALL TABLES CONQUERED." if dungeon_clear else "OPPONENT DEFEATED. THE NEXT TABLE AWAITS."
+	_refresh_class_selector()
 
 func _trump_state() -> Dictionary:
 	return {
@@ -659,11 +674,7 @@ func _resolve_round() -> void:
 	double_active = false
 	_update_ui()
 	if enemy_health <= 0:
-		status_message = "OPPONENT DEFEATED. The table falls silent."
-		var dungeon_clear := mode == "dungeon" and encounter_index == ENCOUNTERS.size() - 1
-		progression_state = ProgressionStore.record_victory(progression_state, dungeon_clear)
-		ProgressionStore.save_state(progression_state)
-		encounter_index += 1
+		_record_encounter_victory()
 	if player_health <= 0:
 		status_message = "YOUR RUN ENDS HERE. Start a new run from the menu."
 	next_button.text = "NEXT ENCOUNTER" if enemy_health <= 0 else "NEXT HAND"
