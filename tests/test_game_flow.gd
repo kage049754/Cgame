@@ -33,6 +33,8 @@ func _run() -> void:
 	_check(int(game.get("player_health")) == 20, "A new run should start with full player health.")
 	_check(int(game.get("encounter_index")) == 0, "A new run should begin at encounter zero.")
 
+	game.set("player_health", 20)
+	game.set("enemy_health", 12)
 	game.set("player_hand", [_card("10", 10), _card("8", 8, "♥")])
 	game.set("dealer_hand", [_card("10", 10, "♦"), _card("6", 6, "♣")])
 	game.set("deck", [])
