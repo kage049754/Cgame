@@ -21,12 +21,14 @@ A dark-fantasy blackjack survival game built with **Godot 4 / GDScript**.
 - Procedurally synthesized UI/gameplay tones.
 
 ## Run
-Open this folder in Godot 4.4 or later and run the main scene.
+Open this folder in Godot 4.4.1 and run the main scene.
 
 ## Automated checks
 Run the engine checks with:
 
     godot --headless --path . --editor --quit
     godot --headless --path . --script tests/test_blackjack.gd
+
+Android export requires the matching Godot 4.4.1 export templates, JDK 17, and the Android SDK components configured by the GitHub Actions workflow. The project enables ETC2/ASTC texture import for Android compatibility.
 
 A successful import or export is not proof that gameplay works. Each milestone must include engine validation and focused gameplay tests.

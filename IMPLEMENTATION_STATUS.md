@@ -17,21 +17,22 @@
 
 ## Verified by GitHub Actions
 - Run #1 (`48841572812`) completed successfully on Godot 4.4.1; project import and original rules test passed.
-- Run #2 (`48843928204`) imported the project and passed all 7 expanded blackjack test suites. Android export failed because export templates, Java, and signing configuration were missing.
-- Run #3 (`48913829716`) installed JDK 17, Android SDK packages, Godot export templates, and a CI debug keystore; project import and all 7 rule suites passed. Android export still failed at editor configuration.
-- Run #4 (`48914169520`) installed the Godot 4.4 documented Android SDK package versions and passed import plus all 7 rule suites. Android export still failed because the CI settings file used the legacy filename; Godot 4.4 expects `editor_settings-4.4.tres`.
-- Windows export has not yet run because the Android export step runs first.
+- Run #2 (`48843928204`) imported the project and passed all 7 expanded blackjack test suites. Android export initially lacked templates, Java, and signing configuration.
+- Run #3 (`48913829716`) installed JDK 17, Android SDK packages, Godot export templates, and a CI debug keystore; import and all 7 rule suites passed.
+- Run #4 (`48914169520`) installed the Godot 4.4 SDK versions and passed import plus all 7 rule suites. Android export still failed with a blank configuration message. Investigation identified Godot's ETC2/ASTC texture-import requirement for Android headless export as the likely cause.
+- Windows export has not yet run because Android export is first in the pipeline.
 - No Android or Windows artifacts have yet been verified.
 
 ## Latest corrective commit
 - Added the Windows Desktop x86-64 export preset.
 - Configured the Godot 4.4 Android toolchain: JDK 17, platform-tools, build-tools 34.0.0, Android platform 34, command-line tools, CMake 3.10.2.4988404, and NDK 23.2.8568313.
 - Installed matching Godot 4.4.1 export templates and generated a CI-only debug keystore.
-- Corrected the editor settings filename to Godot 4.4's version-specific `editor_settings-4.4.tres`.
+- Corrected the editor settings filename to `editor_settings-4.4.tres`.
+- Enabled ETC2/ASTC texture import in project settings for Android export.
 - Added explicit toolchain-file checks and APK integrity, ARM64 native-library, and package-name checks.
 
 ## Not yet verified
-- Corrected Android/Windows export pipeline (awaiting the next CI result).
+- Android/Windows export pipeline after ETC2/ASTC correction (awaiting CI).
 - Runtime UI interaction and 3D rendering.
 - APK installation and gameplay on emulator or physical device.
 - Windows launch validation.
