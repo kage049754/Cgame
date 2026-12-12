@@ -51,6 +51,12 @@ var stand_button: Button
 var double_button: Button
 var split_button: Button
 var surrender_button: Button
+var insurance_controls: HBoxContainer
+var insurance_button: Button
+var decline_insurance_button: Button
+var insurance_offer := false
+var insurance_taken := false
+var insurance_decided := false
 var trump_button: Button
 var trump_cycle_button: Button
 var next_button: Button
@@ -202,6 +208,17 @@ func _build_interface() -> void:
 
 	status_label = _label("Choose your action.", 17, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER)
 	content.add_child(status_label)
+	insurance_controls = HBoxContainer.new()
+	insurance_controls.alignment = BoxContainer.ALIGNMENT_CENTER
+	insurance_controls.add_theme_constant_override("separation", 12)
+	insurance_button = _button("TAKE INSURANCE (1 HP)", 14)
+	insurance_button.pressed.connect(_take_insurance)
+	insurance_controls.add_child(insurance_button)
+	decline_insurance_button = _button("DECLINE", 14)
+	decline_insurance_button.pressed.connect(_decline_insurance)
+	insurance_controls.add_child(decline_insurance_button)
+	insurance_controls.visible = false
+	content.add_child(insurance_controls)
 	var controls := HBoxContainer.new()
 	controls.alignment = BoxContainer.ALIGNMENT_CENTER
 	controls.add_theme_constant_override("separation", 10)
@@ -316,6 +333,9 @@ func _start_hand() -> void:
 	player_hand = [EngineRules.draw_card(deck), EngineRules.draw_card(deck)]
 	dealer_hand = [EngineRules.draw_card(deck), EngineRules.draw_card(deck)]
 	double_active = false
+	insurance_taken = false
+	insurance_decided = false
+	insurance_offer = EngineRules.can_insure(player_hand, dealer_hand[0])
 	split_hands.clear()
 	split_double_flags.clear()
 	split_hand_index = 0
@@ -323,14 +343,47 @@ func _start_hand() -> void:
 	split_active = false
 	player_actions_taken = 0
 	round_finished = false
-	status_message = "Your move. Hit, stand, or double."
+	status_message = "DEALER SHOWS AN ACE. TAKE INSURANCE OR DECLINE." if insurance_offer else "Your move. Hit, stand, or double."
 	_update_ui()
 	audio.card_draw()
+	if not insurance_offer:
+		_resolve_dealer_peek()
+
+func _resolve_dealer_peek() -> void:
+	insurance_offer = false
+	insurance_decided = true
 	if EngineRules.is_blackjack(dealer_hand):
 		status_message = "DEALER BLACKJACK. The house reveals its hand."
 		_resolve_round()
 	elif EngineRules.is_blackjack(player_hand):
 		_stand()
+	else:
+		status_message = "Your move. Hit, stand, or double."
+		_update_ui()
+
+func _take_insurance() -> void:
+	if not insurance_offer or insurance_decided or player_health <= 1:
+		return
+	if not EngineRules.can_insure(player_hand, dealer_hand[0], insurance_taken):
+		return
+	insurance_taken = true
+	insurance_decided = true
+	insurance_offer = false
+	player_health -= 1
+	if EngineRules.is_blackjack(dealer_hand):
+		player_health += int(EngineRules.insurance_profit(dealer_hand, 1.0))
+		status_message = "INSURANCE PAYS 2:1. +2 HEALTH."
+		_resolve_round()
+	else:
+		status_message = "INSURANCE LOST. 1 HEALTH SPENT."
+		_resolve_dealer_peek()
+
+func _decline_insurance() -> void:
+	if not insurance_offer or insurance_decided:
+		return
+	insurance_decided = true
+	insurance_offer = false
+	_resolve_dealer_peek()
 
 func _hit() -> void:
 	if round_finished or not game_active:
@@ -547,13 +600,13 @@ func _next_hand() -> void:
 	next_button.visible = false
 
 func _set_action_buttons(enabled: bool) -> void:
-	hit_button.disabled = not enabled
-	stand_button.disabled = not enabled
-	double_button.disabled = not enabled or player_hand.size() != 2
-	split_button.disabled = not enabled or split_active or player_actions_taken > 0 or split_count >= 1 or not EngineRules.can_split(player_hand, split_count, 1)
-	surrender_button.disabled = not enabled or split_active or not EngineRules.can_surrender(player_hand, dealer_hand, player_actions_taken, true)
-	trump_button.disabled = not enabled or not _can_use_selected_trump()
-	trump_cycle_button.disabled = not game_active or player_health <= 0
+	hit_button.disabled = not enabled or insurance_offer
+	stand_button.disabled = not enabled or insurance_offer
+	double_button.disabled = not enabled or insurance_offer or player_hand.size() != 2
+	split_button.disabled = not enabled or insurance_offer or split_active or player_actions_taken > 0 or split_count >= 1 or not EngineRules.can_split(player_hand, split_count, 1)
+	surrender_button.disabled = not enabled or insurance_offer or split_active or not EngineRules.can_surrender(player_hand, dealer_hand, player_actions_taken, true)
+	trump_button.disabled = not enabled or insurance_offer or not _can_use_selected_trump()
+	trump_cycle_button.disabled = not game_active or player_health <= 0 or insurance_offer
 	next_button.visible = not enabled
 
 func _update_ui() -> void:
@@ -566,6 +619,8 @@ func _update_ui() -> void:
 	player_health_label.text = "YOU  ♥ %d" % player_health
 	enemy_health_label.text = "%s  ♥ %d" % [str(ENCOUNTERS[mini(encounter_index, ENCOUNTERS.size() - 1)].name), enemy_health]
 	status_label.text = status_message
+	insurance_controls.visible = insurance_offer
+	insurance_button.disabled = player_health <= 1
 	_set_action_buttons(not round_finished and game_active and player_health > 0)
 	if round_finished:
 		hit_button.disabled = true
