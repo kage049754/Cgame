@@ -15,7 +15,7 @@
 - Player/opponent health loop and Survival/Dungeon Run entry points.
 - Procedural short gameplay tones.
 - Automated blackjack rule tests.
-- New headless scene/mode-flow smoke test covering menu startup, mode entry, deterministic hand resolution, Second Chance, and return to menu.
+- Scene/mode-flow smoke test for menu startup, mode entry, deterministic hand resolution, Second Chance, and return to menu.
 
 ## Verified by GitHub Actions
 - Run #1 (`48841572812`) completed successfully on Godot 4.4.1; initial project import and rules test passed.
@@ -28,14 +28,14 @@
   - Windows Desktop export passed.
   - Android artifact ID: `16590815285` (26,725,772-byte artifact ZIP).
   - Windows artifact ID: `16590352644` (34,121,011-byte artifact ZIP).
-- Downloaded and inspected both artifacts locally:
+- Downloaded and inspected both artifacts:
   - APK: 26,980,865 bytes; ZIP integrity clean; contains `lib/arm64-v8a/libgodot_android.so` and `libc++_shared.so`.
   - Windows EXE: 97,542,064 bytes; PE32+ GUI executable; x86-64 architecture.
   - APK SHA-256: `bf896cc76ea7550163bbf84733cc657b4c9ba4ecc313c7b43a1c23b7c392011a`.
   - Windows EXE SHA-256: `7f1d592cc8f9220e213556afb54dc8349ce2c71edc3262ef2abd3e6363bb9a4c`.
 
-## Remaining verification
-- New scene/mode-flow smoke test and icon integration are being added to CI; not yet verified by a run.
+## Current verification
+- Run #6 (`48915281969`) passed project import and blackjack rules but stalled during the newly added game-flow smoke test. The test is being revised to defer scene startup, report failed checks with a non-zero exit code, and enforce a job timeout.
 - No emulator or physical-device installation/gameplay test has occurred.
 - Windows executable was structurally inspected but not launched on Windows.
 - Full card art, 3D character models, animations, original music, and complete sound library remain unfinished.
