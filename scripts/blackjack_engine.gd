@@ -44,11 +44,9 @@ static func is_blackjack(hand: Array) -> bool:
 static func compare_hands(player: Array, dealer: Array) -> int:
 	var player_total := hand_value(player)
 	var dealer_total := hand_value(dealer)
-	var player_bust := player_total > 21
-	var dealer_bust := dealer_total > 21
-	if player_bust:
+	if player_total > 21:
 		return -1
-	if dealer_bust:
+	if dealer_total > 21:
 		return 1
 	var player_natural := is_blackjack(player)
 	var dealer_natural := is_blackjack(dealer)
@@ -61,6 +59,32 @@ static func compare_hands(player: Array, dealer: Array) -> int:
 	if player_total < dealer_total:
 		return -1
 	return 0
+
+static func can_split(hand: Array, split_count: int = 0, max_splits: int = 3) -> bool:
+	if hand.size() != 2 or split_count >= max_splits:
+		return false
+	return int(hand[0].get("value", 0)) == int(hand[1].get("value", 0))
+
+static func split_hand(hand: Array) -> Array:
+	if not can_split(hand):
+		return []
+	return [[hand[0]], [hand[1]]]
+
+static func can_surrender(player_hand: Array, dealer_hand: Array, actions_taken: int, dealer_blackjack_checked: bool) -> bool:
+	if player_hand.size() != 2 or actions_taken != 0 or not dealer_blackjack_checked:
+		return false
+	return not is_blackjack(dealer_hand)
+
+static func can_insure(player_hand: Array, dealer_upcard: Dictionary, insurance_taken: bool = false) -> bool:
+	return player_hand.size() == 2 and dealer_upcard.get("rank", "") == "A" and not insurance_taken
+
+static func insurance_profit(dealer_hand: Array, insurance_stake: float) -> float:
+	if insurance_stake <= 0.0:
+		return 0.0
+	return insurance_stake * 2.0 if is_blackjack(dealer_hand) else -insurance_stake
+
+static func blackjack_profit(stake: float) -> float:
+	return maxf(0.0, stake) * 1.5
 
 static func draw_card(deck: Array) -> Dictionary:
 	if deck.is_empty():

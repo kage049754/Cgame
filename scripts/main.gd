@@ -292,7 +292,10 @@ func _start_hand() -> void:
 	status_message = "Your move. Hit, stand, or double."
 	_update_ui()
 	audio.card_draw()
-	if EngineRules.is_blackjack(player_hand):
+	if EngineRules.is_blackjack(dealer_hand):
+		status_message = "DEALER BLACKJACK. The house reveals its hand."
+		_resolve_round()
+	elif EngineRules.is_blackjack(player_hand):
 		_stand()
 
 func _hit() -> void:
@@ -341,21 +344,16 @@ func _resolve_round() -> void:
 	if round_finished:
 		return
 	round_finished = true
-	var player_total := EngineRules.hand_value(player_hand)
-	var dealer_total := EngineRules.hand_value(dealer_hand)
+	var outcome := EngineRules.compare_hands(player_hand, dealer_hand)
 	var damage := 3 if not double_active else 6
-	if player_total > 21:
-		player_health -= damage
-		status_message = "BUST. The house collects %d health." % damage
-		audio.lose()
-	elif dealer_total > 21 or player_total > dealer_total:
-		enemy_health -= damage
-		status_message = "YOU WIN THE HAND. Opponent loses %d health." % damage
-		audio.win()
-	elif player_total < dealer_total:
+	if outcome < 0:
 		player_health -= damage
 		status_message = "THE HOUSE WINS. You lose %d health." % damage
 		audio.lose()
+	elif outcome > 0:
+		enemy_health -= damage
+		status_message = "YOU WIN THE HAND. Opponent loses %d health." % damage
+		audio.win()
 	else:
 		status_message = "PUSH. Neither side takes damage."
 	_update_ui()
