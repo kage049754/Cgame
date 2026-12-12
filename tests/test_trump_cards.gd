@@ -12,6 +12,8 @@ func _initialize() -> void:
 	_test_second_chance()
 	_test_loaded_draw()
 	_test_blood_pact()
+	_test_perfect_draw()
+	_test_reincarnation()
 	if failures == 0:
 		print("TRUMP CARD TESTS: PASS (%d suites)" % suites)
 	else:
@@ -41,8 +43,8 @@ func _base_state() -> Dictionary:
 
 func _test_catalog() -> void:
 	_begin_suite()
-	_check(TrumpCards.card_ids().size() == 4, "Catalog contains the four initial Trump Cards.")
-	for card_id in ["second_chance", "iron_veil", "loaded_draw", "blood_pact"]:
+	_check(TrumpCards.card_ids().size() == 6, "Catalog contains six validated Trump Cards.")
+	for card_id in ["second_chance", "iron_veil", "loaded_draw", "blood_pact", "perfect_draw", "reincarnation"]:
 		_check(TrumpCards.is_valid_card(card_id), "Known card must validate: " + card_id)
 		_check(not TrumpCards.get_card(card_id).is_empty(), "Known card metadata must exist: " + card_id)
 	_check(not TrumpCards.is_valid_card("unknown_card"), "Unknown card IDs must be rejected.")
@@ -86,3 +88,27 @@ func _test_blood_pact() -> void:
 	_check(int(result.state.next_damage_bonus) == 3, "Blood Pact grants three bonus damage.")
 	state.player_health = 2
 	_check(not TrumpCards.can_play("blood_pact", state), "Blood Pact cannot reduce health to zero.")
+
+func _test_perfect_draw() -> void:
+	_begin_suite()
+	var state := _base_state()
+	var result := TrumpCards.apply_effect("perfect_draw", state)
+	_check(bool(result.success), "Perfect Draw activates when an exact 21 card is available.")
+	_check(Rules.hand_value(result.state.player_hand) == 21, "Perfect Draw selects a card that makes exactly 21.")
+	_check(result.state.deck.size() == 2, "Perfect Draw removes its selected card from the deck.")
+	var no_exact := _base_state()
+	no_exact.deck = [_card("2", 2), _card("3", 3)]
+	_check(not TrumpCards.can_play("perfect_draw", no_exact), "Perfect Draw is unavailable without an exact 21 card.")
+
+func _test_reincarnation() -> void:
+	_begin_suite()
+	var state := _base_state()
+	state.player_health = 10
+	var result := TrumpCards.apply_effect("reincarnation", state)
+	_check(bool(result.success), "Reincarnation activates below maximum health.")
+	_check(int(result.state.player_health) == 15, "Reincarnation restores five health.")
+	_check(not TrumpCards.can_play("reincarnation", result.state), "Reincarnation cannot be used twice.")
+	state.player_health = 19
+	state.used_trump_cards = []
+	var capped := TrumpCards.apply_effect("reincarnation", state)
+	_check(int(capped.state.player_health) == 20, "Reincarnation cannot heal above maximum health.")

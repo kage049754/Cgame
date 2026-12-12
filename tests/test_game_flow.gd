@@ -129,6 +129,22 @@ func _run() -> void:
 	game.call("_decline_insurance")
 	_check(int(game.get("player_health")) == 20 and not bool(game.get("insurance_offer")), "Declining insurance should cost no health and resume the hand.")
 
+	game.set("used_trump_cards", [])
+	game.set("player_health", 10)
+	game.set("selected_trump_index", 5)
+	game.set("player_hand", [_card("10", 10), _card("6", 6)])
+	game.set("round_finished", false)
+	game.call("_use_trump")
+	_check(int(game.get("player_health")) == 15, "Reincarnation should restore five health in the live game.")
+
+	game.set("used_trump_cards", [])
+	game.set("selected_trump_index", 4)
+	game.set("player_hand", [_card("10", 10), _card("5", 5)])
+	game.set("deck", [_card("2", 2), _card("6", 6, "♥"), _card("8", 8, "♦")])
+	game.set("round_finished", false)
+	game.call("_use_trump")
+	_check(Rules.hand_value(game.get("player_hand")) == 21, "Perfect Draw should produce exactly 21 in the live game.")
+
 	game.set("player_health", 20)
 	game.set("enemy_health", 12)
 	game.set("insurance_offer", false)

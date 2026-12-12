@@ -21,6 +21,16 @@ const CARD_DEFINITIONS := {
 		"name": "Blood Pact",
 		"rarity": "Epic",
 		"description": "Lose 2 health to add 3 damage to your next winning hand."
+	},
+	"perfect_draw": {
+		"name": "Perfect Draw",
+		"rarity": "Epic",
+		"description": "Find and draw a card that makes your hand exactly 21."
+	},
+	"reincarnation": {
+		"name": "Reincarnation",
+		"rarity": "Legendary",
+		"description": "Restore up to 5 health, without exceeding your starting health."
 	}
 }
 
@@ -56,6 +66,10 @@ static func can_play(card_id: String, state: Dictionary) -> bool:
 			return _best_safe_draw_index(hand, deck) >= 0
 		"blood_pact":
 			return int(state.get("player_health", 0)) > 2
+		"perfect_draw":
+			return _exact_21_draw_index(hand, deck) >= 0
+		"reincarnation":
+			return int(state.get("player_health", 0)) > 0 and int(state.get("player_health", 0)) < 20
 	return false
 
 static func apply_effect(card_id: String, source_state: Dictionary) -> Dictionary:
@@ -85,6 +99,14 @@ static func apply_effect(card_id: String, source_state: Dictionary) -> Dictionar
 		"blood_pact":
 			state["player_health"] = int(state.get("player_health", 0)) - 2
 			state["next_damage_bonus"] = int(state.get("next_damage_bonus", 0)) + 3
+		"perfect_draw":
+			var perfect_index := _exact_21_draw_index(hand, deck)
+			var perfect_card: Dictionary = deck.pop_at(perfect_index)
+			hand.append(perfect_card)
+			state["player_hand"] = hand
+			state["deck"] = deck
+		"reincarnation":
+			state["player_health"] = mini(20, int(state.get("player_health", 0)) + 5)
 	used.append(card_id)
 	state["used_trump_cards"] = used
 	return {
@@ -92,6 +114,16 @@ static func apply_effect(card_id: String, source_state: Dictionary) -> Dictionar
 		"state": state,
 		"message": str(CARD_DEFINITIONS[card_id].name).to_upper() + " ACTIVATED."
 	}
+
+static func _exact_21_draw_index(hand: Array, deck: Array) -> int:
+	if BlackjackEngine.hand_value(hand) >= 21 or deck.is_empty():
+		return -1
+	for index in range(deck.size()):
+		var candidate_hand := hand.duplicate()
+		candidate_hand.append(deck[index])
+		if BlackjackEngine.hand_value(candidate_hand) == 21:
+			return index
+	return -1
 
 static func _best_safe_draw_index(hand: Array, deck: Array) -> int:
 	var current_total := BlackjackEngine.hand_value(hand)
