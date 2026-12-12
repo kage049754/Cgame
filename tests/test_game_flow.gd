@@ -15,12 +15,14 @@ func _run() -> void:
 
 	var menu := game.get("menu_panel") as Control
 	var panel := game.get("game_panel") as Control
+	var effects := game.get("effects_label") as Label
 	var dealer_cards := game.get("dealer_cards_label") as Label
 	var player_cards := game.get("player_cards_label") as Label
 	var dealer_score := game.get("dealer_score_label") as Label
 	var player_score := game.get("player_score_label") as Label
 	_check(menu != null and menu.visible, "Main menu should be visible on first launch.")
 	_check(panel != null and not panel.visible, "Game panel should be hidden on first launch.")
+	_check(effects != null, "Combat status label should be present.")
 	_check(dealer_cards != null, "Opponent card label must be connected to the UI.")
 	_check(player_cards != null, "Player card label must be connected to the UI.")
 	_check(dealer_score != null, "Opponent score label must be connected to the UI.")
@@ -70,6 +72,7 @@ func _run() -> void:
 	game.set("round_finished", false)
 	game.call("_use_trump")
 	_check(int(game.get("shield")) == 3, "Iron Veil should add three shield points in the live game.")
+	_check(effects.text.contains("IRON VEIL SHIELD 3"), "Iron Veil status should be visible in the HUD.")
 	game.call("_stand")
 	_check(int(game.get("player_health")) == 20 and int(game.get("shield")) == 0, "Iron Veil should fully absorb a normal three-point loss.")
 
@@ -83,6 +86,7 @@ func _run() -> void:
 	game.set("round_finished", false)
 	game.call("_use_trump")
 	_check(int(game.get("player_health")) == 18 and int(game.get("next_damage_bonus")) == 3, "Blood Pact should cost two health and prime bonus damage.")
+	_check(effects.text.contains("BLOOD PACT +3 NEXT WIN"), "Blood Pact status should be visible in the HUD.")
 	game.call("_stand")
 	_check(int(game.get("enemy_health")) == 6, "Blood Pact should add three damage to the next winning hand.")
 
@@ -159,7 +163,7 @@ func _run() -> void:
 	_check(menu.visible and not panel.visible, "Returning to menu should restore the menu interface.")
 
 	if failures == 0:
-		print("BLACKJACK REQUIEM GAME FLOW: PASS (menu, mode entry, hand resolution, Second Chance, return to menu)")
+		print("BLACKJACK REQUIEM GAME FLOW: PASS (menu, modes, blackjack, insurance, split, surrender, Trump Cards, return to menu)")
 	else:
 		push_error("BLACKJACK REQUIEM GAME FLOW: FAIL (%d checks)" % failures)
 	quit(1 if failures > 0 else 0)

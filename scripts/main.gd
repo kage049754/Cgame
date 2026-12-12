@@ -46,6 +46,7 @@ var player_score_label: Label
 var player_health_label: Label
 var enemy_health_label: Label
 var status_label: Label
+var effects_label: Label
 var hit_button: Button
 var stand_button: Button
 var double_button: Button
@@ -192,6 +193,8 @@ func _build_interface() -> void:
 	stats.add_child(player_health_label)
 	enemy_health_label = _label("OPPONENT  ♥ 12", 17, Color(0.88, 0.55, 0.48))
 	stats.add_child(enemy_health_label)
+	effects_label = _label("COMBAT STATUS: CLEAR", 13, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER)
+	content.add_child(effects_label)
 
 	var hands := HBoxContainer.new()
 	hands.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -619,6 +622,14 @@ func _update_ui() -> void:
 	player_health_label.text = "YOU  ♥ %d" % player_health
 	enemy_health_label.text = "%s  ♥ %d" % [str(ENCOUNTERS[mini(encounter_index, ENCOUNTERS.size() - 1)].name), enemy_health]
 	status_label.text = status_message
+	var active_effects: Array[String] = []
+	if shield > 0:
+		active_effects.append("IRON VEIL SHIELD %d" % shield)
+	if next_damage_bonus > 0:
+		active_effects.append("BLOOD PACT +%d NEXT WIN" % next_damage_bonus)
+	if not used_trump_cards.is_empty():
+		active_effects.append("%d TRUMP CARD(S) USED" % used_trump_cards.size())
+	effects_label.text = "COMBAT STATUS: " + ("CLEAR" if active_effects.is_empty() else "  •  ".join(active_effects))
 	insurance_controls.visible = insurance_offer
 	insurance_button.disabled = player_health <= 1
 	_set_action_buttons(not round_finished and game_active and player_health > 0)
