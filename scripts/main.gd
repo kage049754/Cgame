@@ -178,12 +178,12 @@ func _build_interface() -> void:
 	content.add_child(hands)
 	var dealer_box := _hand_box("OPPONENT")
 	hands.add_child(dealer_box)
-	dealer_cards_label = dealer_box.get_node("Cards") as Label
-	dealer_score_label = dealer_box.get_node("Score") as Label
+	dealer_cards_label = dealer_box.get_node("Content/Cards") as Label
+	dealer_score_label = dealer_box.get_node("Content/Score") as Label
 	var player_box := _hand_box("YOUR HAND")
 	hands.add_child(player_box)
-	player_cards_label = player_box.get_node("Cards") as Label
-	player_score_label = player_box.get_node("Score") as Label
+	player_cards_label = player_box.get_node("Content/Cards") as Label
+	player_score_label = player_box.get_node("Content/Score") as Label
 
 	status_label = _label("Choose your action.", 17, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER)
 	content.add_child(status_label)
@@ -213,6 +213,7 @@ func _hand_box(heading: String) -> PanelContainer:
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.add_theme_stylebox_override("panel", _panel_style(Color(0.08, 0.065, 0.06, 0.92), Color(0.30, 0.24, 0.18)))
 	var box := VBoxContainer.new()
+	box.name = "Content"
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 16)
 	panel.add_child(box)

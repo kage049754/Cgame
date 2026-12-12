@@ -15,8 +15,16 @@ func _run() -> void:
 
 	var menu := game.get("menu_panel") as Control
 	var panel := game.get("game_panel") as Control
+	var dealer_cards := game.get("dealer_cards_label") as Label
+	var player_cards := game.get("player_cards_label") as Label
+	var dealer_score := game.get("dealer_score_label") as Label
+	var player_score := game.get("player_score_label") as Label
 	_check(menu != null and menu.visible, "Main menu should be visible on first launch.")
 	_check(panel != null and not panel.visible, "Game panel should be hidden on first launch.")
+	_check(dealer_cards != null, "Opponent card label must be connected to the UI.")
+	_check(player_cards != null, "Player card label must be connected to the UI.")
+	_check(dealer_score != null, "Opponent score label must be connected to the UI.")
+	_check(player_score != null, "Player score label must be connected to the UI.")
 
 	game.call("_start_game", "dungeon")
 	_check(bool(game.get("game_active")), "Starting a mode should activate the game.")

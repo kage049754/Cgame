@@ -35,7 +35,7 @@
   - Windows EXE SHA-256: `7f1d592cc8f9220e213556afb54dc8349ce2c71edc3262ef2abd3e6363bb9a4c`.
 
 ## Current verification
-- Run #6 (`48915281969`) passed project import and blackjack rules but stalled during the newly added game-flow smoke test. The test is being revised to defer scene startup, report failed checks with a non-zero exit code, and enforce a job timeout.
+- Run #6 (`48915281969`) exposed the hand-label lookup bug: `_hand_box()` nested the card and score labels inside a VBoxContainer, while `_build_interface()` searched for them as direct children. The test process also failed to flag the engine errors. The UI node paths and smoke-test error detection are now being corrected.
 - No emulator or physical-device installation/gameplay test has occurred.
 - Windows executable was structurally inspected but not launched on Windows.
 - Full card art, 3D character models, animations, original music, and complete sound library remain unfinished.
