@@ -39,7 +39,7 @@ func _run() -> void:
 	_check(bool(game.get("game_active")), "Starting a mode should activate the game.")
 	_check(str(game.get("mode")) == "dungeon", "Dungeon Run selection should be retained.")
 	_check(panel.visible and not menu.visible, "Starting a run should show the game interface.")
-	_check(int(game.get("player_health")) == 20, "A new run should start with full player health.")
+	_check_fresh_run_health(game, "A new run should reset to full health before opening-hand resolution.")
 	_check(int(game.get("encounter_index")) == 0, "A new run should begin at encounter zero.")
 	var selector := game.get("class_selector") as OptionButton
 	_check(selector != null and selector.item_count == 3, "Class selector should list Knight, Rogue, and Dealer.")
@@ -78,7 +78,7 @@ func _run() -> void:
 	game.set("class_ability_used", false)
 	game.call("_use_class_ability")
 	_check(int(game.get("shield")) == 4 and bool(game.get("class_ability_used")), "Knight Aegis Guard should add four shield in the live game.")
-	_check(int(game.get("player_health")) == 20, "A fresh Survival run should reset player health.")
+	_check_fresh_run_health(game, "A fresh Survival run should reset to full health before opening-hand resolution.")
 	game.set("used_trump_cards", [])
 	game.set("second_chance_used", false)
 	game.set("shield", 0)
@@ -234,3 +234,9 @@ func _check(condition: bool, message: String) -> void:
 
 func _card(rank: String, value: int, suit: String = "♠") -> Dictionary:
 	return {"rank": rank, "value": value, "suit": suit}
+
+func _check_fresh_run_health(game: Node, message: String) -> void:
+	var health := int(game.get("player_health"))
+	var dealer_hand: Array = game.get("dealer_hand")
+	var dealer_has_natural := Rules.is_blackjack(dealer_hand)
+	_check((health == 20 and not dealer_has_natural) or (health == 18 and dealer_has_natural), message)
