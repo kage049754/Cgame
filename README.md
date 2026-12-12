@@ -1,35 +1,32 @@
 # BLACKJACK REQUIEM
 
-A dark-fantasy blackjack survival game built with **Godot 4 / GDScript**.
+A dark-fantasy blackjack roguelite built with **Godot 4.4.1 / GDScript**.
 
-## Chosen direction
-- **Presentation:** 2D card-table interface with a generated 3D cinematic table and lighting.
-- **Modes:** Survival and Dungeon Run.
-- **Platforms:** Android and Windows are the target platforms.
-- **Offline-first:** Core gameplay and progression are designed to work locally without an account or network connection.
-- **References:** Mechanics and design ideas from the earlier ♠ Twenty One and Dungeon Dealer projects are being consolidated here. This is a fresh Godot implementation, not a copy of either project's source.
+## Direction
+- 2D card-table interface with a generated 3D cinematic table.
+- Survival and Dungeon Run modes.
+- Android and Windows targets.
+- Offline-first local gameplay and progression.
+- Fresh Godot implementation informed by design ideas from the earlier ♠ Twenty One and Dungeon Dealer projects.
 
-## Current prototype
-- Shuffled 52-card deck and blackjack hand scoring.
-- Ace soft/hard handling and natural blackjack detection.
-- Dealer stands on 17.
-- Hit, Stand, Double Down.
-- A first Trump Card prototype: Second Chance.
+## Current playable systems
+- Standard 52-card deck, ace-aware scoring, natural blackjack precedence, dealer soft-17 rules.
+- Hit, stand, double down, pair split, late surrender, and dealer-ace insurance.
 - Player health versus opponent health.
+- Six Trump Cards: Second Chance, Iron Veil, Loaded Draw, Blood Pact, Perfect Draw, and Reincarnation.
+- Combat effects: shield absorption, bonus damage, and healing.
 - Survival and Dungeon Run entry points.
-- Procedurally generated 3D table, lighting, and UI-generated cards.
-- Original vector emblem and procedurally synthesized UI/gameplay tones.
+- Procedural 3D table, original vector game icon, and synthesized gameplay tones.
 
-## Run
-Open this folder in Godot 4.4.1 and run the main scene.
+## Run locally
+Open the repository in Godot 4.4.1 and run the main scene.
 
 ## Automated checks
-Run the engine checks with:
-
     godot --headless --path . --editor --quit
     godot --headless --path . --script tests/test_blackjack.gd
+    godot --headless --path . --script tests/test_trump_cards.gd
     godot --headless --path . --quit-after 600 --script tests/test_game_flow.gd
 
-Android export requires the matching Godot 4.4.1 export templates, JDK 17, and the Android SDK components configured by the GitHub Actions workflow. The project enables ETC2/ASTC texture import for Android compatibility.
+The GitHub Actions workflow configures Godot 4.4.1 export templates, JDK 17, and the Android SDK, then exports Android ARM64 and Windows x86-64 builds.
 
-The current build has passed headless rule and mode-flow checks plus Android/Windows export and static artifact inspection. Emulator/physical-device playtesting and visual rendering validation remain open.
+The latest CI run passed 13 blackjack rule suites, 7 Trump Card suites, and the game-flow smoke test. APK integrity and ARM64 native libraries were checked. Emulator/physical-device playtesting and Windows runtime validation remain open.

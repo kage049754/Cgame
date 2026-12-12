@@ -4,24 +4,26 @@
 - [x] Godot 4 project structure and main scene
 - [x] Standard 52-card deck, shuffle, ace scoring
 - [x] Hit, Stand, Double Down
-- [x] Dealer stands on 17
+- [x] Dealer stands on hard and soft 17
 - [x] Player-vs-opponent health loop
 - [x] Survival and Dungeon Run entry points
 - [x] Generated 3D table and 2D interface
 - [x] Procedural gameplay tones
 - [x] Original vector game emblem/icon
-- [x] Godot 4.4.1 project import and 7-suite blackjack rules tests
-- [x] Scene/mode-flow smoke test, with no engine errors (CI run #7)
-- [x] Android ARM64 debug APK export, signing, package metadata, ZIP integrity, and native-library checks (CI run #7)
-- [x] Windows x86-64 export and PE executable architecture inspection (CI run #7)
+- [x] Godot 4.4.1 import and blackjack rules tests
+- [x] Scene/mode-flow smoke test with no engine errors
+- [x] Android ARM64 debug APK export, signing, package metadata, ZIP integrity, and native-library checks
+- [x] Windows x86-64 export and PE executable architecture inspection
 - [ ] Emulator/device launch, rendered UI, safe areas, and gameplay validation
 
 ## Milestone 2 — Blackjack rules and combat
-- [ ] Split, surrender, insurance decision rules where appropriate
-- [ ] Refine natural blackjack and dealer edge cases in the gameplay loop
-- [ ] Reusable Trump Card framework and effect validation
-- [ ] Trump Card effects: Iron Veil, Second Chance, Loaded Draw, Blood Pact, plus additional original effects
-- [ ] Combat balancing and status effects
+- [x] Split, surrender, and insurance decision rules
+- [x] Natural blackjack, dealer peek, bust, push, and soft-17 edge cases
+- [x] Reusable Trump Card framework and effect validation
+- [x] Second Chance, Iron Veil, Loaded Draw, Blood Pact
+- [x] Additional original effects: Perfect Draw and Reincarnation
+- [x] Combat balancing, shield, bonus damage, and status HUD
+- [x] Automated rules, Trump Card, and live game-flow tests
 
 ## Milestone 3 — Classes and builds
 - [ ] Knight, Rogue, and Dealer playable classes
@@ -42,8 +44,7 @@
 - [ ] Mobile-first UI scaling and safe-area checks
 
 ## Milestone 6 — Release verification
-- [ ] Full automated rules and mode tests
-- [ ] Android APK install, runtime, and artifact verification
+- [ ] Android emulator/physical-device install and gameplay validation
 - [ ] Windows build launch validation
-- [ ] Device gameplay test, performance, and accessibility checks
+- [ ] Performance, accessibility, and edge-case testing
 - [ ] Release notes and versioned builds
