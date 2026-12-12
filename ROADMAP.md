@@ -9,16 +9,17 @@
 - [x] Survival and Dungeon Run entry points
 - [x] Generated 3D table and 2D interface
 - [x] Procedural gameplay tones
-- [x] Godot 4.4.1 import and initial rules test (CI run #1)
-- [x] Expanded 7-suite blackjack rules tests (CI runs #2–#4)
-- [ ] Android ARM64 debug APK export and package/native-library verification
-- [ ] Windows x86-64 export and executable verification
-- [ ] Runtime UI/rendering and basic mode-flow validation
+- [x] Original vector game emblem/icon
+- [x] Godot 4.4.1 project import and 7-suite blackjack rules tests
+- [x] Android ARM64 debug APK export, signing, package metadata, ZIP integrity, and native-library checks (CI run #5)
+- [x] Windows x86-64 export and PE executable architecture inspection (CI run #5)
+- [ ] Scene/mode-flow smoke test in CI (new test added; pending next run)
+- [ ] Emulator/device launch, UI rendering, safe areas, and gameplay validation
 
 ## Milestone 2 — Blackjack rules and combat
 - [ ] Split, surrender, insurance decision rules where appropriate
-- [ ] Refine natural blackjack and dealer edge cases
-- [ ] Trump Card framework and effect validation
+- [ ] Refine natural blackjack and dealer edge cases in the gameplay loop
+- [ ] Reusable Trump Card framework and effect validation
 - [ ] Trump Card effects: Iron Veil, Second Chance, Loaded Draw, Blood Pact, plus additional original effects
 - [ ] Combat balancing and status effects
 
@@ -41,8 +42,8 @@
 - [ ] Mobile-first UI scaling and safe-area checks
 
 ## Milestone 6 — Release verification
-- [ ] Automated rules and mode tests
-- [ ] Android APK build and artifact inspection
-- [ ] Windows build and launch validation
+- [ ] Full automated rules and mode tests
+- [ ] Android APK install, runtime, and artifact verification
+- [ ] Windows build launch validation
 - [ ] Device gameplay test, performance, and accessibility checks
 - [ ] Release notes and versioned builds

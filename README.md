@@ -18,7 +18,7 @@ A dark-fantasy blackjack survival game built with **Godot 4 / GDScript**.
 - Player health versus opponent health.
 - Survival and Dungeon Run entry points.
 - Procedurally generated 3D table, lighting, and UI-generated cards.
-- Procedurally synthesized UI/gameplay tones.
+- Original vector emblem and procedurally synthesized UI/gameplay tones.
 
 ## Run
 Open this folder in Godot 4.4.1 and run the main scene.
@@ -28,6 +28,7 @@ Run the engine checks with:
 
     godot --headless --path . --editor --quit
     godot --headless --path . --script tests/test_blackjack.gd
+    godot --headless --path . --script tests/test_game_flow.gd
 
 Android export requires the matching Godot 4.4.1 export templates, JDK 17, and the Android SDK components configured by the GitHub Actions workflow. The project enables ETC2/ASTC texture import for Android compatibility.
 

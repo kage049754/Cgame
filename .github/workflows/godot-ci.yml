@@ -9,7 +9,7 @@ on:
 
 jobs:
   validate-and-export:
-    name: Import, rules, Android and Windows exports
+    name: Import, rules, game flow, Android and Windows exports
     runs-on: ubuntu-latest
     container:
       image: barichello/godot-ci:4.4.1
@@ -67,6 +67,9 @@ jobs:
 
       - name: Run blackjack rule tests
         run: godot --headless --path . --script tests/test_blackjack.gd
+
+      - name: Run scene and mode-flow smoke tests
+        run: godot --headless --path . --script tests/test_game_flow.gd
 
       - name: Export Android debug APK
         run: |

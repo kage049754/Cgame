@@ -6,6 +6,7 @@ config/name="BLACKJACK REQUIEM"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 config/description="A dark-fantasy blackjack survival game."
+config/icon="res://assets/icon.svg"
 
 [display]
 window/size/viewport_width=1280

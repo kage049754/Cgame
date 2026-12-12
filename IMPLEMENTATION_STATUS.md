@@ -8,34 +8,36 @@
 - Godot project configuration and main scene.
 - Procedural 3D blackjack table, camera, and lighting.
 - 2D menu and card-table interface.
+- Original vector game emblem used as the project icon.
 - 52-card deck creation and shuffle, ace-aware hand totals, natural blackjack comparison.
 - Dealer draw logic (stands on hard and soft 17).
 - Hit, Stand, Double Down, and a limited Second Chance prototype.
 - Player/opponent health loop and Survival/Dungeon Run entry points.
 - Procedural short gameplay tones.
-- Automated rule tests.
+- Automated blackjack rule tests.
+- New headless scene/mode-flow smoke test covering menu startup, mode entry, deterministic hand resolution, Second Chance, and return to menu.
 
 ## Verified by GitHub Actions
-- Run #1 (`48841572812`) completed successfully on Godot 4.4.1; project import and original rules test passed.
-- Run #2 (`48843928204`) imported the project and passed all 7 expanded blackjack test suites. Android export initially lacked templates, Java, and signing configuration.
-- Run #3 (`48913829716`) installed JDK 17, Android SDK packages, Godot export templates, and a CI debug keystore; import and all 7 rule suites passed.
-- Run #4 (`48914169520`) installed the Godot 4.4 SDK versions and passed import plus all 7 rule suites. Android export still failed with a blank configuration message. Investigation identified Godot's ETC2/ASTC texture-import requirement for Android headless export as the likely cause.
-- Windows export has not yet run because Android export is first in the pipeline.
-- No Android or Windows artifacts have yet been verified.
+- Run #1 (`48841572812`) completed successfully on Godot 4.4.1; initial project import and rules test passed.
+- Run #5 (`48914778928`, commit `06723f8`) completed successfully:
+  - Godot 4.4.1 project import passed.
+  - All 7 blackjack rule-test suites passed.
+  - Android ARM64 debug APK export passed and was signed with APK Signature Scheme v2 and v3.
+  - APK ZIP integrity passed; ARM64 native libraries were present.
+  - Android package metadata: `org.kage049754.blackjackrequiem`, version `0.1.0`, version code `1`, compile SDK `34`.
+  - Windows Desktop export passed.
+  - Android artifact ID: `16590815285` (26,725,772-byte artifact ZIP).
+  - Windows artifact ID: `16590352644` (34,121,011-byte artifact ZIP).
+- Downloaded and inspected both artifacts locally:
+  - APK: 26,980,865 bytes; ZIP integrity clean; contains `lib/arm64-v8a/libgodot_android.so` and `libc++_shared.so`.
+  - Windows EXE: 97,542,064 bytes; PE32+ GUI executable; x86-64 architecture.
+  - APK SHA-256: `bf896cc76ea7550163bbf84733cc657b4c9ba4ecc313c7b43a1c23b7c392011a`.
+  - Windows EXE SHA-256: `7f1d592cc8f9220e213556afb54dc8349ce2c71edc3262ef2abd3e6363bb9a4c`.
 
-## Latest corrective commit
-- Added the Windows Desktop x86-64 export preset.
-- Configured the Godot 4.4 Android toolchain: JDK 17, platform-tools, build-tools 34.0.0, Android platform 34, command-line tools, CMake 3.10.2.4988404, and NDK 23.2.8568313.
-- Installed matching Godot 4.4.1 export templates and generated a CI-only debug keystore.
-- Corrected the editor settings filename to `editor_settings-4.4.tres`.
-- Enabled ETC2/ASTC texture import in project settings for Android export.
-- Added explicit toolchain-file checks and APK integrity, ARM64 native-library, and package-name checks.
+## Remaining verification
+- New scene/mode-flow smoke test and icon integration are being added to CI; not yet verified by a run.
+- No emulator or physical-device installation/gameplay test has occurred.
+- Windows executable was structurally inspected but not launched on Windows.
+- Full card art, 3D character models, animations, original music, and complete sound library remain unfinished.
 
-## Not yet verified
-- Android/Windows export pipeline after ETC2/ASTC correction (awaiting CI).
-- Runtime UI interaction and 3D rendering.
-- APK installation and gameplay on emulator or physical device.
-- Windows launch validation.
-- Full card art, 3D character models, animations, original music, and complete sound library.
-
-Do not describe exports or gameplay behavior as complete until the relevant build and runtime checks have passed.
+Do not describe device gameplay or visual rendering as verified until the app has been run in an emulator or on a physical device.
