@@ -91,10 +91,10 @@ func _run() -> void:
 	game.set("deck", [])
 	game.set("round_finished", false)
 	game.call("_use_trump")
-	_check(int(game.get("shield")) == 3, "Iron Veil should add three shield points in the live game.")
-	_check(effects.text.contains("IRON VEIL SHIELD 3"), "Iron Veil status should be visible in the HUD.")
+	_check(int(game.get("shield")) == 5, "Knight Iron Veil synergy should add five shield points in the live game.")
+	_check(effects.text.contains("IRON VEIL SHIELD 5"), "Iron Veil synergy status should be visible in the HUD.")
 	game.call("_stand")
-	_check(int(game.get("player_health")) == 20 and int(game.get("shield")) == 1, "Knight reduces the incoming hit by one before Iron Veil absorbs the remainder.")
+	_check(int(game.get("player_health")) == 20 and int(game.get("shield")) == 3, "Knight reduces the incoming hit by one before the five-point Iron Veil shield absorbs the remainder.")
 
 	game.set("used_trump_cards", [])
 	game.set("player_health", 20)
