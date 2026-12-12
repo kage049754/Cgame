@@ -2,6 +2,7 @@ extends Node3D
 
 const EngineRules = preload("res://scripts/blackjack_engine.gd")
 const AudioDirector = preload("res://scripts/audio_director.gd")
+const TrumpCards = preload("res://scripts/trump_card_system.gd")
 const ENCOUNTERS := [
 	{"name": "THE DEALER", "title": "The House Always Watches", "health": 12},
 	{"name": "THE SHARK", "title": "A Debt With Teeth", "health": 16},
@@ -16,6 +17,11 @@ var encounter_index := 0
 var player_health := 20
 var enemy_health := 12
 var second_chance_used := false
+var used_trump_cards: Array = []
+var shield := 0
+var next_damage_bonus := 0
+var trump_card_ids := ["second_chance", "iron_veil", "loaded_draw", "blood_pact"]
+var selected_trump_index := 0
 var double_active := false
 var round_finished := false
 var game_active := false
@@ -38,6 +44,7 @@ var hit_button: Button
 var stand_button: Button
 var double_button: Button
 var trump_button: Button
+var trump_cycle_button: Button
 var next_button: Button
 var mode_label: Label
 
@@ -203,6 +210,9 @@ func _build_interface() -> void:
 	trump_button = _button("TRUMP: SECOND CHANCE", 16)
 	trump_button.pressed.connect(_use_trump)
 	controls.add_child(trump_button)
+	trump_cycle_button = _button("NEXT TRUMP", 14)
+	trump_cycle_button.pressed.connect(_cycle_trump_card)
+	controls.add_child(trump_cycle_button)
 	next_button = _button("NEXT HAND", 17)
 	next_button.pressed.connect(_next_hand)
 	controls.add_child(next_button)
@@ -270,6 +280,10 @@ func _start_game(selected_mode: String) -> void:
 	encounter_index = 0
 	player_health = 20
 	second_chance_used = false
+	used_trump_cards.clear()
+	shield = 0
+	next_damage_bonus = 0
+	selected_trump_index = 0
 	game_active = true
 	menu_panel.visible = false
 	game_panel.visible = true
@@ -326,17 +340,48 @@ func _double_down() -> void:
 	else:
 		_stand()
 
-func _use_trump() -> void:
-	if round_finished or second_chance_used or not game_active:
+func _trump_state() -> Dictionary:
+	return {
+		"player_hand": player_hand,
+		"deck": deck,
+		"player_health": player_health,
+		"shield": shield,
+		"next_damage_bonus": next_damage_bonus,
+		"used_trump_cards": used_trump_cards,
+		"second_chance_used": second_chance_used
+	}
+
+func _can_use_selected_trump() -> bool:
+	if selected_trump_index < 0 or selected_trump_index >= trump_card_ids.size():
+		return false
+	return TrumpCards.can_play(trump_card_ids[selected_trump_index], _trump_state())
+
+func _cycle_trump_card() -> void:
+	if not game_active or trump_card_ids.is_empty():
 		return
-	if EngineRules.hand_value(player_hand) <= 21:
-		status_message = "Second Chance activates only after a bust."
+	selected_trump_index = (selected_trump_index + 1) % trump_card_ids.size()
+	var card := TrumpCards.get_card(trump_card_ids[selected_trump_index])
+	status_message = "Selected Trump Card: " + str(card.get("name", "UNKNOWN"))
+	_update_ui()
+
+func _use_trump() -> void:
+	if round_finished or not game_active or not _can_use_selected_trump():
+		return
+	var card_id: String = trump_card_ids[selected_trump_index]
+	var result := TrumpCards.apply_effect(card_id, _trump_state())
+	if not bool(result.get("success", false)):
+		status_message = str(result.get("message", "Trump Card failed."))
 		_update_ui()
 		return
-	second_chance_used = true
-	if player_hand.size() > 2:
-		player_hand.pop_back()
-	status_message = "SECOND CHANCE — your last card is rewound."
+	var state: Dictionary = result.state
+	player_hand = state.get("player_hand", player_hand)
+	deck = state.get("deck", deck)
+	player_health = int(state.get("player_health", player_health))
+	shield = int(state.get("shield", shield))
+	next_damage_bonus = int(state.get("next_damage_bonus", next_damage_bonus))
+	used_trump_cards = state.get("used_trump_cards", used_trump_cards)
+	second_chance_used = used_trump_cards.has("second_chance")
+	status_message = str(result.message)
 	audio.select()
 	_update_ui()
 
@@ -347,12 +392,17 @@ func _resolve_round() -> void:
 	var outcome := EngineRules.compare_hands(player_hand, dealer_hand)
 	var damage := 3 if not double_active else 6
 	if outcome < 0:
-		player_health -= damage
-		status_message = "THE HOUSE WINS. You lose %d health." % damage
+		var absorbed := mini(shield, damage)
+		shield -= absorbed
+		var taken := damage - absorbed
+		player_health -= taken
+		status_message = "THE HOUSE WINS. Iron Veil absorbs %d; you lose %d health." % [absorbed, taken]
 		audio.lose()
 	elif outcome > 0:
-		enemy_health -= damage
-		status_message = "YOU WIN THE HAND. Opponent loses %d health." % damage
+		var dealt := damage + next_damage_bonus
+		enemy_health -= dealt
+		next_damage_bonus = 0
+		status_message = "YOU WIN THE HAND. Opponent loses %d health." % dealt
 		audio.win()
 	else:
 		status_message = "PUSH. Neither side takes damage."
@@ -386,10 +436,13 @@ func _set_action_buttons(enabled: bool) -> void:
 	hit_button.disabled = not enabled
 	stand_button.disabled = not enabled
 	double_button.disabled = not enabled or player_hand.size() != 2
-	trump_button.disabled = not enabled or second_chance_used
+	trump_button.disabled = not enabled or not _can_use_selected_trump()
+	trump_cycle_button.disabled = not game_active or player_health <= 0
 	next_button.visible = not enabled
 
 func _update_ui() -> void:
+	var selected_card := TrumpCards.get_card(trump_card_ids[selected_trump_index])
+	trump_button.text = "TRUMP: " + str(selected_card.get("name", "UNKNOWN")).to_upper()
 	dealer_cards_label.text = EngineRules.format_hand(dealer_hand, not round_finished)
 	player_cards_label.text = EngineRules.format_hand(player_hand)
 	dealer_score_label.text = "TOTAL  %s" % ("?" if not round_finished else str(EngineRules.hand_value(dealer_hand)))
@@ -404,8 +457,8 @@ func _update_ui() -> void:
 		double_button.disabled = true
 		trump_button.disabled = true
 		next_button.visible = player_health > 0
-	elif EngineRules.hand_value(player_hand) > 21 and not second_chance_used:
+	elif EngineRules.hand_value(player_hand) > 21:
 		hit_button.disabled = true
 		stand_button.disabled = true
 		double_button.disabled = true
-		trump_button.disabled = false
+		trump_button.disabled = not _can_use_selected_trump()

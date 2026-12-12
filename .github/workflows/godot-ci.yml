@@ -69,6 +69,9 @@ jobs:
       - name: Run blackjack rule tests
         run: godot --headless --path . --script tests/test_blackjack.gd
 
+      - name: Run Trump Card effect tests
+        run: godot --headless --path . --script tests/test_trump_cards.gd
+
       - name: Run scene and mode-flow smoke tests
         run: |
           godot --headless --path . --quit-after 600 --script tests/test_game_flow.gd 2>&1 | tee /tmp/game-flow.log
