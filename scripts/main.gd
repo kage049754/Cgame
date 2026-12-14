@@ -11,6 +11,7 @@ const OpponentRules = preload("res://scripts/opponent_system.gd")
 const ActiveRunStore = preload("res://scripts/active_run_store.gd")
 const DungeonRouteSystem = preload("res://scripts/dungeon_route_system.gd")
 const SafeAreaLayout = preload("res://scripts/safe_area_layout.gd")
+const OpponentVisualsScript = preload("res://scripts/opponent_visuals.gd")
 
 var deck: Array = []
 var player_hand: Array = []
@@ -36,6 +37,7 @@ var round_finished := false
 var game_active := false
 var status_message := "Choose your table."
 var audio: Node
+var opponent_visuals: Node3D
 var progression_state: Dictionary = {}
 var selected_class_id := "knight"
 var class_ability_used := false
@@ -213,6 +215,11 @@ func _build_3d_table() -> void:
 	fill.light_energy = 1.1
 	fill.omni_range = 9.0
 	add_child(fill)
+
+	opponent_visuals = OpponentVisualsScript.new()
+	opponent_visuals.position = Vector3(0, -0.82, -3.35)
+	opponent_visuals.scale = Vector3(0.56, 0.56, 0.56)
+	add_child(opponent_visuals)
 
 func _build_interface() -> void:
 	var layer := CanvasLayer.new()
@@ -712,6 +719,8 @@ func _start_encounter() -> void:
 		return
 	enemy_health = int(encounter.get("health", 1)) + next_encounter_health_bonus
 	next_encounter_health_bonus = 0
+	if opponent_visuals != null:
+		opponent_visuals.call("show_opponent", str(encounter.get("name", "THE DEALER")))
 	var opponent_definition := OpponentRules.get_definition(str(encounter.get("name", "THE DEALER")))
 	subtitle_label.text = str(encounter.get("title", "THE HOUSE ALWAYS WATCHES")) + "  •  " + str(opponent_definition.get("ability_name", "HOUSE RULES"))
 	status_message = "The next hand decides who pays."
