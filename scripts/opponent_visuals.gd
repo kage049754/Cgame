@@ -81,15 +81,17 @@ func _build_shark() -> void:
 	var eye := _material(Color(0.95, 0.20, 0.08), 0.15, 0.25)
 	_add_mesh(_capsule(0.62, 1.7), Vector3(0, 0.98, 0), Vector3(1, 1, 0.78), skin)
 	_add_mesh(_sphere(0.52), Vector3(0, 2.0, 0.12), Vector3(1.0, 0.86, 1.15), skin)
-	var snout := ConeMesh.new()
-	snout.radius = 0.34
+	var snout := CylinderMesh.new()
+	snout.top_radius = 0.0
+	snout.bottom_radius = 0.34
 	snout.height = 0.78
 	snout.radial_segments = 12
 	_add_mesh(snout, Vector3(0, 1.88, 0.58), Vector3(1, 0.72, 1.0), belly, Vector3(90, 0, 0))
 	_add_mesh(_sphere(0.07), Vector3(-0.25, 2.08, 0.43), Vector3.ONE, eye)
 	_add_mesh(_sphere(0.07), Vector3(0.25, 2.08, 0.43), Vector3.ONE, eye)
-	var dorsal := ConeMesh.new()
-	dorsal.radius = 0.42
+	var dorsal := CylinderMesh.new()
+	dorsal.top_radius = 0.0
+	dorsal.bottom_radius = 0.42
 	dorsal.height = 0.92
 	dorsal.radial_segments = 8
 	_add_mesh(dorsal, Vector3(0, 2.72, -0.12), Vector3(0.78, 1, 0.42), fin, Vector3(0, 0, 8))
