@@ -109,6 +109,11 @@ func _run() -> void:
 	game.call("_use_class_ability")
 	_check(int(game.get("shield")) == 4 and bool(game.get("class_ability_used")), "Knight Aegis Guard should work in a live run.")
 	var sound_director := game.get("audio") as Node
+	var music_player := sound_director.get_node_or_null("MusicPlayer") as AudioStreamPlayer if sound_director != null else null
+	var previous_music_data := (music_player.stream as AudioStreamWAV).data.duplicate() if music_player != null and music_player.stream is AudioStreamWAV else PackedByteArray()
+	sound_director.call("set_music_state", "boss")
+	await create_timer(0.55).timeout
+	_check(str(sound_director.get("music_state")) == "boss" and music_player != null and music_player.stream is AudioStreamWAV and (music_player.stream as AudioStreamWAV).data != previous_music_data, "Boss state should transition to its distinct procedural music loop.")
 	var sound_player := sound_director.get_node_or_null("SFXPlayer") as AudioStreamPlayer if sound_director != null else null
 	var shield_stream := sound_player.stream as AudioStreamWAV if sound_player != null else null
 	_check(shield_stream != null and shield_stream.data.size() > 0, "A shield ability should generate a non-empty layered sound effect.")
