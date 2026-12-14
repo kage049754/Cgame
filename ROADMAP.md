@@ -117,3 +117,14 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Replace procedural prototype models with final production-quality models/scenes.
 - [ ] Android emulator and physical-device runtime verification.
 - [ ] Windows runtime verification.
+
+
+## Latest verification checkpoint — Run #175
+- [x] Run #175 passed on commit `6c25262fb8b6e62a2902e788f7c2bce83add6bcb`.
+- [x] All 13 automated suites and gameplay-flow smoke test passed.
+- [x] Card-face, Dealer/Shark/Reaper visual detail, impact flash, and generated shield/healing SFX checks passed.
+- [x] Android ARM64 APK export and structure verification passed (artifact `16794244865`).
+- [x] Windows x86-64 export passed (artifact `16795983683`).
+- [ ] Final illustrated card art and production-quality 3D opponent scenes.
+- [ ] Background music, ambience, audio controls, and accessibility settings.
+- [ ] Android emulator/physical-device and Windows runtime verification.

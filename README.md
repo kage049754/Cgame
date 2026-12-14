@@ -33,21 +33,21 @@ Run the test scripts listed in the GitHub Actions workflow. CI imports the Godot
 
 ## Latest verified CI
 
-[Run #169](https://github.com/kage049754/Cgame/actions/runs/49361623293) passed on commit `f84349544c29f1d5b00d483f04e55ee0896681cb`.
+[Run #175](https://github.com/kage049754/Cgame/actions/runs/49362914134) passed on commit `6c25262fb8b6e62a2902e788f7c2bce83add6bcb`.
 - Godot 4.4.1 import, all 13 automated suites, and gameplay-flow smoke tests passed.
-- Face-up card layout regression passed.
-- Dealer, Shark, and Reaper visual-detail integration checks passed.
-- Impact-flash/model-swap regression passed.
+- Card-face and all three opponent-model visual regression checks passed.
+- Layered procedural sound-effect generation for card draws, wins, losses, selection, shields, and healing passed integration checks.
+- Deterministic gameplay-flow fixture prevents random opening-hand outcomes from affecting route assertions.
 - Android ARM64 debug APK export and structure verification passed.
 - Windows x86-64 export passed; both artifacts uploaded.
 
 Artifacts:
-- Android debug APK archive ID: `16794978619`
-- Windows x64 archive ID: `16795637865`
-- Download from the [Run #169 Actions page](https://github.com/kage049754/Cgame/actions/runs/49361623293).
+- Android debug APK archive ID: `16794244865`
+- Windows x64 archive ID: `16795983683`
+- Download from the [Run #175 Actions page](https://github.com/kage049754/Cgame/actions/runs/49362914134).
 
-Run #169 artifact ZIP archives were downloaded and inspected: the APK archive and APK passed ZIP integrity checks, the APK contains ARM64 native libraries, and the Windows executable is a PE32+ x86-64 binary. CI export does not replace Android device/emulator or Windows runtime playtesting.
+Run #175 artifacts were downloaded and inspected: both ZIP archives passed integrity checks; the APK contains ARM64 native libraries; the Windows executable is a PE32+ x86-64 binary. CI export does not replace device/runtime playtesting.
 
-The latest opponent-model pass adds Dealer shoulder/chest ornamentation, Shark mouth/gill/teeth details, and Reaper jaw/rib/cloak details. These remain procedural prototype models, not final production-quality 3D assets.
+The latest sound effects are original procedural placeholder cues, not final recorded sound design or background music. The opponent models remain procedural prototypes, not production-ready assets.
 
 See [ROADMAP.md](ROADMAP.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), and [GODHOOD_MODE.md](GODHOOD_MODE.md).
