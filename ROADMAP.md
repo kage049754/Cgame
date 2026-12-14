@@ -47,7 +47,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Branching Dungeon route choices and encounter modifiers; Sanctuary restores up to 4 health, Treasure Vault grants 4 shield, and Elite Table adds +4 next-opponent health in exchange for +2 run damage (Run #76 route tests and game-flow integration passed).
 - [x] Active-run save/resume with versioned JSON snapshots, Continue Run, route-state persistence, and recovery validation (Run #76 save/recovery tests passed).
 - [ ] Verify the follow-up regression test that resumes directly into a pending Dungeon route selection; added after Run #76.
-- [ ] Run-end summary and persistent personal records (implemented in current development; awaiting Run #99 verification); replay/restart polish remains open.
+- [x] Run-end summary and persistent personal records (Run #99 passed); replay/restart polish remains open.
 
 ## Milestone 5 — Presentation, audio, and accessibility
 - [ ] Original card faces and backs, table dressing, class portraits, and opponent/environment artwork; no placeholder art as final content.
@@ -63,7 +63,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Presentation integration and runtime verification on Android and Windows; verify performance, readability, safe areas, and reduced-motion behavior.
 - [ ] Settings for music, effects, vibration, and accessibility.
 - [x] Responsive mobile-first layout: viewport-aware menu/reward panels, scrollable gameplay content, wrapping action controls, and compact typography.
-- [ ] Safe-area handling, aspect-ratio/device validation, and small-screen interaction checks on actual Android hardware (safe-area inset calculation is implemented with unit tests; CI and real-device verification pending).
+- [ ] Safe-area handling, aspect-ratio/device validation, and small-screen interaction checks on actual Android hardware (safe-area inset calculation and unit tests are implemented; next CI run and real-device verification pending).
 - [ ] Accessibility pass for contrast, text scaling, focus/navigation, and reduced motion.
 
 ## Milestone 6 — Release verification
