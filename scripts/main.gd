@@ -43,6 +43,8 @@ var player_feedback_tween: Tween
 var card_visual_signatures: Dictionary = {}
 var combat_feedback_tweens: Dictionary = {}
 var opponent_feedback_tween: Tween
+var boss_intro_tween: Tween
+var boss_intro_light: OmniLight3D
 var progression_state: Dictionary = {}
 var selected_class_id := "knight"
 var class_ability_used := false
@@ -824,6 +826,7 @@ func _start_encounter() -> void:
 	if opponent_name == "THE REAPER":
 		audio.call("set_music_state", "boss")
 		audio.boss_intro()
+		_play_boss_intro()
 	else:
 		audio.call("set_music_state", mode)
 	var opponent_definition := OpponentRules.get_definition(opponent_name)
@@ -1277,6 +1280,36 @@ func _pulse_combat_label(target: Control, accent: Color) -> void:
 	pulse.finished.connect(func() -> void:
 		if combat_feedback_tweens.get(target_id) == pulse:
 			combat_feedback_tweens.erase(target_id)
+	)
+
+func _play_boss_intro() -> void:
+	if gameplay_camera == null or not is_instance_valid(gameplay_camera) or opponent_visuals == null or not is_instance_valid(opponent_visuals):
+		return
+	if boss_intro_tween != null and boss_intro_tween.is_running():
+		boss_intro_tween.kill()
+	if boss_intro_light != null and is_instance_valid(boss_intro_light):
+		boss_intro_light.queue_free()
+	var base_fov := gameplay_camera.fov
+	var base_scale := opponent_visuals.scale
+	boss_intro_light = OmniLight3D.new()
+	boss_intro_light.name = "TemporaryBossIntroLight"
+	boss_intro_light.light_color = Color(0.82, 0.12, 0.18)
+	boss_intro_light.light_energy = 0.0
+	boss_intro_light.omni_range = 7.5
+	boss_intro_light.position = opponent_visuals.to_global(Vector3(0.0, 2.0, 0.45))
+	add_child(boss_intro_light)
+	boss_intro_tween = create_tween()
+	boss_intro_tween.tween_property(gameplay_camera, "fov", maxf(31.0, base_fov - 7.0), 0.48).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	boss_intro_tween.parallel().tween_property(opponent_visuals, "scale", base_scale * 1.08, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	boss_intro_tween.parallel().tween_property(boss_intro_light, "light_energy", 1.65, 0.36).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	boss_intro_tween.tween_interval(0.12)
+	boss_intro_tween.tween_property(gameplay_camera, "fov", base_fov, 0.62).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	boss_intro_tween.parallel().tween_property(opponent_visuals, "scale", base_scale, 0.62).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	boss_intro_tween.parallel().tween_property(boss_intro_light, "light_energy", 0.0, 0.68).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	boss_intro_tween.finished.connect(func() -> void:
+		if boss_intro_light != null and is_instance_valid(boss_intro_light):
+			boss_intro_light.queue_free()
+		boss_intro_light = null
 	)
 
 func _play_player_hit_reaction() -> void:
