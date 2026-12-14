@@ -33,19 +33,20 @@ Run the test scripts listed in the GitHub Actions workflow. CI imports the Godot
 
 ## Latest verified CI
 
-[Run #161](https://github.com/kage049754/Cgame/actions/runs/49359599982) passed on commit `23bb7deebaa96de5e3047caff964f4b20d0da16c`.
-- Godot 4.4.1 project import and all automated test suites passed.
-- Gameplay-flow smoke tests passed, including the corrected impact-flash/model-swap regression.
-- Android ARM64 debug APK export and APK structure verification passed.
-- Windows x86-64 export passed.
-- Both artifacts uploaded successfully.
+[Run #166](https://github.com/kage049754/Cgame/actions/runs/49360525833) passed on commit `c478651640c058263cc4c4ae3a51f583cf069e4a`.
+- Godot 4.4.1 import, all 13 automated suites, and gameplay-flow smoke tests passed.
+- Card-face layout regression passed: face-up cards render corner indices and a central suit glyph; hidden dealer card retains the custom card-back artwork.
+- Impact-flash/model-swap regression passed.
+- Android ARM64 debug APK export and structure verification passed.
+- Windows x86-64 export passed; both artifacts uploaded.
 
 Artifacts:
-- Android debug APK archive ID: `16795320877`
-- Windows x64 archive ID: `16795765597`
+- Android debug APK archive ID: `16795221815`
+- Windows x64 archive ID: `16794707985`
+- Download from the [Run #166 Actions page](https://github.com/kage049754/Cgame/actions/runs/49360525833).
 
-Download both from the [Run #161 Actions page](https://github.com/kage049754/Cgame/actions/runs/49359599982).
+Run #166 CI artifacts were downloaded and inspected: the APK archive and APK passed ZIP integrity checks, the APK contains ARM64 native libraries, and the Windows executable is a PE32+ x86-64 binary. CI export does not replace Android device/emulator or Windows runtime playtesting.
 
-CI export is not a substitute for Android emulator/physical-device playtesting or Windows runtime launch testing. The next presentation priorities are original card-face art, distinct production-quality boss models/scenes, complete action/result choreography, designed sound effects and music, audio/accessibility settings, and runtime validation on actual targets.
+The new card-face layout is a first visual pass, not final illustrated artwork. Remaining work includes original illustrated faces, production-quality boss models/scenes, full action/result choreography, designed sound effects and music, audio/accessibility settings, and runtime validation.
 
 See [ROADMAP.md](ROADMAP.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), and [GODHOOD_MODE.md](GODHOOD_MODE.md).

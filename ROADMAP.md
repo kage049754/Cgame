@@ -93,3 +93,15 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Windows x86-64 export passed (artifact `16795765597`).
 - [ ] Android emulator and physical-device runtime verification.
 - [ ] Windows runtime verification.
+
+
+## Latest verification checkpoint — Run #166
+- [x] Run #166 passed on commit `c478651640c058263cc4c4ae3a51f583cf069e4a`.
+- [x] All 13 automated suites and the gameplay-flow smoke test passed.
+- [x] Face-up card UI now renders rank/suit corner indices and a large central suit glyph; hidden dealer card back remains intact.
+- [x] Regression assertion verifies the new card-face layout.
+- [x] Impact flash survives opponent model replacement.
+- [x] Android ARM64 APK export and structure verification passed (artifact `16795221815`).
+- [x] Windows x86-64 export passed (artifact `16794707985`).
+- [ ] Android emulator and physical-device runtime verification.
+- [ ] Windows runtime verification.

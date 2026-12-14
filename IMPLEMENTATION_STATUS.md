@@ -3,43 +3,41 @@
 **Engine:** Godot 4.4.1 / GDScript  
 **Repository:** kage049754/Cgame  
 **Branch:** main  
-**Latest verified commit:** `23bb7deebaa96de5e3047caff964f4b20d0da16c`  
+**Latest verified code commit:** `c478651640c058263cc4c4ae3a51f583cf069e4a`  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
 ## Latest verified build
 
-**Run #161** — [49359599982](https://github.com/kage049754/Cgame/actions/runs/49359599982): **success**.
+**Run #166** — [49360525833](https://github.com/kage049754/Cgame/actions/runs/49360525833): **success**.
 
-Verified in this run:
-- Godot project import.
-- All 13 automated test suites and scene/gameplay-flow smoke test.
-- Card back and card deal/reveal behavior covered by game-flow checks.
-- Opponent/player health feedback, shield feedback, class ability shield feedback, and opponent reaction checks.
-- Impact flash remains alive through an opponent model replacement.
-- Android ARM64 debug APK export and APK structure verification.
-- Windows x86-64 export.
-- Android and Windows artifact uploads.
+- Godot project import passed.
+- All 13 automated suites and the gameplay-flow smoke test passed.
+- Face-up card renderer now uses compact rank/suit corner indices and a large central suit glyph; the hidden dealer card still uses the custom SVG card back.
+- Regression assertion for the face-up card layout passed.
+- Impact flash remains alive through opponent model replacement.
+- Android ARM64 debug APK export and structure verification passed.
+- Windows x86-64 export passed.
+- Both artifacts uploaded.
 
 Artifacts:
-- Android debug APK archive: `16795320877` (27,116,714 bytes).
-- Windows x64 archive: `16795765597` (34,300,923 bytes).
-- Download from the [Run #161 Actions page](https://github.com/kage049754/Cgame/actions/runs/49359599982).
+- Android debug APK archive: `16795221815` (27,117,459-byte archive).
+- Windows x64 archive: `16794707985` (34,301,786-byte archive).
+- Download from the [Run #166 Actions page](https://github.com/kage049754/Cgame/actions/runs/49360525833).
 
-## Recent regression investigation
+## Artifact inspection
 
-- Runs #148–#160 exposed test setup and declaration issues during presentation work.
-- The duplicate test variable was removed.
-- The impact-flash lifetime test was corrected: it now creates the flash before triggering the opponent model swap, then checks that the flash remains in the scene tree.
-- Run #161 passed with that correction.
-- The same run also passed Android APK structure verification and Windows export.
+Both Run #166 artifact ZIP archives were downloaded and passed ZIP integrity checks.
+- APK: recognized as Android package; internal ZIP integrity passed; ARM64 native libraries are present.
+- Windows: recognized as PE32+ Windows GUI executable for x86-64.
+- These checks establish export/package structure, not successful runtime installation or gameplay.
 
 ## Current milestone
 
-Milestone 5 — Presentation, audio, and accessibility. The current implementation has first-pass card deal/reveal motion, procedural opponent prototypes, directional opponent recoil, transient impact flash, player-damage camera shake, health/status pulses, and class ability shield feedback.
+Milestone 5 — Presentation, audio, and accessibility. Implemented first-pass card deal/reveal motion, custom card back, improved face-up card layout, procedural opponent prototypes, directional opponent recoil, transient impact flash, player-damage camera shake, health/status pulses, and class ability shield feedback.
 
 ## Remaining work — not yet complete
 
-1. Replace text-only card faces with original illustrated card-face designs; expand card-back and table dressing.
+1. Replace the current typographic card-face treatment with original illustrated card artwork; expand card-back and table dressing.
 2. Develop distinct, production-quality Dealer, Shark, and Reaper 3D models, materials, animations, and boss scenes.
 3. Complete hit, stand, damage, healing, ability, victory, defeat, and boss-transition choreography.
 4. Replace synthesized placeholder tones with designed sound effects and original/licensed music; add ambient layers.
@@ -50,4 +48,4 @@ Milestone 5 — Presentation, audio, and accessibility. The current implementati
 
 ## Release verification boundaries
 
-Run #161 verifies CI exports and structural APK checks. It does **not** prove successful installation or runtime gameplay on a physical Android device, Android emulator, or Windows desktop. Those checks remain open and must not be marked complete until performed.
+Run #166 verifies CI exports and structural artifact checks. It does **not** prove successful installation or runtime gameplay on a physical Android device, Android emulator, or Windows desktop. Those checks remain open and must not be marked complete.
