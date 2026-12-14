@@ -57,7 +57,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Distinct victory/defeat cinematics and boss encounter transitions.
 - [x] Basic synthesized gameplay tones (temporary baseline only; not final sound design).
 - [~] Expanded procedural sound-effect cues cover cards, selection, wins/losses, shields, healing, rewards, routes, bosses, and run results; final designed/recorded sound library remains outstanding.
-- [~] Generated original procedural background-music loop is integrated; distinct adaptive menu/table/Survival/Dungeon/boss/victory/defeat compositions remain outstanding.
+- [~] Generated original procedural music is integrated. State-specific Survival/Dungeon/Boss/Victory/Defeat loops with crossfade transitions are implemented in the current branch but await Run #191 validation; final designed compositions remain outstanding.
 - [~] Generated low-drone ambience loop is integrated; state-aware ambience transitions and final mix remain outstanding.
 - [x] Audio settings screen provides separate music/effects/ambience volume sliders and enable/disable controls, persisted locally (Run #186).
 - [ ] Presentation integration and runtime verification on Android and Windows; verify performance, readability, safe areas, and reduced-motion behavior.
@@ -138,4 +138,16 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Android ARM64 debug APK export, signature, package metadata, ZIP integrity, and native-library checks passed (artifact `16797521318`).
 - [x] Windows x86-64 export passed (artifact `16796281869`).
 - [ ] Latest test-only regression fix for pending-insurance fresh-run health assertion is awaiting Run #187.
+- [ ] Android emulator/physical-device runtime and Windows launch/gameplay verification remain open.
+
+
+## Latest verification checkpoint — Run #187
+- [x] Run #187 passed on commit `7eaa9ec9b77c8ca08086508d86b968f494ee9d67`.
+- [x] All 13 automated suites and gameplay-flow smoke test passed, including the pending-insurance fresh-run health assertion.
+- [x] Audio settings screen and independent persisted music/effects/ambience controls passed game-flow checks.
+- [x] Procedural reward, route, boss-intro, victory, defeat, and attack cue stream checks passed.
+- [x] Android ARM64 APK export/signature/package/native-library checks passed (artifact `16798450968`).
+- [x] Windows x86-64 export passed (artifact `16797336624`).
+- [x] Both artifact ZIPs and the internal APK ZIP passed integrity checks; Windows output identified as PE32+ x86-64.
+- [ ] Current-branch state-aware music transition implementation (commits `dc9bdcb`, `f729e6f`, `8546a5d`) awaits Run #189–#191 validation.
 - [ ] Android emulator/physical-device runtime and Windows launch/gameplay verification remain open.

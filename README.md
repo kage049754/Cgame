@@ -33,19 +33,19 @@ Run the test scripts listed in the GitHub Actions workflow. CI imports the Godot
 
 ## Latest verified CI
 
-[Run #186](https://github.com/kage049754/Cgame/actions/runs/49365388888) passed on commit `54eb8a1ca9729955ad3408cbc179c9d0841ebb95`.
+[Run #187](https://github.com/kage049754/Cgame/actions/runs/49366054406) passed on commit `7eaa9ec9b77c8ca08086508d86b968f494ee9d67`.
 - Godot 4.4.1 import, all 13 automated suites, and gameplay-flow smoke tests passed.
-- Main-menu audio settings, separate persisted music/effects/ambience controls, and expanded generated cue integration checks passed.
+- Audio settings navigation, persisted independent music/effects/ambience controls, and expanded procedural sound cue checks passed.
 - Android ARM64 debug APK export, signature/package/ZIP/native-library verification passed.
-- Windows x86-64 export passed; artifacts uploaded.
+- Windows x86-64 export passed; both artifacts uploaded.
 
 Artifacts:
-- Android debug APK archive ID: `16797521318`
-- Windows x64 archive ID: `16796281869`
-- Download from the [Run #186 Actions page](https://github.com/kage049754/Cgame/actions/runs/49365388888).
+- Android debug APK archive ID: `16798450968`
+- Windows x64 archive ID: `16797336624`
+- Download from the [Run #187 Actions page](https://github.com/kage049754/Cgame/actions/runs/49366054406).
 
 The APK and Windows archives were downloaded and inspected; both passed ZIP integrity checks. The APK contains ARM64 native libraries; the Windows executable is a PE32+ x86-64 binary. CI export does not replace device/runtime playtesting.
 
-The generated music, ambience, and expanded sound effects are first-pass procedural audio, not final designed/recorded assets. The opponent models remain procedural prototypes, not production-ready assets. Current branch head `7eaa9ec` includes a test-only correction for pending insurance and is awaiting Run #187 validation.
+The generated music, ambience, and sound effects remain first-pass procedural audio, not final designed/recorded assets. The opponent models remain procedural prototypes. Current branch head `8546a5d2` adds state-aware music transitions and awaits CI validation.
 
 See [ROADMAP.md](ROADMAP.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), and [GODHOOD_MODE.md](GODHOOD_MODE.md).
