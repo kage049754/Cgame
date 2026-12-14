@@ -84,7 +84,45 @@ func _ready() -> void:
 	audio = AudioDirector.new()
 	add_child(audio)
 	_build_interface()
+	get_viewport().size_changed.connect(_apply_responsive_layout)
+	_apply_responsive_layout()
 	_show_menu()
+
+func _apply_responsive_layout() -> void:
+	if menu_panel == null or game_panel == null or upgrade_panel == null:
+		return
+	var viewport_size := get_viewport().get_visible_rect().size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		return
+	var menu_width := minf(600.0, maxf(240.0, viewport_size.x - 24.0))
+	var menu_height := minf(450.0, maxf(280.0, viewport_size.y - 24.0))
+	menu_panel.size = Vector2(menu_width, menu_height)
+	menu_panel.position = Vector2(-menu_width * 0.5, -menu_height * 0.5)
+	if class_selector != null:
+		class_selector.custom_minimum_size = Vector2(maxf(200.0, menu_width - 48.0), 46.0)
+	var horizontal_margin := minf(28.0, viewport_size.x * 0.04)
+	var vertical_margin := minf(22.0, viewport_size.y * 0.025)
+	game_panel.offset_left = horizontal_margin
+	game_panel.offset_right = -horizontal_margin
+	game_panel.offset_top = vertical_margin
+	game_panel.offset_bottom = -vertical_margin
+	var reward_width := minf(620.0, maxf(240.0, viewport_size.x - 24.0))
+	var reward_height := minf(440.0, maxf(280.0, viewport_size.y - 24.0))
+	upgrade_panel.size = Vector2(reward_width, reward_height)
+	upgrade_panel.position = Vector2(-reward_width * 0.5, -reward_height * 0.5)
+	for button in upgrade_buttons:
+		button.custom_minimum_size = Vector2(maxf(200.0, reward_width - 60.0), 76.0)
+	var compact := viewport_size.x < 520.0
+	if title_label != null:
+		title_label.add_theme_font_size_override("font_size", 20 if compact else 25)
+	if subtitle_label != null:
+		subtitle_label.add_theme_font_size_override("font_size", 14 if compact else 16)
+	if player_health_label != null:
+		player_health_label.add_theme_font_size_override("font_size", 14 if compact else 17)
+	if enemy_health_label != null:
+		enemy_health_label.add_theme_font_size_override("font_size", 14 if compact else 17)
+	if status_label != null:
+		status_label.add_theme_font_size_override("font_size", 14 if compact else 17)
 
 func _build_3d_table() -> void:
 	var world := WorldEnvironment.new()
@@ -191,7 +229,13 @@ func _build_interface() -> void:
 
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", 10)
-	game_panel.add_child(content)
+	var game_scroll := ScrollContainer.new()
+	game_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	game_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	game_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	game_panel.add_child(game_scroll)
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	game_scroll.add_child(content)
 	var top := HBoxContainer.new()
 	content.add_child(top)
 	title_label = _label("BLACKJACK REQUIEM", 25, Color(0.91, 0.76, 0.52))
@@ -244,9 +288,12 @@ func _build_interface() -> void:
 	insurance_controls.add_child(decline_insurance_button)
 	insurance_controls.visible = false
 	content.add_child(insurance_controls)
-	var controls := HBoxContainer.new()
-	controls.alignment = BoxContainer.ALIGNMENT_CENTER
-	controls.add_theme_constant_override("separation", 10)
+	var controls := HFlowContainer.new()
+	controls.name = "ActionControls"
+	controls.alignment = FlowContainer.ALIGNMENT_CENTER
+	controls.add_theme_constant_override("h_separation", 10)
+	controls.add_theme_constant_override("v_separation", 8)
+	controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_child(controls)
 	hit_button = _button("HIT", 18)
 	hit_button.pressed.connect(_hit)
