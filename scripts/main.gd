@@ -899,6 +899,7 @@ func _use_class_ability() -> void:
 	if not bool(result.get("success", false)):
 		return
 	var state: Dictionary = result.state
+	audio.select()
 	player_hand = state.get("player_hand", player_hand)
 	deck = state.get("deck", deck)
 	var health_before_ability := player_health
@@ -919,7 +920,6 @@ func _use_class_ability() -> void:
 		_play_opponent_hit_reaction()
 	player_actions_taken += 1
 	status_message = str(result.message)
-	audio.select()
 	if enemy_health <= 0:
 		round_finished = true
 		_update_ui()
