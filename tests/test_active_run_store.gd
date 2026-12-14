@@ -15,6 +15,7 @@ func _initialize() -> void:
 	_test_invalid_card_definition()
 	_test_invalid_class()
 	_test_oversized_deck_state()
+	_test_invalid_route_state()
 	if failures == 0:
 		print("ACTIVE RUN SAVE TESTS: PASS (%d suites)" % suites)
 	else:
@@ -105,3 +106,12 @@ func _test_oversized_deck_state() -> void:
 	for index in range(48):
 		invalid["deck"].append({"rank": "2", "value": 2, "suit": "♣"})
 	_check(not Store.validate_snapshot(invalid), "A saved deck state exceeding 52 cards should be rejected.")
+
+func _test_invalid_route_state() -> void:
+	_begin_suite()
+	var invalid := _valid_snapshot()
+	invalid["route_pending"] = "yes"
+	_check(not Store.validate_snapshot(invalid), "A non-boolean route-pending flag should be rejected.")
+	invalid = _valid_snapshot()
+	invalid["next_encounter_health_bonus"] = 1000
+	_check(not Store.validate_snapshot(invalid), "An unreasonable next-encounter health modifier should be rejected.")
