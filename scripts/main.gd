@@ -7,6 +7,7 @@ const ClassSystem = preload("res://scripts/class_system.gd")
 const ProgressionStore = preload("res://scripts/progression_store.gd")
 const BuildSystem = preload("res://scripts/build_system.gd")
 const EncounterDirectorScript = preload("res://scripts/encounter_director.gd")
+const OpponentRules = preload("res://scripts/opponent_system.gd")
 
 var deck: Array = []
 var player_hand: Array = []
@@ -470,7 +471,8 @@ func _start_encounter() -> void:
 		_update_ui()
 		return
 	enemy_health = int(encounter.get("health", 1))
-	subtitle_label.text = str(encounter.get("title", "THE HOUSE ALWAYS WATCHES"))
+	var opponent_definition := OpponentRules.get_definition(str(encounter.get("name", "THE DEALER")))
+	subtitle_label.text = str(encounter.get("title", "THE HOUSE ALWAYS WATCHES")) + "  •  " + str(opponent_definition.get("ability_name", "HOUSE RULES"))
 	status_message = "The next hand decides who pays."
 	_start_hand()
 
@@ -780,6 +782,9 @@ func _resolve_round() -> void:
 	if round_finished:
 		return
 	round_finished = true
+	var current_encounter := _get_encounter_for_index(mode, encounter_index)
+	var opponent_name := str(current_encounter.get("name", "THE DEALER"))
+	var opponent_messages: Array[String] = []
 	var hands_to_resolve: Array = [player_hand.duplicate(true)]
 	var doubles_to_resolve: Array = [double_active]
 	var was_split := split_active
@@ -797,7 +802,12 @@ func _resolve_round() -> void:
 		var damage := 6 if bool(doubles_to_resolve[index]) else 3
 		if outcome < 0:
 			losses += 1
-			var adjusted_damage := ClassSystem.incoming_damage(selected_class_id, damage)
+			var opponent_loss := OpponentRules.resolve_loss(opponent_name, damage, bool(doubles_to_resolve[index]))
+			var opponent_damage := int(opponent_loss.get("damage", damage))
+			var opponent_message := str(opponent_loss.get("message", ""))
+			if not opponent_message.is_empty():
+				opponent_messages.append(opponent_message)
+			var adjusted_damage := ClassSystem.incoming_damage(selected_class_id, opponent_damage)
 			var absorbed := mini(shield, adjusted_damage)
 			shield -= absorbed
 			player_health -= adjusted_damage - absorbed
@@ -812,6 +822,13 @@ func _resolve_round() -> void:
 			audio.win()
 		else:
 			pushes += 1
+			var push_effect := OpponentRules.resolve_push(opponent_name)
+			var push_health_loss := int(push_effect.get("health_loss", 0))
+			if push_health_loss > 0:
+				player_health -= push_health_loss
+				var push_message := str(push_effect.get("message", ""))
+				if not push_message.is_empty():
+					opponent_messages.append(push_message)
 	if was_split:
 		status_message = "SPLIT COMPLETE — %d WIN, %d LOSS, %d PUSH." % [wins, losses, pushes]
 	elif wins > 0:
@@ -820,6 +837,8 @@ func _resolve_round() -> void:
 		status_message = "THE HOUSE WINS THE HAND."
 	else:
 		status_message = "PUSH. Neither side takes damage."
+	if not opponent_messages.is_empty():
+		status_message += " " + " ".join(opponent_messages)
 	split_hands.clear()
 	split_double_flags.clear()
 	split_hand_index = 0
@@ -878,6 +897,9 @@ func _update_ui() -> void:
 	var class_definition := ClassSystem.get_class_definition(selected_class_id)
 	class_ability_button.text = str(class_definition.get("ability_name", "CLASS ABILITY")).to_upper()
 	var active_effects: Array[String] = ["CLASS: " + str(class_definition.get("name", selected_class_id)).to_upper()]
+	var active_encounter := _get_encounter_for_index(mode, encounter_index)
+	var active_opponent := OpponentRules.get_definition(str(active_encounter.get("name", "THE DEALER")))
+	active_effects.append("OPPONENT: " + str(active_opponent.get("ability_name", "HOUSE RULES")))
 	if selected_class_id == "knight":
 		active_effects.append("IRON RESOLVE: -1 INCOMING")
 	elif selected_class_id == "rogue" and not rogue_passive_used:
