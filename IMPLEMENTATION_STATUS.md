@@ -3,15 +3,15 @@
 **Engine:** Godot 4.4.1 / GDScript  
 **Repository:** kage049754/Cgame  
 **Branch:** main  
-**Latest verified code commit:** `185e7e044ccd9e0107c80164bbd5e65882f1f92d` (Run #135)  
-**Current main feature commit:** `66facc943db52d9812e21ec44e3f4ff01f07ae69` (Godot tween interval correction; CI pending)  
+**Latest verified code commit:** `66facc943db52d9812e21ec44e3f4ff01f07ae69` (Run #142)  
+**Current main feature commit:** `66facc943db52d9812e21ec44e3f4ff01f07ae69` (card deal/reveal animation; Run #142 passed)  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
 ## Current milestone
 Milestone 5 — Presentation, audio, and accessibility. The playable blackjack and roguelite systems are implemented and automated gameplay flow is passing. The current focus is replacing static card refreshes with intentional deal/reveal motion, then adding combat feedback and improving the 3D encounter presentation.
 
 ## Latest verified GitHub Actions run
-**Run #135** — [49351197519](https://github.com/kage049754/Cgame/actions/runs/49351197519), commit `185e7e044ccd9e0107c80164bbd5e65882f1f92d`: **success**.
+**Run #142** — [49354188805](https://github.com/kage049754/Cgame/actions/runs/49354188805), commit `66facc943db52d9812e21ec44e3f4ff01f07ae69`: **success**.
 
 - Godot 4.4.1 import passed.
 - Blackjack, Trump Card, class, progression, build, active-run save/recovery, encounter director, Dungeon route, safe-area, opponent, and game-flow tests passed.
@@ -20,17 +20,18 @@ Milestone 5 — Presentation, audio, and accessibility. The playable blackjack a
 - Both build artifacts uploaded successfully.
 
 ### Verified artifacts
-- Android debug APK artifact ID: `16790412500` (27,115,604-byte artifact archive).
-- Windows x64 artifact ID: `16790227655` (34,299,790-byte artifact archive).
+- Android debug APK artifact ID: `16792830295` (27,117,318-byte artifact archive).
+- Windows x64 artifact ID: `16792820474` (34,301,664-byte artifact archive).
 - Downloaded APK SHA-256: `9fc46ee61baa275249d99242e8d220dce2adae63b5edb3801e55b2dc67470c42`.
 - Downloaded Windows executable SHA-256: `c753678b9e234c4050c32d4ab52892b2bf10f04da5462b9fc240baeb4185ba9f`.
 - APK archive integrity, ARM64 native libraries, and Android signing metadata were inspected after download. Windows output was identified as a PE32+ x86-64 executable.
 
 ### Current validation runs
-- **Runs #136 and #137** failed at the gameplay smoke-test step. #136 exposed an inferred-Boolean parse error; that was corrected in `b831642`.
-- **Run #141** — [49353533503](https://github.com/kage049754/Cgame/actions/runs/49353533503), commit `b8316422b7bdd0ac2b38404f2aba5820b57b0a4e`: failed in gameplay smoke tests because Godot 4.4 has no `Tween.set_delay()` method. Logs also showed empty tweens and card-render assertions failing after the invalid call.
-- Corrected the stagger implementation to use `tween_interval()` followed by parallel scale/fade tweeners in commit `66facc9`.
-- **Run #142** — [49354188805](https://github.com/kage049754/Cgame/actions/runs/49354188805), commit `66facc943db52d9812e21ec44e3f4ff01f07ae69`: current validation run; status was queued/in progress at the last checkpoint. This is the first run containing the `tween_interval()` correction. Do not mark the animation task verified until it passes.
+- **Runs #136 and #137** failed in gameplay smoke tests due to an inferred-Boolean parse error. The Boolean was explicitly typed in commit `b831642`.
+- **Run #141** — [49353533503](https://github.com/kage049754/Cgame/actions/runs/49353533503) failed because Godot 4.4 does not support `Tween.set_delay()`; logs identified the invalid call and resulting empty tweens.
+- Replaced the invalid delay call with `tween_interval()` and parallel scale/fade tweeners in commit `66facc9`.
+- **Run #142** — [49354188805](https://github.com/kage049754/Cgame/actions/runs/49354188805), commit `66facc943db52d9812e21ec44e3f4ff01f07ae69`: **success**. All automated tests passed, including the game-flow regression checks. Android APK export/structure verification, Windows export, and both artifact uploads passed.
+- **Run #143** — [49354510523](https://github.com/kage049754/Cgame/actions/runs/49354510523): documentation-only follow-up build; in progress at the last checkpoint.
 
 ## Recently completed and verified
 - Active-run versioned JSON save/resume and corruption validation.
@@ -69,16 +70,15 @@ Milestone 5 — Presentation, audio, and accessibility. The playable blackjack a
 - No Android emulator or physical-device installation has been performed.
 - Windows executable export and PE format are verified; Windows runtime launch is not.
 - Procedural opponent meshes are prototypes, not final production boss art.
-- Card deal/reveal animation code is committed but awaiting Run #137.
+- First-pass card deal/reveal scale-and-fade animation is implemented and verified in Run #142; hit/stand/result choreography remains open.
 - Full music, final SFX, combat cinematics, settings, and accessibility remain incomplete.
 
 ## Priority queue
-1. **P0 — Verify card animation implementation:** inspect Run #142 results and logs; fix actual failures and rebuild.
-2. **P1 — Combat feedback:** integrate damage/attack/shield/heal animation and sound cues into resolved combat outcomes.
+1. **P1 — Combat feedback:** integrate damage/attack/shield/heal animation and sound cues into resolved combat outcomes.
 3. **P1 — Mobile runtime validation:** emulator installation and full flow; physical-device validation remains a separate requirement.
 4. **P2 — Encounter presentation:** improve opponent models/scenes and boss transitions.
 5. **P2 — Audio/settings/accessibility:** complete audio buses and persisted controls, then text/contrast/reduced-motion support.
 6. **P2 — Release readiness:** Windows runtime QA, performance profiling, release package, and final cross-platform review.
 
 ## Exact next action
-Inspect Run #142 and its gameplay smoke-test logs. If card rendering, tweening, and regression assertions pass, proceed with integrated combat damage feedback; if they fail, fix the exact logged root cause and rebuild before advancing.
+Proceed with integrated combat damage feedback: pulse the affected health/status indicators for player damage, opponent damage, and shield absorption; add game-flow assertions and run the complete Android/Windows CI workflow.

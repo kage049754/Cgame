@@ -48,16 +48,17 @@ GitHub Actions configures Godot 4.4.1 export templates, JDK 17, and the Android 
 
 ## Latest verified CI
 
-[Run #135](https://github.com/kage049754/Cgame/actions/runs/49351197519) passed on commit `185e7e044ccd9e0107c80164bbd5e65882f1f92d`:
+[Run #142](https://github.com/kage049754/Cgame/actions/runs/49354188805) passed on commit `66facc943db52d9812e21ec44e3f4ff01f07ae69`:
 - Godot 4.4.1 project import.
-- All automated rule, Trump Card, class, progression, save/recovery, encounter, Dungeon route, safe-area, opponent, and game-flow tests.
+- All blackjack, Trump Card, class, progression, save/recovery, encounter, Dungeon route, safe-area, opponent, and gameplay flow tests.
+- First-pass card deal/reveal scale-and-fade animations and regression checks for unchanged-card refreshes.
 - Android ARM64 debug APK export and structural verification.
 - Windows x86-64 export and artifact upload.
 
-Artifacts from Run #135:
-- Android debug APK artifact ID: `16790412500`.
-- Windows x64 artifact ID: `16790227655`.
+Artifacts from Run #142:
+- Android debug APK artifact ID: `16792830295`.
+- Windows x64 artifact ID: `16792820474`.
 
-The latest main-branch changes add first-pass card deal/reveal animations and regression coverage. Runs [#136](https://github.com/kage049754/Cgame/actions/runs/49353004070) and [#137](https://github.com/kage049754/Cgame/actions/runs/49353048511) are validating those changes; their results are pending. Actual Android emulator/physical-device and Windows runtime validation remain open. Final card art, production boss models/scenes, combat/victory cinematics, music/SFX, settings, and accessibility remain on the roadmap.
+The verified animation pass covers newly added and changed/revealed cards without replaying motion on unchanged HUD refreshes. Hit/stand/result choreography, combat feedback, final art, boss cinematics, music/SFX, settings, accessibility, and real-device/runtime validation remain on the roadmap.
 
 See [ROADMAP.md](ROADMAP.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), and [GODHOOD_MODE.md](GODHOOD_MODE.md).
