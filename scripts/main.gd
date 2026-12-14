@@ -580,6 +580,7 @@ func _audio_slider(parent: VBoxContainer, title: String, value: float, callback:
 func _show_menu() -> void:
 	if audio_settings_panel != null:
 		audio_settings_panel.visible = false
+	audio.call("set_music_state", "menu")
 	game_active = false
 	progression_state = ProgressionStore.load_state()
 	_refresh_class_selector()
@@ -770,6 +771,7 @@ func _on_class_selected(index: int) -> void:
 
 func _start_game(selected_mode: String) -> void:
 	mode = selected_mode
+	audio.call("set_music_state", mode)
 	encounter_index = 0
 	max_player_health = 20
 	player_health = max_player_health
@@ -816,7 +818,10 @@ func _start_encounter() -> void:
 		opponent_visuals.call("show_opponent", str(encounter.get("name", "THE DEALER")))
 	var opponent_name := str(encounter.get("name", "THE DEALER"))
 	if opponent_name == "THE REAPER":
+		audio.call("set_music_state", "boss")
 		audio.boss_intro()
+	else:
+		audio.call("set_music_state", mode)
 	var opponent_definition := OpponentRules.get_definition(opponent_name)
 	subtitle_label.text = str(encounter.get("title", "THE HOUSE ALWAYS WATCHES")) + "  •  " + str(opponent_definition.get("ability_name", "HOUSE RULES"))
 	status_message = "The next hand decides who pays."
@@ -1020,6 +1025,7 @@ func _record_encounter_victory() -> void:
 	var dungeon_clear := mode == "dungeon" and encounter_index == EncounterDirectorScript.encounter_count() - 1
 	audio.reward()
 	if dungeon_clear:
+		audio.call("set_music_state", "victory")
 		audio.victory()
 	progression_state = ProgressionStore.record_victory(progression_state, dungeon_clear)
 	ProgressionStore.save_state(progression_state)
@@ -1321,8 +1327,10 @@ func _finish_run(victory: bool) -> void:
 		return
 	game_active = false
 	if victory:
+		audio.call("set_music_state", "victory")
 		audio.victory()
 	else:
+		audio.call("set_music_state", "defeat")
 		audio.defeat()
 	ActiveRunStore.delete_run()
 	progression_state = ProgressionStore.record_run_result(progression_state, {
