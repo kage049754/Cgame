@@ -49,10 +49,17 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Run-end summary, records, and replay/restart polish.
 
 ## Milestone 5 — Presentation, audio, and accessibility
-- [ ] Original card faces, card backs, table dressing, class portraits, and opponent art.
-- [ ] Distinct 3D opponent/boss scenes.
-- [ ] Card deal/reveal, hit, damage, victory, defeat, and boss cinematic effects.
-- [ ] Original background music, ambience, and complete sound-effect set; current audio is limited to synthesized gameplay tones.
+- [ ] Original card faces and backs, table dressing, class portraits, and opponent/environment artwork; no placeholder art as final content.
+- [ ] Original, distinct 3D Dealer, Shark, and Reaper opponent/boss models and fully staged scenes.
+- [ ] Card deal, draw, flip/reveal, hit, stand, and result animations.
+- [ ] Combat animation and readable feedback for attacks, damage, hit reactions, shields, healing, and abilities.
+- [ ] Distinct victory/defeat cinematics and boss encounter transitions.
+- [x] Basic synthesized gameplay tones (temporary baseline only; not final sound design).
+- [ ] Replace/augment synthesized tones with designed sound effects for cards, UI, combat, abilities, impacts, shields, rewards, bosses, transitions, wins, and losses.
+- [ ] Original or properly licensed background music for menu, table, Survival, Dungeon, boss, victory, and defeat states.
+- [ ] Dark-fantasy ambient audio with state-aware transitions.
+- [ ] Audio settings: separate music, effects, and ambience volume/mute controls, persisted locally.
+- [ ] Presentation integration and runtime verification on Android and Windows; verify performance, readability, safe areas, and reduced-motion behavior.
 - [ ] Settings for music, effects, vibration, and accessibility.
 - [x] Responsive mobile-first layout: viewport-aware menu/reward panels, scrollable gameplay content, wrapping action controls, and compact typography.
 - [ ] Safe-area handling, aspect-ratio/device validation, and small-screen interaction checks on actual Android hardware.
