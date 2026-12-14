@@ -69,6 +69,8 @@ var title_label: Label
 var subtitle_label: Label
 var dealer_cards_label: Label
 var player_cards_label: Label
+var dealer_card_visuals: HFlowContainer
+var player_card_visuals: HFlowContainer
 var dealer_score_label: Label
 var player_score_label: Label
 var player_health_label: Label
@@ -302,10 +304,12 @@ func _build_interface() -> void:
 	var dealer_box := _hand_box("OPPONENT")
 	hands.add_child(dealer_box)
 	dealer_cards_label = dealer_box.get_node("Content/Cards") as Label
+	dealer_card_visuals = dealer_box.get_node("Content/Visuals") as HFlowContainer
 	dealer_score_label = dealer_box.get_node("Content/Score") as Label
 	var player_box := _hand_box("YOUR HAND")
 	hands.add_child(player_box)
 	player_cards_label = player_box.get_node("Content/Cards") as Label
+	player_card_visuals = player_box.get_node("Content/Visuals") as HFlowContainer
 	player_score_label = player_box.get_node("Content/Score") as Label
 
 	status_label = _label("Choose your action.", 17, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER)
@@ -432,7 +436,14 @@ func _hand_box(heading: String) -> PanelContainer:
 	box.add_theme_constant_override("separation", 16)
 	panel.add_child(box)
 	box.add_child(_label(heading, 14, Color(0.68, 0.60, 0.48), HORIZONTAL_ALIGNMENT_CENTER))
-	var cards := _label("—", 25, Color(0.95, 0.91, 0.84), HORIZONTAL_ALIGNMENT_CENTER)
+	var visuals := HFlowContainer.new()
+	visuals.name = "Visuals"
+	visuals.alignment = FlowContainer.ALIGNMENT_CENTER
+	visuals.add_theme_constant_override("h_separation", 5)
+	visuals.add_theme_constant_override("v_separation", 5)
+	visuals.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(visuals)
+	var cards := _label("—", 12, Color(0.62, 0.59, 0.54), HORIZONTAL_ALIGNMENT_CENTER)
 	cards.name = "Cards"
 	cards.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(cards)
@@ -1152,11 +1163,46 @@ func _set_action_buttons(enabled: bool) -> void:
 	trump_cycle_button.disabled = not game_active or player_health <= 0 or insurance_offer
 	next_button.visible = not enabled and not reward_pending
 
+func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_hole_card: bool) -> void:
+	if container == null:
+		return
+	for child in container.get_children():
+		container.remove_child(child)
+		child.queue_free()
+	for index in range(hand.size()):
+		var card: Dictionary = hand[index]
+		var hidden := hide_dealer_hole_card and index == 1
+		var suit := str(card.get("suit", ""))
+		var is_red := suit == "♥" or suit == "♦"
+		var card_panel := PanelContainer.new()
+		card_panel.custom_minimum_size = Vector2(48, 70)
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0.075, 0.045, 0.055) if hidden else Color(0.96, 0.93, 0.86)
+		style.border_color = Color(0.72, 0.48, 0.27) if hidden else Color(0.24, 0.19, 0.16)
+		style.set_border_width_all(1)
+		style.set_corner_radius_all(6)
+		style.content_margin_left = 3
+		style.content_margin_right = 3
+		style.content_margin_top = 3
+		style.content_margin_bottom = 3
+		card_panel.add_theme_stylebox_override("panel", style)
+		var face := Label.new()
+		face.text = "✦" if hidden else "%s\n%s" % [str(card.get("rank", "?")), suit]
+		face.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		face.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		face.add_theme_font_size_override("font_size", 19 if not hidden else 24)
+		face.add_theme_color_override("font_color", Color(0.88, 0.69, 0.43) if hidden else Color(0.62, 0.12, 0.16) if is_red else Color(0.10, 0.09, 0.09))
+		card_panel.add_child(face)
+		card_panel.tooltip_text = "Hidden card" if hidden else "%s of %s" % [str(card.get("rank", "?")), suit]
+		container.add_child(card_panel)
+
 func _update_ui() -> void:
 	var selected_card := TrumpCards.get_card(trump_card_ids[selected_trump_index])
 	trump_button.text = "TRUMP: " + str(selected_card.get("name", "UNKNOWN")).to_upper()
 	dealer_cards_label.text = EngineRules.format_hand(dealer_hand, not round_finished)
 	player_cards_label.text = EngineRules.format_hand(player_hand)
+	_render_card_visuals(dealer_card_visuals, dealer_hand, not round_finished)
+	_render_card_visuals(player_card_visuals, player_hand, false)
 	dealer_score_label.text = "TOTAL  %s" % ("?" if not round_finished else str(EngineRules.hand_value(dealer_hand)))
 	player_score_label.text = "TOTAL  %d" % EngineRules.hand_value(player_hand)
 	player_health_label.text = "YOU  ♥ %d/%d" % [player_health, max_player_health]
