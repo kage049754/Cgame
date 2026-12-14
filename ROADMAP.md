@@ -14,7 +14,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Generated 3D table and 2D interface.
 - [x] Procedural gameplay tones and original vector game emblem/icon.
 - [x] Godot 4.4.1 import and blackjack rules tests.
-- [x] Scene/mode-flow smoke test with no engine errors (latest reward-flow regression currently being rechecked).
+- [x] Scene/mode-flow smoke test with no engine errors (latest Run #161 gameplay-flow smoke test passed).
 - [x] Android ARM64 debug APK export, signing, package metadata, ZIP integrity, and native-library checks in CI.
 - [x] Windows x86-64 export in CI.
 - [ ] Android emulator/device launch, rendered UI, safe areas, and gameplay validation.
@@ -52,8 +52,8 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 ## Milestone 5 — Presentation, audio, and accessibility
 - [ ] Original card faces and backs, table dressing, class portraits, and opponent/environment artwork; no placeholder art as final content.
 - [ ] Original, distinct 3D Dealer, Shark, and Reaper opponent/boss models and fully staged scenes.
-- [ ] Card deal, draw, flip/reveal, hit, stand, and result animations (first-pass deal/reveal and unchanged-refresh checks passed Run #142; dealer hole-card reveal transition now has a regression assertion awaiting Run #156).
-- [ ] Combat animation and readable feedback for attacks, damage, hit reactions, shields, healing, and abilities (health/status pulses and initial opponent recoil passed Run #146; directional recoil, impact flash lifetime, and player-damage camera shake awaiting Run #155/#156).
+- [ ] Card deal, draw, flip/reveal, hit, stand, and result animations (first-pass deal/reveal and unchanged-refresh checks passed Run #142; dealer hole-card reveal transition has a regression assertion; Run #161 passed the integrated game-flow suite).
+- [ ] Combat animation and readable feedback for attacks, damage, hit reactions, shields, healing, and abilities (health/status pulses and initial opponent recoil passed Run #161; directional recoil, impact flash lifetime, and player-damage camera shake are integrated; Run #161 passed the gameplay-flow suite).
 - [ ] Distinct victory/defeat cinematics and boss encounter transitions.
 - [x] Basic synthesized gameplay tones (temporary baseline only; not final sound design).
 - [ ] Replace/augment synthesized tones with designed sound effects for cards, UI, combat, abilities, impacts, shields, rewards, bosses, transitions, wins, and losses.
@@ -69,7 +69,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 ## Milestone 6 — Release verification
 - [x] Android debug APK exported and structurally checked in CI.
 - [x] Windows x86-64 build exported in CI.
-- [x] Latest CI run #50 passed project import, all automated tests, Android APK export/verification, Windows x86-64 export, and artifact uploads.
+- [x] Latest verified CI run #161 passed project import, all automated tests, Android APK export/verification, Windows x86-64 export, and artifact uploads.
 - [ ] Android emulator install, launch, and full gameplay validation.
 - [ ] Physical Android device install and gameplay validation (separate from emulator testing).
 - [ ] Windows runtime launch and gameplay validation.
@@ -83,3 +83,13 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 4. **P2 — Presentation pass:** replace procedural placeholders with coherent original card art, portraits, 3D opponent scenes, animation, music, and effects.
 5. **P2 — Settings/accessibility:** music/effects/vibration controls, text scaling, contrast, and reduced-motion options.
 6. **P2 — Combat presentation:** expand verified damage feedback into full attack, hit, shield, healing, ability, and boss reaction choreography.
+
+
+## Latest verification checkpoint — Run #161
+- [x] Run #161 passed on commit `23bb7deebaa96de5e3047caff964f4b20d0da16c`.
+- [x] All 13 automated suites and the gameplay-flow smoke test passed.
+- [x] Impact flash survives opponent model replacement.
+- [x] Android ARM64 debug APK export and structure verification passed (artifact `16795320877`).
+- [x] Windows x86-64 export passed (artifact `16795765597`).
+- [ ] Android emulator and physical-device runtime verification.
+- [ ] Windows runtime verification.
