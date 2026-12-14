@@ -81,6 +81,9 @@ jobs:
       - name: Run build system tests
         run: godot --headless --path . --script tests/test_build_system.gd
 
+      - name: Run encounter director tests
+        run: godot --headless --path . --script tests/test_encounter_director.gd
+
       - name: Run scene and mode-flow smoke tests
         run: |
           godot --headless --path . --quit-after 600 --script tests/test_game_flow.gd 2>&1 | tee /tmp/game-flow.log
