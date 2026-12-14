@@ -11,7 +11,14 @@
 The playable blackjack foundation, combat rules, Trump Cards, classes, persistent progression, run upgrades, Survival scaling, and finite Dungeon encounters are implemented. Shark and Reaper now have distinct combat mechanics. The gameplay interface has responsive viewport-aware panels, scrollable content, and wrapping action controls. Automated checks and Android/Windows exports passed in the latest verified build.
 
 ## Latest verified GitHub Actions run
-**Run #50** — [49333085938](https://github.com/kage049754/Cgame/actions/runs/49333085938), commit `c512bd886f31e2048d11d5169b1f9568eda29792`: **success**.
+**Run #76** — [49344194002](https://github.com/kage049754/Cgame/actions/runs/49344194002), commit `3b6b95c299b0e038fe0fb8d978444dfef31ec1aa`: **success**.
+- All Godot imports and automated test steps passed, including active-run save/recovery, Dungeon route system, opponent system, and gameplay smoke tests.
+- Android ARM64 debug APK exported and structurally verified.
+- Windows x86-64 export completed and artifact uploaded.
+- Android artifact ID: `16787555869` (27,036,799 bytes).
+- Windows artifact ID: `16788385931` (34,222,374 bytes).
+
+The latest main revision adds an additional regression test for restoring a pending Dungeon route after leaving to the menu. That extra test was added after Run #76 and remains unverified by CI.
 - Godot 4.4.1 import passed.
 - Blackjack rules: 13 suites passed.
 - Trump Cards: 7 suites passed.
@@ -47,8 +54,8 @@ The playable blackjack foundation, combat rules, Trump Cards, classes, persisten
 - Added branching Dungeon choices after non-final encounter rewards: Sanctuary (up to +4 health), Treasure Vault (+4 shield), and Elite Table (+4 next-opponent health in exchange for +2 run damage).
 - Added route selection UI, next-room modifier application, and game-flow coverage for the Elite branch.
 - Added dedicated Dungeon route catalog tests and CI workflow coverage.
-- A prior CI attempt (run #64) failed in the active-run round-trip test: the saved snapshot was rejected after JSON reload. The follow-up accepts integral JSON numeric representations and is being re-tested. No Android/Windows artifacts were produced by that failed run.
-- Current full validation run: [Run #76](https://github.com/kage049754/Cgame/actions/runs/49344194002) — pending at initialization when this status was written.
+- A prior CI attempt (run #64) failed in the active-run round-trip test because JSON-loaded integer values were rejected by strict type checks. The validator now accepts integral JSON numeric representations.
+- Run #76 passed all tests and both exports. The newest pending-route Continue Run regression test was added after that run and still needs a fresh CI result.
 
 ## Implemented systems
 ### Blackjack and combat
@@ -60,7 +67,7 @@ The playable blackjack foundation, combat rules, Trump Cards, classes, persisten
 - Knight, Rogue, and Dealer classes, passives, abilities, and class/Trump Card synergies.
 - Persistent local victory count, Dungeon clear count, selected class, and unlocks.
 - Run upgrade choices: Vitality, Fortified, Sharpened Edge, and Fortune.
-- Active run upgrades reset when a new run starts; current development now persists run state and restores it through Continue Run, pending CI verification.
+- Active-run snapshots now persist hands, deck, health, class/trump usage, upgrades, reward state, and Dungeon route state. Continue Run restores saved runs; save/recovery tests passed in Run #76.
 
 ### Modes and encounters
 - Survival rotates Dealer → Shark → Reaper and increases opponent health by 4 each cycle.
@@ -68,7 +75,7 @@ The playable blackjack foundation, combat rules, Trump Cards, classes, persisten
 - Shark Debt Collector: doubled losing hands add 2 incoming damage.
 - Reaper Soul Toll: losing hands add 1 incoming damage; pushes drain 1 health.
 - Victory reward choices are integrated between encounters.
-- Branching Dungeon route selection is now implemented in the development revision; CI verification is pending.
+- Branching Dungeon routes are integrated and verified in Run #76: Sanctuary heals, Treasure Vault grants shield, and Elite Table applies a tougher next opponent in exchange for run damage.
 
 ### Responsive presentation
 - Menu and reward panels resize to the current viewport.
@@ -83,7 +90,7 @@ The playable blackjack foundation, combat rules, Trump Cards, classes, persisten
 - Windows executable has been exported but not launched for runtime gameplay validation.
 - Windows resource-editing warning remains because rcedit is not available in CI.
 - Current table/opponent presentation remains procedural; final art, cinematic effects, full music, and sound effects remain open.
-- Active-run save/resume is implemented in the current development revision but is not yet verified by a successful CI run.
+- Pending-route Continue Run regression coverage was added after Run #76 and awaits a fresh CI result.
 
 ## Current priority queue
 1. **P0 — Verify active-run save/resume:** confirm JSON round-trip, Continue Run restoration, pending rewards/routes, and corruption handling in CI.
@@ -93,7 +100,7 @@ The playable blackjack foundation, combat rules, Trump Cards, classes, persisten
 5. **P2 — Settings/accessibility:** audio, vibration, contrast, text scaling, and reduced-motion controls.
 
 ## Exact next action
-Inspect Run #76 logs and results. Fix any active-run JSON round-trip or Dungeon route integration failures, rerun the full Godot test suite, then verify new Android APK and Windows artifacts. Only after CI passes, proceed to Android emulator/device and Windows runtime validation, then continue the required art, boss scenes, animation, music, audio controls, and accessibility roadmap.
+Obtain a fresh CI result for the newest pending-route Continue Run regression test. If it passes, continue expanding Dungeon room variety and room-specific rewards, then move to run-end summary/records and mobile safe-area validation. Keep Android emulator, physical-device, and Windows runtime checks separate from CI export verification.
 
 
 CI verification branch created from current main to re-run the full workflow against the latest route recovery integration.
