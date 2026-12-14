@@ -93,6 +93,9 @@ static func validate_snapshot(snapshot: Dictionary) -> bool:
 	if snapshot.has("next_encounter_health_bonus"):
 		if not _is_integer_number(snapshot.next_encounter_health_bonus) or int(snapshot.next_encounter_health_bonus) < 0 or int(snapshot.next_encounter_health_bonus) > 100:
 			return _reject_snapshot("invalid next encounter health bonus")
+	for key in ["run_hands_won", "run_hands_lost", "run_hands_pushed", "run_encounters_cleared"]:
+		if snapshot.has(key) and (not _is_integer_number(snapshot[key]) or int(snapshot[key]) < 0 or int(snapshot[key]) > 100000):
+			return _reject_snapshot("invalid run record counter")
 	return true
 
 static func delete_run(path: String = DEFAULT_PATH) -> void:
