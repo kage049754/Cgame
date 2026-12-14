@@ -60,6 +60,7 @@ func _run() -> void:
 	game.set("dealer_hand", [_card("9", 9, "♦"), _card("6", 6, "♣")])
 	game.set("deck", [_card("2", 2), _card("3", 3), _card("4", 4)])
 	game.call("_update_ui")
+	await process_frame
 	var dealer_visuals := game.get("dealer_card_visuals") as HFlowContainer
 	var player_visuals := game.get("player_card_visuals") as HFlowContainer
 	_check(dealer_visuals != null and dealer_visuals.get_child_count() == 2, "Dealer opening hand should render two card faces.")
@@ -107,6 +108,7 @@ func _run() -> void:
 	var ability_feedback: Dictionary = game.get("combat_feedback_tweens")
 	_check(ability_feedback.has(effects.get_instance_id()), "A shield-granting class ability should pulse the combat status display.")
 	game.call("_play_opponent_hit_reaction")
+	game.call("_play_opponent_hit_reaction")
 	var impact_flash := game.get_node_or_null("TemporaryHitFlash") as OmniLight3D
 	game.call("_start_encounter")
 	_check(not bool(game.get("class_ability_used")), "Class ability should reset for each encounter.")
@@ -126,7 +128,8 @@ func _run() -> void:
 	_check(enemy_health_display != null and feedback_after_win.has(enemy_health_display.get_instance_id()), "Opponent health should pulse when the player deals damage.")
 	var opponent_reaction := game.get("opponent_feedback_tween") as Tween
 	_check(opponent_reaction != null and opponent_reaction.is_running(), "The 3D opponent should react when it takes damage.")
-	_check(impact_flash != null and impact_flash.light_energy > 0.0, "An opponent hit should create a brief visible impact flash.")
+	var active_hit_flashes := game.find_children("TemporaryHitFlash", "OmniLight3D", true, false)
+	_check(not active_hit_flashes.is_empty() and (active_hit_flashes.back() as OmniLight3D).light_energy > 0.0, "An opponent hit should create a brief visible impact flash.")
 
 	game.set("player_hand", [_card("K", 10), _card("Q", 10, "♥"), _card("2", 2, "♦")])
 	game.set("second_chance_used", false)
