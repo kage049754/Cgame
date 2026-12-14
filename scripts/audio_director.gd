@@ -3,6 +3,8 @@ extends Node
 var player: AudioStreamPlayer
 var music_player: AudioStreamPlayer
 var ambience_player: AudioStreamPlayer
+var music_state := "menu"
+var music_transition_tween: Tween
 const SAMPLE_RATE := 22050
 const SETTINGS_PATH := "user://audio_settings.cfg"
 
@@ -20,7 +22,7 @@ func _ready() -> void:
 	add_child(player)
 	music_player = AudioStreamPlayer.new()
 	music_player.name = "MusicPlayer"
-	music_player.stream = _build_music_loop()
+	music_player.stream = _build_music_loop(music_state)
 	add_child(music_player)
 	ambience_player = AudioStreamPlayer.new()
 	ambience_player.name = "AmbiencePlayer"
@@ -32,11 +34,22 @@ func _ready() -> void:
 	if ambience_enabled:
 		ambience_player.play()
 
-func _build_music_loop() -> AudioStreamWAV:
+func _build_music_loop(state: String = "menu") -> AudioStreamWAV:
 	var frames := SAMPLE_RATE * 8
 	var bytes := PackedByteArray()
 	bytes.resize(frames * 2)
 	var roots := [130.81, 103.83, 116.54, 130.81]
+	match state:
+		"survival":
+			roots = [110.0, 130.81, 146.83, 123.47]
+		"dungeon":
+			roots = [98.0, 116.54, 130.81, 103.83]
+		"boss":
+			roots = [82.41, 92.5, 110.0, 73.42]
+		"victory":
+			roots = [196.0, 246.94, 293.66, 392.0]
+		"defeat":
+			roots = [110.0, 98.0, 82.41, 73.42]
 	for frame in range(frames):
 		var time := float(frame) / float(SAMPLE_RATE)
 		var bar := int(time / 2.0) % roots.size()
@@ -60,6 +73,25 @@ func _build_music_loop() -> AudioStreamWAV:
 	stream.loop_begin = 0
 	stream.loop_end = frames
 	return stream
+
+func set_music_state(state: String) -> void:
+	var next_state := state if ["menu", "survival", "dungeon", "boss", "victory", "defeat"].has(state) else "menu"
+	if music_state == next_state:
+		return
+	music_state = next_state
+	if music_player == null:
+		return
+	if music_transition_tween != null and music_transition_tween.is_running():
+		music_transition_tween.kill()
+	var target_volume := linear_to_db(maxf(0.0001, music_volume)) if music_enabled else -80.0
+	music_transition_tween = create_tween()
+	music_transition_tween.tween_property(music_player, "volume_db", -80.0, 0.16).set_trans(Tween.TRANS_SINE)
+	music_transition_tween.tween_callback(func() -> void:
+		music_player.stream = _build_music_loop(music_state)
+		if music_enabled:
+			music_player.play()
+	)
+	music_transition_tween.tween_property(music_player, "volume_db", target_volume, 0.32).set_trans(Tween.TRANS_SINE)
 
 func _build_ambience_loop() -> AudioStreamWAV:
 	var frames := SAMPLE_RATE * 6
