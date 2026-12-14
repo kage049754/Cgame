@@ -1,60 +1,73 @@
-# Implementation Status
+# Implementation Status — BLACKJACK REQUIEM
 
-**Project:** BLACKJACK REQUIEM  
 **Engine:** Godot 4.4.1 / GDScript  
-**Branch:** main
+**Repository:** kage049754/Cgame  
+**Branch:** main  
+**Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md), referenced by [AGENTS.md](AGENTS.md)
 
-## Milestone 1 — Playable foundation: implemented and CI-verified
-- Godot 4 project configuration and main scene.
-- Procedural 3D blackjack table, camera, lighting, and 2D menu/table interface.
-- Original vector game emblem used as the Android project icon.
-- 52-card deck, ace-aware scoring, hit, stand, double down, and dealer stands on soft 17.
+## Current project state
+The playable blackjack foundation, combat rules, Trump Cards, class systems, local unlock progression, and run-upgrade reward system are implemented. A reusable EncounterDirector now owns the encounter catalog and Survival scaling; the main game flow has been integrated with it. Automated unit and integration coverage has been added to CI. The newest encounter changes are not yet verified by a completed CI run.
+
+## Verified baseline
+**GitHub Actions run #31** — [49323387969](https://github.com/kage049754/Cgame/actions/runs/49323387969), commit `2ea0180a19c09eaf9868f5767c06f681feb05e73`: **success**.
+- Godot 4.4.1 project import passed.
+- Blackjack rules: 13 suites passed.
+- Trump Card system: 7 suites passed.
+- Class system: 6 suites passed.
+- Progression: 4 suites passed.
+- Build system: 6 suites passed.
+- Game-flow smoke test passed for menu, modes, blackjack, insurance, split, surrender, Trump Cards, and run-upgrade rewards.
+- Android ARM64 debug APK exported, signed, and structurally verified (APK ZIP integrity, package ID, ARM64 native library).
+- Windows x86-64 export completed and artifact uploaded.
+- This is a verified baseline for the state at that commit; it does not verify later EncounterDirector changes.
+
+## Recent changes and CI state
+- `af68ff07fe83bc1b55abd46378ed516388e19cc9` — added reusable `scripts/encounter_director.gd`.
+- `070401dffed109f11a37926992b6ab417bbc08f3` — added encounter director unit tests.
+- `b4d9e48b3dd7aa48b62a24d408a71c6f59230aa8` — integrated encounter catalog and scaling into `scripts/main.gd`; Survival now rotates Dealer → Shark → Reaper and adds 4 opponent health each cycle, while Dungeon remains finite.
+- `6119d82e7b67ea2ebcac9d560e7ce693977adac3` — added encounter director tests to GitHub Actions.
+- `1939c43568a7a13042a2a1d889e8d8961e69bec1` — added game-flow integration checks for the Reaper's Dungeon health and Survival's scaled Dealer rotation.
+- `230718e85f267a01cff779218f82580bd81b5324` — documented standing GODHOOD development policy.
+- `c8dde05756e25002ffeafca22fca0416e2267678` — added repository-level `AGENTS.md` instructions.
+
+### Workflow results requiring attention
+- Run #33 — [49330497459](https://github.com/kage049754/Cgame/actions/runs/49330497459), commit `070401dffed109f11a37926992b6ab417bbc08f3`: **failed** at the existing game-flow smoke test. The failing assertions were reward panel close, selected upgrade ownership, and Vitality health-cap/health restoration. Rules, Trump Card, class, progression, and build-system tests passed. Root cause is not yet established; do not mark the reward flow verified until reproduced and fixed.
+- Runs #32, #34, #35, #36, #37, and #38 were observed in progress at the last status check. They cover intermediate commits and may be superseded by newer runs.
+- The newest documentation update will trigger another workflow. Check the latest run for the current main HEAD rather than treating an older green run as proof.
+
+## Implemented systems
+### Blackjack and combat
+- Standard deck, ace-aware scoring, hit, stand, double, split, surrender, insurance, dealer peek, natural blackjack, bust, push, and soft-17 rules.
+- Six Trump Cards: Second Chance, Iron Veil, Loaded Draw, Blood Pact, Perfect Draw, and Reincarnation.
+- Health, shields, damage bonuses, and combat status HUD.
+
+### Classes and progression
+- Knight, Rogue, and Dealer class definitions, passives, abilities, and class/Trump Card synergies.
+- Persistent local victory count, Dungeon clear count, selected class, and unlocks.
+- Run upgrade choices: Vitality, Fortified, Sharpened Edge, and Fortune.
+- Active run upgrades reset when a new run starts; active-run save/resume is not implemented.
+
+### Modes and encounters
 - Survival and Dungeon Run entry points.
-- Procedural short gameplay tones.
-- Headless scene/mode-flow smoke test covers menu startup, mode entry, hand resolution, and return to menu.
-- Android ARM64 debug APK and Windows x86-64 executable export successfully.
-
-## Milestone 2 — Blackjack rules and combat: implemented and CI-verified
-- Natural blackjack beats ordinary three-card 21; two naturals push.
-- Bust comparisons and dealer natural-blackjack peek.
-- Pair split, sequential two-hand play, double-down on split hands, and split-hand resolution.
-- Late surrender before the first player action after dealer blackjack check.
-- Dealer-ace insurance offer, decline, 1-health stake, and 2:1 profit when dealer has natural blackjack.
-- Reusable Trump Card framework with per-run usage validation and immutable state application.
-- Six playable Trump Cards:
-  - Second Chance — rewind the last card after a bust.
-  - Iron Veil — absorb up to 3 incoming damage.
-  - Loaded Draw — draw the highest-value card that does not bust.
-  - Blood Pact — spend 2 health for +3 damage on the next winning hand.
-  - Perfect Draw — draw a card that makes exactly 21.
-  - Reincarnation — restore up to 5 health, capped at 20.
-- Combat HUD displays active Iron Veil and Blood Pact status.
-- Deterministic gameplay smoke tests cover insurance, split, surrender, all Trump Card effects, and menu/mode transitions.
-
-## Latest verified GitHub Actions run
-- Run #11 (`48919700351`, commit `34e1fca`) completed successfully:
-  - Godot 4.4.1 project import passed.
-  - Blackjack rules: 13 suites passed.
-  - Trump Card system: 7 suites passed.
-  - Scene/mode-flow smoke test passed, with no `ERROR:` or `SCRIPT ERROR:` output.
-  - Android ARM64 debug APK export and structural checks passed.
-  - Windows Desktop x86-64 export passed.
-  - Android artifact ID: `16593215450`.
-  - Windows artifact ID: `16593240350`.
-
-## Downloaded artifact inspection
-- APK: 27,223,278 bytes; valid ZIP/APK; contains `lib/arm64-v8a/libgodot_android.so` and `libc++_shared.so`.
-- Windows EXE: 97,591,216 bytes; PE32+ GUI executable; x86-64 architecture.
-- APK SHA-256: `2d790a42a09697fcb91bc7d00f8f18236db41cb3d63c082fa3151465be039bfe`.
-- Windows EXE SHA-256: `34974480e11b94bc695f190b02faba0d23df1fabfc8cd002e7afb69cacfeb395`.
-
-## Remaining milestones
-- Milestone 3: classes, abilities, passives, combos, unlocks, and build choices.
-- Milestone 4: endless Survival scaling, opponent rotation/AI, branching Dungeon Run, bosses, rewards, and local save/resume.
-- Milestone 5: original card/character art, 3D opponent scenes, animations, full music/SFX, accessibility, and mobile safe-area UI.
-- Milestone 6: emulator/physical-device gameplay, Windows launch validation, performance/accessibility, and versioned release.
+- Dealer, Shark, and Reaper encounter data.
+- EncounterDirector unit coverage for rotation, health scaling, Dungeon bounds, and invalid indices.
+- Main scene now uses EncounterDirector; latest integration tests are pending CI verification.
+- Opponent-specific behavior and branching Dungeon map are not implemented.
 
 ## Known verification limits
-- No Android emulator or physical-device installation/gameplay test has occurred.
-- Windows executable was structurally inspected but not launched on Windows.
-- The current table and opponent presentation are procedural placeholders; final art and cinematic presentation remain open.
+- No Android emulator installation or gameplay validation has been performed.
+- No physical Android device test has been performed.
+- Windows executable has been exported but not launched for runtime gameplay validation.
+- The current table/opponent presentation remains procedural; final art, opponent scenes, cinematic effects, full music, and settings remain open.
+- No active-run save/resume exists.
+
+## Current priority queue
+1. **P0 — Diagnose and fix reward-flow assertions** from run #33. Inspect full logs and reproduce in the newest test flow before editing.
+2. **P0 — Verify EncounterDirector integration** through the newest completed CI run, including Survival scaling and finite Dungeon behavior.
+3. **P1 — Distinct opponent behavior and Reaper boss mechanics.**
+4. **P1 — Versioned active-run save/resume with validation and recovery behavior.**
+5. **P1 — Mobile layout/safe areas and actual emulator/device playtesting.**
+6. **P2 — Original art, animations, music, sound effects, settings, and accessibility pass.**
+
+## Exact next action
+Inspect the latest GitHub Actions result for the current main commit. If reward-flow assertions fail, inspect the game-flow log and fix the root cause before continuing to opponent behavior. If CI passes, continue with the highest-priority gameplay gap and keep this checkpoint current.
