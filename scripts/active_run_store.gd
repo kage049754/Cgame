@@ -97,6 +97,11 @@ static func validate_snapshot(snapshot: Dictionary) -> bool:
 		for upgrade_id in snapshot.owned_builds:
 			if not ["vitality", "fortified", "sharpened", "fortune"].has(str(upgrade_id)):
 				return false
+	if snapshot.has("route_pending") and not snapshot.route_pending is bool:
+		return false
+	if snapshot.has("next_encounter_health_bonus"):
+		if not snapshot.next_encounter_health_bonus is int or int(snapshot.next_encounter_health_bonus) < 0 or int(snapshot.next_encounter_health_bonus) > 100:
+			return false
 	return true
 
 static func delete_run(path: String = DEFAULT_PATH) -> void:
