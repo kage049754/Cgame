@@ -51,12 +51,15 @@ func _test_save_load() -> void:
 	_begin_suite()
 	var path := "user://test_progression.cfg"
 	var state := Progression.record_victory(Progression.default_state(), true)
+	state = Progression.record_run_result(state, {"mode": "dungeon", "encounters_cleared": 2, "hands_won": 4, "hands_lost": 2, "hands_pushed": 1})
 	state.selected_class = "dealer"
 	_check(Progression.save_state(state, path) == OK, "Progression saves to local config.")
 	var loaded := Progression.load_state(path)
 	_check(int(loaded.wins) == 1 and int(loaded.dungeon_clears) == 1, "Progress counters load.")
 	_check(Progression.is_class_unlocked(loaded, "dealer"), "Unlocked class survives reload.")
 	_check(str(loaded.selected_class) == "dealer", "Selected class survives reload.")
+	_check(int(loaded.runs_completed) == 1 and int(loaded.dungeon_best_encounters) == 2, "Run records survive reload.")
+	_check(int(loaded.hands_won) == 4 and int(loaded.hands_lost) == 2 and int(loaded.hands_pushed) == 1, "Hand outcome totals survive reload.")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 func _test_run_records() -> void:
