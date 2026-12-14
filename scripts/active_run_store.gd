@@ -1,0 +1,67 @@
+extends RefCounted
+class_name ActiveRunStore
+
+const SCHEMA_VERSION := 1
+const DEFAULT_PATH := "user://active_run.json"
+
+static func save_run(snapshot: Dictionary, path: String = DEFAULT_PATH) -> Error:
+	if not validate_snapshot(snapshot):
+		return ERR_INVALID_DATA
+	var payload := {"schema_version": SCHEMA_VERSION, "snapshot": snapshot}
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	file.store_string(JSON.stringify(payload))
+	file.flush()
+	return OK
+
+static func load_run(path: String = DEFAULT_PATH) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {"valid": false, "reason": "missing", "snapshot": {}}
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return {"valid": false, "reason": "unreadable", "snapshot": {}}
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if not parsed is Dictionary:
+		return {"valid": false, "reason": "corrupt", "snapshot": {}}
+	if int(parsed.get("schema_version", -1)) != SCHEMA_VERSION:
+		return {"valid": false, "reason": "outdated", "snapshot": {}}
+	var snapshot: Variant = parsed.get("snapshot", null)
+	if not snapshot is Dictionary or not validate_snapshot(snapshot):
+		return {"valid": false, "reason": "invalid_snapshot", "snapshot": {}}
+	return {"valid": true, "reason": "", "snapshot": snapshot}
+
+static func validate_snapshot(snapshot: Dictionary) -> bool:
+	var required := ["mode", "encounter_index", "player_health", "max_player_health", "enemy_health", "deck", "player_hand", "dealer_hand", "round_finished", "selected_class_id"]
+	for key in required:
+		if not snapshot.has(key):
+			return false
+	if not ["survival", "dungeon"].has(str(snapshot.mode)):
+		return false
+	if not snapshot.encounter_index is int or int(snapshot.encounter_index) < 0:
+		return false
+	if not snapshot.player_health is int or int(snapshot.player_health) <= 0:
+		return false
+	if not snapshot.max_player_health is int or int(snapshot.max_player_health) < int(snapshot.player_health):
+		return false
+	if not snapshot.enemy_health is int or int(snapshot.enemy_health) <= 0:
+		return false
+	if not snapshot.deck is Array or not snapshot.player_hand is Array or not snapshot.dealer_hand is Array:
+		return false
+	if snapshot.player_hand.is_empty() or snapshot.dealer_hand.is_empty():
+		return false
+	if not snapshot.round_finished is bool or not snapshot.selected_class_id is String:
+		return false
+	for card in snapshot.deck + snapshot.player_hand + snapshot.dealer_hand:
+		if not card is Dictionary or not card.has("rank") or not card.has("value") or not card.has("suit"):
+			return false
+		if not card.value is int or int(card.value) < 1 or int(card.value) > 11:
+			return false
+	return true
+
+static func delete_run(path: String = DEFAULT_PATH) -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+static func has_valid_run(path: String = DEFAULT_PATH) -> bool:
+	return bool(load_run(path).get("valid", false))
