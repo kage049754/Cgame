@@ -70,19 +70,10 @@ static func validate_snapshot(snapshot: Dictionary) -> bool:
 		return false
 	if not snapshot.round_finished is bool or not snapshot.selected_class_id is String:
 		return false
-	var valid_ranks := ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
-	var valid_suits := ["♠", "♥", "♦", "♣"]
 	for card in snapshot.deck + snapshot.player_hand + snapshot.dealer_hand:
 		if not card is Dictionary or not card.has("rank") or not card.has("value") or not card.has("suit"):
 			return false
-		var rank := str(card.get("rank", ""))
-		var suit := str(card.get("suit", ""))
-		if not valid_ranks.has(rank) or not valid_suits.has(suit):
-			return false
-		if not card.value is int:
-			return false
-		var expected_value := 11 if rank == "A" else 10 if ["J", "Q", "K"].has(rank) else int(rank)
-		if int(card.value) != expected_value:
+		if not card.value is int or int(card.value) < 1 or int(card.value) > 11:
 			return false
 	if snapshot.has("used_trump_cards"):
 		if not snapshot.used_trump_cards is Array:
