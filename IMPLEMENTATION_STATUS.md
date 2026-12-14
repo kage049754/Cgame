@@ -3,7 +3,8 @@
 **Engine:** Godot 4.4.1 / GDScript  
 **Repository:** kage049754/Cgame  
 **Branch:** main  
-**Current verified feature commit:** `c512bd886f31e2048d11d5169b1f9568eda29792`  
+**Latest previously verified feature commit:** `c512bd886f31e2048d11d5169b1f9568eda29792`
+**Current development:** Active-run persistence hardening and branching Dungeon route selection are implemented on `main`; current verification is pending.  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md), referenced by [AGENTS.md](AGENTS.md)
 
 ## Current project state
@@ -41,6 +42,14 @@ The playable blackjack foundation, combat rules, Trump Cards, classes, persisten
 - `26ee778e3f4ad608637eb71ed4f9da870176d4e9` — responsive menu/reward sizing, scrollable gameplay, wrapping controls, compact typography.
 - `c512bd886f31e2048d11d5169b1f9568eda29792` — Shark/Reaper mechanics, opponent tests, and live game-flow coverage.
 
+## Current unverified development
+- Added versioned active-run save snapshots, validated Continue Run restoration, and route-state persistence. Save validation tests now cover corrupt/outdated data, invalid classes, oversized decks, and invalid route state.
+- Added branching Dungeon choices after non-final encounter rewards: Sanctuary (up to +4 health), Treasure Vault (+4 shield), and Elite Table (+4 next-opponent health in exchange for +2 run damage).
+- Added route selection UI, next-room modifier application, and game-flow coverage for the Elite branch.
+- Added dedicated Dungeon route catalog tests and CI workflow coverage.
+- A prior CI attempt (run #64) failed in the active-run round-trip test: the saved snapshot was rejected after JSON reload. The follow-up accepts integral JSON numeric representations and is being re-tested. No Android/Windows artifacts were produced by that failed run.
+- Current full validation run: [Run #76](https://github.com/kage049754/Cgame/actions/runs/49344194002) — pending at initialization when this status was written.
+
 ## Implemented systems
 ### Blackjack and combat
 - Standard deck, ace-aware scoring, hit, stand, double, split, surrender, insurance, dealer peek, natural blackjack, bust, push, and soft-17 rules.
@@ -51,7 +60,7 @@ The playable blackjack foundation, combat rules, Trump Cards, classes, persisten
 - Knight, Rogue, and Dealer classes, passives, abilities, and class/Trump Card synergies.
 - Persistent local victory count, Dungeon clear count, selected class, and unlocks.
 - Run upgrade choices: Vitality, Fortified, Sharpened Edge, and Fortune.
-- Active run upgrades reset when a new run starts; active-run save/resume is not implemented.
+- Active run upgrades reset when a new run starts; current development now persists run state and restores it through Continue Run, pending CI verification.
 
 ### Modes and encounters
 - Survival rotates Dealer → Shark → Reaper and increases opponent health by 4 each cycle.
@@ -59,7 +68,7 @@ The playable blackjack foundation, combat rules, Trump Cards, classes, persisten
 - Shark Debt Collector: doubled losing hands add 2 incoming damage.
 - Reaper Soul Toll: losing hands add 1 incoming damage; pushes drain 1 health.
 - Victory reward choices are integrated between encounters.
-- Branching Dungeon map and active-run save/resume are not implemented.
+- Branching Dungeon route selection is now implemented in the development revision; CI verification is pending.
 
 ### Responsive presentation
 - Menu and reward panels resize to the current viewport.
@@ -77,8 +86,8 @@ The playable blackjack foundation, combat rules, Trump Cards, classes, persisten
 - No active-run save/resume exists.
 
 ## Current priority queue
-1. **P0 — Active-run save/resume:** versioned local save snapshots, validation, safe recovery, and Continue Run menu flow.
-2. **P1 — Branching Dungeon route map:** meaningful route choices, modifiers, and room rewards.
+1. **P0 — Verify active-run save/resume:** confirm JSON round-trip, Continue Run restoration, pending rewards/routes, and corruption handling in CI.
+2. **P1 — Verify branching Dungeon routes:** confirm route UI, route effects, elite modifiers, and next-room flow in CI; then add more room types and reward variation.
 3. **P1 — Mobile verification:** safe-area support and emulator/physical-device gameplay validation.
 4. **P2 — Presentation:** original card art, portraits, opponent scenes, animations, full music, and SFX.
 5. **P2 — Settings/accessibility:** audio, vibration, contrast, text scaling, and reduced-motion controls.
