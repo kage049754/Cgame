@@ -45,6 +45,14 @@ func _run() -> void:
 	_check(bool(game.get("game_active")), "Starting a mode should activate the game.")
 	_check(str(game.get("mode")) == "dungeon", "Dungeon Run selection should be retained.")
 	_check(panel.visible and not menu.visible, "Starting a run should show the game interface.")
+	game.call("_update_ui")
+	var dealer_visuals := game.get("dealer_card_visuals") as HFlowContainer
+	var player_visuals := game.get("player_card_visuals") as HFlowContainer
+	_check(dealer_visuals != null and dealer_visuals.get_child_count() == 2, "Dealer opening hand should render two card faces.")
+	_check(player_visuals != null and player_visuals.get_child_count() == 2, "Player opening hand should render two card faces.")
+	if dealer_visuals != null and dealer_visuals.get_child_count() == 2:
+		var hole_card := dealer_visuals.get_child(1).get_child(0) as Label
+		_check(hole_card != null and hole_card.text == "✦", "Dealer hole card should remain visually concealed before reveal.")
 	_check_fresh_run_health(game, "A new run should reset to full health before opening-hand resolution.")
 	var dungeon_reaper: Dictionary = game.call("_get_encounter_for_index", "dungeon", 2)
 	_check(int(dungeon_reaper.get("health", 0)) == 22, "Dungeon Run should preserve the authored Reaper boss health.")
