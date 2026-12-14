@@ -750,7 +750,11 @@ func _refresh_class_selector() -> void:
 		var label := str(definition.get("name", class_id))
 		if not unlocked:
 			label += " — LOCKED"
-		class_selector.add_item(label)
+		var class_icon := load("res://assets/art/class_%s.svg" % class_id) as Texture2D
+		if class_icon != null:
+			class_selector.add_icon_item(class_icon, label)
+		else:
+			class_selector.add_item(label)
 		class_selector.set_item_metadata(class_selector.item_count - 1, class_id)
 		if class_id == selected_class_id:
 			selected_index = class_selector.item_count - 1
