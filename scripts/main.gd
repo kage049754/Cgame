@@ -1439,13 +1439,31 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 			face_layout.add_child(corner_top)
 			var suit_center := CenterContainer.new()
 			suit_center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			var suit_glyph := Label.new()
-			suit_glyph.text = suit
-			suit_glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			suit_glyph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			suit_glyph.add_theme_font_size_override("font_size", 27)
-			suit_glyph.add_theme_color_override("font_color", Color(0.62, 0.12, 0.16) if is_red else Color(0.10, 0.09, 0.09))
-			suit_center.add_child(suit_glyph)
+			if rank in ["J", "Q", "K"]:
+				var court_stack := VBoxContainer.new()
+				court_stack.alignment = BoxContainer.ALIGNMENT_CENTER
+				court_stack.add_theme_constant_override("separation", 0)
+				var court_portrait := TextureRect.new()
+				court_portrait.texture = load("res://assets/art/court_%s.svg" % rank.to_lower())
+				court_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				court_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				court_portrait.custom_minimum_size = Vector2(28, 28)
+				court_stack.add_child(court_portrait)
+				var court_suit := Label.new()
+				court_suit.text = suit
+				court_suit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				court_suit.add_theme_font_size_override("font_size", 11)
+				court_suit.add_theme_color_override("font_color", Color(0.62, 0.12, 0.16) if is_red else Color(0.10, 0.09, 0.09))
+				court_stack.add_child(court_suit)
+				suit_center.add_child(court_stack)
+			else:
+				var suit_glyph := Label.new()
+				suit_glyph.text = suit
+				suit_glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				suit_glyph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+				suit_glyph.add_theme_font_size_override("font_size", 27)
+				suit_glyph.add_theme_color_override("font_color", Color(0.62, 0.12, 0.16) if is_red else Color(0.10, 0.09, 0.09))
+				suit_center.add_child(suit_glyph)
 			face_layout.add_child(suit_center)
 			var corner_bottom := Label.new()
 			corner_bottom.text = "%s %s" % [suit, rank]
