@@ -3,8 +3,8 @@
 **Engine:** Godot 4.4.1 / GDScript  
 **Repository:** kage049754/Cgame  
 **Branch:** main  
-**Latest previously verified feature commit:** `c512bd886f31e2048d11d5169b1f9568eda29792`
-**Current development:** Active-run persistence hardening and branching Dungeon route selection are implemented on `main`; current verification is pending.  
+**Latest CI-verified code commit:** `3b6b95c299b0e038fe0fb8d978444dfef31ec1aa` (Run #76)
+**Current main branch:** Adds validation diagnostics, route-label formatting, and a pending-route Continue Run regression test after Run #76; that final test addition awaits CI.  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md), referenced by [AGENTS.md](AGENTS.md)
 
 ## Current project state
@@ -32,10 +32,10 @@ The latest main revision adds an additional regression test for restoring a pend
 - Windows x86-64 export completed and artifact uploaded.
 
 ### Latest build artifacts
-- Android debug APK: artifact ID `16781430051`, 27,017,968 bytes.
-- Windows x64: artifact ID `16780760202`, 34,204,418 bytes.
-- Both artifacts are available from the run #50 Actions page.
-- Windows export emitted a nonfatal warning because `rcedit` is unavailable in the Linux CI environment. Export and upload still succeeded; Windows runtime launch remains unverified.
+- Android debug APK: artifact ID `16787555869`, 27,036,799 bytes.
+- Windows x64: artifact ID `16788385931`, 34,222,374 bytes.
+- Both artifacts are available from the Run #76 Actions page.
+- Windows export completed and uploaded. Windows runtime launch remains unverified.
 
 ## Recent implementation commits
 - `af68ff07fe83bc1b55abd46378ed516388e19cc9` — reusable EncounterDirector.
