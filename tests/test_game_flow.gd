@@ -115,6 +115,12 @@ func _run() -> void:
 	_check(int(game.get("encounter_index")) == 0, "A new run should begin at encounter zero.")
 	var selector := game.get("class_selector") as OptionButton
 	_check(selector != null and selector.item_count == 3, "Class selector should list Knight, Rogue, and Dealer.")
+	var class_portraits_loaded := selector != null
+	if selector != null:
+		for class_index in range(selector.item_count):
+			if selector.get_item_icon(class_index) == null:
+				class_portraits_loaded = false
+	_check(class_portraits_loaded, "Knight, Rogue, and Dealer class options should each display original portrait icons.")
 	_check(str(game.get("selected_class_id")) == "knight", "Knight should be the initial selected class.")
 	game.call("_use_class_ability")
 	_check(int(game.get("shield")) == 4 and bool(game.get("class_ability_used")), "Knight Aegis Guard should work in a live run.")
