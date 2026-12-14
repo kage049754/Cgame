@@ -708,6 +708,7 @@ func _on_route_selected(route_id: String) -> void:
 		return
 	route_pending = false
 	route_panel.visible = false
+	audio.route()
 	match route_id:
 		"sanctuary":
 			var healed := mini(4, max_player_health - player_health)
@@ -807,7 +808,10 @@ func _start_encounter() -> void:
 	next_encounter_health_bonus = 0
 	if opponent_visuals != null:
 		opponent_visuals.call("show_opponent", str(encounter.get("name", "THE DEALER")))
-	var opponent_definition := OpponentRules.get_definition(str(encounter.get("name", "THE DEALER")))
+	var opponent_name := str(encounter.get("name", "THE DEALER"))
+	if opponent_name == "THE REAPER":
+		audio.boss_intro()
+	var opponent_definition := OpponentRules.get_definition(opponent_name)
 	subtitle_label.text = str(encounter.get("title", "THE HOUSE ALWAYS WATCHES")) + "  •  " + str(opponent_definition.get("ability_name", "HOUSE RULES"))
 	status_message = "The next hand decides who pays."
 	_start_hand()
@@ -1008,6 +1012,9 @@ func _use_class_ability() -> void:
 func _record_encounter_victory() -> void:
 	run_encounters_cleared += 1
 	var dungeon_clear := mode == "dungeon" and encounter_index == EncounterDirectorScript.encounter_count() - 1
+	audio.reward()
+	if dungeon_clear:
+		audio.victory()
 	progression_state = ProgressionStore.record_victory(progression_state, dungeon_clear)
 	ProgressionStore.save_state(progression_state)
 	encounter_index += 1
@@ -1065,7 +1072,9 @@ func _on_upgrade_selected(upgrade_id: String) -> void:
 	upgrade_panel.visible = false
 	status_message = str(result.get("message", "UPGRADE ACQUIRED."))
 	var dungeon_complete := mode == "dungeon" and encounter_index >= EncounterDirectorScript.encounter_count()
+	audio.reward()
 	if dungeon_complete:
+		audio.victory()
 		status_message = "DUNGEON CLEARED. " + status_message
 	_update_ui()
 	_set_action_buttons(false)
@@ -1305,6 +1314,10 @@ func _finish_run(victory: bool) -> void:
 	if run_summary_panel == null:
 		return
 	game_active = false
+	if victory:
+		audio.victory()
+	else:
+		audio.defeat()
 	ActiveRunStore.delete_run()
 	progression_state = ProgressionStore.record_run_result(progression_state, {
 		"mode": mode,
