@@ -80,6 +80,8 @@ func _run() -> void:
 		var face_card := dealer_visuals.get_child(0) as PanelContainer
 		var face_layout := face_card.get_child(0) as VBoxContainer if face_card != null and face_card.get_child_count() > 0 else null
 		_check(face_layout != null and face_layout.get_child_count() == 3, "Face-up cards should render corner indices and a central suit glyph.")
+		var face_style := face_card.get_theme_stylebox("panel") as StyleBoxTexture if face_card != null else null
+		_check(face_style != null and face_style.texture != null, "Face-up cards should use the original parchment artwork texture.")
 		var hole_card_back := dealer_visuals.get_child(1).get_child(0) as TextureRect
 		_check(hole_card_back != null and hole_card_back.texture != null, "Dealer hole card should use the original hidden-card artwork before reveal.")
 		game.call("_render_card_visuals", dealer_visuals, game.get("dealer_hand"), false)
