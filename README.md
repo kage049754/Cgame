@@ -21,8 +21,8 @@ A dark-fantasy blackjack roguelite built with **Godot 4.4.1 / GDScript**.
 - Reaper — Soul Toll: losing hands deal 1 additional damage; pushes drain 1 health.
 - Finite three-opponent Dungeon sequence with Reaper as its final encounter.
 - Responsive menu/reward panels, scrollable gameplay content, wrapping action controls, and compact typography for narrow viewports.
-- Run-end summary with hand outcome totals and persistent Survival/Dungeon personal records (current development; CI verification pending).
-- Display safe-area inset handling for notched devices, with scaled inset calculation and automated geometry tests (current development; CI/device verification pending).
+- Run-end summary with hand outcome totals and persistent Survival/Dungeon personal records (verified in Run #135).
+- Display safe-area inset handling for notched devices, with scaled inset calculation and automated geometry tests (verified in Run #135; device verification pending).
 - Procedural 3D table, original vector game icon, and synthesized gameplay tones.
 
 ## Run locally
@@ -47,18 +47,17 @@ godot --headless --path . --quit-after 600 --script tests/test_game_flow.gd
 GitHub Actions configures Godot 4.4.1 export templates, JDK 17, and the Android SDK, then runs the test suite and exports Android ARM64 and Windows x86-64 builds.
 
 ## Latest verified CI
-[Run #99](https://github.com/kage049754/Cgame/actions/runs/49346116005) passed:
-- Godot 4.4.1 import.
-- All blackjack, Trump Card, class, progression, build, active-run save/recovery, encounter, Dungeon route, opponent, and gameplay flow tests.
-- Pending Dungeon route selection restores correctly after returning to the menu and using Continue Run.
-- Run-end summary and persistent personal-record tests.
+
+[Run #135](https://github.com/kage049754/Cgame/actions/runs/49351197519) passed on commit `185e7e044ccd9e0107c80164bbd5e65882f1f92d`:
+- Godot 4.4.1 project import.
+- All automated rule, Trump Card, class, progression, save/recovery, encounter, Dungeon route, safe-area, opponent, and game-flow tests.
 - Android ARM64 debug APK export and structural verification.
 - Windows x86-64 export and artifact upload.
 
-Artifacts from run #99:
-- Android debug APK artifact ID: `16787673000` (27,042,938 bytes).
-- Windows x64 artifact ID: `16788852718` (34,228,163 bytes).
+Artifacts from Run #135:
+- Android debug APK artifact ID: `16790412500`.
+- Windows x64 artifact ID: `16790227655`.
 
-Safe-area inset handling and its dedicated tests were added after Run #99; they require the next CI run. Actual Android emulator/physical-device and Windows runtime validation remain open. Final card art, boss models/scenes, animations, music/SFX, settings, and accessibility remain on the roadmap.
+The latest main-branch changes add first-pass card deal/reveal animations and regression coverage. Runs [#136](https://github.com/kage049754/Cgame/actions/runs/49353004070) and [#137](https://github.com/kage049754/Cgame/actions/runs/49353048511) are validating those changes; their results are pending. Actual Android emulator/physical-device and Windows runtime validation remain open. Final card art, production boss models/scenes, combat/victory cinematics, music/SFX, settings, and accessibility remain on the roadmap.
 
 See [ROADMAP.md](ROADMAP.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), and [GODHOOD_MODE.md](GODHOOD_MODE.md).
