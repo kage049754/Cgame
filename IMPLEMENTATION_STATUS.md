@@ -94,3 +94,6 @@ The playable blackjack foundation, combat rules, Trump Cards, classes, persisten
 
 ## Exact next action
 Inspect Run #76 logs and results. Fix any active-run JSON round-trip or Dungeon route integration failures, rerun the full Godot test suite, then verify new Android APK and Windows artifacts. Only after CI passes, proceed to Android emulator/device and Windows runtime validation, then continue the required art, boss scenes, animation, music, audio controls, and accessibility roadmap.
+
+
+CI verification branch created from current main to re-run the full workflow against the latest route recovery integration.
