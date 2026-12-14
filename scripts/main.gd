@@ -38,6 +38,8 @@ var game_active := false
 var status_message := "Choose your table."
 var audio: Node
 var opponent_visuals: Node3D
+var gameplay_camera: Camera3D
+var player_feedback_tween: Tween
 var card_visual_signatures: Dictionary = {}
 var combat_feedback_tweens: Dictionary = {}
 var opponent_feedback_tween: Tween
@@ -199,12 +201,12 @@ func _build_3d_table() -> void:
 	rim.material_override = rim_material
 	add_child(rim)
 
-	var camera := Camera3D.new()
-	camera.position = Vector3(0, 7.2, 10.8)
-	camera.rotation_degrees = Vector3(-31, 0, 0)
-	camera.current = true
-	camera.fov = 43.0
-	add_child(camera)
+	gameplay_camera = Camera3D.new()
+	gameplay_camera.position = Vector3(0, 7.2, 10.8)
+	gameplay_camera.rotation_degrees = Vector3(-31, 0, 0)
+	gameplay_camera.current = true
+	gameplay_camera.fov = 43.0
+	add_child(gameplay_camera)
 
 	var key_light := DirectionalLight3D.new()
 	key_light.rotation_degrees = Vector3(-48, -28, 0)
@@ -1123,6 +1125,7 @@ func _resolve_round() -> void:
 		_play_opponent_hit_reaction()
 	if player_health < player_health_before:
 		_pulse_combat_label(player_health_label, Color(1.0, 0.28, 0.24))
+		_play_player_hit_reaction()
 	if shield < shield_before:
 		_pulse_combat_label(effects_label, Color(0.38, 0.72, 1.0))
 	if enemy_health <= 0:
@@ -1157,6 +1160,21 @@ func _pulse_combat_label(target: Control, accent: Color) -> void:
 		if combat_feedback_tweens.get(target_id) == pulse:
 			combat_feedback_tweens.erase(target_id)
 	)
+
+func _play_player_hit_reaction() -> void:
+	if gameplay_camera == null or not is_instance_valid(gameplay_camera):
+		return
+	if player_feedback_tween != null and player_feedback_tween.is_running():
+		player_feedback_tween.kill()
+	var base_position := gameplay_camera.position
+	var base_rotation := gameplay_camera.rotation
+	player_feedback_tween = create_tween()
+	player_feedback_tween.tween_property(gameplay_camera, "position", base_position + Vector3(0.055, 0.025, 0.0), 0.035).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	player_feedback_tween.parallel().tween_property(gameplay_camera, "rotation", base_rotation + Vector3(0.0, 0.0, 0.008), 0.035)
+	player_feedback_tween.tween_property(gameplay_camera, "position", base_position + Vector3(-0.035, -0.018, 0.0), 0.045).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	player_feedback_tween.parallel().tween_property(gameplay_camera, "rotation", base_rotation + Vector3(0.0, 0.0, -0.006), 0.045)
+	player_feedback_tween.tween_property(gameplay_camera, "position", base_position, 0.11).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	player_feedback_tween.parallel().tween_property(gameplay_camera, "rotation", base_rotation, 0.11).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func _play_opponent_hit_reaction() -> void:
 	if opponent_visuals == null or not is_instance_valid(opponent_visuals):
