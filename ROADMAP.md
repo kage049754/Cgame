@@ -46,13 +46,13 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Distinct opponent mechanics: Shark's Debt Collector punishes doubled losses; Reaper's Soul Toll increases loss damage and drains health on pushes.
 - [x] Branching Dungeon route choices and encounter modifiers; Sanctuary restores up to 4 health, Treasure Vault grants 4 shield, and Elite Table adds +4 next-opponent health in exchange for +2 run damage (Run #76 route tests and game-flow integration passed).
 - [x] Active-run save/resume with versioned JSON snapshots, Continue Run, route-state persistence, and recovery validation (Run #76 save/recovery tests passed).
-- [ ] Verify the follow-up regression test that resumes directly into a pending Dungeon route selection; added after Run #76.
+- [x] Verify the follow-up regression test that resumes directly into a pending Dungeon route selection (Run #135 passed).
 - [x] Run-end summary and persistent personal records (Run #99 passed); replay/restart polish remains open.
 
 ## Milestone 5 — Presentation, audio, and accessibility
 - [ ] Original card faces and backs, table dressing, class portraits, and opponent/environment artwork; no placeholder art as final content.
 - [ ] Original, distinct 3D Dealer, Shark, and Reaper opponent/boss models and fully staged scenes.
-- [ ] Card deal, draw, flip/reveal, hit, stand, and result animations.
+- [ ] Card deal, draw, flip/reveal, hit, stand, and result animations (first-pass deal/reveal scale-and-fade animation is implemented; Run #137 verification pending).
 - [ ] Combat animation and readable feedback for attacks, damage, hit reactions, shields, healing, and abilities.
 - [ ] Distinct victory/defeat cinematics and boss encounter transitions.
 - [x] Basic synthesized gameplay tones (temporary baseline only; not final sound design).
@@ -63,7 +63,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Presentation integration and runtime verification on Android and Windows; verify performance, readability, safe areas, and reduced-motion behavior.
 - [ ] Settings for music, effects, vibration, and accessibility.
 - [x] Responsive mobile-first layout: viewport-aware menu/reward panels, scrollable gameplay content, wrapping action controls, and compact typography.
-- [ ] Safe-area handling, aspect-ratio/device validation, and small-screen interaction checks on actual Android hardware (safe-area inset calculation and unit tests are implemented; next CI run and real-device verification pending).
+- [ ] Safe-area handling, aspect-ratio/device validation, and small-screen interaction checks on actual Android hardware (inset calculation and geometry tests passed Run #135; real-device verification remains open).
 - [ ] Accessibility pass for contrast, text scaling, focus/navigation, and reduced motion.
 
 ## Milestone 6 — Release verification
@@ -82,3 +82,4 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 3. **P1 — Mobile verification:** add safe-area behavior and test narrow/tall aspect ratios on emulator and physical Android hardware.
 4. **P2 — Presentation pass:** replace procedural placeholders with coherent original card art, portraits, 3D opponent scenes, animation, music, and effects.
 5. **P2 — Settings/accessibility:** music/effects/vibration controls, text scaling, contrast, and reduced-motion options.
+6. **P2 — Combat presentation:** add readable attack, hit, shield, healing, and boss reaction feedback after the card animation pass is verified.
