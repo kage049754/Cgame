@@ -8,6 +8,7 @@ const ProgressionStore = preload("res://scripts/progression_store.gd")
 const BuildSystem = preload("res://scripts/build_system.gd")
 const EncounterDirectorScript = preload("res://scripts/encounter_director.gd")
 const OpponentRules = preload("res://scripts/opponent_system.gd")
+const ActiveRunStore = preload("res://scripts/active_run_store.gd")
 
 var deck: Array = []
 var player_hand: Array = []
@@ -49,6 +50,7 @@ var upgrade_buttons: Array[Button] = []
 
 var root_ui: Control
 var menu_panel: PanelContainer
+var continue_button: Button
 var game_panel: PanelContainer
 var title_label: Label
 var subtitle_label: Label
@@ -96,7 +98,7 @@ func _apply_responsive_layout() -> void:
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
 		return
 	var menu_width := minf(600.0, maxf(240.0, viewport_size.x - 24.0))
-	var menu_height := minf(450.0, maxf(280.0, viewport_size.y - 24.0))
+	var menu_height := minf(520.0, maxf(320.0, viewport_size.y - 24.0))
 	menu_panel.size = Vector2(menu_width, menu_height)
 	menu_panel.position = Vector2(-menu_width * 0.5, -menu_height * 0.5)
 	if class_selector != null:
@@ -217,6 +219,9 @@ func _build_interface() -> void:
 	var dungeon := _button("DUNGEON RUN  —  Descend through encounters", 21)
 	dungeon.pressed.connect(func(): _start_game("dungeon"))
 	menu_box.add_child(dungeon)
+	continue_button = _button("CONTINUE RUN", 18)
+	continue_button.pressed.connect(_continue_run)
+	menu_box.add_child(continue_button)
 	menu_box.add_child(_label("Offline • Single-player • Local progression", 13, Color(0.58, 0.56, 0.53), HORIZONTAL_ALIGNMENT_CENTER))
 
 	game_panel = PanelContainer.new()
@@ -404,6 +409,104 @@ func _show_menu() -> void:
 	_refresh_class_selector()
 	menu_panel.visible = true
 	game_panel.visible = false
+	if continue_button != null:
+		continue_button.visible = ActiveRunStore.has_valid_run()
+
+func _active_run_snapshot() -> Dictionary:
+	return {
+		"mode": mode, "encounter_index": encounter_index,
+		"player_health": player_health, "max_player_health": max_player_health, "enemy_health": enemy_health,
+		"deck": deck.duplicate(true), "player_hand": player_hand.duplicate(true), "dealer_hand": dealer_hand.duplicate(true),
+		"round_finished": round_finished, "selected_class_id": selected_class_id,
+		"second_chance_used": second_chance_used, "used_trump_cards": used_trump_cards.duplicate(),
+		"shield": shield, "next_damage_bonus": next_damage_bonus, "selected_trump_index": selected_trump_index,
+		"double_active": double_active, "split_hands": split_hands.duplicate(true), "split_double_flags": split_double_flags.duplicate(),
+		"split_hand_index": split_hand_index, "split_count": split_count, "split_active": split_active,
+		"player_actions_taken": player_actions_taken, "class_ability_used": class_ability_used, "rogue_passive_used": rogue_passive_used,
+		"run_damage_bonus": run_damage_bonus, "owned_builds": owned_builds.duplicate(),
+		"reward_choices": reward_choices.duplicate(), "reward_pending": reward_pending,
+		"insurance_offer": insurance_offer, "insurance_taken": insurance_taken, "insurance_decided": insurance_decided,
+		"status_message": status_message
+	}
+
+func _save_active_run() -> void:
+	if not game_active or player_health <= 0:
+		ActiveRunStore.delete_run()
+		return
+	var snapshot := _active_run_snapshot()
+	if ActiveRunStore.validate_snapshot(snapshot):
+		ActiveRunStore.save_run(snapshot)
+
+func _continue_run() -> void:
+	var result := ActiveRunStore.load_run()
+	if not bool(result.get("valid", false)):
+		ActiveRunStore.delete_run()
+		continue_button.visible = false
+		status_message = "The saved run could not be restored. Start a new run."
+		return
+	var snapshot: Dictionary = result.snapshot
+	mode = str(snapshot.mode)
+	encounter_index = int(snapshot.encounter_index)
+	player_health = int(snapshot.player_health)
+	max_player_health = int(snapshot.max_player_health)
+	enemy_health = int(snapshot.enemy_health)
+	deck = snapshot.deck.duplicate(true)
+	player_hand = snapshot.player_hand.duplicate(true)
+	dealer_hand = snapshot.dealer_hand.duplicate(true)
+	round_finished = bool(snapshot.get("round_finished", false))
+	selected_class_id = str(snapshot.selected_class_id)
+	second_chance_used = bool(snapshot.get("second_chance_used", false))
+	used_trump_cards = snapshot.get("used_trump_cards", []).duplicate()
+	shield = int(snapshot.get("shield", 0))
+	next_damage_bonus = int(snapshot.get("next_damage_bonus", 0))
+	selected_trump_index = clampi(int(snapshot.get("selected_trump_index", 0)), 0, trump_card_ids.size() - 1)
+	double_active = bool(snapshot.get("double_active", false))
+	split_hands = snapshot.get("split_hands", []).duplicate(true)
+	split_double_flags = snapshot.get("split_double_flags", []).duplicate()
+	split_hand_index = int(snapshot.get("split_hand_index", 0))
+	split_count = int(snapshot.get("split_count", 0))
+	split_active = bool(snapshot.get("split_active", false))
+	player_actions_taken = int(snapshot.get("player_actions_taken", 0))
+	class_ability_used = bool(snapshot.get("class_ability_used", false))
+	rogue_passive_used = bool(snapshot.get("rogue_passive_used", false))
+	run_damage_bonus = int(snapshot.get("run_damage_bonus", 0))
+	owned_builds.clear()
+	for build_id in snapshot.get("owned_builds", []):
+		owned_builds.append(str(build_id))
+	reward_choices.clear()
+	for reward_id in snapshot.get("reward_choices", []):
+		reward_choices.append(str(reward_id))
+	reward_pending = bool(snapshot.get("reward_pending", false))
+	insurance_offer = bool(snapshot.get("insurance_offer", false))
+	insurance_taken = bool(snapshot.get("insurance_taken", false))
+	insurance_decided = bool(snapshot.get("insurance_decided", false))
+	status_message = str(snapshot.get("status_message", "RUN RESTORED."))
+	game_active = true
+	menu_panel.visible = false
+	game_panel.visible = true
+	mode_label.text = "SURVIVAL" if mode == "survival" else "DUNGEON RUN"
+	_update_ui()
+	if reward_pending:
+		_show_saved_upgrade_reward()
+	elif round_finished:
+		_set_action_buttons(false)
+		next_button.text = "NEXT ENCOUNTER" if enemy_health <= 0 else "NEXT HAND"
+		next_button.visible = player_health > 0
+	else:
+		_set_action_buttons(true)
+
+func _show_saved_upgrade_reward() -> void:
+	for index in range(upgrade_buttons.size()):
+		if index >= reward_choices.size():
+			upgrade_buttons[index].visible = false
+			continue
+		var upgrade_id := reward_choices[index]
+		var definition := BuildSystem.get_upgrade(upgrade_id)
+		upgrade_buttons[index].text = "%s\\n%s" % [str(definition.get("name", upgrade_id)), str(definition.get("description", ""))]
+		upgrade_buttons[index].visible = true
+	upgrade_panel.visible = true
+	_set_action_buttons(false)
+	next_button.visible = false
 
 func _refresh_class_selector() -> void:
 	if class_selector == null:
@@ -666,6 +769,7 @@ func _record_encounter_victory() -> void:
 	_refresh_class_selector()
 	reward_pending = true
 	_show_upgrade_reward()
+	_save_active_run()
 
 func _show_upgrade_reward() -> void:
 	reward_choices = BuildSystem.roll_choices()
@@ -721,6 +825,10 @@ func _on_upgrade_selected(upgrade_id: String) -> void:
 	_set_action_buttons(false)
 	next_button.text = "NEXT ENCOUNTER"
 	next_button.visible = player_health > 0 and not dungeon_complete
+	if player_health <= 0 or dungeon_complete:
+		ActiveRunStore.delete_run()
+	else:
+		_save_active_run()
 
 func _trump_state() -> Dictionary:
 	return {
@@ -849,6 +957,7 @@ func _resolve_round() -> void:
 		_record_encounter_victory()
 	if player_health <= 0:
 		status_message = "YOUR RUN ENDS HERE. Start a new run from the menu."
+		ActiveRunStore.delete_run()
 	next_button.text = "NEXT ENCOUNTER" if enemy_health <= 0 else "NEXT HAND"
 	if player_health <= 0:
 		next_button.text = "RUN ENDED"
@@ -939,3 +1048,4 @@ func _update_ui() -> void:
 		trump_button.disabled = not _can_use_selected_trump()
 	else:
 		stand_button.text = "STAND"
+	_save_active_run()
