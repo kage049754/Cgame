@@ -200,6 +200,24 @@ func lose() -> void:
 func select() -> void:
 	_play_notes([440.0], 0.045, 0.06)
 
+func reward() -> void:
+	_play_notes([523.25, 659.25, 783.99, 1046.5], 0.075, 0.10, 0.01)
+
+func route() -> void:
+	_play_notes([392.0, 493.88, 587.33], 0.09, 0.075, 0.005)
+
+func boss_intro() -> void:
+	_play_notes([146.83, 110.0, 82.41, 65.41], 0.14, 0.13, 0.035)
+
+func victory() -> void:
+	_play_notes([392.0, 493.88, 587.33, 783.99, 987.77], 0.13, 0.12, 0.01)
+
+func defeat() -> void:
+	_play_notes([293.66, 220.0, 196.0, 146.83, 110.0], 0.16, 0.12, 0.02)
+
+func attack() -> void:
+	_play_notes([196.0, 261.63, 155.56], 0.055, 0.085, 0.12)
+
 func shield() -> void:
 	_play_notes([392.0, 587.33], 0.07, 0.075, 0.01)
 
