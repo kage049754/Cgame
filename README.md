@@ -33,19 +33,19 @@ Run the test scripts listed in the GitHub Actions workflow. CI imports the Godot
 
 ## Latest verified CI
 
-[Run #187](https://github.com/kage049754/Cgame/actions/runs/49366054406) passed on commit `7eaa9ec9b77c8ca08086508d86b968f494ee9d67`.
+[Run #196](https://github.com/kage049754/Cgame/actions/runs/49367538005) passed on commit `adfa40365bc48afa19b434ef1981230407047194`.
 - Godot 4.4.1 import, all 13 automated suites, and gameplay-flow smoke tests passed.
-- Audio settings navigation, persisted independent music/effects/ambience controls, and expanded procedural sound cue checks passed.
-- Android ARM64 debug APK export, signature/package/ZIP/native-library verification passed.
+- Original parchment card-face texture, state-aware generated music transitions, audio settings, and expanded procedural sound cue checks passed.
+- Android ARM64 debug APK export, v1/v2/v3 signature/package/ZIP/native-library verification passed.
 - Windows x86-64 export passed; both artifacts uploaded.
 
 Artifacts:
-- Android debug APK archive ID: `16798450968`
-- Windows x64 archive ID: `16797336624`
-- Download from the [Run #187 Actions page](https://github.com/kage049754/Cgame/actions/runs/49366054406).
+- Android debug APK archive ID: `16798743140`
+- Windows x64 archive ID: `16796348472`
+- Download from the [Run #196 Actions page](https://github.com/kage049754/Cgame/actions/runs/49367538005).
 
 The APK and Windows archives were downloaded and inspected; both passed ZIP integrity checks. The APK contains ARM64 native libraries; the Windows executable is a PE32+ x86-64 binary. CI export does not replace device/runtime playtesting.
 
-The generated music, ambience, and sound effects remain first-pass procedural audio, not final designed/recorded assets. The opponent models remain procedural prototypes. Current branch head `8546a5d2` adds state-aware music transitions and awaits CI validation.
+Generated music, ambience, and sound effects remain first-pass procedural audio, not final designed/recorded assets. Opponent models remain procedural prototypes. The card-face texture is a first art pass; illustrated rank/court faces and complete art direction remain outstanding.
 
 See [ROADMAP.md](ROADMAP.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), and [GODHOOD_MODE.md](GODHOOD_MODE.md).

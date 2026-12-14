@@ -50,14 +50,14 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Run-end summary and persistent personal records (Run #99 passed); replay/restart polish remains open.
 
 ## Milestone 5 — Presentation, audio, and accessibility
-- [ ] Original card faces and backs, table dressing, class portraits, and opponent/environment artwork; no placeholder art as final content.
+- [~] Original parchment card-face texture and card-back SVG are integrated and verified; illustrated rank/court artwork, varied backs, table dressing, class portraits, and environment art remain outstanding.
 - [ ] Original, distinct 3D Dealer, Shark, and Reaper opponent/boss models and fully staged scenes.
 - [ ] Card deal, draw, flip/reveal, hit, stand, and result animations (first-pass deal/reveal and unchanged-refresh checks passed Run #142; dealer hole-card reveal transition has a regression assertion; Run #161 passed the integrated game-flow suite).
 - [ ] Combat animation and readable feedback for attacks, damage, hit reactions, shields, healing, and abilities (health/status pulses and initial opponent recoil passed Run #161; directional recoil, impact flash lifetime, and player-damage camera shake are integrated; Run #161 passed the gameplay-flow suite).
 - [ ] Distinct victory/defeat cinematics and boss encounter transitions.
 - [x] Basic synthesized gameplay tones (temporary baseline only; not final sound design).
 - [~] Expanded procedural sound-effect cues cover cards, selection, wins/losses, shields, healing, rewards, routes, bosses, and run results; final designed/recorded sound library remains outstanding.
-- [~] Generated original procedural music is integrated. State-specific Survival/Dungeon/Boss/Victory/Defeat loops with crossfade transitions are implemented in the current branch but await Run #191 validation; final designed compositions remain outstanding.
+- [~] Generated original procedural music now switches between menu, Survival, Dungeon, boss, victory, and defeat loops with fade transitions (Run #196 verified); final designed compositions and adaptive arrangement remain outstanding.
 - [~] Generated low-drone ambience loop is integrated; state-aware ambience transitions and final mix remain outstanding.
 - [x] Audio settings screen provides separate music/effects/ambience volume sliders and enable/disable controls, persisted locally (Run #186).
 - [ ] Presentation integration and runtime verification on Android and Windows; verify performance, readability, safe areas, and reduced-motion behavior.
@@ -150,4 +150,17 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Windows x86-64 export passed (artifact `16797336624`).
 - [x] Both artifact ZIPs and the internal APK ZIP passed integrity checks; Windows output identified as PE32+ x86-64.
 - [ ] Current-branch state-aware music transition implementation (commits `dc9bdcb`, `f729e6f`, `8546a5d`) awaits Run #189–#191 validation.
+- [ ] Android emulator/physical-device runtime and Windows launch/gameplay verification remain open.
+
+
+## Latest verification checkpoint — Run #196
+- [x] Run #196 passed on commit `adfa40365bc48afa19b434ef1981230407047194`.
+- [x] All 13 automated suites and gameplay-flow smoke test passed.
+- [x] Audio settings navigation and independent persisted music/effects/ambience controls passed.
+- [x] State-aware procedural music transitions passed the boss-loop regression assertion.
+- [x] Original parchment card-face texture is applied to face-up cards and verified in the gameplay-flow test.
+- [x] Procedural reward, route, boss-intro, victory, defeat, and attack cue checks passed.
+- [x] Android ARM64 debug APK export/signature/package/native-library checks passed (artifact `16798743140`).
+- [x] Windows x86-64 export passed (artifact `16796348472`).
+- [x] Both artifact ZIPs and the internal APK ZIP passed integrity checks; Windows output identified as PE32+ x86-64.
 - [ ] Android emulator/physical-device runtime and Windows launch/gameplay verification remain open.
