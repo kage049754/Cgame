@@ -97,7 +97,7 @@ func _ready() -> void:
 	_show_menu()
 
 func _apply_responsive_layout() -> void:
-	if menu_panel == null or game_panel == null or upgrade_panel == null:
+	if menu_panel == null or game_panel == null or upgrade_panel == null or route_panel == null:
 		return
 	var viewport_size := get_viewport().get_visible_rect().size
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
@@ -118,6 +118,10 @@ func _apply_responsive_layout() -> void:
 	var reward_height := minf(440.0, maxf(280.0, viewport_size.y - 24.0))
 	upgrade_panel.size = Vector2(reward_width, reward_height)
 	upgrade_panel.position = Vector2(-reward_width * 0.5, -reward_height * 0.5)
+	route_panel.size = Vector2(reward_width, reward_height)
+	route_panel.position = Vector2(-reward_width * 0.5, -reward_height * 0.5)
+	for button in route_buttons:
+		button.custom_minimum_size = Vector2(maxf(200.0, reward_width - 60.0), 76.0)
 	for button in upgrade_buttons:
 		button.custom_minimum_size = Vector2(maxf(200.0, reward_width - 60.0), 76.0)
 	var compact := viewport_size.x < 520.0
@@ -356,6 +360,29 @@ func _build_interface() -> void:
 	upgrade_panel.visible = false
 	root_ui.add_child(upgrade_panel)
 
+	route_panel = PanelContainer.new()
+	route_panel.set_anchors_preset(Control.PRESET_CENTER)
+	route_panel.position = Vector2(-310, -220)
+	route_panel.size = Vector2(620, 440)
+	route_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.035, 0.025, 0.03, 0.98), Color(0.58, 0.28, 0.24)))
+	var route_box := VBoxContainer.new()
+	route_box.add_theme_constant_override("separation", 12)
+	route_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	route_box.add_child(_label("CHOOSE YOUR DESCENT", 27, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER))
+	route_box.add_child(_label("Every path changes the next encounter.", 15, Color(0.78, 0.72, 0.64), HORIZONTAL_ALIGNMENT_CENTER))
+	for route_id in DungeonRouteSystem.route_ids():
+		var route := DungeonRouteSystem.get_route(route_id)
+		var route_button := _button(str(route.get("name", route_id)), 15)
+		route_button.custom_minimum_size = Vector2(560, 76)
+		route_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		route_button.text = "%s\\n%s" % [str(route.get("name", route_id)), str(route.get("description", ""))]
+		route_button.pressed.connect(_on_route_selected.bind(route_id))
+		route_box.add_child(route_button)
+		route_buttons.append(route_button)
+	route_panel.add_child(route_box)
+	route_panel.visible = false
+	root_ui.add_child(route_panel)
+
 func _hand_box(heading: String) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -518,6 +545,38 @@ func _show_saved_upgrade_reward() -> void:
 	upgrade_panel.visible = true
 	_set_action_buttons(false)
 	next_button.visible = false
+
+func _show_route_choices() -> void:
+	if route_panel == null:
+		return
+	upgrade_panel.visible = false
+	route_panel.visible = true
+	_set_action_buttons(false)
+	next_button.visible = false
+
+func _on_route_selected(route_id: String) -> void:
+	if not route_pending or not DungeonRouteSystem.is_valid_route(route_id):
+		return
+	var route := DungeonRouteSystem.get_route(route_id)
+	route_pending = false
+	route_panel.visible = false
+	match route_id:
+		"sanctuary":
+			var healed := mini(4, max_player_health - player_health)
+			player_health += healed
+			status_message = "SANCTUARY: RESTORED %d HEALTH." % healed
+		"treasure":
+			shield += 4
+			status_message = "TREASURE VAULT: GAINED 4 SHIELD."
+		"elite":
+			next_encounter_health_bonus = 4
+			run_damage_bonus += 2
+			status_message = "ELITE TABLE: NEXT OPPONENT GAINS 4 HEALTH. YOUR WINS DEAL +2 DAMAGE THIS RUN."
+	_update_ui()
+	_set_action_buttons(false)
+	next_button.text = "ENTER NEXT ROOM"
+	next_button.visible = true
+	_save_active_run()
 
 func _refresh_class_selector() -> void:
 	if class_selector == null:
