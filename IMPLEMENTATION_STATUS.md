@@ -29,11 +29,17 @@ The playable blackjack foundation, combat rules, Trump Cards, class systems, loc
 - `1939c43568a7a13042a2a1d889e8d8961e69bec1` — added game-flow integration checks for the Reaper's Dungeon health and Survival's scaled Dealer rotation.
 - `230718e85f267a01cff779218f82580bd81b5324` — documented standing GODHOOD development policy.
 - `c8dde05756e25002ffeafca22fca0416e2267678` — added repository-level `AGENTS.md` instructions.
+- `926aee1f0d515af13a464c7e408269f8df8b6c29` — made reward-choice smoke test deterministic by setting the expected choices after generating the reward panel.
+- `1d2ff91c4054ba928994e6e91290ac87a9f4492c` — added a side-effect-free encounter lookup used by the main game flow.
+- `fafc6da2fbc5d7402260bb064b66446b468325c4` — changed encounter integration tests to validate deterministic lookup instead of dealing random opening hands.
 
 ### Workflow results requiring attention
-- Run #33 — [49330497459](https://github.com/kage049754/Cgame/actions/runs/49330497459), commit `070401dffed109f11a37926992b6ab417bbc08f3`: **failed** at the existing game-flow smoke test. The failing assertions were reward panel close, selected upgrade ownership, and Vitality health-cap/health restoration. Rules, Trump Card, class, progression, and build-system tests passed. Root cause is not yet established; do not mark the reward flow verified until reproduced and fixed.
-- Runs #32, #34, #35, #36, #37, and #38 were observed in progress at the last status check. They cover intermediate commits and may be superseded by newer runs.
-- The newest documentation update will trigger another workflow. Check the latest run for the current main HEAD rather than treating an older green run as proof.
+- Run #33 — [49330497459](https://github.com/kage049754/Cgame/actions/runs/49330497459): failed because the test set fixed reward choices before `_show_upgrade_reward()`, which overwrote them with a random roll. Vitality was therefore sometimes absent; the reward implementation itself was not shown to be broken.
+- Run #34 — [49331131495](https://github.com/kage049754/Cgame/actions/runs/49331131495): **success**; main encounter-director integration parsed and the existing rules/game-flow and Android/Windows export pipeline passed.
+- Run #35 — [49331157950](https://github.com/kage049754/Cgame/actions/runs/49331157950): **success**; all rules, class, progression, build, encounter-director (4 suites), and game-flow tests passed; Android and Windows exports and artifact uploads passed. Artifacts: Android `16776054367` (27,010,028 bytes); Windows `16775829426` (34,196,714 bytes).
+- Run #36 — [49331178596](https://github.com/kage049754/Cgame/actions/runs/49331178596): failed because the added integration test called `_start_encounter()`, which deals a random opening hand and can immediately resolve a natural blackjack, changing the health under test. The same run also exposed the reward-test ordering issue described above.
+- The reward test now fixes its choices after generating the offer. Main now exposes a side-effect-free `_get_encounter_for_index()` lookup, and the integration test uses it rather than starting a random hand.
+- Run #41 and later workflows are checking these deterministic fixes; latest known run #44 is queued for commit `fafc6da2fbc5d7402260bb064b66446b468325c4`. Check the newest run for current main before claiming final verification.
 
 ## Implemented systems
 ### Blackjack and combat
@@ -70,4 +76,4 @@ The playable blackjack foundation, combat rules, Trump Cards, class systems, loc
 6. **P2 — Original art, animations, music, sound effects, settings, and accessibility pass.**
 
 ## Exact next action
-Inspect the latest GitHub Actions result for the current main commit. If reward-flow assertions fail, inspect the game-flow log and fix the root cause before continuing to opponent behavior. If CI passes, continue with the highest-priority gameplay gap and keep this checkpoint current.
+Inspect the latest GitHub Actions result for current main commit `fafc6da2fbc5d7402260bb064b66446b468325c4`. If deterministic tests pass, continue with the highest-priority gameplay gap: distinct Shark/Reaper mechanics. If any test fails, use its log to fix the root cause, rebuild, and re-verify before proceeding.

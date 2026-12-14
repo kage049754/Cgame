@@ -35,13 +35,13 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Persistent local victory progression and class unlock rules.
 - [x] Run-based build choices and upgrade effects (Vitality, Fortified, Sharpened Edge, Fortune).
 - [x] Dedicated class, progression, build-system, and live-flow tests passed in CI run #31.
-- [ ] Re-run reward-selection regression checks after the newest encounter-director integration; run #33 exposed failures in reward-panel close, ownership, and Vitality state assertions.
+- [x] Reward-selection test made deterministic after run #33 exposed a test-order bug: the test now fixes its reward choices after the random offer is generated (verification pending on latest commit).
 
 ## Milestone 4 — Modes, encounters, and roguelite depth
 - [x] Shared encounter catalog for Dealer, Shark, and Reaper.
 - [x] Dungeon's authored three-encounter sequence and fixed Reaper final encounter health.
 - [x] Victory reward choice flow between encounters.
-- [x] Endless Survival encounter rotation with +4 opponent health per completed three-opponent cycle (new EncounterDirector integration; CI verification pending).
+- [x] Endless Survival encounter rotation with +4 opponent health per completed three-opponent cycle (main integration and exports passed in CI run #35).
 - [x] Encounter director unit tests for rotation, scaling, finite Dungeon bounds, and invalid indices (CI step added; verification pending).
 - [ ] Distinct opponent behaviors, signatures, and boss mechanics; opponents currently share the same dealer rules.
 - [ ] Branching Dungeon map, route choices, encounter modifiers, and room-specific rewards.
@@ -68,8 +68,8 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Versioned release package, release notes, and installation instructions.
 
 ## Newly discovered engineering priorities
-1. **P0 — Restore and verify reward-flow regression:** investigate run #33's failed reward panel/upgrade assertions using logs; fix the root cause and retain deterministic coverage.
-2. **P0 — Verify Survival scaling integration:** ensure encounter index 3 returns Dealer at 16 health, index 4 Shark at 20, index 5 Reaper at 26, then continues scaling.
+1. **P0 — Verify deterministic test hardening:** run #33/#36 failures were traced to nondeterministic test setup (random reward choices overwritten in the wrong order, and encounter startup dealing a random hand); deterministic test setup is committed and awaits latest CI verification.
+2. **P1 — Expand Survival scaling regression coverage:** ensure later cycles remain stable (index 3 Dealer 16 HP, index 4 Shark 20 HP, index 5 Reaper 26 HP, then continue scaling).
 3. **P1 — Opponent identity:** give Shark/Reaper distinct behaviors and make Reaper a real boss encounter rather than only a higher-health opponent.
 4. **P1 — Save/resume:** design versioned, validated local save data for active runs without corrupting persistent unlock progression.
 5. **P1 — Mobile usability:** add adaptive layout/safe-area behavior and verify with actual emulator/device screenshots and play sessions.
