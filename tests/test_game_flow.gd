@@ -110,6 +110,8 @@ func _run() -> void:
 	_check(str(game.get("selected_class_id")) == "knight", "Knight should be the initial selected class.")
 	game.call("_use_class_ability")
 	_check(int(game.get("shield")) == 4 and bool(game.get("class_ability_used")), "Knight Aegis Guard should work in a live run.")
+	var ability_feedback: Dictionary = game.get("combat_feedback_tweens")
+	_check(ability_feedback.has(effects.get_instance_id()), "A shield-granting class ability should pulse the combat status display.")
 	var sound_director := game.get("audio") as Node
 	var music_player := sound_director.get_node_or_null("MusicPlayer") as AudioStreamPlayer if sound_director != null else null
 	var previous_music_data := (music_player.stream as AudioStreamWAV).data.duplicate() if music_player != null and music_player.stream is AudioStreamWAV else PackedByteArray()
@@ -127,8 +129,6 @@ func _run() -> void:
 			sound_director.call(cue)
 			var cue_stream := sound_player.stream as AudioStreamWAV if sound_player != null else null
 			_check(cue_stream != null and cue_stream.data.size() > 0, "%s cue should generate a non-empty sound effect." % cue)
-	var ability_feedback: Dictionary = game.get("combat_feedback_tweens")
-	_check(ability_feedback.has(effects.get_instance_id()), "A shield-granting class ability should pulse the combat status display.")
 	game.call("_play_opponent_hit_reaction")
 	game.call("_play_opponent_hit_reaction")
 	var impact_flash := game.get_node_or_null("TemporaryHitFlash") as OmniLight3D
