@@ -312,6 +312,8 @@ func _run() -> void:
 
 	# Verify a Dungeon victory opens a route map and the elite branch modifies the next room.
 	game.call("_start_game", "dungeon")
+	var opponent_model := game.get("opponent_visuals") as Node3D
+	_check(opponent_model != null and opponent_model.get_child_count() >= 8, "Starting a Dungeon encounter should build the matching 3D opponent silhouette.")
 	game.set("player_health", 10)
 	game.set("max_player_health", 20)
 	game.set("enemy_health", 0)
