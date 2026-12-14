@@ -1189,7 +1189,7 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 		var rank := str(card.get("rank", "?"))
 		var signature := "%s|%s|%s|%s" % [rank, suit, str(card.get("value", "")), str(hidden)]
 		current_signatures.append(signature)
-		var should_animate := index >= previous_signatures.size() or previous_signatures[index] != signature
+		var should_animate: bool = index >= previous_signatures.size() or previous_signatures[index] != signature
 		var is_red := suit == "♥" or suit == "♦"
 		var card_panel := PanelContainer.new()
 		card_panel.custom_minimum_size = Vector2(48, 70)
