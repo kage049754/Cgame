@@ -45,54 +45,54 @@ static func validate_snapshot(snapshot: Dictionary) -> bool:
 	var required := ["mode", "encounter_index", "player_health", "max_player_health", "enemy_health", "deck", "player_hand", "dealer_hand", "round_finished", "selected_class_id"]
 	for key in required:
 		if not snapshot.has(key):
-	return _reject_snapshot("missing required field")
+			return _reject_snapshot("missing required field")
 	if not ["survival", "dungeon"].has(str(snapshot.mode)):
-	return _reject_snapshot("invalid mode")
+		return _reject_snapshot("invalid mode")
 	if not _is_integer_number(snapshot.encounter_index) or int(snapshot.encounter_index) < 0:
-	return _reject_snapshot("invalid encounter index")
+		return _reject_snapshot("invalid encounter index")
 	if not _is_integer_number(snapshot.player_health) or int(snapshot.player_health) <= 0:
-	return _reject_snapshot("invalid player health")
+		return _reject_snapshot("invalid player health")
 	if not _is_integer_number(snapshot.max_player_health) or int(snapshot.max_player_health) < int(snapshot.player_health):
-	return _reject_snapshot("invalid maximum health")
+		return _reject_snapshot("invalid maximum health")
 	if not _is_integer_number(snapshot.enemy_health) or int(snapshot.enemy_health) < 0:
-	return _reject_snapshot("invalid enemy health")
+		return _reject_snapshot("invalid enemy health")
 	if snapshot.mode == "dungeon" and int(snapshot.encounter_index) > 3:
-	return _reject_snapshot("Dungeon encounter index out of range")
+		return _reject_snapshot("Dungeon encounter index out of range")
 	if int(snapshot.max_player_health) > 1000 or int(snapshot.player_health) > int(snapshot.max_player_health):
-	return _reject_snapshot("health values out of range")
+		return _reject_snapshot("health values out of range")
 	if not ["knight", "rogue", "dealer"].has(str(snapshot.selected_class_id)):
-	return _reject_snapshot("invalid class identifier")
+		return _reject_snapshot("invalid class identifier")
 	if not snapshot.deck is Array or not snapshot.player_hand is Array or not snapshot.dealer_hand is Array:
-	return _reject_snapshot("card collections are not arrays")
+		return _reject_snapshot("card collections are not arrays")
 	if snapshot.player_hand.is_empty() or snapshot.dealer_hand.is_empty():
-	return _reject_snapshot("empty hand")
+		return _reject_snapshot("empty hand")
 	if snapshot.deck.size() + snapshot.player_hand.size() + snapshot.dealer_hand.size() > 52:
-	return _reject_snapshot("more than 52 cards")
+		return _reject_snapshot("more than 52 cards")
 	if not snapshot.round_finished is bool or not snapshot.selected_class_id is String:
-	return _reject_snapshot("invalid round/class field types")
+		return _reject_snapshot("invalid round/class field types")
 	for card in snapshot.deck + snapshot.player_hand + snapshot.dealer_hand:
 		if not card is Dictionary or not card.has("rank") or not card.has("value") or not card.has("suit"):
-	return _reject_snapshot("invalid card structure")
+			return _reject_snapshot("invalid card structure")
 		if not _is_integer_number(card.value) or int(card.value) < 1 or int(card.value) > 11:
-	return _reject_snapshot("invalid card value")
+			return _reject_snapshot("invalid card value")
 	if snapshot.has("used_trump_cards"):
 		if not snapshot.used_trump_cards is Array:
-	return _reject_snapshot("invalid used Trump Card list")
+			return _reject_snapshot("invalid used Trump Card list")
 		var valid_trumps := ["second_chance", "iron_veil", "loaded_draw", "blood_pact", "perfect_draw", "reincarnation"]
 		for trump_id in snapshot.used_trump_cards:
 			if not valid_trumps.has(str(trump_id)):
-		return _reject_snapshot("unknown Trump Card identifier")
+				return _reject_snapshot("unknown Trump Card identifier")
 	if snapshot.has("owned_builds"):
 		if not snapshot.owned_builds is Array:
-	return _reject_snapshot("invalid owned upgrade list")
+			return _reject_snapshot("invalid owned upgrade list")
 		for upgrade_id in snapshot.owned_builds:
 			if not ["vitality", "fortified", "sharpened", "fortune"].has(str(upgrade_id)):
-		return _reject_snapshot("unknown upgrade identifier")
+				return _reject_snapshot("unknown upgrade identifier")
 	if snapshot.has("route_pending") and not snapshot.route_pending is bool:
-	return _reject_snapshot("invalid route pending flag")
+		return _reject_snapshot("invalid route pending flag")
 	if snapshot.has("next_encounter_health_bonus"):
 		if not _is_integer_number(snapshot.next_encounter_health_bonus) or int(snapshot.next_encounter_health_bonus) < 0 or int(snapshot.next_encounter_health_bonus) > 100:
-	return _reject_snapshot("invalid next encounter health bonus")
+			return _reject_snapshot("invalid next encounter health bonus")
 	return true
 
 static func delete_run(path: String = DEFAULT_PATH) -> void:
