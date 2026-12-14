@@ -4,7 +4,7 @@ extends Node3D
 func show_opponent(opponent_name: String) -> void:
 	for child in get_children().duplicate():
 		remove_child(child)
-		child.queue_free()
+		child.free()
 	match opponent_name:
 		"THE SHARK":
 			_build_shark()
