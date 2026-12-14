@@ -53,6 +53,11 @@ func _cylinder(radius: float, height: float) -> CylinderMesh:
 	mesh.radial_segments = 12
 	return mesh
 
+func _add_box(size: Vector3, position: Vector3, material: Material, rotation_degrees: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	return _add_mesh(mesh, position, Vector3.ONE, material, rotation_degrees)
+
 func _build_dealer() -> void:
 	var robe := _material(Color(0.055, 0.045, 0.065), 0.18)
 	var hood := _material(Color(0.12, 0.075, 0.08), 0.08)
@@ -73,6 +78,10 @@ func _build_dealer() -> void:
 	_add_mesh(_capsule(0.15, 0.92), Vector3(-0.62, 1.18, 0), Vector3.ONE, robe, Vector3(0, 0, -22))
 	_add_mesh(_capsule(0.15, 0.92), Vector3(0.62, 1.18, 0), Vector3.ONE, robe, Vector3(0, 0, 22))
 	_add_mesh(_cylinder(0.58, 0.12), Vector3(0, 0.08, 0), Vector3.ONE, gold)
+	_add_mesh(_sphere(0.22), Vector3(-0.48, 1.52, 0.12), Vector3(1.25, 0.62, 0.92), gold)
+	_add_mesh(_sphere(0.22), Vector3(0.48, 1.52, 0.12), Vector3(1.25, 0.62, 0.92), gold)
+	_add_box(Vector3(0.72, 0.055, 0.08), Vector3(0, 1.62, 0.47), gold)
+	_add_box(Vector3(0.20, 0.20, 0.08), Vector3(0, 1.40, 0.47), gold, Vector3(0, 0, 45))
 
 func _build_shark() -> void:
 	var skin := _material(Color(0.18, 0.31, 0.37), 0.12, 0.42)
@@ -98,6 +107,14 @@ func _build_shark() -> void:
 	_add_mesh(_capsule(0.16, 1.0), Vector3(-0.72, 1.16, 0), Vector3.ONE, skin, Vector3(0, 0, -26))
 	_add_mesh(_capsule(0.16, 1.0), Vector3(0.72, 1.16, 0), Vector3.ONE, skin, Vector3(0, 0, 26))
 	_add_mesh(_cylinder(0.62, 0.12), Vector3(0, 0.08, 0), Vector3.ONE, fin)
+	_add_box(Vector3(0.48, 0.15, 0.08), Vector3(0, 1.64, 0.84), fin)
+	var gill_material := _material(Color(0.055, 0.12, 0.16), 0.05, 0.8)
+	for side in [-1.0, 1.0]:
+		for index in range(3):
+			_add_box(Vector3(0.035, 0.28, 0.045), Vector3(side * (0.43 + float(index) * 0.075), 1.76, 0.30), gill_material, Vector3(0, 0, side * -12.0))
+	for index in range(4):
+		var tooth := _cylinder(0.025, 0.10)
+		_add_mesh(tooth, Vector3(-0.15 + float(index) * 0.10, 1.70, 0.89), Vector3.ONE, belly, Vector3(0, 0, 180))
 
 func _build_reaper() -> void:
 	var cloak := _material(Color(0.045, 0.035, 0.075), 0.2, 0.48)
@@ -119,3 +136,8 @@ func _build_reaper() -> void:
 	blade.radial_segments = 12
 	_add_mesh(blade, Vector3(1.22, 2.55, 0), Vector3(1.0, 0.42, 0.32), steel, Vector3(0, 0, -35))
 	_add_mesh(_cylinder(0.62, 0.12), Vector3(0, 0.08, 0), Vector3.ONE, steel)
+	_add_box(Vector3(0.38, 0.13, 0.08), Vector3(0, 1.82, 0.64), bone)
+	for index in range(5):
+		_add_mesh(_capsule(0.035, 0.62), Vector3(0, 1.18 + float(index) * 0.15, 0.43), Vector3(1.0, 0.22, 0.48), bone, Vector3(0, 0, 90))
+	_add_box(Vector3(0.20, 0.72, 0.10), Vector3(-0.34, 0.48, 0.34), cloak, Vector3(0, 0, -12))
+	_add_box(Vector3(0.20, 0.72, 0.10), Vector3(0.34, 0.48, 0.34), cloak, Vector3(0, 0, 12))
