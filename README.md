@@ -47,19 +47,18 @@ godot --headless --path . --quit-after 600 --script tests/test_game_flow.gd
 GitHub Actions configures Godot 4.4.1 export templates, JDK 17, and the Android SDK, then runs the test suite and exports Android ARM64 and Windows x86-64 builds.
 
 ## Latest verified CI
-[Run #76](https://github.com/kage049754/Cgame/actions/runs/49344194002) passed:
+[Run #99](https://github.com/kage049754/Cgame/actions/runs/49346116005) passed:
 - Godot 4.4.1 import.
-- Blackjack rules, Trump Cards, class system, progression, and build-system tests.
-- Active-run save/recovery tests.
-- Encounter director, Dungeon route, and opponent-system tests.
-- Full gameplay smoke test.
+- All blackjack, Trump Card, class, progression, build, active-run save/recovery, encounter, Dungeon route, opponent, and gameplay flow tests.
+- Pending Dungeon route selection restores correctly after returning to the menu and using Continue Run.
+- Run-end summary and persistent personal-record tests.
 - Android ARM64 debug APK export and structural verification.
 - Windows x86-64 export and artifact upload.
 
-Artifacts from run #76:
-- Android debug APK artifact ID: `16787555869` (27,036,799 bytes).
-- Windows x64 artifact ID: `16788385931` (34,222,374 bytes).
+Artifacts from run #99:
+- Android debug APK artifact ID: `16787673000` (27,042,938 bytes).
+- Windows x64 artifact ID: `16788852718` (34,228,163 bytes).
 
-The latest main revision adds an additional regression check for restoring a pending Dungeon route through Continue Run; that exact follow-up test is awaiting a fresh CI result. Android emulator/physical-device playtesting and Windows runtime launch validation remain open. Final art, full music/SFX, settings, and accessibility remain on the roadmap.
+Safe-area inset handling and its dedicated tests were added after Run #99; they require the next CI run. Actual Android emulator/physical-device and Windows runtime validation remain open. Final card art, boss models/scenes, animations, music/SFX, settings, and accessibility remain on the roadmap.
 
 See [ROADMAP.md](ROADMAP.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), and [GODHOOD_MODE.md](GODHOOD_MODE.md).
