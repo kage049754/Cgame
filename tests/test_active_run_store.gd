@@ -51,7 +51,7 @@ func _test_valid_round_trip() -> void:
 	var snapshot := _valid_snapshot()
 	_check(Store.save_run(snapshot, TEST_PATH) == OK, "A valid active run should save.")
 	var loaded := Store.load_run(TEST_PATH)
-	_check(bool(loaded.get("valid", false)), "A valid active run should load.")
+	_check(bool(loaded.get("valid", false)), "A valid active run should load (reason: %s)." % str(loaded.get("reason", "unknown")))
 	var restored: Dictionary = loaded.get("snapshot", {})
 	_check(int(restored.get("player_health", 0)) == 17, "Player health should survive reload.")
 	_check(int(restored.get("encounter_index", -1)) == 2, "Encounter progress should survive reload.")
