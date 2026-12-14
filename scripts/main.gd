@@ -1195,13 +1195,21 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 		style.content_margin_top = 3
 		style.content_margin_bottom = 3
 		card_panel.add_theme_stylebox_override("panel", style)
-		var face := Label.new()
-		face.text = "✦" if hidden else "%s\n%s" % [str(card.get("rank", "?")), suit]
-		face.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		face.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		face.add_theme_font_size_override("font_size", 19 if not hidden else 24)
-		face.add_theme_color_override("font_color", Color(0.88, 0.69, 0.43) if hidden else Color(0.62, 0.12, 0.16) if is_red else Color(0.10, 0.09, 0.09))
-		card_panel.add_child(face)
+		if hidden:
+			var card_back := TextureRect.new()
+			card_back.texture = load("res://assets/art/card_back.svg")
+			card_back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			card_back.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			card_back.custom_minimum_size = Vector2(40, 62)
+			card_panel.add_child(card_back)
+		else:
+			var face := Label.new()
+			face.text = "%s\n%s" % [str(card.get("rank", "?")), suit]
+			face.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			face.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			face.add_theme_font_size_override("font_size", 19)
+			face.add_theme_color_override("font_color", Color(0.62, 0.12, 0.16) if is_red else Color(0.10, 0.09, 0.09))
+			card_panel.add_child(face)
 		card_panel.tooltip_text = "Hidden card" if hidden else "%s of %s" % [str(card.get("rank", "?")), suit]
 		container.add_child(card_panel)
 
