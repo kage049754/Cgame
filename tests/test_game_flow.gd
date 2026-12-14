@@ -322,6 +322,22 @@ func _run() -> void:
 	game.call("_next_hand")
 	_check(int(game.get("encounter_index")) == 1 and int(game.get("enemy_health")) == 20, "Entering the next Dungeon room should apply the Elite route's +4 opponent health.")
 
+	# Verify the run-end summary and persistent records.
+	game.call("_start_game", "survival")
+	game.set("run_encounters_cleared", 3)
+	game.set("run_hands_won", 6)
+	game.set("run_hands_lost", 4)
+	game.set("run_hands_pushed", 2)
+	game.call("_finish_run", false)
+	var summary_panel := game.get("run_summary_panel") as Control
+	var summary_body := game.get("run_summary_body") as Label
+	_check(summary_panel != null and summary_panel.visible, "Ending a run should display the run summary.")
+	_check(summary_body != null and summary_body.text.contains("HANDS WON: 6"), "Run summary should show hand outcome totals.")
+	var records: Dictionary = game.get("progression_state")
+	_check(int(records.get("runs_completed", 0)) >= 1 and int(records.get("survival_best_encounters", 0)) >= 3, "Run completion should persist personal records.")
+	game.call("_show_menu")
+	_check(not summary_panel.visible and menu.visible, "Returning from the run summary should restore the main menu.")
+
 	if failures == 0:
 		print("BLACKJACK REQUIEM GAME FLOW: PASS (menu, modes, blackjack, insurance, split, surrender, Trump Cards, run-upgrade rewards)")
 	else:
