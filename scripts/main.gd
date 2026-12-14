@@ -39,6 +39,8 @@ var status_message := "Choose your table."
 var audio: Node
 var opponent_visuals: Node3D
 var card_visual_signatures: Dictionary = {}
+var combat_feedback_tweens: Dictionary = {}
+var opponent_feedback_tween: Tween
 var progression_state: Dictionary = {}
 var selected_class_id := "knight"
 var class_ability_used := false
@@ -1050,6 +1052,9 @@ func _resolve_round() -> void:
 	var current_encounter := _get_encounter_for_index(mode, encounter_index)
 	var opponent_name := str(current_encounter.get("name", "THE DEALER"))
 	var opponent_messages: Array[String] = []
+	var player_health_before := player_health
+	var enemy_health_before := enemy_health
+	var shield_before := shield
 	var hands_to_resolve: Array = [player_hand.duplicate(true)]
 	var doubles_to_resolve: Array = [double_active]
 	var was_split := split_active
@@ -1113,6 +1118,13 @@ func _resolve_round() -> void:
 	split_active = false
 	double_active = false
 	_update_ui()
+	if enemy_health < enemy_health_before:
+		_pulse_combat_label(enemy_health_label, Color(1.0, 0.72, 0.34))
+		_play_opponent_hit_reaction()
+	if player_health < player_health_before:
+		_pulse_combat_label(player_health_label, Color(1.0, 0.28, 0.24))
+	if shield < shield_before:
+		_pulse_combat_label(effects_label, Color(0.38, 0.72, 1.0))
 	if enemy_health <= 0:
 		_record_encounter_victory()
 	if player_health <= 0:
@@ -1123,6 +1135,39 @@ func _resolve_round() -> void:
 		next_button.text = "RUN ENDED"
 	_set_action_buttons(false)
 	next_button.visible = player_health > 0 and not reward_pending
+
+func _pulse_combat_label(target: Control, accent: Color) -> void:
+	if target == null or not is_instance_valid(target):
+		return
+	var target_id := target.get_instance_id()
+	if combat_feedback_tweens.has(target_id):
+		var active_tween: Tween = combat_feedback_tweens[target_id]
+		if active_tween != null and active_tween.is_running():
+			active_tween.kill()
+	target.pivot_offset = target.size * 0.5
+	target.scale = Vector2.ONE
+	target.modulate = Color.WHITE
+	var pulse := create_tween()
+	combat_feedback_tweens[target_id] = pulse
+	pulse.tween_property(target, "scale", Vector2(1.07, 1.07), 0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	pulse.parallel().tween_property(target, "modulate", accent, 0.07)
+	pulse.tween_property(target, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	pulse.parallel().tween_property(target, "modulate", Color.WHITE, 0.18)
+	pulse.finished.connect(func() -> void:
+		if combat_feedback_tweens.get(target_id) == pulse:
+			combat_feedback_tweens.erase(target_id)
+	)
+
+func _play_opponent_hit_reaction() -> void:
+	if opponent_visuals == null or not is_instance_valid(opponent_visuals):
+		return
+	if opponent_feedback_tween != null and opponent_feedback_tween.is_running():
+		opponent_feedback_tween.kill()
+	var base_scale := Vector3(0.56, 0.56, 0.56)
+	opponent_visuals.scale = base_scale
+	opponent_feedback_tween = create_tween()
+	opponent_feedback_tween.tween_property(opponent_visuals, "scale", Vector3(0.60, 0.51, 0.60), 0.08).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	opponent_feedback_tween.tween_property(opponent_visuals, "scale", base_scale, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func _finish_run(victory: bool) -> void:
 	if run_summary_panel == null:
