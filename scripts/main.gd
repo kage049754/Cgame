@@ -9,6 +9,7 @@ const BuildSystem = preload("res://scripts/build_system.gd")
 const EncounterDirectorScript = preload("res://scripts/encounter_director.gd")
 const OpponentRules = preload("res://scripts/opponent_system.gd")
 const ActiveRunStore = preload("res://scripts/active_run_store.gd")
+const DungeonRouteSystem = preload("res://scripts/dungeon_route_system.gd")
 
 var deck: Array = []
 var player_hand: Array = []
@@ -45,6 +46,10 @@ var run_damage_bonus := 0
 var owned_builds: Array[String] = []
 var reward_choices: Array[String] = []
 var reward_pending := false
+var route_pending := false
+var next_encounter_health_bonus := 0
+var route_panel: PanelContainer
+var route_buttons: Array[Button] = []
 var upgrade_panel: PanelContainer
 var upgrade_buttons: Array[Button] = []
 
@@ -426,7 +431,9 @@ func _active_run_snapshot() -> Dictionary:
 		"run_damage_bonus": run_damage_bonus, "owned_builds": owned_builds.duplicate(),
 		"reward_choices": reward_choices.duplicate(), "reward_pending": reward_pending,
 		"insurance_offer": insurance_offer, "insurance_taken": insurance_taken, "insurance_decided": insurance_decided,
-		"status_message": status_message
+		"status_message": status_message,
+		"route_pending": route_pending,
+		"next_encounter_health_bonus": next_encounter_health_bonus
 	}
 
 func _save_active_run() -> void:
@@ -477,6 +484,8 @@ func _continue_run() -> void:
 	for reward_id in snapshot.get("reward_choices", []):
 		reward_choices.append(str(reward_id))
 	reward_pending = bool(snapshot.get("reward_pending", false))
+	route_pending = bool(snapshot.get("route_pending", false))
+	next_encounter_health_bonus = int(snapshot.get("next_encounter_health_bonus", 0))
 	insurance_offer = bool(snapshot.get("insurance_offer", false))
 	insurance_taken = bool(snapshot.get("insurance_taken", false))
 	insurance_decided = bool(snapshot.get("insurance_decided", false))
@@ -488,6 +497,8 @@ func _continue_run() -> void:
 	_update_ui()
 	if reward_pending:
 		_show_saved_upgrade_reward()
+	elif route_pending:
+		_show_route_choices()
 	elif round_finished:
 		_set_action_buttons(false)
 		next_button.text = "NEXT ENCOUNTER" if enemy_health <= 0 else "NEXT HAND"
@@ -547,6 +558,8 @@ func _start_game(selected_mode: String) -> void:
 	owned_builds.clear()
 	reward_choices.clear()
 	reward_pending = false
+	route_pending = false
+	next_encounter_health_bonus = 0
 	upgrade_panel.visible = false
 	second_chance_used = false
 	used_trump_cards.clear()
@@ -573,7 +586,8 @@ func _start_encounter() -> void:
 		next_button.visible = false
 		_update_ui()
 		return
-	enemy_health = int(encounter.get("health", 1))
+	enemy_health = int(encounter.get("health", 1)) + next_encounter_health_bonus
+	next_encounter_health_bonus = 0
 	var opponent_definition := OpponentRules.get_definition(str(encounter.get("name", "THE DEALER")))
 	subtitle_label.text = str(encounter.get("title", "THE HOUSE ALWAYS WATCHES")) + "  •  " + str(opponent_definition.get("ability_name", "HOUSE RULES"))
 	status_message = "The next hand decides who pays."
@@ -827,6 +841,10 @@ func _on_upgrade_selected(upgrade_id: String) -> void:
 	next_button.visible = player_health > 0 and not dungeon_complete
 	if player_health <= 0 or dungeon_complete:
 		ActiveRunStore.delete_run()
+	elif mode == "dungeon" and encounter_index < EncounterDirectorScript.encounter_count():
+		route_pending = true
+		_show_route_choices()
+		_save_active_run()
 	else:
 		_save_active_run()
 
