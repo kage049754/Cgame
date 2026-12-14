@@ -410,10 +410,13 @@ func _start_game(selected_mode: String) -> void:
 	mode_label.text = "SURVIVAL" if mode == "survival" else "DUNGEON RUN"
 	_start_encounter()
 
+func _get_encounter_for_index(selected_mode: String, index: int) -> Dictionary:
+	return EncounterDirectorScript.get_encounter(selected_mode, index)
+
 func _start_encounter() -> void:
 	class_ability_used = false
 	rogue_passive_used = false
-	var encounter := EncounterDirectorScript.get_encounter(mode, encounter_index)
+	var encounter := _get_encounter_for_index(mode, encounter_index)
 	if encounter.is_empty():
 		status_message = "DUNGEON CLEARED. ALL TABLES CONQUERED."
 		next_button.visible = false
@@ -820,7 +823,7 @@ func _update_ui() -> void:
 	dealer_score_label.text = "TOTAL  %s" % ("?" if not round_finished else str(EngineRules.hand_value(dealer_hand)))
 	player_score_label.text = "TOTAL  %d" % EngineRules.hand_value(player_hand)
 	player_health_label.text = "YOU  ♥ %d/%d" % [player_health, max_player_health]
-	var current_encounter := EncounterDirectorScript.get_encounter(mode, encounter_index)
+	var current_encounter := _get_encounter_for_index(mode, encounter_index)
 	if current_encounter.is_empty():
 		current_encounter = EncounterDirectorScript.get_encounter("dungeon", EncounterDirectorScript.encounter_count() - 1)
 	enemy_health_label.text = "%s  ♥ %d" % [str(current_encounter.get("name", "OPPONENT")), enemy_health]
