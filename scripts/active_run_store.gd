@@ -1,5 +1,5 @@
-extends RefCounted
 class_name ActiveRunStore
+extends RefCounted
 
 const SCHEMA_VERSION := 1
 const DEFAULT_PATH := "user://active_run.json"
@@ -44,7 +44,7 @@ static func validate_snapshot(snapshot: Dictionary) -> bool:
 		return false
 	if not snapshot.max_player_health is int or int(snapshot.max_player_health) < int(snapshot.player_health):
 		return false
-	if not snapshot.enemy_health is int or int(snapshot.enemy_health) <= 0:
+	if not snapshot.enemy_health is int or int(snapshot.enemy_health) < 0:
 		return false
 	if not snapshot.deck is Array or not snapshot.player_hand is Array or not snapshot.dealer_hand is Array:
 		return false
