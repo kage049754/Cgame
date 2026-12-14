@@ -83,6 +83,7 @@ func _run() -> void:
 	_check(int(game.get("shield")) == 4 and bool(game.get("class_ability_used")), "Knight Aegis Guard should work in a live run.")
 	game.call("_start_encounter")
 	_check(not bool(game.get("class_ability_used")), "Class ability should reset for each encounter.")
+	_check(impact_flash != null and is_instance_valid(impact_flash) and impact_flash.is_inside_tree(), "The fading impact flash should survive an opponent model swap.")
 
 	game.set("player_health", 20)
 	game.set("enemy_health", 12)
