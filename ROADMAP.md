@@ -52,8 +52,8 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 ## Milestone 5 — Presentation, audio, and accessibility
 - [ ] Original card faces and backs, table dressing, class portraits, and opponent/environment artwork; no placeholder art as final content.
 - [ ] Original, distinct 3D Dealer, Shark, and Reaper opponent/boss models and fully staged scenes.
-- [ ] Card deal, draw, flip/reveal, hit, stand, and result animations (first-pass scale-and-fade deal/reveal motion and unchanged-refresh regression checks passed Run #142; full choreography remains pending).
-- [ ] Combat animation and readable feedback for attacks, damage, hit reactions, shields, healing, and abilities (health/status pulses and initial opponent recoil passed Run #146; directional recoil and temporary impact flash awaiting CI).
+- [ ] Card deal, draw, flip/reveal, hit, stand, and result animations (first-pass deal/reveal and unchanged-refresh checks passed Run #142; dealer hole-card reveal transition now has a regression assertion awaiting Run #156).
+- [ ] Combat animation and readable feedback for attacks, damage, hit reactions, shields, healing, and abilities (health/status pulses and initial opponent recoil passed Run #146; directional recoil, impact flash lifetime, and player-damage camera shake awaiting Run #155/#156).
 - [ ] Distinct victory/defeat cinematics and boss encounter transitions.
 - [x] Basic synthesized gameplay tones (temporary baseline only; not final sound design).
 - [ ] Replace/augment synthesized tones with designed sound effects for cards, UI, combat, abilities, impacts, shields, rewards, bosses, transitions, wins, and losses.
