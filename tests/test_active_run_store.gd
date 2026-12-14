@@ -30,7 +30,7 @@ func _begin_suite() -> void:
 	suites += 1
 
 func _valid_snapshot() -> Dictionary:
- 	return {
+	return {
 		"mode": "survival",
 		"encounter_index": 2,
 		"player_health": 17,
