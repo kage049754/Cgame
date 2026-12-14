@@ -1309,13 +1309,35 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 			card_back.custom_minimum_size = Vector2(40, 62)
 			card_panel.add_child(card_back)
 		else:
-			var face := Label.new()
-			face.text = "%s\n%s" % [rank, suit]
-			face.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			face.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			face.add_theme_font_size_override("font_size", 19)
-			face.add_theme_color_override("font_color", Color(0.62, 0.12, 0.16) if is_red else Color(0.10, 0.09, 0.09))
-			card_panel.add_child(face)
+			style.border_color = Color(0.62, 0.12, 0.16) if is_red else Color(0.18, 0.16, 0.19)
+			style.set_border_width_all(2)
+			var face_layout := VBoxContainer.new()
+			face_layout.add_theme_constant_override("separation", 0)
+			face_layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			face_layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			var corner_top := Label.new()
+			corner_top.text = "%s %s" % [rank, suit]
+			corner_top.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			corner_top.add_theme_font_size_override("font_size", 10)
+			corner_top.add_theme_color_override("font_color", Color(0.62, 0.12, 0.16) if is_red else Color(0.10, 0.09, 0.09))
+			face_layout.add_child(corner_top)
+			var suit_center := CenterContainer.new()
+			suit_center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			var suit_glyph := Label.new()
+			suit_glyph.text = suit
+			suit_glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			suit_glyph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			suit_glyph.add_theme_font_size_override("font_size", 27)
+			suit_glyph.add_theme_color_override("font_color", Color(0.62, 0.12, 0.16) if is_red else Color(0.10, 0.09, 0.09))
+			suit_center.add_child(suit_glyph)
+			face_layout.add_child(suit_center)
+			var corner_bottom := Label.new()
+			corner_bottom.text = "%s %s" % [suit, rank]
+			corner_bottom.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			corner_bottom.add_theme_font_size_override("font_size", 10)
+			corner_bottom.add_theme_color_override("font_color", Color(0.62, 0.12, 0.16) if is_red else Color(0.10, 0.09, 0.09))
+			face_layout.add_child(corner_bottom)
+			card_panel.add_child(face_layout)
 		card_panel.tooltip_text = "Hidden card" if hidden else "%s of %s" % [rank, suit]
 		if should_animate:
 			card_panel.scale = Vector2(0.72, 0.72)
