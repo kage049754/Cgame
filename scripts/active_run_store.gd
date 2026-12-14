@@ -56,17 +56,47 @@ static func validate_snapshot(snapshot: Dictionary) -> bool:
 		return false
 	if not snapshot.enemy_health is int or int(snapshot.enemy_health) < 0:
 		return false
+	if snapshot.mode == "dungeon" and int(snapshot.encounter_index) > 3:
+		return false
+	if int(snapshot.max_player_health) > 1000 or int(snapshot.player_health) > int(snapshot.max_player_health):
+		return false
+	if not ["knight", "rogue", "dealer"].has(str(snapshot.selected_class_id)):
+		return false
 	if not snapshot.deck is Array or not snapshot.player_hand is Array or not snapshot.dealer_hand is Array:
 		return false
 	if snapshot.player_hand.is_empty() or snapshot.dealer_hand.is_empty():
 		return false
+	if snapshot.deck.size() + snapshot.player_hand.size() + snapshot.dealer_hand.size() > 52:
+		return false
 	if not snapshot.round_finished is bool or not snapshot.selected_class_id is String:
 		return false
+	var valid_ranks := ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
+	var valid_suits := ["♠", "♥", "♦", "♣"]
 	for card in snapshot.deck + snapshot.player_hand + snapshot.dealer_hand:
 		if not card is Dictionary or not card.has("rank") or not card.has("value") or not card.has("suit"):
 			return false
-		if not card.value is int or int(card.value) < 1 or int(card.value) > 11:
+		var rank := str(card.get("rank", ""))
+		var suit := str(card.get("suit", ""))
+		if not valid_ranks.has(rank) or not valid_suits.has(suit):
 			return false
+		if not card.value is int:
+			return false
+		var expected_value := 11 if rank == "A" else 10 if ["J", "Q", "K"].has(rank) else int(rank)
+		if int(card.value) != expected_value:
+			return false
+	if snapshot.has("used_trump_cards"):
+		if not snapshot.used_trump_cards is Array:
+			return false
+		var valid_trumps := ["second_chance", "iron_veil", "loaded_draw", "blood_pact", "perfect_draw", "reincarnation"]
+		for trump_id in snapshot.used_trump_cards:
+			if not valid_trumps.has(str(trump_id)):
+				return false
+	if snapshot.has("owned_builds"):
+		if not snapshot.owned_builds is Array:
+			return false
+		for upgrade_id in snapshot.owned_builds:
+			if not ["vitality", "fortified", "sharpened", "fortune"].has(str(upgrade_id)):
+				return false
 	return true
 
 static func delete_run(path: String = DEFAULT_PATH) -> void:
