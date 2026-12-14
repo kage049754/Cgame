@@ -43,7 +43,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Victory reward choice flow between encounters.
 - [x] Endless Survival encounter rotation with +4 opponent health per completed three-opponent cycle (main integration and exports passed in CI run #35).
 - [x] Encounter director unit tests for rotation, scaling, finite Dungeon bounds, and invalid indices (CI step added; verification pending).
-- [ ] Distinct opponent behaviors, signatures, and boss mechanics; opponents currently share the same dealer rules.
+- [x] Distinct opponent mechanics: Shark's Debt Collector punishes doubled losses; Reaper's Soul Toll increases loss damage and drains health on pushes.
 - [ ] Branching Dungeon map, route choices, encounter modifiers, and room-specific rewards.
 - [ ] Active-run save/resume; current local persistence covers profile wins/unlocks/selected class, not an in-progress run.
 - [ ] Run-end summary, records, and replay/restart polish.
@@ -54,13 +54,14 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Card deal/reveal, hit, damage, victory, defeat, and boss cinematic effects.
 - [ ] Original background music, ambience, and complete sound-effect set; current audio is limited to synthesized gameplay tones.
 - [ ] Settings for music, effects, vibration, and accessibility.
-- [ ] Mobile-first layout, aspect-ratio scaling, safe-area handling, and small-screen interaction tests.
+- [x] Responsive mobile-first layout: viewport-aware menu/reward panels, scrollable gameplay content, wrapping action controls, and compact typography.
+- [ ] Safe-area handling, aspect-ratio/device validation, and small-screen interaction checks on actual Android hardware.
 - [ ] Accessibility pass for contrast, text scaling, focus/navigation, and reduced motion.
 
 ## Milestone 6 — Release verification
 - [x] Android debug APK exported and structurally checked in CI.
 - [x] Windows x86-64 build exported in CI.
-- [ ] Latest CI after EncounterDirector integration: import, all tests, APK/Windows exports, and artifacts must pass before marking the changes verified.
+- [x] Latest CI run #50 passed project import, all automated tests, Android APK export/verification, Windows x86-64 export, and artifact uploads.
 - [ ] Android emulator install, launch, and full gameplay validation.
 - [ ] Physical Android device install and gameplay validation (separate from emulator testing).
 - [ ] Windows runtime launch and gameplay validation.
@@ -68,9 +69,8 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Versioned release package, release notes, and installation instructions.
 
 ## Newly discovered engineering priorities
-1. **P0 — Verify deterministic test hardening:** run #33/#36 failures were traced to nondeterministic test setup (random reward choices overwritten in the wrong order, and encounter startup dealing a random hand); deterministic test setup is committed and awaits latest CI verification.
-2. **P1 — Expand Survival scaling regression coverage:** ensure later cycles remain stable (index 3 Dealer 16 HP, index 4 Shark 20 HP, index 5 Reaper 26 HP, then continue scaling).
-3. **P1 — Opponent identity:** give Shark/Reaper distinct behaviors and make Reaper a real boss encounter rather than only a higher-health opponent.
-4. **P1 — Save/resume:** design versioned, validated local save data for active runs without corrupting persistent unlock progression.
-5. **P1 — Mobile usability:** add adaptive layout/safe-area behavior and verify with actual emulator/device screenshots and play sessions.
-6. **P2 — Presentation pass:** replace procedural placeholders with coherent original art, animation, music, and effects.
+1. **P0 — Active-run save/resume:** implement versioned, validated local snapshots for in-progress hands, encounter state, class/trump usage, and run upgrades; recover safely from corrupt or outdated saves.
+2. **P1 — Branching Dungeon map:** add route choices, encounter modifiers, and room-specific rewards without weakening the fixed final-boss progression.
+3. **P1 — Mobile verification:** add safe-area behavior and test narrow/tall aspect ratios on emulator and physical Android hardware.
+4. **P2 — Presentation pass:** replace procedural placeholders with coherent original card art, portraits, 3D opponent scenes, animation, music, and effects.
+5. **P2 — Settings/accessibility:** music/effects/vibration controls, text scaling, contrast, and reduced-motion options.

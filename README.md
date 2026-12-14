@@ -3,7 +3,7 @@
 A dark-fantasy blackjack roguelite built with **Godot 4.4.1 / GDScript**.
 
 ## Direction
-- 2D card-table interface with a generated cinematic 3D table.
+- 2D card-table interface with cinematic 3D presentation.
 - Survival and Dungeon Run modes.
 - Android and Windows targets.
 - Offline-first local gameplay and persistent class progression.
@@ -16,8 +16,11 @@ A dark-fantasy blackjack roguelite built with **Godot 4.4.1 / GDScript**.
 - Six Trump Cards: Second Chance, Iron Veil, Loaded Draw, Blood Pact, Perfect Draw, and Reincarnation.
 - Knight, Rogue, and Dealer classes with abilities, passives, and Trump Card synergies.
 - Local victory progression, class unlocks, and run-based upgrade choices.
-- Dealer → Shark → Reaper encounter rotation; Survival health scales by +4 each completed three-opponent cycle.
+- Dealer → Shark → Reaper encounter rotation; Survival opponent health scales by +4 each completed three-opponent cycle.
+- Shark — Debt Collector: doubled losing hands deal 2 additional damage.
+- Reaper — Soul Toll: losing hands deal 1 additional damage; pushes drain 1 health.
 - Finite three-opponent Dungeon sequence with Reaper as its final encounter.
+- Responsive menu/reward panels, scrollable gameplay content, wrapping action controls, and compact typography for narrow viewports.
 - Procedural 3D table, original vector game icon, and synthesized gameplay tones.
 
 ## Run locally
@@ -32,15 +35,29 @@ godot --headless --path . --script tests/test_class_system.gd
 godot --headless --path . --script tests/test_progression.gd
 godot --headless --path . --script tests/test_build_system.gd
 godot --headless --path . --script tests/test_encounter_director.gd
+godot --headless --path . --script tests/test_opponent_system.gd
 godot --headless --path . --quit-after 600 --script tests/test_game_flow.gd
 ```
 
 GitHub Actions configures Godot 4.4.1 export templates, JDK 17, and the Android SDK, then runs the test suite and exports Android ARM64 and Windows x86-64 builds.
 
-## Verification status
-- GitHub Actions run #31 passed the blackjack, Trump Card, class, progression, build-system, and game-flow suites; Android APK structural checks and Windows export also passed.
-- EncounterDirector integration, Survival scaling, and the deterministic reward-flow test fix are awaiting a completed CI run on the latest main commit.
-- Android emulator/physical-device playtesting and Windows runtime validation remain open.
-- The current table and opponent presentation are procedural; final art, distinct opponent mechanics, full music/SFX, and active-run save/resume remain roadmap work.
+## Latest verified CI
+[Run #50](https://github.com/kage049754/Cgame/actions/runs/49333085938) passed:
+- Blackjack: 13 suites.
+- Trump Cards: 7 suites.
+- Classes: 6 suites.
+- Progression: 4 suites.
+- Build system: 6 suites.
+- Encounter director: 4 suites.
+- Opponent system: 3 suites.
+- Full game-flow smoke test.
+- Android ARM64 debug APK export, signature, package, native-library, and ZIP integrity checks.
+- Windows x86-64 export and artifact upload.
+
+Artifacts from run #50:
+- Android debug APK artifact ID: `16781430051` (27,017,968 bytes).
+- Windows x64 artifact ID: `16780760202` (34,204,418 bytes).
+
+The Windows export completed with a nonfatal warning because `rcedit` is unavailable in the Linux CI environment; runtime launch validation remains open. Android emulator/physical-device playtesting and safe-area validation remain open. Active-run save/resume, branching Dungeon routes, final art, full music/SFX, and settings remain roadmap work.
 
 See [ROADMAP.md](ROADMAP.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), and [GODHOOD_MODE.md](GODHOOD_MODE.md).
