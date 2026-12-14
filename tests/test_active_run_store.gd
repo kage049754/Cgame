@@ -12,6 +12,9 @@ func _initialize() -> void:
 	_test_outdated_schema()
 	_test_corrupt_json()
 	_test_invalid_snapshot()
+	_test_invalid_card_definition()
+	_test_invalid_class()
+	_test_oversized_deck_state()
 	if failures == 0:
 		print("ACTIVE RUN SAVE TESTS: PASS (%d suites)" % suites)
 	else:
@@ -27,16 +30,15 @@ func _begin_suite() -> void:
 	suites += 1
 
 func _valid_snapshot() -> Dictionary:
-	var card := {"rank": "10", "value": 10, "suit": "♠"}
-	return {
+ 	return {
 		"mode": "survival",
 		"encounter_index": 2,
 		"player_health": 17,
 		"max_player_health": 22,
 		"enemy_health": 12,
-		"deck": [card.duplicate(true)],
-		"player_hand": [card.duplicate(true), card.duplicate(true)],
-		"dealer_hand": [card.duplicate(true), card.duplicate(true)],
+		"deck": [{"rank": "10", "value": 10, "suit": "♠"}],
+		"player_hand": [{"rank": "9", "value": 9, "suit": "♥"}, {"rank": "8", "value": 8, "suit": "♦"}],
+		"dealer_hand": [{"rank": "7", "value": 7, "suit": "♣"}, {"rank": "6", "value": 6, "suit": "♠"}],
 		"round_finished": false,
 		"selected_class_id": "knight"
 	}
@@ -83,3 +85,23 @@ func _test_invalid_snapshot() -> void:
 	var loaded := Store.load_run(TEST_PATH)
 	_check(not bool(loaded.get("valid", true)) and str(loaded.get("reason", "")) == "invalid_snapshot", "Invalid run data should be rejected.")
 	Store.delete_run(TEST_PATH)
+
+func _test_invalid_card_definition() -> void:
+	_begin_suite()
+	var invalid := _valid_snapshot()
+	invalid["player_hand"][0]["rank"] = "A"
+	invalid["player_hand"][0]["value"] = 4
+	_check(not Store.validate_snapshot(invalid), "A card with a rank/value mismatch should be rejected.")
+
+func _test_invalid_class() -> void:
+	_begin_suite()
+	var invalid := _valid_snapshot()
+	invalid["selected_class_id"] = "admin"
+	_check(not Store.validate_snapshot(invalid), "An unknown class identifier should be rejected.")
+
+func _test_oversized_deck_state() -> void:
+	_begin_suite()
+	var invalid := _valid_snapshot()
+	for index in range(48):
+		invalid["deck"].append({"rank": "2", "value": 2, "suit": "♣"})
+	_check(not Store.validate_snapshot(invalid), "A saved deck state exceeding 52 cards should be rejected.")
