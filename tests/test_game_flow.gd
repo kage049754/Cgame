@@ -418,6 +418,11 @@ func _run() -> void:
 		_check(opponent_model.get_child_count() >= 18, "Shark model should include its mouth, gills, teeth, fins, and body details.")
 		opponent_model.call("show_opponent", "THE REAPER")
 		_check(opponent_model.get_child_count() >= 17, "Reaper model should include skull, rib cage, cloak strips, and scythe details.")
+		game.call("_play_boss_intro")
+		var boss_intro := game.get("boss_intro_tween") as Tween
+		var boss_intro_light := game.get_node_or_null("TemporaryBossIntroLight") as OmniLight3D
+		_check(boss_intro != null and boss_intro.is_running(), "Reaper boss entrance should trigger the camera and model intro animation.")
+		_check(boss_intro_light != null and boss_intro_light.is_inside_tree() and boss_intro_light.omni_range > 0.0, "Reaper boss entrance should create a temporary red stage light.")
 		opponent_model.call("show_opponent", "THE DEALER")
 	game.set("player_health", 10)
 	game.set("max_player_health", 20)
