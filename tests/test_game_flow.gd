@@ -486,5 +486,6 @@ func _check_fresh_run_health(game: Node, message: String) -> void:
 	var player_has_natural := Rules.is_blackjack(player_hand)
 	var dealer_has_natural := Rules.is_blackjack(dealer_hand)
 	var insurance_pending := bool(game.get("insurance_offer"))
-	var expected_health := 18 if dealer_has_natural and not player_has_natural and not insurance_pending else 20
-	_check(health == expected_health, "%s (actual %d, expected %d; player natural=%s, dealer natural=%s, insurance pending=%s)" % [message, health, expected_health, str(player_has_natural), str(dealer_has_natural), str(insurance_pending)])
+	var round_resolved := bool(game.get("round_finished"))
+	var expected_health := 18 if dealer_has_natural and not player_has_natural and not insurance_pending and round_resolved else 20
+	_check(health == expected_health, "%s (actual %d, expected %d; player natural=%s, dealer natural=%s, insurance pending=%s, round resolved=%s)" % [message, health, expected_health, str(player_has_natural), str(dealer_has_natural), str(insurance_pending), str(round_resolved)])
