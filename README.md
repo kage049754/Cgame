@@ -33,19 +33,19 @@ Run the test scripts listed in the GitHub Actions workflow. CI imports the Godot
 
 ## Latest verified CI
 
-[Run #196](https://github.com/kage049754/Cgame/actions/runs/49367538005) passed on commit `adfa40365bc48afa19b434ef1981230407047194`.
+[Run #200](https://github.com/kage049754/Cgame/actions/runs/49368722230) passed on commit `45c5273910ed0ac085a5e8dd6e96bb8a7e14aac3`.
 - Godot 4.4.1 import, all 13 automated suites, and gameplay-flow smoke tests passed.
-- Original parchment card-face texture, state-aware generated music transitions, audio settings, and expanded procedural sound cue checks passed.
+- Parchment card-face texture, King court portrait, adaptive music transitions, audio settings, and expanded procedural sound cue checks passed.
 - Android ARM64 debug APK export, v1/v2/v3 signature/package/ZIP/native-library verification passed.
 - Windows x86-64 export passed; both artifacts uploaded.
 
 Artifacts:
-- Android debug APK archive ID: `16798743140`
-- Windows x64 archive ID: `16796348472`
-- Download from the [Run #196 Actions page](https://github.com/kage049754/Cgame/actions/runs/49367538005).
+- Android debug APK archive ID: `16796368953`
+- Windows x64 archive ID: `16797618500`
+- Download from the [Run #200 Actions page](https://github.com/kage049754/Cgame/actions/runs/49368722230).
 
 The APK and Windows archives were downloaded and inspected; both passed ZIP integrity checks. The APK contains ARM64 native libraries; the Windows executable is a PE32+ x86-64 binary. CI export does not replace device/runtime playtesting.
 
-Generated music, ambience, and sound effects remain first-pass procedural audio, not final designed/recorded assets. Opponent models remain procedural prototypes. The card-face texture is a first art pass; illustrated rank/court faces and complete art direction remain outstanding.
+Generated music, ambience, and sound effects remain first-pass procedural audio, not final designed/recorded assets. Opponent models remain procedural prototypes. Numeric card illustrations, complete environments, and production-quality character models remain outstanding.
 
 See [ROADMAP.md](ROADMAP.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), and [GODHOOD_MODE.md](GODHOOD_MODE.md).
