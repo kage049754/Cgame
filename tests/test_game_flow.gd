@@ -106,7 +106,7 @@ func _run() -> void:
 	game.set("round_finished", false)
 	game.call("_use_trump")
 	_check(int(game.get("player_health")) == 18 and int(game.get("next_damage_bonus")) == 3, "Blood Pact should cost two health and prime bonus damage.")
-	_check(effects.text.contains("BLOOD PACT +3 NEXT WIN"), "Blood Pact status should be visible in the HUD.")
+	_check(effects.text.contains("NEXT WIN +3 DAMAGE"), "A primed next-win damage bonus should be visible in the HUD.")
 	game.call("_stand")
 	_check(int(game.get("enemy_health")) == 6, "Blood Pact should add three damage to the next winning hand.")
 
@@ -223,17 +223,19 @@ func _run() -> void:
 
 	game.call("_start_game", "survival")
 	game.set("enemy_health", 0)
+	game.set("player_health", 14)
 	game.call("_record_encounter_victory")
 	var reward_panel := game.get("upgrade_panel") as Control
-	var available_rewards: Array = game.get("reward_choices")
 	_check(reward_panel != null and reward_panel.visible, "Defeating an opponent should open the run-upgrade reward panel.")
+	game.set("reward_choices", ["vitality", "fortified", "sharpened"])
+	game.call("_show_upgrade_reward")
+	var available_rewards: Array = game.get("reward_choices")
 	_check(available_rewards.size() == 3, "Each victory should offer three run-upgrade choices.")
-	if not available_rewards.is_empty():
-		var selected_reward := str(available_rewards[0])
-		game.call("_on_upgrade_selected", selected_reward)
-		var owned_rewards: Array = game.get("owned_builds")
-		_check(not reward_panel.visible and not bool(game.get("reward_pending")), "Selecting a reward should close the reward panel.")
-		_check(owned_rewards.has(selected_reward), "The selected run upgrade should be added to the active build.")
+	game.call("_on_upgrade_selected", "vitality")
+	var owned_rewards: Array = game.get("owned_builds")
+	_check(not reward_panel.visible and not bool(game.get("reward_pending")), "Selecting a reward should close the reward panel.")
+	_check(owned_rewards.has("vitality"), "The selected run upgrade should be added to the active build.")
+	_check(int(game.get("max_player_health")) == 22 and int(game.get("player_health")) == 16, "Vitality should raise the health cap and restore two health.")
 
 	if failures == 0:
 		print("BLACKJACK REQUIEM GAME FLOW: PASS (menu, modes, blackjack, insurance, split, surrender, Trump Cards, run-upgrade rewards)")
@@ -251,6 +253,9 @@ func _card(rank: String, value: int, suit: String = "♠") -> Dictionary:
 
 func _check_fresh_run_health(game: Node, message: String) -> void:
 	var health := int(game.get("player_health"))
+	var player_hand: Array = game.get("player_hand")
 	var dealer_hand: Array = game.get("dealer_hand")
+	var player_has_natural := Rules.is_blackjack(player_hand)
 	var dealer_has_natural := Rules.is_blackjack(dealer_hand)
-	_check((health == 20 and not dealer_has_natural) or (health == 18 and dealer_has_natural), message)
+	var expected_health := 18 if dealer_has_natural and not player_has_natural else 20
+	_check(health == expected_health, message)

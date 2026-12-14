@@ -113,3 +113,9 @@ func _test_reincarnation() -> void:
 	state.used_trump_cards = []
 	var capped := TrumpCards.apply_effect("reincarnation", state)
 	_check(int(capped.state.player_health) == 20, "Reincarnation cannot heal above maximum health.")
+	state.max_health = 22
+	state.player_health = 20
+	state.used_trump_cards = []
+	_check(TrumpCards.can_play("reincarnation", state), "Reincarnation should be available below an upgraded health cap.")
+	var expanded := TrumpCards.apply_effect("reincarnation", state)
+	_check(int(expanded.state.player_health) == 22, "Reincarnation should heal up to the upgraded maximum health.")
