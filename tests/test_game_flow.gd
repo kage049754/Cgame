@@ -55,6 +55,9 @@ func _run() -> void:
 	if dealer_visuals != null and dealer_visuals.get_child_count() == 2:
 		var hole_card_back := dealer_visuals.get_child(1).get_child(0) as TextureRect
 		_check(hole_card_back != null and hole_card_back.texture != null, "Dealer hole card should use the original hidden-card artwork before reveal.")
+		game.call("_render_card_visuals", dealer_visuals, game.get("dealer_hand"), false)
+		var revealed_hole_card := dealer_visuals.get_child(1) as Control
+		_check(revealed_hole_card != null and revealed_hole_card.scale.x < 1.0, "Revealing the dealer hole card should trigger its flip/reveal transition.")
 	if player_visuals != null:
 		var opening_hand: Array = (game.get("player_hand") as Array).duplicate(true)
 		game.call("_render_card_visuals", player_visuals, opening_hand, false)
