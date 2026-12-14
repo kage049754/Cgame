@@ -295,6 +295,8 @@ func _run() -> void:
 	_check(int(game.get("player_health")) == 13, "Shark should add two damage to a doubled loss before Knight mitigation.")
 	var feedback_after_damage: Dictionary = game.get("combat_feedback_tweens")
 	_check(player_health_display != null and feedback_after_damage.has(player_health_display.get_instance_id()), "Player health should pulse when the player takes damage.")
+	var player_reaction := game.get("player_feedback_tween") as Tween
+	_check(player_reaction != null and player_reaction.is_running(), "The table camera should briefly shake when the player takes damage.")
 
 	game.set("mode", "survival")
 	game.set("encounter_index", 2)
