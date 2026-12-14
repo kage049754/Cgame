@@ -42,11 +42,23 @@ func _run() -> void:
 	_check(player_score != null, "Player score label must be connected to the UI.")
 
 	game.call("_start_game", "dungeon")
-	game.set("round_finished", false)
-	game.set("insurance_offer", false)
 	_check(bool(game.get("game_active")), "Starting a mode should activate the game.")
 	_check(str(game.get("mode")) == "dungeon", "Dungeon Run selection should be retained.")
 	_check(panel.visible and not menu.visible, "Starting a run should show the game interface.")
+	# Replace the shuffled opening hand with a stable fixture before asserting card visuals.
+	game.set("round_finished", false)
+	game.set("insurance_offer", false)
+	game.set("reward_pending", false)
+	game.set("route_pending", false)
+	game.set("encounter_index", 0)
+	game.set("player_health", 20)
+	game.set("max_player_health", 20)
+	game.set("enemy_health", 12)
+	game.set("shield", 0)
+	game.set("class_ability_used", false)
+	game.set("player_hand", [_card("8", 8), _card("7", 7, "♥")])
+	game.set("dealer_hand", [_card("9", 9, "♦"), _card("6", 6, "♣")])
+	game.set("deck", [_card("2", 2), _card("3", 3), _card("4", 4)])
 	game.call("_update_ui")
 	var dealer_visuals := game.get("dealer_card_visuals") as HFlowContainer
 	var player_visuals := game.get("player_card_visuals") as HFlowContainer
