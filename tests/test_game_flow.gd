@@ -116,6 +116,10 @@ func _run() -> void:
 		sound_director.call("heal")
 		var healing_stream := sound_player.stream as AudioStreamWAV if sound_player != null else null
 		_check(healing_stream != null and healing_stream.data.size() > 0, "Healing feedback should generate a non-empty sound effect.")
+		for cue in ["reward", "route", "boss_intro", "victory", "defeat", "attack"]:
+			sound_director.call(cue)
+			var cue_stream := sound_player.stream as AudioStreamWAV if sound_player != null else null
+			_check(cue_stream != null and cue_stream.data.size() > 0, "%s cue should generate a non-empty sound effect." % cue)
 	var ability_feedback: Dictionary = game.get("combat_feedback_tweens")
 	_check(ability_feedback.has(effects.get_instance_id()), "A shield-granting class ability should pulse the combat status display.")
 	game.call("_play_opponent_hit_reaction")
