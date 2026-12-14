@@ -1,4 +1,5 @@
 name: Godot CI
+# Regression gate includes active-run route recovery and branching Dungeon integration.
 
 on:
   push:
