@@ -3,106 +3,81 @@
 **Engine:** Godot 4.4.1 / GDScript  
 **Repository:** kage049754/Cgame  
 **Branch:** main  
-**Latest CI-verified code commit:** `9ecc7fd48a8b9ac67ca191a89eaefc06a6db0a4f` (Run #99)
-**Current main branch:** Adds safe-area inset handling and dedicated geometry tests after Run #99; the new safe-area revision awaits CI verification.  
-**Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md), referenced by [AGENTS.md](AGENTS.md)
+**Latest verified code commit:** `185e7e044ccd9e0107c80164bbd5e65882f1f92d` (Run #135)  
+**Current main commit:** `d2c8e32b433e45743054410997476216fa51b35b` (card animation regression coverage; CI pending)  
+**Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
-## Current project state
-The playable blackjack foundation, combat rules, Trump Cards, classes, persistent progression, run upgrades, Survival scaling, and finite Dungeon encounters are implemented. Shark and Reaper now have distinct combat mechanics. The gameplay interface has responsive viewport-aware panels, scrollable content, and wrapping action controls. Automated checks and Android/Windows exports passed in the latest verified build.
+## Current milestone
+Milestone 5 — Presentation, audio, and accessibility. The playable blackjack and roguelite systems are implemented and automated gameplay flow is passing. The current focus is replacing static card refreshes with intentional deal/reveal motion, then adding combat feedback and improving the 3D encounter presentation.
 
 ## Latest verified GitHub Actions run
-**Run #99** — [49346116005](https://github.com/kage049754/Cgame/actions/runs/49346116005), commit `9ecc7fd48a8b9ac67ca191a89eaefc06a6db0a4f`: **success**.
-- All Godot imports and automated test steps passed, including active-run save/recovery, pending-route Continue Run recovery, run-summary UI/records, Dungeon route system, opponent system, and gameplay smoke tests.
-- Android ARM64 debug APK exported and structurally verified.
-- Windows x86-64 export completed and artifact uploaded.
-- Android artifact ID: `16787673000` (27,042,938 bytes).
-- Windows artifact ID: `16788852718` (34,228,163 bytes).
+**Run #135** — [49351197519](https://github.com/kage049754/Cgame/actions/runs/49351197519), commit `185e7e044ccd9e0107c80164bbd5e65882f1f92d`: **success**.
 
-Safe-area layout support and its dedicated tests were added after Run #99; the next CI run must verify this revision.
 - Godot 4.4.1 import passed.
-- Blackjack rules: 13 suites passed.
-- Trump Cards: 7 suites passed.
-- Class system: 6 suites passed.
-- Progression: 4 suites passed.
-- Build system: 6 suites passed.
-- Encounter director: 4 suites passed.
-- Opponent system: 3 suites passed.
-- Full game-flow smoke test passed, including responsive controls, Survival rotation, reward selection, Shark doubled-loss penalty, and Reaper push penalty.
-- Android ARM64 debug APK exported and verified; v1/v2/v3 signing schemes verified, APK ZIP integrity passed, package metadata and ARM64 native libraries checked.
-- Windows x86-64 export completed and artifact uploaded.
+- Blackjack, Trump Card, class, progression, build, active-run save/recovery, encounter director, Dungeon route, safe-area, opponent, and game-flow tests passed.
+- Android ARM64 debug APK exported; APK structure verification passed.
+- Windows x86-64 export completed.
+- Both build artifacts uploaded successfully.
 
-### Latest build artifacts
-- Android debug APK: artifact ID `16787555869`, 27,036,799 bytes.
-- Windows x64: artifact ID `16788385931`, 34,222,374 bytes.
-- Both artifacts are available from the Run #76 Actions page.
-- Windows export completed and uploaded. Windows runtime launch remains unverified.
+### Verified artifacts
+- Android debug APK artifact ID: `16790412500` (27,115,604-byte artifact archive).
+- Windows x64 artifact ID: `16790227655` (34,299,790-byte artifact archive).
+- Downloaded APK SHA-256: `9fc46ee61baa275249d99242e8d220dce2adae63b5edb3801e55b2dc67470c42`.
+- Downloaded Windows executable SHA-256: `c753678b9e234c4050c32d4ab52892b2bf10f04da5462b9fc240baeb4185ba9f`.
+- APK archive integrity, ARM64 native libraries, and Android signing metadata were inspected after download. Windows output was identified as a PE32+ x86-64 executable.
 
-## Recent implementation commits
-- `af68ff07fe83bc1b55abd46378ed516388e19cc9` — reusable EncounterDirector.
-- `070401dffed109f11a37926992b6ab417bbc08f3` — encounter director unit tests.
-- `b4d9e48b3dd7aa48b62a24d408a71c6f59230aa8` — integrated endless Survival scaling and finite Dungeon encounter lookup.
-- `6119d82e7b67ea2ebcac9d560e7ce693977adac3` — added encounter tests to CI.
-- `1939c43568a7a13042a2a1d889e8d8961e69bec1` — added deterministic encounter integration coverage.
-- `926aee1f0d515af13a464c7e408269f8df8b6c29` — corrected reward test setup ordering.
-- `1d2ff91c4054ba928994e6e91290ac87a9f4492c` — added side-effect-free encounter lookup.
-- `fafc6da2fbc5d7402260bb064b66446b468325c4` — removed random hand dealing from encounter lookup tests.
-- `26ee778e3f4ad608637eb71ed4f9da870176d4e9` — responsive menu/reward sizing, scrollable gameplay, wrapping controls, compact typography.
-- `c512bd886f31e2048d11d5169b1f9568eda29792` — Shark/Reaper mechanics, opponent tests, and live game-flow coverage.
+### Current validation runs
+- **Run #136** — [49353004070](https://github.com/kage049754/Cgame/actions/runs/49353004070), commit `f141b99bff8501ee2cfe3d82921f851f53df4745`: in progress at last inspection; Android dependency installation was running.
+- **Run #137** — [49353048511](https://github.com/kage049754/Cgame/actions/runs/49353048511), commit `d2c8e32b433e45743054410997476216fa51b35b`: in progress at last inspection; Android dependency installation was running.
+- Run #137 includes the card animation regression assertions. Do not mark the animation task verified until this run completes successfully.
 
-## Current unverified development
-- Added safe-area inset calculation for notched displays and applied the insets to the menu, gameplay, upgrade, route, and run-summary panels. Dedicated geometry tests are in CI; actual Android device validation is still required.
-- Added a run-end summary for defeat and Dungeon completion, with hand outcomes, encounters cleared, run totals, and persistent best Survival/Dungeon records. Run #99 passed the UI flow and progression persistence tests.
-- Added versioned active-run save snapshots, validated Continue Run restoration, and route-state persistence. Save validation tests now cover corrupt/outdated data, invalid classes, oversized decks, and invalid route state.
-- Added branching Dungeon choices after non-final encounter rewards: Sanctuary (up to +4 health), Treasure Vault (+4 shield), and Elite Table (+4 next-opponent health in exchange for +2 run damage).
-- Added route selection UI, next-room modifier application, and game-flow coverage for the Elite branch.
-- Added dedicated Dungeon route catalog tests and CI workflow coverage.
-- A prior CI attempt (run #64) failed in the active-run round-trip test because JSON-loaded integer values were rejected by strict type checks. The validator now accepts integral JSON numeric representations.
-- Run #76 passed all tests and both exports. The newest pending-route Continue Run regression test was added after that run and still needs a fresh CI result.
+## Recently completed and verified
+- Active-run versioned JSON save/resume and corruption validation.
+- Continue Run restoration, including pending Dungeon route selection.
+- Dungeon route effects and Reaper final encounter flow.
+- Survival encounter scaling and Shark/Reaper mechanics.
+- Run-end summaries and persistent personal records.
+- Responsive panels, scrollable gameplay UI, wrapping action controls, and safe-area inset geometry.
+- Procedural 3D opponent prototypes and custom SVG card-back artwork.
+- Run #135 complete automated suite and Android/Windows CI exports.
 
-## Implemented systems
-### Blackjack and combat
-- Standard deck, ace-aware scoring, hit, stand, double, split, surrender, insurance, dealer peek, natural blackjack, bust, push, and soft-17 rules.
-- Six Trump Cards: Second Chance, Iron Veil, Loaded Draw, Blood Pact, Perfect Draw, and Reincarnation.
-- Health, shields, damage bonuses, and combat status HUD.
+## Current implementation — awaiting CI
+- Added a per-card visual signature cache so unchanged cards do not replay deal animations on every HUD refresh.
+- Newly added cards and changed/revealed cards start with a scale-and-fade deal transition, staggered by card position.
+- Added game-flow regression checks for unchanged-card stability and new-card animation state.
+- Commits: `f141b99` (renderer animation) and `d2c8e32` (regression coverage).
 
-### Classes and progression
-- Knight, Rogue, and Dealer classes, passives, abilities, and class/Trump Card synergies.
-- Persistent local victory count, Dungeon clear count, selected class, and unlocks.
-- Run upgrade choices: Vitality, Fortified, Sharpened Edge, and Fortune.
-- Active-run snapshots now persist hands, deck, health, class/trump usage, upgrades, reward state, Dungeon route state, and run counters. Continue Run restores saved runs; base save/recovery tests passed in Run #76.
+## Remaining quality work
+### Gameplay and presentation
+- Finish card dealing, draw, flip/reveal, hit, stand, and result animation coverage.
+- Add combat attack/hit reactions, health damage feedback, shield absorption, healing, and ability effects.
+- Upgrade procedural Dealer, Shark, and Reaper silhouettes into distinct original boss models and staged encounter scenes.
+- Add distinct boss entrance, victory, and defeat cinematics.
+- Replace temporary synthesized tones with designed sound effects.
+- Add original/licensed adaptive music and ambience, with persisted music/effects/ambience settings.
 
-### Modes and encounters
-- Survival rotates Dealer → Shark → Reaper and increases opponent health by 4 each cycle.
-- Dungeon remains a finite three-encounter route with Reaper as the final opponent.
-- Shark Debt Collector: doubled losing hands add 2 incoming damage.
-- Reaper Soul Toll: losing hands add 1 incoming damage; pushes drain 1 health.
-- Victory reward choices are integrated between encounters.
-- Branching Dungeon routes are integrated and verified in Run #76: Sanctuary heals, Treasure Vault grants shield, and Elite Table applies a tougher next opponent in exchange for run damage. The follow-up pending-route restore test is included in Run #99.
-
-### Responsive presentation
-- Menu and reward panels resize to the current viewport.
-- Gameplay content can scroll vertically.
-- Action controls wrap into multiple rows on narrow widths.
-- Typography compacts below 520 px viewport width.
-- Safe-area behavior and actual Android device validation remain open.
+### Platform and release validation
+- Install and launch the APK on an Android emulator; validate menus, complete gameplay, touch targets, safe areas, aspect ratios, and persistence.
+- Install and play on a physical Android device separately from emulator validation.
+- Launch the Windows build and verify full gameplay.
+- Profile frame time and memory on target hardware.
+- Complete accessibility review: contrast, text scaling, focus/navigation, and reduced motion.
+- Prepare a versioned release package and release notes after runtime validation.
 
 ## Known verification limits
-- No Android emulator installation or gameplay validation has been performed.
-- No physical Android device test has been performed.
-- Windows executable has been exported but not launched for runtime gameplay validation.
-- Windows resource-editing warning remains because rcedit is not available in CI.
-- Current table/opponent presentation remains procedural; final art, cinematic effects, full music, and sound effects remain open.
-- Pending-route Continue Run regression coverage was added after Run #76 and awaits a fresh CI result.
+- No Android emulator or physical-device installation has been performed.
+- Windows executable export and PE format are verified; Windows runtime launch is not.
+- Procedural opponent meshes are prototypes, not final production boss art.
+- Card deal/reveal animation code is committed but awaiting Run #137.
+- Full music, final SFX, combat cinematics, settings, and accessibility remain incomplete.
 
-## Current priority queue
-1. **P0 — Verify active-run save/resume:** confirm JSON round-trip, Continue Run restoration, pending rewards/routes, and corruption handling in CI.
-2. **P1 — Verify branching Dungeon routes:** confirm route UI, route effects, elite modifiers, and next-room flow in CI; then add more room types and reward variation.
-3. **P1 — Mobile verification:** safe-area support and emulator/physical-device gameplay validation.
-4. **P2 — Presentation:** original card art, portraits, opponent scenes, animations, full music, and SFX.
-5. **P2 — Settings/accessibility:** audio, vibration, contrast, text scaling, and reduced-motion controls.
+## Priority queue
+1. **P0 — Verify card animation implementation:** inspect Run #136/#137 results and logs; fix actual failures and rebuild.
+2. **P1 — Combat feedback:** integrate damage/attack/shield/heal animation and sound cues into resolved combat outcomes.
+3. **P1 — Mobile runtime validation:** emulator installation and full flow; physical-device validation remains a separate requirement.
+4. **P2 — Encounter presentation:** improve opponent models/scenes and boss transitions.
+5. **P2 — Audio/settings/accessibility:** complete audio buses and persisted controls, then text/contrast/reduced-motion support.
+6. **P2 — Release readiness:** Windows runtime QA, performance profiling, release package, and final cross-platform review.
 
 ## Exact next action
-Obtain and inspect the CI run triggered by the latest README/status commit to verify safe-area layout and inset tests. Fix any failures and rebuild. After verification, continue with Dungeon room variety and Android safe-area/runtime validation; keep emulator, physical-device, and Windows runtime checks separate from CI export verification.
-
-
-CI verification branch created from current main to re-run the full workflow against the latest route recovery integration.
+Inspect the completion and logs for Runs #136 and #137. If the card animation regression tests pass, proceed with integrated combat damage feedback; if they fail, fix the root cause from the logs and rebuild before advancing.
