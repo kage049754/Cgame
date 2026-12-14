@@ -2,6 +2,7 @@ extends SceneTree
 
 const MainScene = preload("res://scenes/main.tscn")
 const Rules = preload("res://scripts/blackjack_engine.gd")
+const ActiveRunStore = preload("res://scripts/active_run_store.gd")
 
 var failures := 0
 
@@ -274,6 +275,32 @@ func _run() -> void:
 	game.set("round_finished", false)
 	game.call("_resolve_round")
 	_check(int(game.get("player_health")) == 19, "Reaper should drain one health on a push.")
+
+	# Verify autosave, menu discovery, and exact Continue Run restoration.
+	game.set("mode", "survival")
+	game.set("encounter_index", 1)
+	game.set("player_health", 15)
+	game.set("max_player_health", 24)
+	game.set("enemy_health", 8)
+	game.set("player_hand", [_card("9", 9), _card("7", 7, "♥")])
+	game.set("dealer_hand", [_card("10", 10, "♦"), _card("6", 6, "♣")])
+	game.set("deck", [_card("2", 2), _card("3", 3)])
+	game.set("round_finished", false)
+	game.set("reward_pending", false)
+	game.set("insurance_offer", false)
+	game.set("game_active", true)
+	game.call("_update_ui")
+	game.call("_show_menu")
+	var continue_button := game.get("continue_button") as Button
+	_check(continue_button != null and continue_button.visible, "A valid autosaved run should expose Continue Run on the menu.")
+	game.set("player_health", 3)
+	game.set("enemy_health", 1)
+	game.call("_continue_run")
+	_check(bool(game.get("game_active")) and str(game.get("mode")) == "survival", "Continue Run should restore the active mode.")
+	_check(int(game.get("player_health")) == 15 and int(game.get("max_player_health")) == 24, "Continue Run should restore player health and upgrades.")
+	_check(int(game.get("enemy_health")) == 8 and int(game.get("encounter_index")) == 1, "Continue Run should restore encounter progress.")
+	_check((game.get("deck") as Array).size() == 2 and (game.get("player_hand") as Array).size() == 2, "Continue Run should restore the exact remaining cards.")
+	ActiveRunStore.delete_run()
 
 	if failures == 0:
 		print("BLACKJACK REQUIEM GAME FLOW: PASS (menu, modes, blackjack, insurance, split, surrender, Trump Cards, run-upgrade rewards)")
