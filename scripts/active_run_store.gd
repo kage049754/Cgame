@@ -13,6 +13,10 @@ static func save_run(snapshot: Dictionary, path: String = DEFAULT_PATH) -> Error
 		return FileAccess.get_open_error()
 	file.store_string(JSON.stringify(payload))
 	file.flush()
+	var write_error := file.get_error()
+	file.close()
+	if write_error != OK:
+		return write_error
 	return OK
 
 static func load_run(path: String = DEFAULT_PATH) -> Dictionary:
@@ -21,7 +25,13 @@ static func load_run(path: String = DEFAULT_PATH) -> Dictionary:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return {"valid": false, "reason": "unreadable", "snapshot": {}}
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	var raw_contents := file.get_as_text()
+	file.close()
+	var parser := JSON.new()
+	var parse_error := parser.parse(raw_contents)
+	if parse_error != OK:
+		return {"valid": false, "reason": "corrupt", "snapshot": {}}
+	var parsed: Variant = parser.data
 	if not parsed is Dictionary:
 		return {"valid": false, "reason": "corrupt", "snapshot": {}}
 	if int(parsed.get("schema_version", -1)) != SCHEMA_VERSION:
