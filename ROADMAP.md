@@ -63,7 +63,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Presentation integration and runtime verification on Android and Windows; verify performance, readability, safe areas, and reduced-motion behavior.
 - [ ] Settings for music, effects, vibration, and accessibility.
 - [x] Responsive mobile-first layout: viewport-aware menu/reward panels, scrollable gameplay content, wrapping action controls, and compact typography.
-- [ ] Safe-area handling, aspect-ratio/device validation, and small-screen interaction checks on actual Android hardware.
+- [ ] Safe-area handling, aspect-ratio/device validation, and small-screen interaction checks on actual Android hardware (safe-area inset calculation is implemented with unit tests; CI and real-device verification pending).
 - [ ] Accessibility pass for contrast, text scaling, focus/navigation, and reduced motion.
 
 ## Milestone 6 — Release verification
