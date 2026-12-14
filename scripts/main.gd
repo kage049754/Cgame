@@ -1163,11 +1163,32 @@ func _play_opponent_hit_reaction() -> void:
 		return
 	if opponent_feedback_tween != null and opponent_feedback_tween.is_running():
 		opponent_feedback_tween.kill()
-	var base_scale := Vector3(0.56, 0.56, 0.56)
-	opponent_visuals.scale = base_scale
+	var base_position := opponent_visuals.position
+	var base_rotation := opponent_visuals.rotation
+	var base_scale := opponent_visuals.scale
+	var impact_position := base_position + Vector3(0.0, 0.08, -0.14)
+	var impact_rotation := base_rotation + Vector3(-0.08, 0.0, -0.06)
+	var impact_scale := base_scale * Vector3(0.94, 1.04, 0.94)
 	opponent_feedback_tween = create_tween()
-	opponent_feedback_tween.tween_property(opponent_visuals, "scale", Vector3(0.60, 0.51, 0.60), 0.08).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	opponent_feedback_tween.tween_property(opponent_visuals, "scale", base_scale, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	opponent_feedback_tween.tween_property(opponent_visuals, "position", impact_position, 0.075).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	opponent_feedback_tween.parallel().tween_property(opponent_visuals, "rotation", impact_rotation, 0.075).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	opponent_feedback_tween.parallel().tween_property(opponent_visuals, "scale", impact_scale, 0.075).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	opponent_feedback_tween.tween_property(opponent_visuals, "position", base_position, 0.19).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	opponent_feedback_tween.parallel().tween_property(opponent_visuals, "rotation", base_rotation, 0.19).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	opponent_feedback_tween.parallel().tween_property(opponent_visuals, "scale", base_scale, 0.19).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var impact_flash := OmniLight3D.new()
+	impact_flash.name = "TemporaryHitFlash"
+	impact_flash.light_color = Color(1.0, 0.48, 0.20)
+	impact_flash.light_energy = 1.8
+	impact_flash.omni_range = 2.8
+	impact_flash.position = Vector3(0.0, 1.65, 0.42)
+	opponent_visuals.add_child(impact_flash)
+	var flash_tween := create_tween()
+	flash_tween.tween_property(impact_flash, "light_energy", 0.0, 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	flash_tween.finished.connect(func() -> void:
+		if is_instance_valid(impact_flash):
+			impact_flash.queue_free()
+	)
 
 func _finish_run(victory: bool) -> void:
 	if run_summary_panel == null:
