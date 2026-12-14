@@ -6,11 +6,7 @@ const TrumpCards = preload("res://scripts/trump_card_system.gd")
 const ClassSystem = preload("res://scripts/class_system.gd")
 const ProgressionStore = preload("res://scripts/progression_store.gd")
 const BuildSystem = preload("res://scripts/build_system.gd")
-const ENCOUNTERS := [
-	{"name": "THE DEALER", "title": "The House Always Watches", "health": 12},
-	{"name": "THE SHARK", "title": "A Debt With Teeth", "health": 16},
-	{"name": "THE REAPER", "title": "One Last Hand", "health": 22}
-]
+const EncounterDirectorScript = preload("res://scripts/encounter_director.gd")
 
 var deck: Array = []
 var player_hand: Array = []
@@ -417,9 +413,14 @@ func _start_game(selected_mode: String) -> void:
 func _start_encounter() -> void:
 	class_ability_used = false
 	rogue_passive_used = false
-	var encounter: Dictionary = ENCOUNTERS[mini(encounter_index, ENCOUNTERS.size() - 1)]
-	enemy_health = int(encounter.health)
-	subtitle_label.text = str(encounter.title)
+	var encounter := EncounterDirectorScript.get_encounter(mode, encounter_index)
+	if encounter.is_empty():
+		status_message = "DUNGEON CLEARED. ALL TABLES CONQUERED."
+		next_button.visible = false
+		_update_ui()
+		return
+	enemy_health = int(encounter.get("health", 1))
+	subtitle_label.text = str(encounter.get("title", "THE HOUSE ALWAYS WATCHES"))
 	status_message = "The next hand decides who pays."
 	_start_hand()
 
@@ -605,7 +606,7 @@ func _use_class_ability() -> void:
 	_update_ui()
 
 func _record_encounter_victory() -> void:
-	var dungeon_clear := mode == "dungeon" and encounter_index == ENCOUNTERS.size() - 1
+	var dungeon_clear := mode == "dungeon" and encounter_index == EncounterDirectorScript.encounter_count() - 1
 	progression_state = ProgressionStore.record_victory(progression_state, dungeon_clear)
 	ProgressionStore.save_state(progression_state)
 	encounter_index += 1
@@ -661,7 +662,7 @@ func _on_upgrade_selected(upgrade_id: String) -> void:
 	reward_choices.clear()
 	upgrade_panel.visible = false
 	status_message = str(result.get("message", "UPGRADE ACQUIRED."))
-	var dungeon_complete := mode == "dungeon" and encounter_index >= ENCOUNTERS.size()
+	var dungeon_complete := mode == "dungeon" and encounter_index >= EncounterDirectorScript.encounter_count()
 	if dungeon_complete:
 		status_message = "DUNGEON CLEARED. " + status_message
 	_update_ui()
@@ -789,7 +790,7 @@ func _next_hand() -> void:
 	if not game_active or player_health <= 0:
 		return
 	if enemy_health <= 0:
-		if mode == "dungeon" and encounter_index >= ENCOUNTERS.size():
+		if mode == "dungeon" and encounter_index >= EncounterDirectorScript.encounter_count():
 			status_message = "DUNGEON CLEARED. You conquered every table."
 			_update_ui()
 			next_button.visible = false
@@ -819,7 +820,10 @@ func _update_ui() -> void:
 	dealer_score_label.text = "TOTAL  %s" % ("?" if not round_finished else str(EngineRules.hand_value(dealer_hand)))
 	player_score_label.text = "TOTAL  %d" % EngineRules.hand_value(player_hand)
 	player_health_label.text = "YOU  ♥ %d/%d" % [player_health, max_player_health]
-	enemy_health_label.text = "%s  ♥ %d" % [str(ENCOUNTERS[mini(encounter_index, ENCOUNTERS.size() - 1)].name), enemy_health]
+	var current_encounter := EncounterDirectorScript.get_encounter(mode, encounter_index)
+	if current_encounter.is_empty():
+		current_encounter = EncounterDirectorScript.get_encounter("dungeon", EncounterDirectorScript.encounter_count() - 1)
+	enemy_health_label.text = "%s  ♥ %d" % [str(current_encounter.get("name", "OPPONENT")), enemy_health]
 	status_label.text = status_message
 	var class_definition := ClassSystem.get_class_definition(selected_class_id)
 	class_ability_button.text = str(class_definition.get("ability_name", "CLASS ABILITY")).to_upper()
