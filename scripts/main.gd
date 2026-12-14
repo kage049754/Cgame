@@ -375,7 +375,7 @@ func _build_interface() -> void:
 		var route_button := _button(str(route.get("name", route_id)), 15)
 		route_button.custom_minimum_size = Vector2(560, 76)
 		route_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		route_button.text = "%s\\n%s" % [str(route.get("name", route_id)), str(route.get("description", ""))]
+		route_button.text = "%s\n%s" % [str(route.get("name", route_id)), str(route.get("description", ""))]
 		route_button.pressed.connect(_on_route_selected.bind(route_id))
 		route_box.add_child(route_button)
 		route_buttons.append(route_button)
