@@ -236,8 +236,8 @@ func _run() -> void:
 	game.call("_record_encounter_victory")
 	var reward_panel := game.get("upgrade_panel") as Control
 	_check(reward_panel != null and reward_panel.visible, "Defeating an opponent should open the run-upgrade reward panel.")
-	game.set("reward_choices", ["vitality", "fortified", "sharpened"])
 	game.call("_show_upgrade_reward")
+	game.set("reward_choices", ["vitality", "fortified", "sharpened"])
 	var available_rewards: Array = game.get("reward_choices")
 	_check(available_rewards.size() == 3, "Each victory should offer three run-upgrade choices.")
 	game.call("_on_upgrade_selected", "vitality")
