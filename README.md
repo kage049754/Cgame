@@ -34,7 +34,9 @@ godot --headless --path . --script tests/test_trump_cards.gd
 godot --headless --path . --script tests/test_class_system.gd
 godot --headless --path . --script tests/test_progression.gd
 godot --headless --path . --script tests/test_build_system.gd
+godot --headless --path . --script tests/test_active_run_store.gd
 godot --headless --path . --script tests/test_encounter_director.gd
+godot --headless --path . --script tests/test_dungeon_route_system.gd
 godot --headless --path . --script tests/test_opponent_system.gd
 godot --headless --path . --quit-after 600 --script tests/test_game_flow.gd
 ```
@@ -58,6 +60,6 @@ Artifacts from run #50:
 - Android debug APK artifact ID: `16781430051` (27,017,968 bytes).
 - Windows x64 artifact ID: `16780760202` (34,204,418 bytes).
 
-The Windows export completed with a nonfatal warning because `rcedit` is unavailable in the Linux CI environment; runtime launch validation remains open. Android emulator/physical-device playtesting and safe-area validation remain open. Active-run save/resume, branching Dungeon routes, final art, full music/SFX, and settings remain roadmap work.
+The Windows export completed with a nonfatal warning because `rcedit` is unavailable in the Linux CI environment; runtime launch validation remains open. Android emulator/physical-device playtesting and safe-area validation remain open. Active-run save/resume and branching Dungeon routes are implemented in the current development revision but remain unverified until the current CI run passes. Final art, full music/SFX, and settings remain roadmap work.
 
 See [ROADMAP.md](ROADMAP.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), and [GODHOOD_MODE.md](GODHOOD_MODE.md).
