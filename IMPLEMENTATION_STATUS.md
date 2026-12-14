@@ -4,7 +4,7 @@
 **Repository:** kage049754/Cgame  
 **Branch:** main  
 **Latest CI-verified code commit:** `3b6b95c299b0e038fe0fb8d978444dfef31ec1aa` (Run #76)
-**Current main branch:** Adds validation diagnostics, route-label formatting, and a pending-route Continue Run regression test after Run #76; that final test addition awaits CI.  
+**Current main branch:** Adds pending-route Continue Run regression coverage and a run-end summary with persistent personal records; these follow-up changes await Run #99.  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md), referenced by [AGENTS.md](AGENTS.md)
 
 ## Current project state
@@ -50,6 +50,7 @@ The latest main revision adds an additional regression test for restoring a pend
 - `c512bd886f31e2048d11d5169b1f9568eda29792` — Shark/Reaper mechanics, opponent tests, and live game-flow coverage.
 
 ## Current unverified development
+- Added a run-end summary for defeat and Dungeon completion, with hand outcomes, encounters cleared, run totals, and persistent best Survival/Dungeon records. Run #99 is validating the UI flow and progression persistence.
 - Added versioned active-run save snapshots, validated Continue Run restoration, and route-state persistence. Save validation tests now cover corrupt/outdated data, invalid classes, oversized decks, and invalid route state.
 - Added branching Dungeon choices after non-final encounter rewards: Sanctuary (up to +4 health), Treasure Vault (+4 shield), and Elite Table (+4 next-opponent health in exchange for +2 run damage).
 - Added route selection UI, next-room modifier application, and game-flow coverage for the Elite branch.
@@ -67,7 +68,7 @@ The latest main revision adds an additional regression test for restoring a pend
 - Knight, Rogue, and Dealer classes, passives, abilities, and class/Trump Card synergies.
 - Persistent local victory count, Dungeon clear count, selected class, and unlocks.
 - Run upgrade choices: Vitality, Fortified, Sharpened Edge, and Fortune.
-- Active-run snapshots now persist hands, deck, health, class/trump usage, upgrades, reward state, and Dungeon route state. Continue Run restores saved runs; save/recovery tests passed in Run #76.
+- Active-run snapshots now persist hands, deck, health, class/trump usage, upgrades, reward state, Dungeon route state, and run counters. Continue Run restores saved runs; base save/recovery tests passed in Run #76.
 
 ### Modes and encounters
 - Survival rotates Dealer → Shark → Reaper and increases opponent health by 4 each cycle.
@@ -75,7 +76,7 @@ The latest main revision adds an additional regression test for restoring a pend
 - Shark Debt Collector: doubled losing hands add 2 incoming damage.
 - Reaper Soul Toll: losing hands add 1 incoming damage; pushes drain 1 health.
 - Victory reward choices are integrated between encounters.
-- Branching Dungeon routes are integrated and verified in Run #76: Sanctuary heals, Treasure Vault grants shield, and Elite Table applies a tougher next opponent in exchange for run damage.
+- Branching Dungeon routes are integrated and verified in Run #76: Sanctuary heals, Treasure Vault grants shield, and Elite Table applies a tougher next opponent in exchange for run damage. The follow-up pending-route restore test is included in Run #99.
 
 ### Responsive presentation
 - Menu and reward panels resize to the current viewport.
@@ -100,7 +101,7 @@ The latest main revision adds an additional regression test for restoring a pend
 5. **P2 — Settings/accessibility:** audio, vibration, contrast, text scaling, and reduced-motion controls.
 
 ## Exact next action
-Obtain a fresh CI result for the newest pending-route Continue Run regression test. If it passes, continue expanding Dungeon room variety and room-specific rewards, then move to run-end summary/records and mobile safe-area validation. Keep Android emulator, physical-device, and Windows runtime checks separate from CI export verification.
+Inspect Run #99 logs for pending-route recovery, run-summary UI, and progression-record persistence. Fix any failures and rebuild. After verification, continue with Dungeon room variety and Android safe-area/runtime validation; keep emulator, physical-device, and Windows runtime checks separate from CI export verification.
 
 
 CI verification branch created from current main to re-run the full workflow against the latest route recovery integration.
