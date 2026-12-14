@@ -40,7 +40,7 @@ func _run() -> void:
 	_check(not audio_settings_panel.visible and menu.visible, "Audio settings should return to the main menu.")
 	game.call("_apply_responsive_layout")
 	var viewport_size := game.get_viewport().get_visible_rect().size
-	_check(menu.size.x <= viewport_size.x and menu.size.y <= viewport_size.y, "Main menu should fit inside the current viewport.")
+	_check(menu.size.x <= viewport_size.x and menu.size.y <= viewport_size.y, "Main menu should fit inside the current viewport (menu %.0fx%.0f, viewport %.0fx%.0f)." % [menu.size.x, menu.size.y, viewport_size.x, viewport_size.y])
 	var action_controls := game.find_child("ActionControls", true, false) as HFlowContainer
 	_check(action_controls != null, "Gameplay actions should use wrapping controls for narrow screens.")
 	_check(class_selector != null and class_selector.item_count == 3, "Class selector should list Knight, Rogue, and Dealer.")
