@@ -2,7 +2,7 @@ class_name OpponentVisuals
 extends Node3D
 
 func show_opponent(opponent_name: String) -> void:
-	for child in get_children():
+	for child in get_children().duplicate():
 		remove_child(child)
 		child.queue_free()
 	match opponent_name:
