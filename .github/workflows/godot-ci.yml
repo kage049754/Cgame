@@ -81,6 +81,9 @@ jobs:
       - name: Run build system tests
         run: godot --headless --path . --script tests/test_build_system.gd
 
+      - name: Run active-run save and recovery tests
+        run: godot --headless --path . --script tests/test_active_run_store.gd
+
       - name: Run encounter director tests
         run: godot --headless --path . --script tests/test_encounter_director.gd
 
