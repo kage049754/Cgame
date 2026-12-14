@@ -40,7 +40,11 @@ func _valid_snapshot() -> Dictionary:
 		"player_hand": [{"rank": "9", "value": 9, "suit": "♥"}, {"rank": "8", "value": 8, "suit": "♦"}],
 		"dealer_hand": [{"rank": "7", "value": 7, "suit": "♣"}, {"rank": "6", "value": 6, "suit": "♠"}],
 		"round_finished": false,
-		"selected_class_id": "knight"
+		"selected_class_id": "knight",
+		"run_hands_won": 4,
+		"run_hands_lost": 2,
+		"run_hands_pushed": 1,
+		"run_encounters_cleared": 2
 	}
 
 func _write_raw(contents: String) -> void:
@@ -58,6 +62,7 @@ func _test_valid_round_trip() -> void:
 	_check(int(restored.get("player_health", 0)) == 17, "Player health should survive reload.")
 	_check(int(restored.get("encounter_index", -1)) == 2, "Encounter progress should survive reload.")
 	_check((restored.get("deck", []) as Array).size() == 1, "Remaining deck cards should survive reload.")
+	_check(int(restored.get("run_hands_won", 0)) == 4 and int(restored.get("run_encounters_cleared", 0)) == 2, "Run summary counters should survive reload.")
 
 func _test_missing_save() -> void:
 	_begin_suite()
