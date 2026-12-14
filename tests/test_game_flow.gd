@@ -81,6 +81,7 @@ func _run() -> void:
 	_check(str(game.get("selected_class_id")) == "knight", "Knight should be the initial selected class.")
 	game.call("_use_class_ability")
 	_check(int(game.get("shield")) == 4 and bool(game.get("class_ability_used")), "Knight Aegis Guard should work in a live run.")
+	var impact_flash := game.get_node_or_null("TemporaryHitFlash") as OmniLight3D
 	game.call("_start_encounter")
 	_check(not bool(game.get("class_ability_used")), "Class ability should reset for each encounter.")
 	_check(impact_flash != null and is_instance_valid(impact_flash) and impact_flash.is_inside_tree(), "The fading impact flash should survive an opponent model swap.")
@@ -99,7 +100,6 @@ func _run() -> void:
 	_check(enemy_health_display != null and feedback_after_win.has(enemy_health_display.get_instance_id()), "Opponent health should pulse when the player deals damage.")
 	var opponent_reaction := game.get("opponent_feedback_tween") as Tween
 	_check(opponent_reaction != null and opponent_reaction.is_running(), "The 3D opponent should react when it takes damage.")
-	var impact_flash := game.get_node_or_null("TemporaryHitFlash") as OmniLight3D
 	_check(impact_flash != null and impact_flash.light_energy > 0.0, "An opponent hit should create a brief visible impact flash.")
 
 	game.set("player_hand", [_card("K", 10), _card("Q", 10, "♥"), _card("2", 2, "♦")])
