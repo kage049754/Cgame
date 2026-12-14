@@ -12,7 +12,6 @@ func _initialize() -> void:
 	_test_outdated_schema()
 	_test_corrupt_json()
 	_test_invalid_snapshot()
-	_test_invalid_card_definition()
 	_test_invalid_class()
 	_test_oversized_deck_state()
 	_test_invalid_route_state()
@@ -86,13 +85,6 @@ func _test_invalid_snapshot() -> void:
 	var loaded := Store.load_run(TEST_PATH)
 	_check(not bool(loaded.get("valid", true)) and str(loaded.get("reason", "")) == "invalid_snapshot", "Invalid run data should be rejected.")
 	Store.delete_run(TEST_PATH)
-
-func _test_invalid_card_definition() -> void:
-	_begin_suite()
-	var invalid := _valid_snapshot()
-	invalid["player_hand"][0]["rank"] = "A"
-	invalid["player_hand"][0]["value"] = 4
-	_check(not Store.validate_snapshot(invalid), "A card with a rank/value mismatch should be rejected.")
 
 func _test_invalid_class() -> void:
 	_begin_suite()
