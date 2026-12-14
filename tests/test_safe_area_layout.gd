@@ -9,6 +9,7 @@ func _initialize() -> void:
 	_test_full_screen_has_no_insets()
 	_test_notch_insets_scale_to_viewport()
 	_test_invalid_dimensions_fall_back_safely()
+	_test_safe_rect_is_clamped()
 	if failures == 0:
 		print("SAFE AREA LAYOUT TESTS: PASS (%d suites)" % suites)
 	else:
