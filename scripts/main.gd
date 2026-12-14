@@ -50,6 +50,13 @@ var route_pending := false
 var next_encounter_health_bonus := 0
 var route_panel: PanelContainer
 var route_buttons: Array[Button] = []
+var run_summary_panel: PanelContainer
+var run_summary_title: Label
+var run_summary_body: Label
+var run_hands_won := 0
+var run_hands_lost := 0
+var run_hands_pushed := 0
+var run_encounters_cleared := 0
 var upgrade_panel: PanelContainer
 var upgrade_buttons: Array[Button] = []
 
@@ -97,7 +104,7 @@ func _ready() -> void:
 	_show_menu()
 
 func _apply_responsive_layout() -> void:
-	if menu_panel == null or game_panel == null or upgrade_panel == null or route_panel == null:
+	if menu_panel == null or game_panel == null or upgrade_panel == null or route_panel == null or run_summary_panel == null:
 		return
 	var viewport_size := get_viewport().get_visible_rect().size
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
@@ -120,6 +127,8 @@ func _apply_responsive_layout() -> void:
 	upgrade_panel.position = Vector2(-reward_width * 0.5, -reward_height * 0.5)
 	route_panel.size = Vector2(reward_width, reward_height)
 	route_panel.position = Vector2(-reward_width * 0.5, -reward_height * 0.5)
+	run_summary_panel.size = Vector2(reward_width, reward_height)
+	run_summary_panel.position = Vector2(-reward_width * 0.5, -reward_height * 0.5)
 	for button in route_buttons:
 		button.custom_minimum_size = Vector2(maxf(200.0, reward_width - 60.0), 76.0)
 	for button in upgrade_buttons:
@@ -383,6 +392,27 @@ func _build_interface() -> void:
 	route_panel.visible = false
 	root_ui.add_child(route_panel)
 
+	run_summary_panel = PanelContainer.new()
+	run_summary_panel.set_anchors_preset(Control.PRESET_CENTER)
+	run_summary_panel.position = Vector2(-310, -220)
+	run_summary_panel.size = Vector2(620, 440)
+	run_summary_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.035, 0.025, 0.03, 0.99), Color(0.78, 0.55, 0.25)))
+	var summary_box := VBoxContainer.new()
+	summary_box.add_theme_constant_override("separation", 18)
+	summary_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	run_summary_title = _label("RUN COMPLETE", 29, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER)
+	summary_box.add_child(run_summary_title)
+	run_summary_body = _label("", 17, Color(0.86, 0.83, 0.78), HORIZONTAL_ALIGNMENT_CENTER)
+	run_summary_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	run_summary_body.custom_minimum_size = Vector2(0, 190)
+	summary_box.add_child(run_summary_body)
+	var summary_return := _button("RETURN TO MENU", 17)
+	summary_return.pressed.connect(_show_menu)
+	summary_box.add_child(summary_return)
+	run_summary_panel.add_child(summary_box)
+	run_summary_panel.visible = false
+	root_ui.add_child(run_summary_panel)
+
 func _hand_box(heading: String) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -442,6 +472,7 @@ func _show_menu() -> void:
 	menu_panel.visible = true
 	game_panel.visible = false
 	upgrade_panel.visible = false
+	run_summary_panel.visible = false
 	route_panel.visible = false
 	if continue_button != null:
 		continue_button.visible = ActiveRunStore.has_valid_run()
@@ -462,7 +493,11 @@ func _active_run_snapshot() -> Dictionary:
 		"insurance_offer": insurance_offer, "insurance_taken": insurance_taken, "insurance_decided": insurance_decided,
 		"status_message": status_message,
 		"route_pending": route_pending,
-		"next_encounter_health_bonus": next_encounter_health_bonus
+		"next_encounter_health_bonus": next_encounter_health_bonus,
+		"run_hands_won": run_hands_won,
+		"run_hands_lost": run_hands_lost,
+		"run_hands_pushed": run_hands_pushed,
+		"run_encounters_cleared": run_encounters_cleared
 	}
 
 func _save_active_run() -> void:
@@ -515,6 +550,10 @@ func _continue_run() -> void:
 	reward_pending = bool(snapshot.get("reward_pending", false))
 	route_pending = bool(snapshot.get("route_pending", false))
 	next_encounter_health_bonus = int(snapshot.get("next_encounter_health_bonus", 0))
+	run_hands_won = int(snapshot.get("run_hands_won", 0))
+	run_hands_lost = int(snapshot.get("run_hands_lost", 0))
+	run_hands_pushed = int(snapshot.get("run_hands_pushed", 0))
+	run_encounters_cleared = int(snapshot.get("run_encounters_cleared", 0))
 	insurance_offer = bool(snapshot.get("insurance_offer", false))
 	insurance_taken = bool(snapshot.get("insurance_taken", false))
 	insurance_decided = bool(snapshot.get("insurance_decided", false))
@@ -620,7 +659,12 @@ func _start_game(selected_mode: String) -> void:
 	reward_pending = false
 	route_pending = false
 	next_encounter_health_bonus = 0
+	run_hands_won = 0
+	run_hands_lost = 0
+	run_hands_pushed = 0
+	run_encounters_cleared = 0
 	upgrade_panel.visible = false
+	run_summary_panel.visible = false
 	second_chance_used = false
 	used_trump_cards.clear()
 	shield = 0
@@ -835,6 +879,7 @@ func _use_class_ability() -> void:
 	_update_ui()
 
 func _record_encounter_victory() -> void:
+	run_encounters_cleared += 1
 	var dungeon_clear := mode == "dungeon" and encounter_index == EncounterDirectorScript.encounter_count() - 1
 	progression_state = ProgressionStore.record_victory(progression_state, dungeon_clear)
 	ProgressionStore.save_state(progression_state)
@@ -899,8 +944,12 @@ func _on_upgrade_selected(upgrade_id: String) -> void:
 	_set_action_buttons(false)
 	next_button.text = "NEXT ENCOUNTER"
 	next_button.visible = player_health > 0 and not dungeon_complete
-	if player_health <= 0 or dungeon_complete:
+	if player_health <= 0:
 		ActiveRunStore.delete_run()
+	elif dungeon_complete:
+		ActiveRunStore.delete_run()
+		_finish_run(true)
+		return
 	elif mode == "dungeon" and encounter_index < EncounterDirectorScript.encounter_count():
 		route_pending = true
 		_show_route_choices()
@@ -1015,6 +1064,9 @@ func _resolve_round() -> void:
 				var push_message := str(push_effect.get("message", ""))
 				if not push_message.is_empty():
 					opponent_messages.append(push_message)
+	run_hands_won += wins
+	run_hands_lost += losses
+	run_hands_pushed += pushes
 	if was_split:
 		status_message = "SPLIT COMPLETE — %d WIN, %d LOSS, %d PUSH." % [wins, losses, pushes]
 	elif wins > 0:
@@ -1035,12 +1087,35 @@ func _resolve_round() -> void:
 		_record_encounter_victory()
 	if player_health <= 0:
 		status_message = "YOUR RUN ENDS HERE. Start a new run from the menu."
-		ActiveRunStore.delete_run()
+		_finish_run(false)
 	next_button.text = "NEXT ENCOUNTER" if enemy_health <= 0 else "NEXT HAND"
 	if player_health <= 0:
 		next_button.text = "RUN ENDED"
 	_set_action_buttons(false)
 	next_button.visible = player_health > 0 and not reward_pending
+
+func _finish_run(victory: bool) -> void:
+	if run_summary_panel == null:
+		return
+	game_active = false
+	ActiveRunStore.delete_run()
+	progression_state = ProgressionStore.record_run_result(progression_state, {
+		"mode": mode,
+		"won": victory,
+		"encounters_cleared": run_encounters_cleared,
+		"hands_won": run_hands_won,
+		"hands_lost": run_hands_lost,
+		"hands_pushed": run_hands_pushed
+	})
+	ProgressionStore.save_state(progression_state)
+	run_summary_title.text = "DUNGEON CONQUERED" if victory and mode == "dungeon" else "RUN COMPLETE"
+	var result_text := "VICTORY" if victory else "DEFEAT"
+	run_summary_body.text = "%s\\nMODE: %s\\nENCOUNTERS CLEARED: %d\\nHANDS WON: %d   •   LOST: %d   •   PUSHED: %d\\n\\nPERSONAL RECORDS\\nSURVIVAL BEST: %d\\nDUNGEON BEST: %d\\nTOTAL RUNS: %d" % [result_text, mode.to_upper(), run_encounters_cleared, run_hands_won, run_hands_lost, run_hands_pushed, int(progression_state.get("survival_best_encounters", 0)), int(progression_state.get("dungeon_best_encounters", 0)), int(progression_state.get("runs_completed", 0))]
+	upgrade_panel.visible = false
+	route_panel.visible = false
+	run_summary_panel.visible = true
+	next_button.visible = false
+	_set_action_buttons(false)
 
 func _next_hand() -> void:
 	if not game_active or player_health <= 0:
