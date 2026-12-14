@@ -1226,10 +1226,9 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 		container.add_child(card_panel)
 		if should_animate:
 			var deal_tween := create_tween()
-			deal_tween.set_parallel(true)
-			deal_tween.set_delay(float(index) * 0.035)
+			deal_tween.tween_interval(float(index) * 0.035)
 			deal_tween.tween_property(card_panel, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			deal_tween.tween_property(card_panel, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			deal_tween.parallel().tween_property(card_panel, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	card_visual_signatures[container_id] = current_signatures
 
 func _update_ui() -> void:
