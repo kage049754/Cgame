@@ -48,17 +48,16 @@ GitHub Actions configures Godot 4.4.1 export templates, JDK 17, and the Android 
 
 ## Latest verified CI
 
-[Run #142](https://github.com/kage049754/Cgame/actions/runs/49354188805) passed on commit `66facc943db52d9812e21ec44e3f4ff01f07ae69`:
-- Godot 4.4.1 project import.
-- All blackjack, Trump Card, class, progression, save/recovery, encounter, Dungeon route, safe-area, opponent, and gameplay flow tests.
-- First-pass card deal/reveal scale-and-fade animations and regression checks for unchanged-card refreshes.
-- Android ARM64 debug APK export and structural verification.
-- Windows x86-64 export and artifact upload.
+[Run #146](https://github.com/kage049754/Cgame/actions/runs/49355340737) passed on commit `bb79cdd58618134a1127bd88c9104e4a1c3a7903`:
+- Godot 4.4.1 project import and all 13 automated test suites.
+- Full gameplay flow, including player damage, opponent damage, shield absorption, and opponent hit-reaction assertions.
+- Android ARM64 debug APK export, signing, and ZIP integrity verification.
+- Windows x86-64 export and both artifact uploads.
 
-Artifacts from Run #142:
-- Android debug APK artifact ID: `16792830295`.
-- Windows x64 artifact ID: `16792820474`.
+Run #146 artifacts:
+- Android debug APK: [artifact 16790834262](https://github.com/kage049754/Cgame/actions/runs/49355340737).
+- Windows x64 build: [artifact 16789474658](https://github.com/kage049754/Cgame/actions/runs/49355340737).
 
-The verified animation pass covers newly added and changed/revealed cards without replaying motion on unchanged HUD refreshes. Hit/stand/result choreography, combat feedback, final art, boss cinematics, music/SFX, settings, accessibility, and real-device/runtime validation remain on the roadmap.
+The verified combat-feedback pass adds distinct HUD pulses and a procedural 3D opponent recoil/squash reaction. A more directional recoil and temporary impact-light flash are the next presentation refinement and are awaiting CI. Card deal/reveal motion is verified; full hit/stand/result choreography, final art, boss cinematics, music/SFX, settings, accessibility, and real-device/runtime validation remain open.
 
 See [ROADMAP.md](ROADMAP.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), and [GODHOOD_MODE.md](GODHOOD_MODE.md).

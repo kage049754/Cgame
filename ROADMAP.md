@@ -53,7 +53,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Original card faces and backs, table dressing, class portraits, and opponent/environment artwork; no placeholder art as final content.
 - [ ] Original, distinct 3D Dealer, Shark, and Reaper opponent/boss models and fully staged scenes.
 - [ ] Card deal, draw, flip/reveal, hit, stand, and result animations (first-pass scale-and-fade deal/reveal motion and unchanged-refresh regression checks passed Run #142; full choreography remains pending).
-- [ ] Combat animation and readable feedback for attacks, damage, hit reactions, shields, healing, and abilities.
+- [ ] Combat animation and readable feedback for attacks, damage, hit reactions, shields, healing, and abilities (health/status pulses and initial opponent recoil passed Run #146; directional recoil and temporary impact flash awaiting CI).
 - [ ] Distinct victory/defeat cinematics and boss encounter transitions.
 - [x] Basic synthesized gameplay tones (temporary baseline only; not final sound design).
 - [ ] Replace/augment synthesized tones with designed sound effects for cards, UI, combat, abilities, impacts, shields, rewards, bosses, transitions, wins, and losses.
@@ -82,4 +82,4 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 3. **P1 — Mobile verification:** add safe-area behavior and test narrow/tall aspect ratios on emulator and physical Android hardware.
 4. **P2 — Presentation pass:** replace procedural placeholders with coherent original card art, portraits, 3D opponent scenes, animation, music, and effects.
 5. **P2 — Settings/accessibility:** music/effects/vibration controls, text scaling, contrast, and reduced-motion options.
-6. **P2 — Combat presentation:** add readable attack, hit, shield, healing, and boss reaction feedback after the card animation pass is verified.
+6. **P2 — Combat presentation:** expand verified damage feedback into full attack, hit, shield, healing, ability, and boss reaction choreography.
