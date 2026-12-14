@@ -44,22 +44,19 @@ godot --headless --path . --quit-after 600 --script tests/test_game_flow.gd
 GitHub Actions configures Godot 4.4.1 export templates, JDK 17, and the Android SDK, then runs the test suite and exports Android ARM64 and Windows x86-64 builds.
 
 ## Latest verified CI
-[Run #50](https://github.com/kage049754/Cgame/actions/runs/49333085938) passed:
-- Blackjack: 13 suites.
-- Trump Cards: 7 suites.
-- Classes: 6 suites.
-- Progression: 4 suites.
-- Build system: 6 suites.
-- Encounter director: 4 suites.
-- Opponent system: 3 suites.
-- Full game-flow smoke test.
-- Android ARM64 debug APK export, signature, package, native-library, and ZIP integrity checks.
+[Run #76](https://github.com/kage049754/Cgame/actions/runs/49344194002) passed:
+- Godot 4.4.1 import.
+- Blackjack rules, Trump Cards, class system, progression, and build-system tests.
+- Active-run save/recovery tests.
+- Encounter director, Dungeon route, and opponent-system tests.
+- Full gameplay smoke test.
+- Android ARM64 debug APK export and structural verification.
 - Windows x86-64 export and artifact upload.
 
-Artifacts from run #50:
-- Android debug APK artifact ID: `16781430051` (27,017,968 bytes).
-- Windows x64 artifact ID: `16780760202` (34,204,418 bytes).
+Artifacts from run #76:
+- Android debug APK artifact ID: `16787555869` (27,036,799 bytes).
+- Windows x64 artifact ID: `16788385931` (34,222,374 bytes).
 
-The Windows export completed with a nonfatal warning because `rcedit` is unavailable in the Linux CI environment; runtime launch validation remains open. Android emulator/physical-device playtesting and safe-area validation remain open. Active-run save/resume and branching Dungeon routes are implemented in the current development revision but remain unverified until the current CI run passes. Final art, full music/SFX, and settings remain roadmap work.
+The latest main revision adds an additional regression check for restoring a pending Dungeon route through Continue Run; that exact follow-up test is awaiting a fresh CI result. Android emulator/physical-device playtesting and Windows runtime launch validation remain open. Final art, full music/SFX, settings, and accessibility remain on the roadmap.
 
 See [ROADMAP.md](ROADMAP.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), and [GODHOOD_MODE.md](GODHOOD_MODE.md).
