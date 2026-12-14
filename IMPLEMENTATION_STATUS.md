@@ -4,7 +4,7 @@
 **Repository:** kage049754/Cgame  
 **Branch:** main  
 **Latest verified code commit:** `185e7e044ccd9e0107c80164bbd5e65882f1f92d` (Run #135)  
-**Current main commit:** `d2c8e32b433e45743054410997476216fa51b35b` (card animation regression coverage; CI pending)  
+**Current main feature commit:** `66facc943db52d9812e21ec44e3f4ff01f07ae69` (Godot tween interval correction; CI pending)  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
 ## Current milestone
@@ -27,9 +27,10 @@ Milestone 5 — Presentation, audio, and accessibility. The playable blackjack a
 - APK archive integrity, ARM64 native libraries, and Android signing metadata were inspected after download. Windows output was identified as a PE32+ x86-64 executable.
 
 ### Current validation runs
-- **Run #136** — [49353004070](https://github.com/kage049754/Cgame/actions/runs/49353004070), commit `f141b99bff8501ee2cfe3d82921f851f53df4745`: in progress at last inspection; Android dependency installation was running.
-- **Run #137** — [49353048511](https://github.com/kage049754/Cgame/actions/runs/49353048511), commit `d2c8e32b433e45743054410997476216fa51b35b`: in progress at last inspection; Android dependency installation was running.
-- Run #137 includes the card animation regression assertions. Do not mark the animation task verified until this run completes successfully.
+- **Runs #136 and #137** failed at the gameplay smoke-test step. #136 exposed an inferred-Boolean parse error; that was corrected in `b831642`.
+- **Run #141** — [49353533503](https://github.com/kage049754/Cgame/actions/runs/49353533503), commit `b8316422b7bdd0ac2b38404f2aba5820b57b0a4e`: failed in gameplay smoke tests because Godot 4.4 has no `Tween.set_delay()` method. Logs also showed empty tweens and card-render assertions failing after the invalid call.
+- Corrected the stagger implementation to use `tween_interval()` followed by parallel scale/fade tweeners in commit `66facc9`.
+- **Run #142** — [49354188805](https://github.com/kage049754/Cgame/actions/runs/49354188805), commit `66facc943db52d9812e21ec44e3f4ff01f07ae69`: current validation run; status was queued/in progress at the last checkpoint. This is the first run containing the `tween_interval()` correction. Do not mark the animation task verified until it passes.
 
 ## Recently completed and verified
 - Active-run versioned JSON save/resume and corruption validation.
@@ -72,7 +73,7 @@ Milestone 5 — Presentation, audio, and accessibility. The playable blackjack a
 - Full music, final SFX, combat cinematics, settings, and accessibility remain incomplete.
 
 ## Priority queue
-1. **P0 — Verify card animation implementation:** inspect Run #136/#137 results and logs; fix actual failures and rebuild.
+1. **P0 — Verify card animation implementation:** inspect Run #142 results and logs; fix actual failures and rebuild.
 2. **P1 — Combat feedback:** integrate damage/attack/shield/heal animation and sound cues into resolved combat outcomes.
 3. **P1 — Mobile runtime validation:** emulator installation and full flow; physical-device validation remains a separate requirement.
 4. **P2 — Encounter presentation:** improve opponent models/scenes and boss transitions.
@@ -80,4 +81,4 @@ Milestone 5 — Presentation, audio, and accessibility. The playable blackjack a
 6. **P2 — Release readiness:** Windows runtime QA, performance profiling, release package, and final cross-platform review.
 
 ## Exact next action
-Inspect the completion and logs for Runs #136 and #137. If the card animation regression tests pass, proceed with integrated combat damage feedback; if they fail, fix the root cause from the logs and rebuild before advancing.
+Inspect Run #142 and its gameplay smoke-test logs. If card rendering, tweening, and regression assertions pass, proceed with integrated combat damage feedback; if they fail, fix the exact logged root cause and rebuild before advancing.
