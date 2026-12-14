@@ -33,16 +33,16 @@ Run the test scripts listed in the GitHub Actions workflow. CI imports the Godot
 
 ## Latest verified CI
 
-[Run #200](https://github.com/kage049754/Cgame/actions/runs/49368722230) passed on commit `45c5273910ed0ac085a5e8dd6e96bb8a7e14aac3`.
+[Run #206](https://github.com/kage049754/Cgame/actions/runs/49370533835) passed on commit `676c1862f155842959329393a204e99ecdffaba0`.
 - Godot 4.4.1 import, all 13 automated suites, and gameplay-flow smoke tests passed.
-- Parchment card-face texture, King court portrait, adaptive music transitions, audio settings, and expanded procedural sound cue checks passed.
+- Jack/Queen/King court portraits, Knight/Rogue/Dealer class icons, Dungeon route recovery, adaptive music, audio settings, and expanded procedural sound cues passed integration checks.
 - Android ARM64 debug APK export, v1/v2/v3 signature/package/ZIP/native-library verification passed.
 - Windows x86-64 export passed; both artifacts uploaded.
 
 Artifacts:
-- Android debug APK archive ID: `16796368953`
-- Windows x64 archive ID: `16797618500`
-- Download from the [Run #200 Actions page](https://github.com/kage049754/Cgame/actions/runs/49368722230).
+- Android debug APK archive ID: `16798618787`
+- Windows x64 archive ID: `16800555388`
+- Download from the [Run #206 Actions page](https://github.com/kage049754/Cgame/actions/runs/49370533835).
 
 The APK and Windows archives were downloaded and inspected; both passed ZIP integrity checks. The APK contains ARM64 native libraries; the Windows executable is a PE32+ x86-64 binary. CI export does not replace device/runtime playtesting.
 

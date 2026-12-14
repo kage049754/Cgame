@@ -3,43 +3,43 @@
 **Engine:** Godot 4.4.1 / GDScript  
 **Repository:** kage049754/Cgame  
 **Branch:** main  
-**Latest verified code commit:** `45c5273910ed0ac085a5e8dd6e96bb8a7e14aac3`  
-**Current branch head:** `45c5273910ed0ac085a5e8dd6e96bb8a7e14aac3` (documentation checkpoint after Run #200)  
+**Latest verified code commit:** `676c1862f155842959329393a204e99ecdffaba0`  
+**Current branch head:** `676c1862f155842959329393a204e99ecdffaba0` (documentation checkpoint after Run #206)  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
 ## Latest verified build
 
-**Run #200** — [49368722230](https://github.com/kage049754/Cgame/actions/runs/49368722230): **success**.
+**Run #206** — [49370533835](https://github.com/kage049754/Cgame/actions/runs/49370533835): **success**.
 
 - Godot 4.4.1 project import passed.
 - All 13 automated suites and the gameplay-flow smoke test passed.
-- Original parchment card-face texture and distinct vector King court portrait passed integration checks.
-- State-aware procedural music transitions between menu, Survival, Dungeon, boss, victory, and defeat loops passed.
-- Main-menu audio settings and persisted independent music/effects/ambience controls passed.
-- Procedural cue generation for shield, healing, reward, route, boss intro, victory, defeat, and attack events passed.
+- Jack, Queen, and King vector court portraits loaded and rendered in the face-card layout.
+- Knight, Rogue, and Dealer portrait icons loaded in the class selector.
+- Dungeon Continue Run and Elite route health modifier checks passed with diagnostic assertions.
+- State-aware procedural music transitions, audio settings, and procedural SFX integration checks passed.
 - Android ARM64 debug APK export and structural verification passed.
 - Windows x86-64 export passed; export emitted a non-fatal rcedit/resource-modification warning.
 
 Artifacts:
-- Android debug APK archive: `16796368953` (27,180,471-byte archive).
-- Windows x64 archive: `16797618500` (34,363,045-byte archive).
-- Download from the [Run #200 Actions page](https://github.com/kage049754/Cgame/actions/runs/49368722230).
+- Android debug APK archive: `16798618787` (27,206,756-byte archive).
+- Windows x64 archive: `16800555388` (34,388,402-byte archive).
+- Download from the [Run #206 Actions page](https://github.com/kage049754/Cgame/actions/runs/49370533835).
 
 ## Artifact inspection
 
-Both Run #200 archives were downloaded and inspected.
-- APK archive and APK internal ZIP integrity passed. APK size: 27,431,953 bytes.
-- CI verified v1/v2/v3 APK signatures, package ID `org.kage049754.blackjackrequiem`, and ARM64 native libraries.
-- Windows archive passed ZIP integrity; executable is a PE32+ x86-64 Windows GUI binary (97,792,768 bytes).
+Both Run #206 archives were downloaded and inspected.
+- APK archive and APK internal ZIP integrity passed. APK size: 27,457,157 bytes.
+- CI verified APK v1/v2/v3 signatures, package ID `org.kage049754.blackjackrequiem`, and ARM64 native libraries.
+- Windows archive passed ZIP integrity; executable is a PE32+ x86-64 Windows GUI binary (97,819,232 bytes).
 - These checks establish export/package structure, not successful runtime installation or gameplay.
 
 ## Current milestone
 
-Milestone 5 — Presentation, audio, and accessibility. Verified implementation includes first-pass card deal/reveal motion, custom card-back SVG, parchment card faces, vector Jack/Queen/King portrait assets, procedural Dealer/Shark/Reaper silhouettes with detail checks, directional opponent recoil, impact flash, player-damage camera shake, health/status pulses, class ability and reward cues, expanded procedural SFX, state-aware generated music loops, generated ambience, and persisted audio mix controls.
+Milestone 5 — Presentation, audio, and accessibility. Verified implementation includes first-pass card deal/reveal motion, custom card-back SVG, parchment card faces, vector Jack/Queen/King portraits, Knight/Rogue/Dealer class icons, procedural Dealer/Shark/Reaper silhouettes with detail checks, directional opponent recoil, impact flash, player-damage camera shake, health/status pulses, class ability and reward cues, expanded procedural SFX, state-aware generated music loops, generated ambience, and persisted audio mix controls.
 
 ## Remaining work — not yet complete
 
-1. Add original illustrations for numeric cards and expand card-back variety, table dressing, class portraits, and environments.
+1. Add original illustrations for numeric cards and expand card-back variety, table dressing, and environments.
 2. Replace procedural opponent prototypes with production-quality Dealer, Shark, and Reaper 3D models, materials, animation rigs, and staged boss scenes.
 3. Complete hit, stand, damage, healing, ability, victory, defeat, and boss-transition choreography.
 4. Replace generated placeholder music/ambience and procedural SFX with a cohesive designed/recorded sound library.
@@ -50,4 +50,4 @@ Milestone 5 — Presentation, audio, and accessibility. Verified implementation 
 
 ## Release verification boundaries
 
-Run #200 verifies CI exports and structural artifact checks. It does **not** prove successful installation or runtime gameplay on a physical Android device, Android emulator, or Windows desktop. Those checks remain open.
+Run #206 verifies CI exports and structural artifact checks. It does **not** prove successful installation or runtime gameplay on a physical Android device, Android emulator, or Windows desktop. Those checks remain open.

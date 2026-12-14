@@ -50,7 +50,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Run-end summary and persistent personal records (Run #99 passed); replay/restart polish remains open.
 
 ## Milestone 5 — Presentation, audio, and accessibility
-- [~] Original parchment card-face texture, card-back SVG, and distinct vector Jack/Queen/King portraits are integrated and verified; numeric-rank illustrations, varied backs, table dressing, class portraits, and environment art remain outstanding.
+- [~] Original parchment card-face texture, card-back SVG, distinct vector Jack/Queen/King portraits, and Knight/Rogue/Dealer class icons are integrated and verified; numeric-rank illustrations, varied backs, table dressing, and environment art remain outstanding.
 - [ ] Original, distinct 3D Dealer, Shark, and Reaper opponent/boss models and fully staged scenes.
 - [ ] Card deal, draw, flip/reveal, hit, stand, and result animations (first-pass deal/reveal and unchanged-refresh checks passed Run #142; dealer hole-card reveal transition has a regression assertion; Run #161 passed the integrated game-flow suite).
 - [ ] Combat animation and readable feedback for attacks, damage, hit reactions, shields, healing, and abilities (health/status pulses and initial opponent recoil passed Run #161; directional recoil, impact flash lifetime, and player-damage camera shake are integrated; Run #161 passed the gameplay-flow suite).
@@ -173,5 +173,18 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] State-aware procedural music transition and audio-settings integration checks passed.
 - [x] Android ARM64 APK export, v1/v2/v3 signature, package metadata, ZIP integrity, and native-library checks passed (artifact `16796368953`).
 - [x] Windows x86-64 export passed (artifact `16797618500`).
+- [x] Both artifact ZIPs and the internal APK ZIP passed integrity checks; Windows output identified as PE32+ x86-64.
+- [ ] Android emulator/physical-device runtime and Windows launch/gameplay verification remain open.
+
+
+## Latest verification checkpoint — Run #206
+- [x] Run #206 passed on commit `676c1862f155842959329393a204e99ecdffaba0`.
+- [x] All 13 automated suites and gameplay-flow smoke test passed.
+- [x] Jack, Queen, and King vector court portraits load and render.
+- [x] Knight, Rogue, and Dealer class portrait icons load in the class selector.
+- [x] Dungeon Continue Run and Elite route health modifier regression checks passed with diagnostic assertions.
+- [x] State-aware procedural music, audio settings, and sound cue integration checks passed.
+- [x] Android ARM64 debug APK export/signature/package/native-library checks passed (artifact `16798618787`).
+- [x] Windows x86-64 export passed (artifact `16800555388`).
 - [x] Both artifact ZIPs and the internal APK ZIP passed integrity checks; Windows output identified as PE32+ x86-64.
 - [ ] Android emulator/physical-device runtime and Windows launch/gameplay verification remain open.
