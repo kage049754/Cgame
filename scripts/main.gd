@@ -38,6 +38,7 @@ var game_active := false
 var status_message := "Choose your table."
 var audio: Node
 var opponent_visuals: Node3D
+var card_visual_signatures: Dictionary = {}
 var progression_state: Dictionary = {}
 var selected_class_id := "knight"
 var class_ability_used := false
@@ -1175,6 +1176,9 @@ func _set_action_buttons(enabled: bool) -> void:
 func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_hole_card: bool) -> void:
 	if container == null:
 		return
+	var container_id := container.get_instance_id()
+	var previous_signatures: Array = card_visual_signatures.get(container_id, [])
+	var current_signatures: Array = []
 	for child in container.get_children():
 		container.remove_child(child)
 		child.queue_free()
@@ -1182,9 +1186,14 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 		var card: Dictionary = hand[index]
 		var hidden := hide_dealer_hole_card and index == 1
 		var suit := str(card.get("suit", ""))
+		var rank := str(card.get("rank", "?"))
+		var signature := "%s|%s|%s|%s" % [rank, suit, str(card.get("value", "")), str(hidden)]
+		current_signatures.append(signature)
+		var should_animate := index >= previous_signatures.size() or previous_signatures[index] != signature
 		var is_red := suit == "♥" or suit == "♦"
 		var card_panel := PanelContainer.new()
 		card_panel.custom_minimum_size = Vector2(48, 70)
+		card_panel.pivot_offset = Vector2(24, 35)
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color(0.075, 0.045, 0.055) if hidden else Color(0.96, 0.93, 0.86)
 		style.border_color = Color(0.72, 0.48, 0.27) if hidden else Color(0.24, 0.19, 0.16)
@@ -1204,14 +1213,24 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 			card_panel.add_child(card_back)
 		else:
 			var face := Label.new()
-			face.text = "%s\n%s" % [str(card.get("rank", "?")), suit]
+			face.text = "%s\n%s" % [rank, suit]
 			face.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			face.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			face.add_theme_font_size_override("font_size", 19)
 			face.add_theme_color_override("font_color", Color(0.62, 0.12, 0.16) if is_red else Color(0.10, 0.09, 0.09))
 			card_panel.add_child(face)
-		card_panel.tooltip_text = "Hidden card" if hidden else "%s of %s" % [str(card.get("rank", "?")), suit]
+		card_panel.tooltip_text = "Hidden card" if hidden else "%s of %s" % [rank, suit]
+		if should_animate:
+			card_panel.scale = Vector2(0.72, 0.72)
+			card_panel.modulate = Color(1, 1, 1, 0)
 		container.add_child(card_panel)
+		if should_animate:
+			var deal_tween := create_tween()
+			deal_tween.set_parallel(true)
+			deal_tween.set_delay(float(index) * 0.035)
+			deal_tween.tween_property(card_panel, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			deal_tween.tween_property(card_panel, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	card_visual_signatures[container_id] = current_signatures
 
 func _update_ui() -> void:
 	var selected_card := TrumpCards.get_card(trump_card_ids[selected_trump_index])
