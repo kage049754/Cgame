@@ -302,6 +302,23 @@ func _run() -> void:
 	_check((game.get("deck") as Array).size() == 2 and (game.get("player_hand") as Array).size() == 2, "Continue Run should restore the exact remaining cards.")
 	ActiveRunStore.delete_run()
 
+	# Verify a Dungeon victory opens a route map and the elite branch modifies the next room.
+	game.call("_start_game", "dungeon")
+	game.set("player_health", 10)
+	game.set("max_player_health", 20)
+	game.set("enemy_health", 0)
+	game.call("_record_encounter_victory")
+	game.set("reward_choices", ["vitality", "fortified", "sharpened"])
+	game.call("_on_upgrade_selected", "vitality")
+	var route_overlay := game.get("route_panel") as Control
+	_check(route_overlay != null and route_overlay.visible, "Dungeon upgrade selection should lead to a visible route map.")
+	_check(bool(game.get("route_pending")), "A Dungeon route choice should remain pending until selected.")
+	game.call("_on_route_selected", "elite")
+	_check(not bool(game.get("route_pending")) and int(game.get("next_encounter_health_bonus")) == 4, "Elite route should apply its next-encounter health modifier.")
+	_check(int(game.get("run_damage_bonus")) == 2, "Elite route should grant +2 run damage.")
+	game.call("_next_hand")
+	_check(int(game.get("encounter_index")) == 1 and int(game.get("enemy_health")) == 20, "Entering the next Dungeon room should apply the Elite route's +4 opponent health.")
+
 	if failures == 0:
 		print("BLACKJACK REQUIEM GAME FLOW: PASS (menu, modes, blackjack, insurance, split, surrender, Trump Cards, run-upgrade rewards)")
 	else:
