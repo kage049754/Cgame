@@ -10,6 +10,7 @@ const EncounterDirectorScript = preload("res://scripts/encounter_director.gd")
 const OpponentRules = preload("res://scripts/opponent_system.gd")
 const ActiveRunStore = preload("res://scripts/active_run_store.gd")
 const DungeonRouteSystem = preload("res://scripts/dungeon_route_system.gd")
+const SafeAreaLayout = preload("res://scripts/safe_area_layout.gd")
 
 var deck: Array = []
 var player_hand: Array = []
@@ -109,26 +110,34 @@ func _apply_responsive_layout() -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
 		return
-	var menu_width := minf(600.0, maxf(240.0, viewport_size.x - 24.0))
-	var menu_height := minf(520.0, maxf(320.0, viewport_size.y - 24.0))
+	var safe_insets := SafeAreaLayout.calculate_insets(viewport_size, DisplayServer.screen_get_size(), DisplayServer.get_display_safe_area())
+	var safe_left := safe_insets.x
+	var safe_top := safe_insets.y
+	var safe_right := safe_insets.z
+	var safe_bottom := safe_insets.w
+	var usable_width := maxf(200.0, viewport_size.x - safe_left - safe_right)
+	var usable_height := maxf(280.0, viewport_size.y - safe_top - safe_bottom)
+	var safe_center_offset := Vector2((safe_left - safe_right) * 0.5, (safe_top - safe_bottom) * 0.5)
+	var menu_width := minf(600.0, maxf(200.0, usable_width - 24.0))
+	var menu_height := minf(520.0, maxf(280.0, usable_height - 24.0))
 	menu_panel.size = Vector2(menu_width, menu_height)
-	menu_panel.position = Vector2(-menu_width * 0.5, -menu_height * 0.5)
+	menu_panel.position = safe_center_offset - Vector2(menu_width * 0.5, menu_height * 0.5)
 	if class_selector != null:
 		class_selector.custom_minimum_size = Vector2(maxf(200.0, menu_width - 48.0), 46.0)
 	var horizontal_margin := minf(28.0, viewport_size.x * 0.04)
 	var vertical_margin := minf(22.0, viewport_size.y * 0.025)
-	game_panel.offset_left = horizontal_margin
-	game_panel.offset_right = -horizontal_margin
-	game_panel.offset_top = vertical_margin
-	game_panel.offset_bottom = -vertical_margin
+	game_panel.offset_left = safe_left + horizontal_margin
+	game_panel.offset_right = -(safe_right + horizontal_margin)
+	game_panel.offset_top = safe_top + vertical_margin
+	game_panel.offset_bottom = -(safe_bottom + vertical_margin)
 	var reward_width := minf(620.0, maxf(240.0, viewport_size.x - 24.0))
 	var reward_height := minf(440.0, maxf(280.0, viewport_size.y - 24.0))
-	upgrade_panel.size = Vector2(reward_width, reward_height)
-	upgrade_panel.position = Vector2(-reward_width * 0.5, -reward_height * 0.5)
-	route_panel.size = Vector2(reward_width, reward_height)
-	route_panel.position = Vector2(-reward_width * 0.5, -reward_height * 0.5)
-	run_summary_panel.size = Vector2(reward_width, reward_height)
-	run_summary_panel.position = Vector2(-reward_width * 0.5, -reward_height * 0.5)
+	upgrade_panel.size = Vector2(minf(reward_width, usable_width - 16.0), minf(reward_height, usable_height - 16.0))
+	upgrade_panel.position = safe_center_offset - upgrade_panel.size * 0.5
+	route_panel.size = Vector2(minf(reward_width, usable_width - 16.0), minf(reward_height, usable_height - 16.0))
+	route_panel.position = safe_center_offset - route_panel.size * 0.5
+	run_summary_panel.size = Vector2(minf(reward_width, usable_width - 16.0), minf(reward_height, usable_height - 16.0))
+	run_summary_panel.position = safe_center_offset - run_summary_panel.size * 0.5
 	for button in route_buttons:
 		button.custom_minimum_size = Vector2(maxf(200.0, reward_width - 60.0), 76.0)
 	for button in upgrade_buttons:
