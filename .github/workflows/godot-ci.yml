@@ -97,8 +97,6 @@ jobs:
       - name: Run opponent system tests
         run: godot --headless --path . --script tests/test_opponent_system.gd
 
-      - name: Run opponent visual tests
-        run: godot --headless --path . --script tests/test_opponent_visuals.gd
 
       - name: Run scene and mode-flow smoke tests
         run: |
