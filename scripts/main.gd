@@ -5,6 +5,7 @@ const AudioDirector = preload("res://scripts/audio_director.gd")
 const TrumpCards = preload("res://scripts/trump_card_system.gd")
 const ClassSystem = preload("res://scripts/class_system.gd")
 const ProgressionStore = preload("res://scripts/progression_store.gd")
+const BuildSystem = preload("res://scripts/build_system.gd")
 const ENCOUNTERS := [
 	{"name": "THE DEALER", "title": "The House Always Watches", "health": 12},
 	{"name": "THE SHARK", "title": "A Debt With Teeth", "health": 16},
@@ -41,6 +42,13 @@ var class_ability_used := false
 var rogue_passive_used := false
 var class_selector: OptionButton
 var class_ability_button: Button
+var max_player_health := 20
+var run_damage_bonus := 0
+var owned_builds: Array[String] = []
+var reward_choices: Array[String] = []
+var reward_pending := false
+var upgrade_panel: PanelContainer
+var upgrade_buttons: Array[Button] = []
 
 var root_ui: Control
 var menu_panel: PanelContainer
@@ -273,6 +281,27 @@ func _build_interface() -> void:
 	controls.add_child(next_button)
 	content.add_child(_label("TRUMP CARDS  •  PASSIVES  •  CLASS ABILITIES", 12, Color(0.57, 0.54, 0.50), HORIZONTAL_ALIGNMENT_CENTER))
 
+	upgrade_panel = PanelContainer.new()
+	upgrade_panel.set_anchors_preset(Control.PRESET_CENTER)
+	upgrade_panel.position = Vector2(-310, -220)
+	upgrade_panel.size = Vector2(620, 440)
+	upgrade_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.035, 0.025, 0.03, 0.98), Color(0.78, 0.55, 0.25)))
+	var reward_box := VBoxContainer.new()
+	reward_box.add_theme_constant_override("separation", 12)
+	reward_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	reward_box.add_child(_label("CLAIM YOUR SPOILS", 27, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER))
+	reward_box.add_child(_label("Choose one upgrade. Its effect lasts for this run.", 15, Color(0.78, 0.72, 0.64), HORIZONTAL_ALIGNMENT_CENTER))
+	for index in range(3):
+		var choice_button := _button("RUN UPGRADE", 15)
+		choice_button.custom_minimum_size = Vector2(560, 76)
+		choice_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		choice_button.pressed.connect(_on_upgrade_reward_button_pressed.bind(index))
+		reward_box.add_child(choice_button)
+		upgrade_buttons.append(choice_button)
+	upgrade_panel.add_child(reward_box)
+	upgrade_panel.visible = false
+	root_ui.add_child(upgrade_panel)
+
 func _hand_box(heading: String) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -365,7 +394,13 @@ func _on_class_selected(index: int) -> void:
 func _start_game(selected_mode: String) -> void:
 	mode = selected_mode
 	encounter_index = 0
-	player_health = 20
+	max_player_health = 20
+	player_health = max_player_health
+	run_damage_bonus = 0
+	owned_builds.clear()
+	reward_choices.clear()
+	reward_pending = false
+	upgrade_panel.visible = false
 	second_chance_used = false
 	used_trump_cards.clear()
 	shield = 0
@@ -561,11 +596,11 @@ func _use_class_ability() -> void:
 	status_message = str(result.message)
 	audio.select()
 	if enemy_health <= 0:
-		_record_encounter_victory()
 		round_finished = true
 		_update_ui()
+		_record_encounter_victory()
 		_set_action_buttons(false)
-		next_button.visible = player_health > 0
+		next_button.visible = false
 		return
 	_update_ui()
 
@@ -576,12 +611,70 @@ func _record_encounter_victory() -> void:
 	encounter_index += 1
 	status_message = "DUNGEON CLEARED. ALL TABLES CONQUERED." if dungeon_clear else "OPPONENT DEFEATED. THE NEXT TABLE AWAITS."
 	_refresh_class_selector()
+	reward_pending = true
+	_show_upgrade_reward()
+
+func _show_upgrade_reward() -> void:
+	reward_choices = BuildSystem.roll_choices()
+	for index in range(upgrade_buttons.size()):
+		var button := upgrade_buttons[index]
+		if index >= reward_choices.size():
+			button.visible = false
+			continue
+		var upgrade_id := reward_choices[index]
+		var definition := BuildSystem.get_upgrade(upgrade_id)
+		button.text = "%s\n%s" % [str(definition.get("name", upgrade_id)), str(definition.get("description", ""))]
+		button.visible = true
+	upgrade_panel.visible = true
+	_set_action_buttons(false)
+	next_button.visible = false
+
+func _on_upgrade_reward_button_pressed(index: int) -> void:
+	if index < 0 or index >= reward_choices.size():
+		return
+	_on_upgrade_selected(reward_choices[index])
+
+func _on_upgrade_selected(upgrade_id: String) -> void:
+	if not reward_pending or not reward_choices.has(upgrade_id):
+		return
+	var source_state := {
+		"max_health": max_player_health,
+		"player_health": player_health,
+		"shield": shield,
+		"run_damage_bonus": run_damage_bonus,
+		"next_damage_bonus": next_damage_bonus,
+		"owned_builds": owned_builds
+	}
+	var result := BuildSystem.apply_upgrade(upgrade_id, source_state)
+	if not bool(result.get("success", false)):
+		return
+	var state: Dictionary = result.get("state", {})
+	max_player_health = int(state.get("max_health", max_player_health))
+	player_health = mini(max_player_health, int(state.get("player_health", player_health)))
+	shield = int(state.get("shield", shield))
+	run_damage_bonus = int(state.get("run_damage_bonus", run_damage_bonus))
+	next_damage_bonus = int(state.get("next_damage_bonus", next_damage_bonus))
+	owned_builds.clear()
+	for owned_id in state.get("owned_builds", []):
+		owned_builds.append(str(owned_id))
+	reward_pending = false
+	reward_choices.clear()
+	upgrade_panel.visible = false
+	status_message = str(result.get("message", "UPGRADE ACQUIRED."))
+	var dungeon_complete := mode == "dungeon" and encounter_index >= ENCOUNTERS.size()
+	if dungeon_complete:
+		status_message = "DUNGEON CLEARED. " + status_message
+	_update_ui()
+	_set_action_buttons(false)
+	next_button.text = "NEXT ENCOUNTER"
+	next_button.visible = player_health > 0 and not dungeon_complete
 
 func _trump_state() -> Dictionary:
 	return {
 		"player_hand": player_hand,
 		"deck": deck,
 		"player_health": player_health,
+		"max_health": max_player_health,
 		"shield": shield,
 		"next_damage_bonus": next_damage_bonus,
 		"used_trump_cards": used_trump_cards,
@@ -660,8 +753,8 @@ func _resolve_round() -> void:
 			audio.lose()
 		elif outcome > 0:
 			wins += 1
-			var class_result := ClassSystem.outgoing_damage(selected_class_id, damage + next_damage_bonus, hand, was_split, rogue_passive_used)
-			var dealt := int(class_result.get("damage", damage))
+			var class_result := ClassSystem.outgoing_damage(selected_class_id, damage + next_damage_bonus + run_damage_bonus, hand, was_split, rogue_passive_used)
+			var dealt := int(class_result.get("damage", damage + next_damage_bonus + run_damage_bonus))
 			rogue_passive_used = bool(class_result.get("passive_used", rogue_passive_used))
 			enemy_health -= dealt
 			next_damage_bonus = 0
@@ -690,7 +783,7 @@ func _resolve_round() -> void:
 	if player_health <= 0:
 		next_button.text = "RUN ENDED"
 	_set_action_buttons(false)
-	next_button.visible = player_health > 0
+	next_button.visible = player_health > 0 and not reward_pending
 
 func _next_hand() -> void:
 	if not game_active or player_health <= 0:
@@ -707,6 +800,7 @@ func _next_hand() -> void:
 	next_button.visible = false
 
 func _set_action_buttons(enabled: bool) -> void:
+	enabled = enabled and not reward_pending
 	hit_button.disabled = not enabled or insurance_offer
 	stand_button.disabled = not enabled or insurance_offer
 	double_button.disabled = not enabled or insurance_offer or player_hand.size() != 2
@@ -715,7 +809,7 @@ func _set_action_buttons(enabled: bool) -> void:
 	trump_button.disabled = not enabled or insurance_offer or not _can_use_selected_trump()
 	class_ability_button.disabled = not enabled or insurance_offer or not ClassSystem.can_use_ability(selected_class_id, _class_state())
 	trump_cycle_button.disabled = not game_active or player_health <= 0 or insurance_offer
-	next_button.visible = not enabled
+	next_button.visible = not enabled and not reward_pending
 
 func _update_ui() -> void:
 	var selected_card := TrumpCards.get_card(trump_card_ids[selected_trump_index])
@@ -724,7 +818,7 @@ func _update_ui() -> void:
 	player_cards_label.text = EngineRules.format_hand(player_hand)
 	dealer_score_label.text = "TOTAL  %s" % ("?" if not round_finished else str(EngineRules.hand_value(dealer_hand)))
 	player_score_label.text = "TOTAL  %d" % EngineRules.hand_value(player_hand)
-	player_health_label.text = "YOU  ♥ %d" % player_health
+	player_health_label.text = "YOU  ♥ %d/%d" % [player_health, max_player_health]
 	enemy_health_label.text = "%s  ♥ %d" % [str(ENCOUNTERS[mini(encounter_index, ENCOUNTERS.size() - 1)].name), enemy_health]
 	status_label.text = status_message
 	var class_definition := ClassSystem.get_class_definition(selected_class_id)
@@ -739,7 +833,11 @@ func _update_ui() -> void:
 	if shield > 0:
 		active_effects.append("IRON VEIL SHIELD %d" % shield)
 	if next_damage_bonus > 0:
-		active_effects.append("BLOOD PACT +%d NEXT WIN" % next_damage_bonus)
+		active_effects.append("NEXT WIN +%d DAMAGE" % next_damage_bonus)
+	if run_damage_bonus > 0:
+		active_effects.append("RUN DAMAGE +%d" % run_damage_bonus)
+	if not owned_builds.is_empty():
+		active_effects.append("%d RUN UPGRADE(S)" % owned_builds.size())
 	if not used_trump_cards.is_empty():
 		active_effects.append("%d TRUMP CARD(S) USED" % used_trump_cards.size())
 	effects_label.text = "COMBAT STATUS: " + ("CLEAR" if active_effects.is_empty() else "  •  ".join(active_effects))
@@ -754,7 +852,7 @@ func _update_ui() -> void:
 		surrender_button.disabled = true
 		class_ability_button.disabled = true
 		trump_button.disabled = true
-		next_button.visible = player_health > 0
+		next_button.visible = player_health > 0 and not reward_pending
 	elif EngineRules.hand_value(player_hand) > 21:
 		hit_button.disabled = true
 		stand_button.disabled = false

@@ -221,8 +221,22 @@ func _run() -> void:
 	game.call("_stand")
 	_check(int(game.get("player_health")) == 18, "Knight Iron Resolve should reduce incoming damage by one.")
 
+	game.call("_start_game", "survival")
+	game.set("enemy_health", 0)
+	game.call("_record_encounter_victory")
+	var reward_panel := game.get("upgrade_panel") as Control
+	var available_rewards: Array = game.get("reward_choices")
+	_check(reward_panel != null and reward_panel.visible, "Defeating an opponent should open the run-upgrade reward panel.")
+	_check(available_rewards.size() == 3, "Each victory should offer three run-upgrade choices.")
+	if not available_rewards.is_empty():
+		var selected_reward := str(available_rewards[0])
+		game.call("_on_upgrade_selected", selected_reward)
+		var owned_rewards: Array = game.get("owned_builds")
+		_check(not reward_panel.visible and not bool(game.get("reward_pending")), "Selecting a reward should close the reward panel.")
+		_check(owned_rewards.has(selected_reward), "The selected run upgrade should be added to the active build.")
+
 	if failures == 0:
-		print("BLACKJACK REQUIEM GAME FLOW: PASS (menu, modes, blackjack, insurance, split, surrender, Trump Cards, return to menu)")
+		print("BLACKJACK REQUIEM GAME FLOW: PASS (menu, modes, blackjack, insurance, split, surrender, Trump Cards, run-upgrade rewards)")
 	else:
 		push_error("BLACKJACK REQUIEM GAME FLOW: FAIL (%d checks)" % failures)
 	quit(1 if failures > 0 else 0)

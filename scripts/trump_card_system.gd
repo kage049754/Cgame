@@ -30,7 +30,7 @@ const CARD_DEFINITIONS := {
 	"reincarnation": {
 		"name": "Reincarnation",
 		"rarity": "Legendary",
-		"description": "Restore up to 5 health, without exceeding your starting health."
+		"description": "Restore up to 5 health, without exceeding your current maximum health."
 	}
 }
 
@@ -69,7 +69,7 @@ static func can_play(card_id: String, state: Dictionary) -> bool:
 		"perfect_draw":
 			return _exact_21_draw_index(hand, deck) >= 0
 		"reincarnation":
-			return int(state.get("player_health", 0)) > 0 and int(state.get("player_health", 0)) < 20
+			return int(state.get("player_health", 0)) > 0 and int(state.get("player_health", 0)) < int(state.get("max_health", 20))
 	return false
 
 static func apply_effect(card_id: String, source_state: Dictionary) -> Dictionary:
@@ -106,7 +106,7 @@ static func apply_effect(card_id: String, source_state: Dictionary) -> Dictionar
 			state["player_hand"] = hand
 			state["deck"] = deck
 		"reincarnation":
-			state["player_health"] = mini(20, int(state.get("player_health", 0)) + 5)
+			state["player_health"] = mini(int(state.get("max_health", 20)), int(state.get("player_health", 0)) + 5)
 	used.append(card_id)
 	state["used_trump_cards"] = used
 	return {
