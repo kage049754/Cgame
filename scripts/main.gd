@@ -1199,8 +1199,8 @@ func _play_opponent_hit_reaction() -> void:
 	impact_flash.light_color = Color(1.0, 0.48, 0.20)
 	impact_flash.light_energy = 1.8
 	impact_flash.omni_range = 2.8
-	impact_flash.position = Vector3(0.0, 1.65, 0.42)
-	opponent_visuals.add_child(impact_flash)
+	impact_flash.position = opponent_visuals.to_global(Vector3(0.0, 1.65, 0.42))
+	add_child(impact_flash)
 	var flash_tween := create_tween()
 	flash_tween.tween_property(impact_flash, "light_energy", 0.0, 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	flash_tween.finished.connect(func() -> void:
