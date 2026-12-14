@@ -313,6 +313,9 @@ func _run() -> void:
 	var route_overlay := game.get("route_panel") as Control
 	_check(route_overlay != null and route_overlay.visible, "Dungeon upgrade selection should lead to a visible route map.")
 	_check(bool(game.get("route_pending")), "A Dungeon route choice should remain pending until selected.")
+	game.call("_show_menu")
+	game.call("_continue_run")
+	_check(route_overlay.visible and bool(game.get("route_pending")), "Continue Run should restore the pending Dungeon route selection.")
 	game.call("_on_route_selected", "elite")
 	_check(not bool(game.get("route_pending")) and int(game.get("next_encounter_health_bonus")) == 4, "Elite route should apply its next-encounter health modifier.")
 	_check(int(game.get("run_damage_bonus")) == 2, "Elite route should grant +2 run damage.")
