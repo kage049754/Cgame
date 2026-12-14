@@ -83,6 +83,7 @@ func _run() -> void:
 	_check(int(game.get("shield")) == 4 and bool(game.get("class_ability_used")), "Knight Aegis Guard should work in a live run.")
 	var ability_feedback: Dictionary = game.get("combat_feedback_tweens")
 	_check(ability_feedback.has(effects.get_instance_id()), "A shield-granting class ability should pulse the combat status display.")
+	game.call("_play_opponent_hit_reaction")
 	var impact_flash := game.get_node_or_null("TemporaryHitFlash") as OmniLight3D
 	game.call("_start_encounter")
 	_check(not bool(game.get("class_ability_used")), "Class ability should reset for each encounter.")
