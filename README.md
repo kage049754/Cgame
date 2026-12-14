@@ -21,6 +21,8 @@ A dark-fantasy blackjack roguelite built with **Godot 4.4.1 / GDScript**.
 - Reaper — Soul Toll: losing hands deal 1 additional damage; pushes drain 1 health.
 - Finite three-opponent Dungeon sequence with Reaper as its final encounter.
 - Responsive menu/reward panels, scrollable gameplay content, wrapping action controls, and compact typography for narrow viewports.
+- Run-end summary with hand outcome totals and persistent Survival/Dungeon personal records (current development; CI verification pending).
+- Display safe-area inset handling for notched devices, with scaled inset calculation and automated geometry tests (current development; CI/device verification pending).
 - Procedural 3D table, original vector game icon, and synthesized gameplay tones.
 
 ## Run locally
@@ -37,6 +39,7 @@ godot --headless --path . --script tests/test_build_system.gd
 godot --headless --path . --script tests/test_active_run_store.gd
 godot --headless --path . --script tests/test_encounter_director.gd
 godot --headless --path . --script tests/test_dungeon_route_system.gd
+godot --headless --path . --script tests/test_safe_area_layout.gd
 godot --headless --path . --script tests/test_opponent_system.gd
 godot --headless --path . --quit-after 600 --script tests/test_game_flow.gd
 ```
