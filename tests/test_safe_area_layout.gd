@@ -38,3 +38,8 @@ func _test_invalid_dimensions_fall_back_safely() -> void:
 	_begin_suite()
 	_check(SafeArea.calculate_insets(Vector2.ZERO, Vector2(1080, 2400), Rect2i(0, 0, 1080, 2400)) == Vector4.ZERO, "Zero viewport dimensions should fall back to zero insets.")
 	_check(SafeArea.calculate_insets(Vector2(540, 1200), Vector2.ZERO, Rect2i(0, 0, 1080, 2400)) == Vector4.ZERO, "Unknown screen dimensions should fall back to zero insets.")
+
+func _test_safe_rect_is_clamped() -> void:
+	_begin_suite()
+	var insets := SafeArea.calculate_insets(Vector2(100, 200), Vector2(100, 200), Rect2i(-20, -10, 150, 250))
+	_check(insets == Vector4.ZERO, "Out-of-bounds safe rectangles should be clamped to the physical display.")
