@@ -7,9 +7,9 @@ var suites := 0
 
 func _initialize() -> void:
 	var visual := Opponents.new()
+	root.add_child(visual)
 	_test_each_opponent_builds_a_distinct_model(visual)
 	_test_unknown_opponent_falls_back_to_dealer(visual)
-	visual.free()
 	if failures == 0:
 		print("OPPONENT VISUAL TESTS: PASS (%d suites)" % suites)
 	else:
