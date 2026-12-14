@@ -83,7 +83,7 @@ The playable blackjack foundation, combat rules, Trump Cards, classes, persisten
 - Windows executable has been exported but not launched for runtime gameplay validation.
 - Windows resource-editing warning remains because rcedit is not available in CI.
 - Current table/opponent presentation remains procedural; final art, cinematic effects, full music, and sound effects remain open.
-- No active-run save/resume exists.
+- Active-run save/resume is implemented in the current development revision but is not yet verified by a successful CI run.
 
 ## Current priority queue
 1. **P0 — Verify active-run save/resume:** confirm JSON round-trip, Continue Run restoration, pending rewards/routes, and corruption handling in CI.
@@ -93,4 +93,4 @@ The playable blackjack foundation, combat rules, Trump Cards, classes, persisten
 5. **P2 — Settings/accessibility:** audio, vibration, contrast, text scaling, and reduced-motion controls.
 
 ## Exact next action
-Inspect current progression storage and all run-state transitions, then design and implement a versioned active-run save/resume system. Add unit tests for valid, missing, outdated, and corrupt saves; add game-flow tests for Continue Run; run the full CI pipeline and verify fresh Android and Windows artifacts.
+Inspect Run #76 logs and results. Fix any active-run JSON round-trip or Dungeon route integration failures, rerun the full Godot test suite, then verify new Android APK and Windows artifacts. Only after CI passes, proceed to Android emulator/device and Windows runtime validation, then continue the required art, boss scenes, animation, music, audio controls, and accessibility roadmap.
