@@ -316,10 +316,10 @@ func _run() -> void:
 	game.set("max_player_health", 20)
 	game.set("enemy_health", 0)
 	game.call("_record_encounter_victory")
-	print("DEBUG ROUTE BEFORE REWARD: mode=%s encounter=%d reward_pending=%s choices=%s health=%d" % [str(game.get("mode")), int(game.get("encounter_index")), str(game.get("reward_pending")), str(game.get("reward_choices")), int(game.get("player_health"))])
-	game.set("reward_choices", ["vitality", "fortified", "sharpened"])
+	var route_rewards: Array[String] = ["vitality", "fortified", "sharpened"]
+	game.set("reward_choices", route_rewards)
+	_check(bool(game.get("reward_pending")) and (game.get("reward_choices") as Array).has("vitality"), "Dungeon victory should retain the forced Vitality reward choice.")
 	game.call("_on_upgrade_selected", "vitality")
-	print("DEBUG ROUTE AFTER REWARD: mode=%s encounter=%d reward_pending=%s route_pending=%s route_visible=%s health=%d" % [str(game.get("mode")), int(game.get("encounter_index")), str(game.get("reward_pending")), str(game.get("route_pending")), str((game.get("route_panel") as Control).visible), int(game.get("player_health"))])
 	var route_overlay := game.get("route_panel") as Control
 	_check(route_overlay != null and route_overlay.visible, "Dungeon upgrade selection should lead to a visible route map.")
 	_check(bool(game.get("route_pending")), "A Dungeon route choice should remain pending until selected.")
