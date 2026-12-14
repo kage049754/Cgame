@@ -441,6 +441,8 @@ func _show_menu() -> void:
 	_refresh_class_selector()
 	menu_panel.visible = true
 	game_panel.visible = false
+	upgrade_panel.visible = false
+	route_panel.visible = false
 	if continue_button != null:
 		continue_button.visible = ActiveRunStore.has_valid_run()
 
@@ -557,7 +559,6 @@ func _show_route_choices() -> void:
 func _on_route_selected(route_id: String) -> void:
 	if not route_pending or not DungeonRouteSystem.is_valid_route(route_id):
 		return
-	var route := DungeonRouteSystem.get_route(route_id)
 	route_pending = false
 	route_panel.visible = false
 	match route_id:
