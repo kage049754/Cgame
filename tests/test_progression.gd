@@ -10,6 +10,7 @@ func _initialize() -> void:
 	_test_win_unlocks_rogue()
 	_test_dungeon_unlocks_dealer()
 	_test_save_load()
+	_test_run_records()
 	if failures == 0:
 		print("PROGRESSION TESTS: PASS (%d suites)" % suites)
 	else:
@@ -57,3 +58,19 @@ func _test_save_load() -> void:
 	_check(Progression.is_class_unlocked(loaded, "dealer"), "Unlocked class survives reload.")
 	_check(str(loaded.selected_class) == "dealer", "Selected class survives reload.")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+func _test_run_records() -> void:
+	_begin_suite()
+	var state := Progression.default_state()
+	state = Progression.record_run_result(state, {
+		"mode": "dungeon",
+		"encounters_cleared": 2,
+		"hands_won": 5,
+		"hands_lost": 3,
+		"hands_pushed": 1
+	})
+	_check(int(state.runs_completed) == 1, "Completed run count increments.")
+	_check(int(state.dungeon_best_encounters) == 2, "Dungeon best encounter record updates.")
+	_check(int(state.hands_won) == 5 and int(state.hands_lost) == 3 and int(state.hands_pushed) == 1, "Hand outcome totals accumulate.")
+	state = Progression.record_run_result(state, {"mode": "survival", "encounters_cleared": 4})
+	_check(int(state.survival_best_encounters) == 4 and int(state.dungeon_best_encounters) == 2, "Survival and Dungeon records remain separate.")
