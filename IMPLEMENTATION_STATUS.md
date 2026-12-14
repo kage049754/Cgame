@@ -4,11 +4,11 @@
 **Repository:** kage049754/Cgame  
 **Branch:** main  
 **Latest verified code commit:** `66facc943db52d9812e21ec44e3f4ff01f07ae69` (Run #142)  
-**Current main feature commit:** `66facc943db52d9812e21ec44e3f4ff01f07ae69` (card deal/reveal animation; Run #142 passed)  
+**Current main feature/test commit:** `bb79cdd58618134a1127bd88c9104e4a1c3a7903` (combat feedback integration and regression assertions; CI pending)  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
 ## Current milestone
-Milestone 5 — Presentation, audio, and accessibility. The playable blackjack and roguelite systems are implemented and automated gameplay flow is passing. The current focus is replacing static card refreshes with intentional deal/reveal motion, then adding combat feedback and improving the 3D encounter presentation.
+Milestone 5 — Presentation, audio, and accessibility. First-pass card deal/reveal motion is verified. The current focus is integrating combat feedback for player damage, opponent damage, shield absorption, and 3D opponent hit reactions.
 
 ## Latest verified GitHub Actions run
 **Run #142** — [49354188805](https://github.com/kage049754/Cgame/actions/runs/49354188805), commit `66facc943db52d9812e21ec44e3f4ff01f07ae69`: **success**.
@@ -32,6 +32,14 @@ Milestone 5 — Presentation, audio, and accessibility. The playable blackjack a
 - Replaced the invalid delay call with `tween_interval()` and parallel scale/fade tweeners in commit `66facc9`.
 - **Run #142** — [49354188805](https://github.com/kage049754/Cgame/actions/runs/49354188805), commit `66facc943db52d9812e21ec44e3f4ff01f07ae69`: **success**. All automated tests passed, including the game-flow regression checks. Android APK export/structure verification, Windows export, and both artifact uploads passed.
 - **Run #143** — [49354510523](https://github.com/kage049754/Cgame/actions/runs/49354510523): documentation-only follow-up build; in progress at the last checkpoint.
+
+## Current implementation — awaiting CI
+- Added combat health-indicator pulses: opponent damage uses a warm highlight, player damage uses a red highlight, and shield absorption highlights the combat-status HUD.
+- Added a subtle 3D opponent recoil/squash reaction when the player deals damage.
+- Active pulse tweens are tracked per UI target; repeated feedback replaces an active tween, and completed tweens are released.
+- Added game-flow assertions for opponent health feedback, opponent 3D reaction, shield feedback, and player damage feedback.
+- Implementation commit: `d3580e9`; regression test commit: `bb79cdd`.
+- **Run #146** — [49355340737](https://github.com/kage049754/Cgame/actions/runs/49355340737), commit `bb79cdd58618134a1127bd88c9104e4a1c3a7903`: in progress at last inspection; Android dependency installation was running. Do not mark combat feedback verified until the full workflow passes.
 
 ## Recently completed and verified
 - Active-run versioned JSON save/resume and corruption validation.
@@ -81,4 +89,4 @@ Milestone 5 — Presentation, audio, and accessibility. The playable blackjack a
 6. **P2 — Release readiness:** Windows runtime QA, performance profiling, release package, and final cross-platform review.
 
 ## Exact next action
-Proceed with integrated combat damage feedback: pulse the affected health/status indicators for player damage, opponent damage, and shield absorption; add game-flow assertions and run the complete Android/Windows CI workflow.
+Inspect Run #146 and its logs. If combat-feedback assertions and Android/Windows exports pass, proceed to the next presentation milestone: attack/reaction choreography and improved opponent staging; otherwise fix the exact failure and rebuild.
