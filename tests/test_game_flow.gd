@@ -53,6 +53,18 @@ func _run() -> void:
 	if dealer_visuals != null and dealer_visuals.get_child_count() == 2:
 		var hole_card_back := dealer_visuals.get_child(1).get_child(0) as TextureRect
 		_check(hole_card_back != null and hole_card_back.texture != null, "Dealer hole card should use the original hidden-card artwork before reveal.")
+	if player_visuals != null:
+		var opening_hand: Array = (game.get("player_hand") as Array).duplicate(true)
+		game.call("_render_card_visuals", player_visuals, opening_hand, false)
+		var idle_card := player_visuals.get_child(0) as Control
+		_check(idle_card != null and idle_card.scale.is_equal_approx(Vector2.ONE), "Refreshing an unchanged hand should not replay its deal animation.")
+		var extended_hand: Array = opening_hand.duplicate(true)
+		extended_hand.append(_card("2", 2, "♦"))
+		game.call("_render_card_visuals", player_visuals, extended_hand, false)
+		var newly_dealt_card := player_visuals.get_child(player_visuals.get_child_count() - 1) as Control
+		_check(newly_dealt_card != null and newly_dealt_card.scale.x < 1.0, "A newly added card should begin its deal animation.")
+		game.set("player_hand", opening_hand)
+		game.call("_update_ui")
 	_check_fresh_run_health(game, "A new run should reset to full health before opening-hand resolution.")
 	var dungeon_reaper: Dictionary = game.call("_get_encounter_for_index", "dungeon", 2)
 	_check(int(dungeon_reaper.get("health", 0)) == 22, "Dungeon Run should preserve the authored Reaper boss health.")
