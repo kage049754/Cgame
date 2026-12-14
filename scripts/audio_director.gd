@@ -1,15 +1,163 @@
 extends Node
 
 var player: AudioStreamPlayer
+var music_player: AudioStreamPlayer
+var ambience_player: AudioStreamPlayer
 const SAMPLE_RATE := 22050
+const SETTINGS_PATH := "user://audio_settings.cfg"
+
+var music_volume := 0.48
+var sfx_volume := 0.78
+var ambience_volume := 0.28
+var music_enabled := true
+var sfx_enabled := true
+var ambience_enabled := true
 
 func _ready() -> void:
+	_load_settings()
 	player = AudioStreamPlayer.new()
 	player.name = "SFXPlayer"
 	add_child(player)
+	music_player = AudioStreamPlayer.new()
+	music_player.name = "MusicPlayer"
+	music_player.stream = _build_music_loop()
+	add_child(music_player)
+	ambience_player = AudioStreamPlayer.new()
+	ambience_player.name = "AmbiencePlayer"
+	ambience_player.stream = _build_ambience_loop()
+	add_child(ambience_player)
+	_apply_volumes()
+	if music_enabled:
+		music_player.play()
+	if ambience_enabled:
+		ambience_player.play()
+
+func _build_music_loop() -> AudioStreamWAV:
+	var frames := SAMPLE_RATE * 8
+	var bytes := PackedByteArray()
+	bytes.resize(frames * 2)
+	var roots := [130.81, 103.83, 116.54, 130.81]
+	for frame in range(frames):
+		var time := float(frame) / float(SAMPLE_RATE)
+		var bar := int(time / 2.0) % roots.size()
+		var previous := (bar + roots.size() - 1) % roots.size()
+		var bar_progress := fmod(time, 2.0)
+		var blend := smoothstep(0.0, 0.16, bar_progress)
+		var root := lerpf(roots[previous], roots[bar], blend)
+		var chord := sin(TAU * root * time) * 0.34
+		chord += sin(TAU * root * 1.1892 * time) * 0.23
+		chord += sin(TAU * root * 1.4983 * time) * 0.18
+		chord += sin(TAU * root * 2.0 * time) * 0.07
+		var pulse := 0.82 + 0.18 * sin(TAU * 0.25 * time)
+		var sample := chord * pulse * 0.075
+		bytes.encode_s16(frame * 2, int(clampf(sample, -1.0, 1.0) * 32767.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = SAMPLE_RATE
+	stream.stereo = false
+	stream.data = bytes
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_begin = 0
+	stream.loop_end = frames
+	return stream
+
+func _build_ambience_loop() -> AudioStreamWAV:
+	var frames := SAMPLE_RATE * 6
+	var bytes := PackedByteArray()
+	bytes.resize(frames * 2)
+	for frame in range(frames):
+		var time := float(frame) / float(SAMPLE_RATE)
+		var low_drone := sin(TAU * 49.0 * time) * 0.48
+		low_drone += sin(TAU * 73.42 * time) * 0.24
+		low_drone += sin(TAU * 98.0 * time) * 0.12
+		var slow_wind := sin(TAU * 0.17 * time) * 0.5 + 0.5
+		var sample := low_drone * (0.55 + slow_wind * 0.25) * 0.035
+		bytes.encode_s16(frame * 2, int(clampf(sample, -1.0, 1.0) * 32767.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = SAMPLE_RATE
+	stream.stereo = false
+	stream.data = bytes
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_begin = 0
+	stream.loop_end = frames
+	return stream
+
+func _load_settings() -> void:
+	var config := ConfigFile.new()
+	if config.load(SETTINGS_PATH) != OK:
+		return
+	music_volume = clampf(float(config.get_value("audio", "music_volume", music_volume)), 0.0, 1.0)
+	sfx_volume = clampf(float(config.get_value("audio", "sfx_volume", sfx_volume)), 0.0, 1.0)
+	ambience_volume = clampf(float(config.get_value("audio", "ambience_volume", ambience_volume)), 0.0, 1.0)
+	music_enabled = bool(config.get_value("audio", "music_enabled", music_enabled))
+	sfx_enabled = bool(config.get_value("audio", "sfx_enabled", sfx_enabled))
+	ambience_enabled = bool(config.get_value("audio", "ambience_enabled", ambience_enabled))
+
+func _save_settings() -> void:
+	var config := ConfigFile.new()
+	config.set_value("audio", "music_volume", music_volume)
+	config.set_value("audio", "sfx_volume", sfx_volume)
+	config.set_value("audio", "ambience_volume", ambience_volume)
+	config.set_value("audio", "music_enabled", music_enabled)
+	config.set_value("audio", "sfx_enabled", sfx_enabled)
+	config.set_value("audio", "ambience_enabled", ambience_enabled)
+	config.save(SETTINGS_PATH)
+
+func _apply_volumes() -> void:
+	if player != null:
+		player.volume_db = linear_to_db(maxf(0.0001, sfx_volume)) if sfx_enabled else -80.0
+	if music_player != null:
+		music_player.volume_db = linear_to_db(maxf(0.0001, music_volume)) if music_enabled else -80.0
+	if ambience_player != null:
+		ambience_player.volume_db = linear_to_db(maxf(0.0001, ambience_volume)) if ambience_enabled else -80.0
+
+func get_settings() -> Dictionary:
+	return {
+		"music_volume": music_volume, "sfx_volume": sfx_volume, "ambience_volume": ambience_volume,
+		"music_enabled": music_enabled, "sfx_enabled": sfx_enabled, "ambience_enabled": ambience_enabled
+	}
+
+func set_music_volume(value: float) -> void:
+	music_volume = clampf(value, 0.0, 1.0)
+	_apply_volumes()
+	_save_settings()
+
+func set_sfx_volume(value: float) -> void:
+	sfx_volume = clampf(value, 0.0, 1.0)
+	_apply_volumes()
+	_save_settings()
+
+func set_ambience_volume(value: float) -> void:
+	ambience_volume = clampf(value, 0.0, 1.0)
+	_apply_volumes()
+	_save_settings()
+
+func set_music_enabled(enabled: bool) -> void:
+	music_enabled = enabled
+	_apply_volumes()
+	if enabled and not music_player.playing:
+		music_player.play()
+	elif not enabled:
+		music_player.stop()
+	_save_settings()
+
+func set_sfx_enabled(enabled: bool) -> void:
+	sfx_enabled = enabled
+	_apply_volumes()
+	_save_settings()
+
+func set_ambience_enabled(enabled: bool) -> void:
+	ambience_enabled = enabled
+	_apply_volumes()
+	if enabled and not ambience_player.playing:
+		ambience_player.play()
+	elif not enabled:
+		ambience_player.stop()
+	_save_settings()
 
 func _play_notes(notes: Array[float], note_duration: float, volume: float, noise_level: float = 0.0) -> void:
-	if notes.is_empty():
+	if notes.is_empty() or not sfx_enabled or sfx_volume <= 0.0:
 		return
 	var frames_per_note := maxi(1, int(SAMPLE_RATE * note_duration))
 	var total_frames := frames_per_note * notes.size()
