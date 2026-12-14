@@ -87,6 +87,9 @@ jobs:
       - name: Run encounter director tests
         run: godot --headless --path . --script tests/test_encounter_director.gd
 
+      - name: Run Dungeon route tests
+        run: godot --headless --path . --script tests/test_dungeon_route_system.gd
+
       - name: Run opponent system tests
         run: godot --headless --path . --script tests/test_opponent_system.gd
 
