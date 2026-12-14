@@ -639,10 +639,12 @@ func _on_route_selected(route_id: String) -> void:
 			status_message = "SANCTUARY: RESTORED %d HEALTH." % healed
 			if healed > 0:
 				_pulse_combat_label(player_health_label, Color(0.35, 1.0, 0.58))
+				audio.heal()
 		"treasure":
 			shield += 4
 			status_message = "TREASURE VAULT: GAINED 4 SHIELD."
 			_pulse_combat_label(effects_label, Color(0.38, 0.72, 1.0))
+			audio.shield()
 		"elite":
 			next_encounter_health_bonus = 4
 			run_damage_bonus += 2
@@ -908,8 +910,10 @@ func _use_class_ability() -> void:
 	class_ability_used = bool(state.get("ability_used", true))
 	if player_health > health_before_ability:
 		_pulse_combat_label(player_health_label, Color(0.35, 1.0, 0.58))
+		audio.heal()
 	if shield > shield_before_ability:
 		_pulse_combat_label(effects_label, Color(0.38, 0.72, 1.0))
+		audio.shield()
 	if enemy_health < enemy_health_before_ability:
 		_pulse_combat_label(enemy_health_label, Color(1.0, 0.72, 0.34))
 		_play_opponent_hit_reaction()
