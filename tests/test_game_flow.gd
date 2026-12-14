@@ -19,6 +19,8 @@ func _run() -> void:
 	var class_selector := game.get("class_selector") as OptionButton
 	var class_ability_button := game.get("class_ability_button") as Button
 	var effects := game.get("effects_label") as Label
+	var enemy_health_display := game.get("enemy_health_label") as Label
+	var player_health_display := game.get("player_health_label") as Label
 	var dealer_cards := game.get("dealer_cards_label") as Label
 	var player_cards := game.get("player_cards_label") as Label
 	var dealer_score := game.get("dealer_score_label") as Label
@@ -89,6 +91,10 @@ func _run() -> void:
 	_check(bool(game.get("round_finished")), "Standing should resolve the hand.")
 	_check(int(game.get("enemy_health")) == 9, "An 18 should beat a dealer 16 and deal three damage.")
 	_check(int(game.get("player_health")) == 20, "A winning hand should not damage the player.")
+	var feedback_after_win: Dictionary = game.get("combat_feedback_tweens")
+	_check(enemy_health_display != null and feedback_after_win.has(enemy_health_display.get_instance_id()), "Opponent health should pulse when the player deals damage.")
+	var opponent_reaction := game.get("opponent_feedback_tween") as Tween
+	_check(opponent_reaction != null and opponent_reaction.is_running(), "The 3D opponent should react when it takes damage.")
 
 	game.set("player_hand", [_card("K", 10), _card("Q", 10, "♥"), _card("2", 2, "♦")])
 	game.set("second_chance_used", false)
@@ -125,6 +131,8 @@ func _run() -> void:
 	_check(effects.text.contains("IRON VEIL SHIELD 5"), "Iron Veil synergy status should be visible in the HUD.")
 	game.call("_stand")
 	_check(int(game.get("player_health")) == 20 and int(game.get("shield")) == 3, "Knight reduces the incoming hit by one before the five-point Iron Veil shield absorbs the remainder.")
+	var feedback_after_shield: Dictionary = game.get("combat_feedback_tweens")
+	_check(feedback_after_shield.has(effects.get_instance_id()), "Shield absorption should pulse the combat status indicator.")
 
 	game.set("used_trump_cards", [])
 	game.set("player_health", 20)
@@ -282,6 +290,8 @@ func _run() -> void:
 	game.set("shield", 0)
 	game.call("_resolve_round")
 	_check(int(game.get("player_health")) == 13, "Shark should add two damage to a doubled loss before Knight mitigation.")
+	var feedback_after_damage: Dictionary = game.get("combat_feedback_tweens")
+	_check(player_health_display != null and feedback_after_damage.has(player_health_display.get_instance_id()), "Player health should pulse when the player takes damage.")
 
 	game.set("mode", "survival")
 	game.set("encounter_index", 2)
