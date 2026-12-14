@@ -252,10 +252,16 @@ func _build_interface() -> void:
 	menu_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.035, 0.025, 0.03, 0.94), Color(0.55, 0.34, 0.16)))
 	root_ui.add_child(menu_panel)
 
+	var menu_scroll := ScrollContainer.new()
+	menu_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	menu_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	menu_panel.add_child(menu_scroll)
 	var menu_box := VBoxContainer.new()
-	menu_box.add_theme_constant_override("separation", 18)
+	menu_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	menu_box.add_theme_constant_override("separation", 14)
 	menu_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	menu_panel.add_child(menu_box)
+	menu_scroll.add_child(menu_box)
 	menu_box.add_child(_label("BLACKJACK REQUIEM", 38, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER))
 	menu_box.add_child(_label("EVERY HAND HAS A PRICE", 15, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER))
 	menu_box.add_child(HSeparator.new())
