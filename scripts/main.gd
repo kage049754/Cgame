@@ -1110,7 +1110,7 @@ func _finish_run(victory: bool) -> void:
 	ProgressionStore.save_state(progression_state)
 	run_summary_title.text = "DUNGEON CONQUERED" if victory and mode == "dungeon" else "RUN COMPLETE"
 	var result_text := "VICTORY" if victory else "DEFEAT"
-	run_summary_body.text = "%s\\nMODE: %s\\nENCOUNTERS CLEARED: %d\\nHANDS WON: %d   •   LOST: %d   •   PUSHED: %d\\n\\nPERSONAL RECORDS\\nSURVIVAL BEST: %d\\nDUNGEON BEST: %d\\nTOTAL RUNS: %d" % [result_text, mode.to_upper(), run_encounters_cleared, run_hands_won, run_hands_lost, run_hands_pushed, int(progression_state.get("survival_best_encounters", 0)), int(progression_state.get("dungeon_best_encounters", 0)), int(progression_state.get("runs_completed", 0))]
+	run_summary_body.text = "%s\nMODE: %s\nENCOUNTERS CLEARED: %d\nHANDS WON: %d   •   LOST: %d   •   PUSHED: %d\n\nPERSONAL RECORDS\nSURVIVAL BEST: %d\nDUNGEON BEST: %d\nTOTAL RUNS: %d" % [result_text, mode.to_upper(), run_encounters_cleared, run_hands_won, run_hands_lost, run_hands_pushed, int(progression_state.get("survival_best_encounters", 0)), int(progression_state.get("dungeon_best_encounters", 0)), int(progression_state.get("runs_completed", 0))]
 	upgrade_panel.visible = false
 	route_panel.visible = false
 	run_summary_panel.visible = true
