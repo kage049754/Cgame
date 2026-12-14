@@ -45,6 +45,7 @@ var combat_feedback_tweens: Dictionary = {}
 var opponent_feedback_tween: Tween
 var boss_intro_tween: Tween
 var boss_intro_light: OmniLight3D
+var result_cinematic_tween: Tween
 var progression_state: Dictionary = {}
 var selected_class_id := "knight"
 var class_ability_used := false
@@ -1385,6 +1386,17 @@ func _finish_run(victory: bool) -> void:
 	upgrade_panel.visible = false
 	route_panel.visible = false
 	run_summary_panel.visible = true
+	run_summary_panel.pivot_offset = run_summary_panel.size * 0.5
+	run_summary_panel.scale = Vector2(0.88, 0.88)
+	run_summary_panel.modulate = Color(1.0, 1.0, 1.0, 0.0)
+	if result_cinematic_tween != null and result_cinematic_tween.is_running():
+		result_cinematic_tween.kill()
+	result_cinematic_tween = create_tween()
+	result_cinematic_tween.tween_property(run_summary_panel, "scale", Vector2.ONE, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	result_cinematic_tween.parallel().tween_property(run_summary_panel, "modulate", Color.WHITE, 0.32).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	var result_accent := Color(1.0, 0.78, 0.42) if victory else Color(0.92, 0.28, 0.30)
+	run_summary_title.modulate = result_accent
+	result_cinematic_tween.tween_property(run_summary_title, "modulate", Color.WHITE, 0.45).set_trans(Tween.TRANS_SINE)
 	next_button.visible = false
 	_set_action_buttons(false)
 
