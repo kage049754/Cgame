@@ -33,20 +33,21 @@ Run the test scripts listed in the GitHub Actions workflow. CI imports the Godot
 
 ## Latest verified CI
 
-[Run #166](https://github.com/kage049754/Cgame/actions/runs/49360525833) passed on commit `c478651640c058263cc4c4ae3a51f583cf069e4a`.
+[Run #169](https://github.com/kage049754/Cgame/actions/runs/49361623293) passed on commit `f84349544c29f1d5b00d483f04e55ee0896681cb`.
 - Godot 4.4.1 import, all 13 automated suites, and gameplay-flow smoke tests passed.
-- Card-face layout regression passed: face-up cards render corner indices and a central suit glyph; hidden dealer card retains the custom card-back artwork.
+- Face-up card layout regression passed.
+- Dealer, Shark, and Reaper visual-detail integration checks passed.
 - Impact-flash/model-swap regression passed.
 - Android ARM64 debug APK export and structure verification passed.
 - Windows x86-64 export passed; both artifacts uploaded.
 
 Artifacts:
-- Android debug APK archive ID: `16795221815`
-- Windows x64 archive ID: `16794707985`
-- Download from the [Run #166 Actions page](https://github.com/kage049754/Cgame/actions/runs/49360525833).
+- Android debug APK archive ID: `16794978619`
+- Windows x64 archive ID: `16795637865`
+- Download from the [Run #169 Actions page](https://github.com/kage049754/Cgame/actions/runs/49361623293).
 
-Run #166 CI artifacts were downloaded and inspected: the APK archive and APK passed ZIP integrity checks, the APK contains ARM64 native libraries, and the Windows executable is a PE32+ x86-64 binary. CI export does not replace Android device/emulator or Windows runtime playtesting.
+Run #169 artifact ZIP archives were downloaded and inspected: the APK archive and APK passed ZIP integrity checks, the APK contains ARM64 native libraries, and the Windows executable is a PE32+ x86-64 binary. CI export does not replace Android device/emulator or Windows runtime playtesting.
 
-The new card-face layout is a first visual pass, not final illustrated artwork. Remaining work includes original illustrated faces, production-quality boss models/scenes, full action/result choreography, designed sound effects and music, audio/accessibility settings, and runtime validation.
+The latest opponent-model pass adds Dealer shoulder/chest ornamentation, Shark mouth/gill/teeth details, and Reaper jaw/rib/cloak details. These remain procedural prototype models, not final production-quality 3D assets.
 
 See [ROADMAP.md](ROADMAP.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), and [GODHOOD_MODE.md](GODHOOD_MODE.md).

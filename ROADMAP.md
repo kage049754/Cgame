@@ -105,3 +105,15 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Windows x86-64 export passed (artifact `16794707985`).
 - [ ] Android emulator and physical-device runtime verification.
 - [ ] Windows runtime verification.
+
+
+## Latest verification checkpoint — Run #169
+- [x] Run #169 passed on commit `f84349544c29f1d5b00d483f04e55ee0896681cb`.
+- [x] All 13 automated suites and gameplay-flow smoke test passed.
+- [x] Visual-detail integration checks passed for Dealer, Shark, and Reaper procedural models.
+- [x] Face-up card layout regression and impact-flash model-swap regression passed.
+- [x] Android ARM64 APK export and structure verification passed (artifact `16794978619`).
+- [x] Windows x86-64 export passed (artifact `16795637865`).
+- [ ] Replace procedural prototype models with final production-quality models/scenes.
+- [ ] Android emulator and physical-device runtime verification.
+- [ ] Windows runtime verification.
