@@ -4,7 +4,7 @@
 **Repository:** kage049754/Cgame  
 **Branch:** main  
 **Latest CI-verified code commit:** `3b6b95c299b0e038fe0fb8d978444dfef31ec1aa` (Run #76)
-**Current main branch:** Adds pending-route Continue Run regression coverage and a run-end summary with persistent personal records; these follow-up changes await Run #99.  
+**Current main branch:** Adds pending-route Continue Run regression coverage, run-end summary/personal records, and safe-area layout support; Run #99 covers the summary/records changes, while safe-area changes need a newer CI run.  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md), referenced by [AGENTS.md](AGENTS.md)
 
 ## Current project state
@@ -50,6 +50,7 @@ The latest main revision adds an additional regression test for restoring a pend
 - `c512bd886f31e2048d11d5169b1f9568eda29792` — Shark/Reaper mechanics, opponent tests, and live game-flow coverage.
 
 ## Current unverified development
+- Added safe-area inset calculation for notched displays and applied the insets to the menu, gameplay, upgrade, route, and run-summary panels. Dedicated geometry tests are in CI; actual Android device validation is still required.
 - Added a run-end summary for defeat and Dungeon completion, with hand outcomes, encounters cleared, run totals, and persistent best Survival/Dungeon records. Run #99 is validating the UI flow and progression persistence.
 - Added versioned active-run save snapshots, validated Continue Run restoration, and route-state persistence. Save validation tests now cover corrupt/outdated data, invalid classes, oversized decks, and invalid route state.
 - Added branching Dungeon choices after non-final encounter rewards: Sanctuary (up to +4 health), Treasure Vault (+4 shield), and Elite Table (+4 next-opponent health in exchange for +2 run damage).
@@ -101,7 +102,7 @@ The latest main revision adds an additional regression test for restoring a pend
 5. **P2 — Settings/accessibility:** audio, vibration, contrast, text scaling, and reduced-motion controls.
 
 ## Exact next action
-Inspect Run #99 logs for pending-route recovery, run-summary UI, and progression-record persistence. Fix any failures and rebuild. After verification, continue with Dungeon room variety and Android safe-area/runtime validation; keep emulator, physical-device, and Windows runtime checks separate from CI export verification.
+Inspect Run #99 logs for pending-route recovery, run-summary UI, and progression-record persistence. Then obtain a fresh CI run for safe-area layout changes, fix any failures, and rebuild. After verification, continue with Dungeon room variety and Android safe-area/runtime validation; keep emulator, physical-device, and Windows runtime checks separate from CI export verification.
 
 
 CI verification branch created from current main to re-run the full workflow against the latest route recovery integration.
