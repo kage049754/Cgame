@@ -70,6 +70,14 @@ var upgrade_buttons: Array[Button] = []
 
 var root_ui: Control
 var menu_panel: PanelContainer
+var audio_settings_panel: PanelContainer
+var audio_settings_button: Button
+var music_volume_slider: HSlider
+var sfx_volume_slider: HSlider
+var ambience_volume_slider: HSlider
+var music_enabled_toggle: CheckButton
+var sfx_enabled_toggle: CheckButton
+var ambience_enabled_toggle: CheckButton
 var continue_button: Button
 var game_panel: PanelContainer
 var title_label: Label
@@ -128,9 +136,13 @@ func _apply_responsive_layout() -> void:
 	var usable_height := maxf(280.0, viewport_size.y - safe_top - safe_bottom)
 	var safe_center_offset := Vector2((safe_left - safe_right) * 0.5, (safe_top - safe_bottom) * 0.5)
 	var menu_width := minf(600.0, maxf(200.0, usable_width - 24.0))
-	var menu_height := minf(520.0, maxf(280.0, usable_height - 24.0))
+	var menu_height := minf(600.0, maxf(280.0, usable_height - 24.0))
 	menu_panel.size = Vector2(menu_width, menu_height)
 	menu_panel.position = safe_center_offset - Vector2(menu_width * 0.5, menu_height * 0.5)
+	if audio_settings_panel != null:
+		var settings_size := Vector2(minf(520.0, maxf(240.0, usable_width - 24.0)), minf(560.0, maxf(300.0, usable_height - 24.0)))
+		audio_settings_panel.size = settings_size
+		audio_settings_panel.position = safe_center_offset - settings_size * 0.5
 	if class_selector != null:
 		class_selector.custom_minimum_size = Vector2(maxf(200.0, menu_width - 48.0), 46.0)
 	var horizontal_margin := minf(28.0, viewport_size.x * 0.04)
@@ -263,7 +275,38 @@ func _build_interface() -> void:
 	continue_button = _button("CONTINUE RUN", 18)
 	continue_button.pressed.connect(_continue_run)
 	menu_box.add_child(continue_button)
+	audio_settings_button = _button("AUDIO SETTINGS", 16)
+	audio_settings_button.pressed.connect(_show_audio_settings)
+	menu_box.add_child(audio_settings_button)
 	menu_box.add_child(_label("Offline • Single-player • Local progression", 13, Color(0.58, 0.56, 0.53), HORIZONTAL_ALIGNMENT_CENTER))
+
+	audio_settings_panel = PanelContainer.new()
+	audio_settings_panel.set_anchors_preset(Control.PRESET_CENTER)
+	audio_settings_panel.size = Vector2(520, 560)
+	audio_settings_panel.position = Vector2(-260, -280)
+	audio_settings_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.035, 0.025, 0.03, 0.98), Color(0.55, 0.34, 0.16)))
+	audio_settings_panel.visible = false
+	root_ui.add_child(audio_settings_panel)
+	var audio_scroll := ScrollContainer.new()
+	audio_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	audio_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	audio_settings_panel.add_child(audio_scroll)
+	var audio_box := VBoxContainer.new()
+	audio_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	audio_box.add_theme_constant_override("separation", 12)
+	audio_scroll.add_child(audio_box)
+	audio_box.add_child(_label("AUDIO SETTINGS", 26, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER))
+	audio_box.add_child(_label("Adjust the sound mix. Changes are saved automatically.", 13, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER))
+	var audio_state: Dictionary = audio.call("get_settings")
+	music_enabled_toggle = _audio_toggle(audio_box, "BACKGROUND MUSIC", bool(audio_state.get("music_enabled", true)), audio.set_music_enabled)
+	music_volume_slider = _audio_slider(audio_box, "MUSIC VOLUME", float(audio_state.get("music_volume", 0.48)), audio.set_music_volume)
+	sfx_enabled_toggle = _audio_toggle(audio_box, "SOUND EFFECTS", bool(audio_state.get("sfx_enabled", true)), audio.set_sfx_enabled)
+	sfx_volume_slider = _audio_slider(audio_box, "EFFECTS VOLUME", float(audio_state.get("sfx_volume", 0.78)), audio.set_sfx_volume)
+	ambience_enabled_toggle = _audio_toggle(audio_box, "AMBIENCE", bool(audio_state.get("ambience_enabled", true)), audio.set_ambience_enabled)
+	ambience_volume_slider = _audio_slider(audio_box, "AMBIENCE VOLUME", float(audio_state.get("ambience_volume", 0.28)), audio.set_ambience_volume)
+	var close_audio := _button("BACK TO MENU", 16)
+	close_audio.pressed.connect(_close_audio_settings)
+	audio_box.add_child(close_audio)
 
 	game_panel = PanelContainer.new()
 	game_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -497,7 +540,40 @@ func _panel_style(fill: Color, border: Color) -> StyleBoxFlat:
 	style.content_margin_bottom = 14
 	return style
 
+func _show_audio_settings() -> void:
+	menu_panel.visible = false
+	audio_settings_panel.visible = true
+
+func _close_audio_settings() -> void:
+	audio_settings_panel.visible = false
+	menu_panel.visible = true
+
+func _audio_toggle(parent: VBoxContainer, title: String, enabled: bool, callback: Callable) -> CheckButton:
+	var toggle := CheckButton.new()
+	toggle.text = title
+	toggle.button_pressed = enabled
+	toggle.add_theme_color_override("font_color", Color(0.86, 0.83, 0.78))
+	toggle.toggled.connect(callback)
+	parent.add_child(toggle)
+	return toggle
+
+func _audio_slider(parent: VBoxContainer, title: String, value: float, callback: Callable) -> HSlider:
+	var label := _label(title, 13, Color(0.78, 0.72, 0.64))
+	parent.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = 0.0
+	slider.max_value = 1.0
+	slider.step = 0.01
+	slider.value = value
+	slider.custom_minimum_size = Vector2(180, 30)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.value_changed.connect(callback)
+	parent.add_child(slider)
+	return slider
+
 func _show_menu() -> void:
+	if audio_settings_panel != null:
+		audio_settings_panel.visible = false
 	game_active = false
 	progression_state = ProgressionStore.load_state()
 	_refresh_class_selector()
