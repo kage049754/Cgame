@@ -27,6 +27,17 @@ func _run() -> void:
 	var player_score := game.get("player_score_label") as Label
 	_check(menu != null and menu.visible, "Main menu should be visible on first launch.")
 	_check(panel != null and not panel.visible, "Game panel should be hidden on first launch.")
+	var audio_settings_button := game.get("audio_settings_button") as Button
+	var audio_settings_panel := game.get("audio_settings_panel") as PanelContainer
+	_check(audio_settings_button != null and audio_settings_panel != null and not audio_settings_panel.visible, "Main menu should expose a closed audio settings panel.")
+	game.call("_show_audio_settings")
+	_check(audio_settings_panel.visible and not menu.visible, "Audio settings should open as a dedicated menu panel.")
+	var music_slider := game.get("music_volume_slider") as HSlider
+	var effects_slider := game.get("sfx_volume_slider") as HSlider
+	var ambience_slider := game.get("ambience_volume_slider") as HSlider
+	_check(music_slider != null and effects_slider != null and ambience_slider != null, "Audio settings should expose independent music, effects, and ambience volume sliders.")
+	game.call("_close_audio_settings")
+	_check(not audio_settings_panel.visible and menu.visible, "Audio settings should return to the main menu.")
 	game.call("_apply_responsive_layout")
 	var viewport_size := game.get_viewport().get_visible_rect().size
 	_check(menu.size.x <= viewport_size.x and menu.size.y <= viewport_size.y, "Main menu should fit inside the current viewport.")
