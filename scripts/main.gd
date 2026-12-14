@@ -637,9 +637,12 @@ func _on_route_selected(route_id: String) -> void:
 			var healed := mini(4, max_player_health - player_health)
 			player_health += healed
 			status_message = "SANCTUARY: RESTORED %d HEALTH." % healed
+			if healed > 0:
+				_pulse_combat_label(player_health_label, Color(0.35, 1.0, 0.58))
 		"treasure":
 			shield += 4
 			status_message = "TREASURE VAULT: GAINED 4 SHIELD."
+			_pulse_combat_label(effects_label, Color(0.38, 0.72, 1.0))
 		"elite":
 			next_encounter_health_bonus = 4
 			run_damage_bonus += 2
@@ -896,10 +899,20 @@ func _use_class_ability() -> void:
 	var state: Dictionary = result.state
 	player_hand = state.get("player_hand", player_hand)
 	deck = state.get("deck", deck)
+	var health_before_ability := player_health
+	var enemy_health_before_ability := enemy_health
+	var shield_before_ability := shield
 	player_health = int(state.get("player_health", player_health))
 	enemy_health = int(state.get("enemy_health", enemy_health))
 	shield = int(state.get("shield", shield))
 	class_ability_used = bool(state.get("ability_used", true))
+	if player_health > health_before_ability:
+		_pulse_combat_label(player_health_label, Color(0.35, 1.0, 0.58))
+	if shield > shield_before_ability:
+		_pulse_combat_label(effects_label, Color(0.38, 0.72, 1.0))
+	if enemy_health < enemy_health_before_ability:
+		_pulse_combat_label(enemy_health_label, Color(1.0, 0.72, 0.34))
+		_play_opponent_hit_reaction()
 	player_actions_taken += 1
 	status_message = str(result.message)
 	audio.select()
