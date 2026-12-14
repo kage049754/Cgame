@@ -457,6 +457,8 @@ func _run() -> void:
 	var summary_panel := game.get("run_summary_panel") as Control
 	var summary_body := game.get("run_summary_body") as Label
 	_check(summary_panel != null and summary_panel.visible, "Ending a run should display the run summary.")
+	var result_tween := game.get("result_cinematic_tween") as Tween
+	_check(result_tween != null and result_tween.is_running(), "Victory and defeat should animate the run summary reveal.")
 	_check(summary_body != null and summary_body.text.contains("HANDS WON: 6"), "Run summary should show hand outcome totals.")
 	var records: Dictionary = game.get("progression_state")
 	_check(int(records.get("runs_completed", 0)) >= 1 and int(records.get("survival_best_encounters", 0)) >= 3, "Run completion should persist personal records.")
