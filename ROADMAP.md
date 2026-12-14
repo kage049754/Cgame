@@ -56,12 +56,12 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Combat animation and readable feedback for attacks, damage, hit reactions, shields, healing, and abilities (health/status pulses and initial opponent recoil passed Run #161; directional recoil, impact flash lifetime, and player-damage camera shake are integrated; Run #161 passed the gameplay-flow suite).
 - [ ] Distinct victory/defeat cinematics and boss encounter transitions.
 - [x] Basic synthesized gameplay tones (temporary baseline only; not final sound design).
-- [ ] Replace/augment synthesized tones with designed sound effects for cards, UI, combat, abilities, impacts, shields, rewards, bosses, transitions, wins, and losses.
-- [ ] Original or properly licensed background music for menu, table, Survival, Dungeon, boss, victory, and defeat states.
-- [ ] Dark-fantasy ambient audio with state-aware transitions.
-- [ ] Audio settings: separate music, effects, and ambience volume/mute controls, persisted locally.
+- [~] Expanded procedural sound-effect cues cover cards, selection, wins/losses, shields, healing, rewards, routes, bosses, and run results; final designed/recorded sound library remains outstanding.
+- [~] Generated original procedural background-music loop is integrated; distinct adaptive menu/table/Survival/Dungeon/boss/victory/defeat compositions remain outstanding.
+- [~] Generated low-drone ambience loop is integrated; state-aware ambience transitions and final mix remain outstanding.
+- [x] Audio settings screen provides separate music/effects/ambience volume sliders and enable/disable controls, persisted locally (Run #186).
 - [ ] Presentation integration and runtime verification on Android and Windows; verify performance, readability, safe areas, and reduced-motion behavior.
-- [ ] Settings for music, effects, vibration, and accessibility.
+- [~] Music/effects/ambience controls are implemented and persisted; vibration, text scaling, contrast, and reduced-motion controls remain outstanding.
 - [x] Responsive mobile-first layout: viewport-aware menu/reward panels, scrollable gameplay content, wrapping action controls, and compact typography.
 - [ ] Safe-area handling, aspect-ratio/device validation, and small-screen interaction checks on actual Android hardware (inset calculation and geometry tests passed Run #135; real-device verification remains open).
 - [ ] Accessibility pass for contrast, text scaling, focus/navigation, and reduced motion.
@@ -128,3 +128,14 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Final illustrated card art and production-quality 3D opponent scenes.
 - [ ] Background music, ambience, audio controls, and accessibility settings.
 - [ ] Android emulator/physical-device and Windows runtime verification.
+
+
+## Latest verification checkpoint — Run #186
+- [x] Run #186 passed on commit `54eb8a1ca9729955ad3408cbc179c9d0841ebb95`.
+- [x] All 13 automated suites and gameplay-flow smoke test passed.
+- [x] Main-menu audio settings navigation and independent music/effects/ambience sliders were covered by game-flow tests.
+- [x] Generated reward, route, boss-intro, victory, defeat, and attack cue streams were covered by integration checks.
+- [x] Android ARM64 debug APK export, signature, package metadata, ZIP integrity, and native-library checks passed (artifact `16797521318`).
+- [x] Windows x86-64 export passed (artifact `16796281869`).
+- [ ] Latest test-only regression fix for pending-insurance fresh-run health assertion is awaiting Run #187.
+- [ ] Android emulator/physical-device runtime and Windows launch/gameplay verification remain open.

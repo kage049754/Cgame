@@ -33,21 +33,19 @@ Run the test scripts listed in the GitHub Actions workflow. CI imports the Godot
 
 ## Latest verified CI
 
-[Run #175](https://github.com/kage049754/Cgame/actions/runs/49362914134) passed on commit `6c25262fb8b6e62a2902e788f7c2bce83add6bcb`.
+[Run #186](https://github.com/kage049754/Cgame/actions/runs/49365388888) passed on commit `54eb8a1ca9729955ad3408cbc179c9d0841ebb95`.
 - Godot 4.4.1 import, all 13 automated suites, and gameplay-flow smoke tests passed.
-- Card-face and all three opponent-model visual regression checks passed.
-- Layered procedural sound-effect generation for card draws, wins, losses, selection, shields, and healing passed integration checks.
-- Deterministic gameplay-flow fixture prevents random opening-hand outcomes from affecting route assertions.
-- Android ARM64 debug APK export and structure verification passed.
-- Windows x86-64 export passed; both artifacts uploaded.
+- Main-menu audio settings, separate persisted music/effects/ambience controls, and expanded generated cue integration checks passed.
+- Android ARM64 debug APK export, signature/package/ZIP/native-library verification passed.
+- Windows x86-64 export passed; artifacts uploaded.
 
 Artifacts:
-- Android debug APK archive ID: `16794244865`
-- Windows x64 archive ID: `16795983683`
-- Download from the [Run #175 Actions page](https://github.com/kage049754/Cgame/actions/runs/49362914134).
+- Android debug APK archive ID: `16797521318`
+- Windows x64 archive ID: `16796281869`
+- Download from the [Run #186 Actions page](https://github.com/kage049754/Cgame/actions/runs/49365388888).
 
-Run #175 artifacts were downloaded and inspected: both ZIP archives passed integrity checks; the APK contains ARM64 native libraries; the Windows executable is a PE32+ x86-64 binary. CI export does not replace device/runtime playtesting.
+The APK and Windows archives were downloaded and inspected; both passed ZIP integrity checks. The APK contains ARM64 native libraries; the Windows executable is a PE32+ x86-64 binary. CI export does not replace device/runtime playtesting.
 
-The latest sound effects are original procedural placeholder cues, not final recorded sound design or background music. The opponent models remain procedural prototypes, not production-ready assets.
+The generated music, ambience, and expanded sound effects are first-pass procedural audio, not final designed/recorded assets. The opponent models remain procedural prototypes, not production-ready assets. Current branch head `7eaa9ec` includes a test-only correction for pending insurance and is awaiting Run #187 validation.
 
 See [ROADMAP.md](ROADMAP.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), and [GODHOOD_MODE.md](GODHOOD_MODE.md).
