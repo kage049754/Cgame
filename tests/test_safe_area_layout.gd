@@ -1,0 +1,40 @@
+extends SceneTree
+
+const SafeArea = preload("res://scripts/safe_area_layout.gd")
+
+var failures := 0
+var suites := 0
+
+func _initialize() -> void:
+	_test_full_screen_has_no_insets()
+	_test_notch_insets_scale_to_viewport()
+	_test_invalid_dimensions_fall_back_safely()
+	if failures == 0:
+		print("SAFE AREA LAYOUT TESTS: PASS (%d suites)" % suites)
+	else:
+		push_error("SAFE AREA LAYOUT TESTS: FAIL (%d checks across %d suites)" % [failures, suites])
+	quit(1 if failures > 0 else 0)
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		failures += 1
+		push_error("SAFE AREA CHECK FAILED: " + message)
+
+func _begin_suite() -> void:
+	suites += 1
+
+func _test_full_screen_has_no_insets() -> void:
+	_begin_suite()
+	var insets := SafeArea.calculate_insets(Vector2(1080, 2400), Vector2(1080, 2400), Rect2i(0, 0, 1080, 2400))
+	_check(insets == Vector4.ZERO, "A full-screen safe rectangle should produce zero insets.")
+
+func _test_notch_insets_scale_to_viewport() -> void:
+	_begin_suite()
+	var insets := SafeArea.calculate_insets(Vector2(540, 1200), Vector2(1080, 2400), Rect2i(40, 100, 1000, 2200))
+	_check(is_equal_approx(insets.x, 20.0) and is_equal_approx(insets.y, 50.0), "Left and top cutouts should scale to viewport coordinates.")
+	_check(is_equal_approx(insets.z, 20.0) and is_equal_approx(insets.w, 50.0), "Right and bottom cutouts should scale to viewport coordinates.")
+
+func _test_invalid_dimensions_fall_back_safely() -> void:
+	_begin_suite()
+	_check(SafeArea.calculate_insets(Vector2.ZERO, Vector2(1080, 2400), Rect2i(0, 0, 1080, 2400)) == Vector4.ZERO, "Zero viewport dimensions should fall back to zero insets.")
+	_check(SafeArea.calculate_insets(Vector2(540, 1200), Vector2.ZERO, Rect2i(0, 0, 1080, 2400)) == Vector4.ZERO, "Unknown screen dimensions should fall back to zero insets.")
