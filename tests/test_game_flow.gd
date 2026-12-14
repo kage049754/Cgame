@@ -51,8 +51,8 @@ func _run() -> void:
 	_check(dealer_visuals != null and dealer_visuals.get_child_count() == 2, "Dealer opening hand should render two card faces.")
 	_check(player_visuals != null and player_visuals.get_child_count() == 2, "Player opening hand should render two card faces.")
 	if dealer_visuals != null and dealer_visuals.get_child_count() == 2:
-		var hole_card := dealer_visuals.get_child(1).get_child(0) as Label
-		_check(hole_card != null and hole_card.text == "✦", "Dealer hole card should remain visually concealed before reveal.")
+		var hole_card_back := dealer_visuals.get_child(1).get_child(0) as TextureRect
+		_check(hole_card_back != null and hole_card_back.texture != null, "Dealer hole card should use the original hidden-card artwork before reveal.")
 	_check_fresh_run_health(game, "A new run should reset to full health before opening-hand resolution.")
 	var dungeon_reaper: Dictionary = game.call("_get_encounter_for_index", "dungeon", 2)
 	_check(int(dungeon_reaper.get("health", 0)) == 22, "Dungeon Run should preserve the authored Reaper boss health.")
