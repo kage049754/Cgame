@@ -1398,17 +1398,17 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 		var card_panel := PanelContainer.new()
 		card_panel.custom_minimum_size = Vector2(48, 70)
 		card_panel.pivot_offset = Vector2(24, 35)
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color(0.075, 0.045, 0.055) if hidden else Color(0.96, 0.93, 0.86)
-		style.border_color = Color(0.72, 0.48, 0.27) if hidden else Color(0.24, 0.19, 0.16)
-		style.set_border_width_all(1)
-		style.set_corner_radius_all(6)
-		style.content_margin_left = 3
-		style.content_margin_right = 3
-		style.content_margin_top = 3
-		style.content_margin_bottom = 3
-		card_panel.add_theme_stylebox_override("panel", style)
 		if hidden:
+			var hidden_style := StyleBoxFlat.new()
+			hidden_style.bg_color = Color(0.075, 0.045, 0.055)
+			hidden_style.border_color = Color(0.72, 0.48, 0.27)
+			hidden_style.set_border_width_all(1)
+			hidden_style.set_corner_radius_all(6)
+			hidden_style.content_margin_left = 3
+			hidden_style.content_margin_right = 3
+			hidden_style.content_margin_top = 3
+			hidden_style.content_margin_bottom = 3
+			card_panel.add_theme_stylebox_override("panel", hidden_style)
 			var card_back := TextureRect.new()
 			card_back.texture = load("res://assets/art/card_back.svg")
 			card_back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -1416,8 +1416,17 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 			card_back.custom_minimum_size = Vector2(40, 62)
 			card_panel.add_child(card_back)
 		else:
-			style.border_color = Color(0.62, 0.12, 0.16) if is_red else Color(0.18, 0.16, 0.19)
-			style.set_border_width_all(2)
+			var face_style := StyleBoxTexture.new()
+			face_style.texture = load("res://assets/art/card_face.svg")
+			face_style.texture_margin_left = 10.0
+			face_style.texture_margin_right = 10.0
+			face_style.texture_margin_top = 10.0
+			face_style.texture_margin_bottom = 10.0
+			face_style.content_margin_left = 4
+			face_style.content_margin_right = 4
+			face_style.content_margin_top = 4
+			face_style.content_margin_bottom = 4
+			card_panel.add_theme_stylebox_override("panel", face_style)
 			var face_layout := VBoxContainer.new()
 			face_layout.add_theme_constant_override("separation", 0)
 			face_layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
