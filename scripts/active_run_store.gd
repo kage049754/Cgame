@@ -48,13 +48,13 @@ static func validate_snapshot(snapshot: Dictionary) -> bool:
 			return false
 	if not ["survival", "dungeon"].has(str(snapshot.mode)):
 		return false
-	if not snapshot.encounter_index is int or int(snapshot.encounter_index) < 0:
+	if not _is_integer_number(snapshot.encounter_index) or int(snapshot.encounter_index) < 0:
 		return false
-	if not snapshot.player_health is int or int(snapshot.player_health) <= 0:
+	if not _is_integer_number(snapshot.player_health) or int(snapshot.player_health) <= 0:
 		return false
-	if not snapshot.max_player_health is int or int(snapshot.max_player_health) < int(snapshot.player_health):
+	if not _is_integer_number(snapshot.max_player_health) or int(snapshot.max_player_health) < int(snapshot.player_health):
 		return false
-	if not snapshot.enemy_health is int or int(snapshot.enemy_health) < 0:
+	if not _is_integer_number(snapshot.enemy_health) or int(snapshot.enemy_health) < 0:
 		return false
 	if snapshot.mode == "dungeon" and int(snapshot.encounter_index) > 3:
 		return false
@@ -73,7 +73,7 @@ static func validate_snapshot(snapshot: Dictionary) -> bool:
 	for card in snapshot.deck + snapshot.player_hand + snapshot.dealer_hand:
 		if not card is Dictionary or not card.has("rank") or not card.has("value") or not card.has("suit"):
 			return false
-		if not card.value is int or int(card.value) < 1 or int(card.value) > 11:
+		if not _is_integer_number(card.value) or int(card.value) < 1 or int(card.value) > 11:
 			return false
 	if snapshot.has("used_trump_cards"):
 		if not snapshot.used_trump_cards is Array:
@@ -91,7 +91,7 @@ static func validate_snapshot(snapshot: Dictionary) -> bool:
 	if snapshot.has("route_pending") and not snapshot.route_pending is bool:
 		return false
 	if snapshot.has("next_encounter_health_bonus"):
-		if not snapshot.next_encounter_health_bonus is int or int(snapshot.next_encounter_health_bonus) < 0 or int(snapshot.next_encounter_health_bonus) > 100:
+		if not _is_integer_number(snapshot.next_encounter_health_bonus) or int(snapshot.next_encounter_health_bonus) < 0 or int(snapshot.next_encounter_health_bonus) > 100:
 			return false
 	return true
 
@@ -101,3 +101,11 @@ static func delete_run(path: String = DEFAULT_PATH) -> void:
 
 static func has_valid_run(path: String = DEFAULT_PATH) -> bool:
 	return bool(load_run(path).get("valid", false))
+
+static func _is_integer_number(value: Variant) -> bool:
+	var value_type := typeof(value)
+	if value_type == TYPE_INT:
+		return true
+	if value_type == TYPE_FLOAT:
+		return float(value) == float(int(value))
+	return false
