@@ -34,6 +34,29 @@ For each task: INSPECT → PLAN → IMPLEMENT → TEST → REVIEW → COMMIT →
 - Configure and verify Android and Windows exports. CI export success is not equivalent to emulator, physical-device, or Windows runtime validation.
 - Keep emulator and physical-device checks separate; never claim a device was tested without evidence.
 
+## Mandatory presentation, art, animation, and audio quality
+The finished game must deliver the complete visual and audio experience below. These are product requirements, not optional polish, and must remain visible in the roadmap until implemented and verified:
+
+| Requirement | Current baseline | Completion target |
+| --- | --- | --- |
+| 3D opponent/boss models and scenes | Not implemented | Original, distinct 3D Dealer, Shark, and Reaper models/scenes with integrated lighting, staging, and encounter presentation. |
+| Card graphics and custom artwork | Still needed | Original, legible card faces/backs and cohesive table, class, opponent, and environment artwork; no placeholder art as final content. |
+| Card dealing animations | Not implemented | Smooth deal, draw, flip/reveal, hit, stand, and result animations with responsive timing. |
+| Damage and attack animations | Not implemented | Readable opponent/player attack, hit reaction, damage, shield, healing, and ability feedback. |
+| Victory and defeat cinematic effects | Not implemented | Distinct, polished victory/defeat sequences and boss encounter transitions that remain performant on Android. |
+| Basic sound effects | Implemented using synthesized tones | Replace/augment placeholder tones with integrated, designed effects that match card, UI, combat, and result actions. |
+| Background music | Not implemented | Original or properly licensed adaptive music for menu, table, Survival, Dungeon, boss, victory, and defeat states. |
+| Ambient audio | Not implemented | Contextual dark-fantasy room/table ambience with appropriate transitions and volume controls. |
+| Full sound-effect library | Not implemented | Complete, consistent sound set for cards, buttons, abilities, attacks, impacts, shields, rewards, bosses, transitions, wins, and losses. |
+
+Implementation rules:
+- Do not mark any item complete because a file, model, animation player, audio player, placeholder asset, or export setting merely exists. It must be integrated into the real gameplay flow and verified in-engine.
+- Prefer original cohesive assets and procedural techniques where useful; do not leave primitive placeholder geometry, generic card faces, silent scenes, or synthesized test tones as the final presentation.
+- Add player controls for music, effects, and ambience; handle mute/volume settings, audio bus routing, and graceful missing-resource behavior.
+- Use animation/audio cues consistently with gameplay state; avoid effects that obscure card values, controls, or important combat information.
+- Optimize textures, meshes, materials, particles, animation, and audio for Android as well as Windows. Verify frame-time, memory, and aspect-ratio behavior on target devices.
+- Keep a truthful implemented / partial / missing status for every presentation requirement in ROADMAP.md and IMPLEMENTATION_STATUS.md. Capture actual runtime evidence; CI export alone does not verify presentation quality.
+
 ## GitHub and releases
 - Use meaningful commits; keep source control clean and never commit credentials or secrets.
 - Maintain automated import, rules, integration, game-flow, and export checks.
