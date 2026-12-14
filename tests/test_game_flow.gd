@@ -432,12 +432,15 @@ func _run() -> void:
 	_check(bool(game.get("route_pending")), "A Dungeon route choice should remain pending until selected.")
 	game.call("_show_menu")
 	game.call("_continue_run")
+	_check(bool(game.get("game_active")), "Continue Run should reactivate the saved Dungeon run.")
 	_check(route_overlay.visible and bool(game.get("route_pending")), "Continue Run should restore the pending Dungeon route selection.")
 	game.call("_on_route_selected", "elite")
 	_check(not bool(game.get("route_pending")) and int(game.get("next_encounter_health_bonus")) == 4, "Elite route should apply its next-encounter health modifier.")
 	_check(int(game.get("run_damage_bonus")) == 2, "Elite route should grant +2 run damage.")
 	game.call("_next_hand")
-	_check(int(game.get("encounter_index")) == 1 and int(game.get("enemy_health")) == 20, "Entering the next Dungeon room should apply the Elite route's +4 opponent health.")
+	var resumed_enemy_health := int(game.get("enemy_health"))
+	var resumed_encounter_index := int(game.get("encounter_index"))
+	_check(resumed_encounter_index == 1 and resumed_enemy_health == 20, "Entering the next Dungeon room should apply the Elite route's +4 opponent health (index %d, health %d, active %s, bonus %d)." % [resumed_encounter_index, resumed_enemy_health, str(game.get("game_active")), int(game.get("next_encounter_health_bonus"))])
 
 	# Verify the run-end summary and persistent records.
 	game.call("_start_game", "survival")
