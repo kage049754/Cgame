@@ -349,7 +349,13 @@ func _run() -> void:
 	# Verify a Dungeon victory opens a route map and the elite branch modifies the next room.
 	game.call("_start_game", "dungeon")
 	var opponent_model := game.get("opponent_visuals") as Node3D
-	_check(opponent_model != null and opponent_model.get_child_count() >= 8, "Starting a Dungeon encounter should build the matching 3D opponent silhouette.")
+	_check(opponent_model != null and opponent_model.get_child_count() >= 12, "Dealer model should include its mask, shoulders, chest trim, and base details.")
+	if opponent_model != null:
+		opponent_model.call("show_opponent", "THE SHARK")
+		_check(opponent_model.get_child_count() >= 18, "Shark model should include its mouth, gills, teeth, fins, and body details.")
+		opponent_model.call("show_opponent", "THE REAPER")
+		_check(opponent_model.get_child_count() >= 17, "Reaper model should include skull, rib cage, cloak strips, and scythe details.")
+		opponent_model.call("show_opponent", "THE DEALER")
 	game.set("player_health", 10)
 	game.set("max_player_health", 20)
 	game.set("enemy_health", 0)
