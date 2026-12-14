@@ -44,8 +44,9 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Endless Survival encounter rotation with +4 opponent health per completed three-opponent cycle (main integration and exports passed in CI run #35).
 - [x] Encounter director unit tests for rotation, scaling, finite Dungeon bounds, and invalid indices (CI step added; verification pending).
 - [x] Distinct opponent mechanics: Shark's Debt Collector punishes doubled losses; Reaper's Soul Toll increases loss damage and drains health on pushes.
-- [ ] Branching Dungeon route choices and encounter modifiers (implemented; CI verification pending): Sanctuary restores up to 4 health, Treasure Vault grants 4 shield, and Elite Table adds +4 next-opponent health in exchange for +2 run damage.
-- [ ] Active-run save/resume (versioned JSON snapshots, Continue Run, route-state recovery, and validation tests implemented; CI verification pending).
+- [x] Branching Dungeon route choices and encounter modifiers; Sanctuary restores up to 4 health, Treasure Vault grants 4 shield, and Elite Table adds +4 next-opponent health in exchange for +2 run damage (Run #76 route tests and game-flow integration passed).
+- [x] Active-run save/resume with versioned JSON snapshots, Continue Run, route-state persistence, and recovery validation (Run #76 save/recovery tests passed).
+- [ ] Verify the follow-up regression test that resumes directly into a pending Dungeon route selection; added after Run #76.
 - [ ] Run-end summary, records, and replay/restart polish.
 
 ## Milestone 5 — Presentation, audio, and accessibility
