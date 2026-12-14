@@ -47,7 +47,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Branching Dungeon route choices and encounter modifiers; Sanctuary restores up to 4 health, Treasure Vault grants 4 shield, and Elite Table adds +4 next-opponent health in exchange for +2 run damage (Run #76 route tests and game-flow integration passed).
 - [x] Active-run save/resume with versioned JSON snapshots, Continue Run, route-state persistence, and recovery validation (Run #76 save/recovery tests passed).
 - [ ] Verify the follow-up regression test that resumes directly into a pending Dungeon route selection; added after Run #76.
-- [ ] Run-end summary, records, and replay/restart polish.
+- [ ] Run-end summary and persistent personal records (implemented in current development; awaiting Run #99 verification); replay/restart polish remains open.
 
 ## Milestone 5 — Presentation, audio, and accessibility
 - [ ] Original card faces and backs, table dressing, class portraits, and opponent/environment artwork; no placeholder art as final content.
