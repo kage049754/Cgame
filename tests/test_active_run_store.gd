@@ -1,0 +1,85 @@
+extends SceneTree
+
+const Store = preload("res://scripts/active_run_store.gd")
+
+var failures := 0
+var suites := 0
+const TEST_PATH := "user://test_active_run.json"
+
+func _initialize() -> void:
+	_test_valid_round_trip()
+	_test_missing_save()
+	_test_outdated_schema()
+	_test_corrupt_json()
+	_test_invalid_snapshot()
+	if failures == 0:
+		print("ACTIVE RUN SAVE TESTS: PASS (%d suites)" % suites)
+	else:
+		push_error("ACTIVE RUN SAVE TESTS: FAIL (%d checks across %d suites)" % [failures, suites])
+	quit(1 if failures > 0 else 0)
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		failures += 1
+		push_error("ACTIVE RUN SAVE CHECK FAILED: " + message)
+
+func _begin_suite() -> void:
+	suites += 1
+
+func _valid_snapshot() -> Dictionary:
+	var card := {"rank": "10", "value": 10, "suit": "♠"}
+	return {
+		"mode": "survival",
+		"encounter_index": 2,
+		"player_health": 17,
+		"max_player_health": 22,
+		"enemy_health": 12,
+		"deck": [card.duplicate(true)],
+		"player_hand": [card.duplicate(true), card.duplicate(true)],
+		"dealer_hand": [card.duplicate(true), card.duplicate(true)],
+		"round_finished": false,
+		"selected_class_id": "knight"
+	}
+
+func _write_raw(contents: String) -> void:
+	var file := FileAccess.open(TEST_PATH, FileAccess.WRITE)
+	file.store_string(contents)
+	file.close()
+
+func _test_valid_round_trip() -> void:
+	_begin_suite()
+	var snapshot := _valid_snapshot()
+	_check(Store.save_run(snapshot, TEST_PATH) == OK, "A valid active run should save.")
+	var loaded := Store.load_run(TEST_PATH)
+	_check(bool(loaded.get("valid", false)), "A valid active run should load.")
+	var restored: Dictionary = loaded.get("snapshot", {})
+	_check(int(restored.get("player_health", 0)) == 17, "Player health should survive reload.")
+	_check(int(restored.get("encounter_index", -1)) == 2, "Encounter progress should survive reload.")
+	_check((restored.get("deck", []) as Array).size() == 1, "Remaining deck cards should survive reload.")
+
+func _test_missing_save() -> void:
+	_begin_suite()
+	Store.delete_run(TEST_PATH)
+	var loaded := Store.load_run(TEST_PATH)
+	_check(not bool(loaded.get("valid", true)) and str(loaded.get("reason", "")) == "missing", "Missing save should be reported without crashing.")
+
+func _test_outdated_schema() -> void:
+	_begin_suite()
+	_write_raw(JSON.stringify({"schema_version": 0, "snapshot": _valid_snapshot()}))
+	var loaded := Store.load_run(TEST_PATH)
+	_check(not bool(loaded.get("valid", true)) and str(loaded.get("reason", "")) == "outdated", "Older schema should be rejected safely.")
+
+func _test_corrupt_json() -> void:
+	_begin_suite()
+	_write_raw("{ this is not valid JSON")
+	var loaded := Store.load_run(TEST_PATH)
+	_check(not bool(loaded.get("valid", true)) and str(loaded.get("reason", "")) == "corrupt", "Malformed JSON should be rejected safely.")
+
+func _test_invalid_snapshot() -> void:
+	_begin_suite()
+	var invalid := _valid_snapshot()
+	invalid["player_health"] = -5
+	_write_raw(JSON.stringify({"schema_version": Store.SCHEMA_VERSION, "snapshot": invalid}))
+	var loaded := Store.load_run(TEST_PATH)
+	_check(not bool(loaded.get("valid", true)) and str(loaded.get("reason", "")) == "invalid_snapshot", "Invalid run data should be rejected.")
+	Store.delete_run(TEST_PATH)
