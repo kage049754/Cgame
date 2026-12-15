@@ -547,8 +547,8 @@ func _run() -> void:
 		_check(shutdown_sfx_player.stream != null and shutdown_music_player.stream != null and shutdown_ambience_player.stream != null, "All audio players should hold their generated streams before shutdown cleanup.")
 		_check(shutdown_transition != null and shutdown_transition.is_running(), "Audio state changes should retain a cancellable transition tween.")
 		audio_director.call("_release_audio_resources")
-		_check(not shutdown_sfx_player.playing and not shutdown_music_player.playing and not shutdown_ambience_player.playing, "Audio shutdown should stop every playback instance.")
-		_check(shutdown_sfx_player.stream == null and shutdown_music_player.stream == null and shutdown_ambience_player.stream == null, "Audio shutdown should clear every retained stream resource.")
+		_check(not is_instance_valid(shutdown_sfx_player) and not is_instance_valid(shutdown_music_player) and not is_instance_valid(shutdown_ambience_player), "Audio shutdown should immediately free every player and its internal playback instance.")
+		_check(audio_director.get("player") == null and audio_director.get("music_player") == null and audio_director.get("ambience_player") == null, "Audio shutdown should clear all player references.")
 		_check(audio_director.get("music_transition_tween") == null, "Audio shutdown should release the active transition tween.")
 
 	if failures == 0:
