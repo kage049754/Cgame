@@ -50,7 +50,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Run-end summary and persistent personal records (Run #99 passed); replay/restart polish remains open.
 
 ## Milestone 5 — Presentation, audio, and accessibility
-- [~] Original parchment card-face texture, card-back SVG, distinct vector Jack/Queen/King portraits, and Knight/Rogue/Dealer class icons are integrated and verified; numeric-rank illustrations, varied backs, table dressing, and environment art remain outstanding.
+- [~] Original parchment card-face texture, dark-fantasy card-back SVG, vector Jack/Queen/King portraits, Knight/Rogue/Dealer class icons, and rank-accurate suit pip layouts for 2–10 are integrated and regression-tested. Procedural brass inlays, a central house seal, chip stacks, candle props, and local candle lights are integrated and checked by the game-flow test. Varied card backs, original illustrated numeric-card artwork, and complete environment art remain outstanding.
 - [ ] Original, distinct 3D Dealer, Shark, and Reaper opponent/boss models and fully staged scenes.
 - [ ] Card deal, draw, flip/reveal, hit, stand, and result animations (first-pass deal/reveal and unchanged-refresh checks passed Run #142; dealer hole-card reveal transition has a regression assertion; Run #161 passed the integrated game-flow suite).
 - [ ] Combat animation and readable feedback for attacks, damage, hit reactions, shields, healing, and abilities (health/status pulses and initial opponent recoil passed Run #161; directional recoil, impact flash lifetime, and player-damage camera shake are integrated; Run #161 passed the gameplay-flow suite).
@@ -60,29 +60,30 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [~] Generated original procedural music now switches between menu, Survival, Dungeon, boss, victory, and defeat loops with fade transitions (Run #196 verified); final designed compositions and adaptive arrangement remain outstanding.
 - [~] Generated low-drone ambience loop is integrated; state-aware ambience transitions and final mix remain outstanding.
 - [x] Audio settings screen provides separate music/effects/ambience volume sliders and enable/disable controls, persisted locally (Run #186).
-- [ ] Presentation integration and runtime verification on Android and Windows; verify performance, readability, safe areas, and reduced-motion behavior.
-- [~] Music/effects/ambience controls are implemented and persisted; vibration, text scaling, contrast, and reduced-motion controls remain outstanding.
+- [ ] Presentation integration and runtime verification on Android and Windows; verify performance, readability, safe areas, and reduced-motion behavior on real target devices.
+- [~] Music/effects/ambience controls are implemented and persisted. Accessibility settings now include persisted reduced motion, high contrast, haptic feedback toggle, and 100%/115%/130% text scaling with game-flow and settings-store tests. Physical haptic behavior, device readability, focus/navigation, and remaining accessibility QA are open.
 - [x] Responsive mobile-first layout: viewport-aware menu/reward panels, scrollable gameplay content, wrapping action controls, and compact typography.
 - [ ] Safe-area handling, aspect-ratio/device validation, and small-screen interaction checks on actual Android hardware (inset calculation and geometry tests passed Run #135; real-device verification remains open).
-- [ ] Accessibility pass for contrast, text scaling, focus/navigation, and reduced motion.
+- [~] Accessibility settings are integrated and regression-tested for contrast, text scaling, and reduced motion; focus/navigation, device-level readability, haptics, and broader accessibility QA remain open.
 
 ## Milestone 6 — Release verification
 - [x] Android debug APK exported and structurally checked in CI.
 - [x] Windows x86-64 build exported in CI.
-- [x] Latest verified CI run #161 passed project import, all automated tests, Android APK export/verification, Windows x86-64 export, and artifact uploads.
+- [x] Latest verified CI run #225 passed project import, all automated tests and game-flow assertions, Android ARM64 APK signature/package/ZIP/native-library verification, Windows x86-64 export and binary-type verification, and artifact uploads.
 - [ ] Android emulator install, launch, and full gameplay validation.
 - [ ] Physical Android device install and gameplay validation (separate from emulator testing).
 - [ ] Windows runtime launch and gameplay validation.
 - [ ] Performance, accessibility, and edge-case testing.
 - [ ] Versioned release package, release notes, and installation instructions.
 
-## Newly discovered engineering priorities
-1. **P0 — Active-run save/resume:** implement versioned, validated local snapshots for in-progress hands, encounter state, class/trump usage, and run upgrades; recover safely from corrupt or outdated saves.
-2. **P1 — Branching Dungeon map:** add route choices, encounter modifiers, and room-specific rewards without weakening the fixed final-boss progression.
-3. **P1 — Mobile verification:** add safe-area behavior and test narrow/tall aspect ratios on emulator and physical Android hardware.
-4. **P2 — Presentation pass:** replace procedural placeholders with coherent original card art, portraits, 3D opponent scenes, animation, music, and effects.
-5. **P2 — Settings/accessibility:** music/effects/vibration controls, text scaling, contrast, and reduced-motion options.
-6. **P2 — Combat presentation:** expand verified damage feedback into full attack, hit, shield, healing, ability, and boss reaction choreography.
+## Current engineering priorities
+1. **P0 — Android runtime verification:** install the exported APK on an emulator and physical Android devices separately; validate first launch, onboarding/menu, Survival, Dungeon, Continue Run, touch controls, audio, and safe areas.
+2. **P0 — Mobile quality:** measure frame time and memory on target hardware; validate narrow/tall aspect ratios, cutouts/insets, readability, text scaling, and haptic feedback.
+3. **P1 — Windows runtime verification:** launch the exported executable on Windows and exercise menu, both modes, progression, audio, and save recovery.
+4. **P1 — Production opponent presentation:** replace primitive procedural Dealer, Shark, and Reaper prototypes with original production-quality models, materials, staged boss scenes, animation rigs, and verified gameplay reactions.
+5. **P1 — Complete card and environment art:** add original illustrated numeric card faces, alternate card backs, complete environment dressing, and visual variation while preserving pip readability.
+6. **P2 — Final audio:** replace procedural music, ambience, and synthesized effects with a cohesive designed or properly licensed sound library.
+7. **P2 — Animation and accessibility polish:** complete attack/stand/heal/ability/victory/defeat choreography; add focus/navigation support and perform broader accessibility checks.
 
 
 ## Latest verification checkpoint — Run #161
@@ -188,3 +189,16 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Windows x86-64 export passed (artifact `16800555388`).
 - [x] Both artifact ZIPs and the internal APK ZIP passed integrity checks; Windows output identified as PE32+ x86-64.
 - [ ] Android emulator/physical-device runtime and Windows launch/gameplay verification remain open.
+
+## Latest verification checkpoint — Run #225
+- [x] Run #225 (49477403922) passed on commit c6d9c5d3d1cb0e772d29076c23c1c597cb0d432c.
+- [x] Godot 4.4.1 project import, all automated test suites, and the complete game-flow smoke test passed.
+- [x] Accessibility regression checks passed for settings persistence, high-contrast restoration, reduced-motion card rendering, text scaling, and haptic toggle state.
+- [x] Numeric-card pip-count regression passed for ranks 2–10.
+- [x] Table-dressing integration assertions passed for the dressing node, inlays, house seal, and both candle lights.
+- [x] Android ARM64 debug APK export passed; CI verified v1, v2, and v3 signatures, package ID org.kage049754.blackjackrequiem, ZIP integrity, and ARM64 native libraries (artifact 16848469799).
+- [x] Windows x86-64 export passed; CI verified PE32+ x86-64 executable type (artifact 16848539587).
+- [x] Both downloaded artifact archives and the APK internal ZIP passed integrity checks; the Windows executable was independently identified as PE32+ x86-64.
+- [ ] Android emulator installation and runtime gameplay.
+- [ ] Physical Android device installation and gameplay (separate from emulator testing).
+- [ ] Windows runtime launch and gameplay.
