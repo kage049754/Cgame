@@ -196,6 +196,7 @@ func _run() -> void:
 	var ability_feedback: Dictionary = game.get("combat_feedback_tweens")
 	_check(ability_feedback.has(effects.get_instance_id()), "A shield-granting class ability should pulse the combat status display.")
 	var sound_director := game.get("audio") as Node
+	var sound_player := sound_director.get_node_or_null("SFXPlayer") as AudioStreamPlayer if sound_director != null else null
 	var music_player := sound_director.get_node_or_null("MusicPlayer") as AudioStreamPlayer if sound_director != null else null
 	var ambience_player := sound_director.get_node_or_null("AmbiencePlayer") as AudioStreamPlayer if sound_director != null else null
 	var sfx_bus_index := AudioServer.get_bus_index("SFX")
@@ -208,7 +209,6 @@ func _run() -> void:
 	sound_director.call("set_music_state", "boss")
 	await create_timer(0.55).timeout
 	_check(str(sound_director.get("music_state")) == "boss" and music_player != null and music_player.stream is AudioStreamWAV and (music_player.stream as AudioStreamWAV).data != previous_music_data, "Boss state should transition to its distinct procedural music loop.")
-	var sound_player := sound_director.get_node_or_null("SFXPlayer") as AudioStreamPlayer if sound_director != null else null
 	var shield_stream := sound_player.stream as AudioStreamWAV if sound_player != null else null
 	_check(shield_stream != null and shield_stream.data.size() > 0, "A shield ability should generate a non-empty layered sound effect.")
 	if sound_director != null:
