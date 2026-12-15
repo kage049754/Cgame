@@ -151,7 +151,9 @@ func set_music_state(state: String) -> void:
 	music_transition_tween.tween_property(music_player, "volume_db", -80.0, 0.16).set_trans(Tween.TRANS_SINE)
 	music_transition_tween.tween_callback(func() -> void:
 		music_player.stream = _build_music_loop(music_state)
-		if music_enabled and not music_player.playing:
+		if music_enabled:
+			# Assigning a new stream may stop the current playback. Always restart
+			# so the new state loop begins at its first frame.
 			music_player.play()
 	)
 	music_transition_tween.tween_property(music_player, "volume_db", target_volume, 0.32).set_trans(Tween.TRANS_SINE)
@@ -234,8 +236,17 @@ func set_ambience_volume(value: float) -> void:
 func set_music_enabled(enabled: bool) -> void:
 	music_enabled = enabled
 	_apply_volumes()
-	if enabled and music_player != null and not music_player.playing:
-		music_player.play()
+	if enabled and music_player != null:
+		if music_transition_tween != null and music_transition_tween.is_running():
+			music_transition_tween.kill()
+			music_transition_tween = null
+			music_player.stream = _build_music_loop(music_state)
+		music_player.volume_db = -80.0
+		if not music_player.playing:
+			music_player.play()
+		var enable_tween := create_tween()
+		music_transition_tween = enable_tween
+		enable_tween.tween_property(music_player, "volume_db", 0.0, 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_save_settings()
 
 func set_sfx_enabled(enabled: bool) -> void:
