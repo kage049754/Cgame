@@ -225,6 +225,7 @@ func _build_3d_table() -> void:
 	rim_material.roughness = 0.34
 	rim.material_override = rim_material
 	add_child(rim)
+	_build_table_dressing()
 
 	gameplay_camera = Camera3D.new()
 	gameplay_camera.position = Vector3(0, 7.2, 10.8)
@@ -250,6 +251,128 @@ func _build_3d_table() -> void:
 	opponent_visuals.position = Vector3(0, -0.82, -3.35)
 	opponent_visuals.scale = Vector3(0.56, 0.56, 0.56)
 	add_child(opponent_visuals)
+
+func _add_dressing_mesh(parent: Node3D, node_name: String, mesh: Mesh, position: Vector3, material: Material, rotation_degrees: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	instance.mesh = mesh
+	instance.position = position
+	instance.rotation_degrees = rotation_degrees
+	instance.material_override = material
+	parent.add_child(instance)
+	return instance
+
+func _build_table_dressing() -> void:
+	var dressing_root := Node3D.new()
+	dressing_root.name = "TableDressing"
+	add_child(dressing_root)
+
+	var brass := StandardMaterial3D.new()
+	brass.albedo_color = Color(0.56, 0.31, 0.12)
+	brass.metallic = 0.78
+	brass.roughness = 0.28
+	var bright_gold := StandardMaterial3D.new()
+	bright_gold.albedo_color = Color(0.82, 0.62, 0.29)
+	bright_gold.metallic = 0.82
+	bright_gold.roughness = 0.24
+	var crimson := StandardMaterial3D.new()
+	crimson.albedo_color = Color(0.42, 0.035, 0.07)
+	crimson.metallic = 0.22
+	crimson.roughness = 0.38
+	var ivory := StandardMaterial3D.new()
+	ivory.albedo_color = Color(0.79, 0.70, 0.53)
+	ivory.roughness = 0.56
+
+	var outer_inlay := TorusMesh.new()
+	outer_inlay.inner_radius = 5.40
+	outer_inlay.outer_radius = 5.47
+	outer_inlay.rings = 48
+	outer_inlay.ring_segments = 8
+	_add_dressing_mesh(dressing_root, "OuterGoldInlay", outer_inlay, Vector3(0.0, -0.735, 0.0), bright_gold)
+
+	var inner_inlay := TorusMesh.new()
+	inner_inlay.inner_radius = 3.68
+	inner_inlay.outer_radius = 3.72
+	inner_inlay.rings = 48
+	inner_inlay.ring_segments = 8
+	_add_dressing_mesh(dressing_root, "InnerGoldInlay", inner_inlay, Vector3(0.0, -0.735, 0.0), brass)
+
+	var central_seal := TorusMesh.new()
+	central_seal.inner_radius = 0.78
+	central_seal.outer_radius = 0.84
+	central_seal.rings = 40
+	central_seal.ring_segments = 8
+	_add_dressing_mesh(dressing_root, "CentralHouseSeal", central_seal, Vector3(0.0, -0.735, 0.18), bright_gold)
+
+	var seal_plate := CylinderMesh.new()
+	seal_plate.top_radius = 0.57
+	seal_plate.bottom_radius = 0.57
+	seal_plate.height = 0.035
+	seal_plate.radial_segments = 40
+	_add_dressing_mesh(dressing_root, "SealPlate", seal_plate, Vector3(0.0, -0.748, 0.18), brass)
+
+	var stud_mesh := SphereMesh.new()
+	stud_mesh.radius = 0.065
+	stud_mesh.height = 0.13
+	stud_mesh.radial_segments = 12
+	stud_mesh.rings = 6
+	for index in range(8):
+		var angle := TAU * float(index) / 8.0
+		var stud_position := Vector3(cos(angle) * 5.20, -0.735, sin(angle) * 5.20)
+		_add_dressing_mesh(dressing_root, "RimStud%02d" % index, stud_mesh, stud_position, bright_gold)
+
+	var chip_materials: Array[Material] = [crimson, ivory, bright_gold]
+	for stack_index in range(2):
+		var stack_x := -3.25 if stack_index == 0 else 3.25
+		for chip_index in range(5):
+			var chip_mesh := CylinderMesh.new()
+			chip_mesh.top_radius = 0.145
+			chip_mesh.bottom_radius = 0.145
+			chip_mesh.height = 0.045
+			chip_mesh.radial_segments = 24
+			var chip_position := Vector3(stack_x, -0.748 + float(chip_index) * 0.049, 1.42)
+			var chip_material: Material = chip_materials[(chip_index + stack_index) % chip_materials.size()]
+			_add_dressing_mesh(dressing_root, "ChipStack%d_%d" % [stack_index, chip_index], chip_mesh, chip_position, chip_material, Vector3(0.0, float(chip_index % 2) * 7.0, 0.0))
+
+	var wax := StandardMaterial3D.new()
+	wax.albedo_color = Color(0.72, 0.62, 0.47)
+	wax.roughness = 0.86
+	var flame := StandardMaterial3D.new()
+	flame.albedo_color = Color(1.0, 0.37, 0.08)
+	flame.emission_enabled = true
+	flame.emission = Color(1.0, 0.18, 0.035)
+	flame.emission_energy_multiplier = 1.35
+
+	for candle_index in range(2):
+		var side := -1.0 if candle_index == 0 else 1.0
+		var candle_x := side * 4.22
+		var candle_z := -2.35
+		var base_mesh := CylinderMesh.new()
+		base_mesh.top_radius = 0.18
+		base_mesh.bottom_radius = 0.21
+		base_mesh.height = 0.11
+		base_mesh.radial_segments = 20
+		_add_dressing_mesh(dressing_root, "CandleBase%d" % candle_index, base_mesh, Vector3(candle_x, -0.70, candle_z), brass)
+		var wax_mesh := CylinderMesh.new()
+		wax_mesh.top_radius = 0.095
+		wax_mesh.bottom_radius = 0.11
+		wax_mesh.height = 0.42
+		wax_mesh.radial_segments = 16
+		_add_dressing_mesh(dressing_root, "CandleWax%d" % candle_index, wax_mesh, Vector3(candle_x, -0.435, candle_z), wax)
+		var flame_mesh := SphereMesh.new()
+		flame_mesh.radius = 0.075
+		flame_mesh.height = 0.17
+		flame_mesh.radial_segments = 12
+		flame_mesh.rings = 6
+		_add_dressing_mesh(dressing_root, "CandleFlame%d" % candle_index, flame_mesh, Vector3(candle_x, -0.14, candle_z), flame, Vector3(0.0, 0.0, side * 9.0))
+		var candle_light := OmniLight3D.new()
+		candle_light.name = "CandleLight%d" % candle_index
+		candle_light.position = Vector3(candle_x, -0.08, candle_z)
+		candle_light.light_color = Color(1.0, 0.38, 0.14)
+		candle_light.light_energy = 0.48
+		candle_light.omni_range = 3.4
+		candle_light.shadow_enabled = false
+		dressing_root.add_child(candle_light)
 
 func _build_interface() -> void:
 	var layer := CanvasLayer.new()
