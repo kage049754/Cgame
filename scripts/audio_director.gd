@@ -24,30 +24,54 @@ func _exit_tree() -> void:
 	# Synchronous fallback for scene teardown that did not use the graceful path.
 	_release_audio_resources()
 
-func shutdown_audio() -> void:
+func shutdown_audio() -> bool:
 	if shutdown_started:
-		return
+		return true
 	shutdown_started = true
 	if music_transition_tween != null and music_transition_tween.is_running():
 		music_transition_tween.kill()
 	music_transition_tween = null
 
 	var players_to_release := _collect_audio_players()
-	# Stop and detach streams before waiting. AudioServer releases stopped
-	# playback references asynchronously on its mix thread.
-	for audio_player in players_to_release:
-		audio_player.stop()
-		audio_player.stream = null
-	await get_tree().create_timer(0.25).timeout
-
+	var playback_refs := _stop_and_detach_audio_players(players_to_release)
+	# AudioServer releases stopped playback references asynchronously. Waiting
+	# for a fixed timer is unreliable with the headless Dummy audio driver, so
+	# wait for the actual playback objects to disappear, with a bounded timeout.
+	var playback_cleanup_complete := await _wait_for_audio_playbacks(playback_refs)
 	_free_audio_players(players_to_release)
 	player = null
 	music_player = null
 	ambience_player = null
-	# Let queued engine-side node/playback cleanup complete before removing buses.
 	await get_tree().process_frame
 	_remove_owned_audio_buses()
 	await get_tree().process_frame
+	if not playback_cleanup_complete:
+		push_error("Audio playback references remained alive after the shutdown wait.")
+	return playback_cleanup_complete
+
+func _stop_and_detach_audio_players(players_to_release: Array[AudioStreamPlayer]) -> Array[WeakRef]:
+	var playback_refs: Array[WeakRef] = []
+	for audio_player in players_to_release:
+		if audio_player.has_stream_playback():
+			var playback: AudioStreamPlayback = audio_player.get_stream_playback()
+			if playback != null:
+				playback_refs.append(weakref(playback))
+				playback = null
+		audio_player.stop()
+		audio_player.stream = null
+	return playback_refs
+
+func _wait_for_audio_playbacks(playback_refs: Array[WeakRef]) -> bool:
+	for _frame in range(120):
+		var playback_still_alive := false
+		for playback_ref in playback_refs:
+			if playback_ref.get_ref() != null:
+				playback_still_alive = true
+				break
+		if not playback_still_alive:
+			return true
+		await get_tree().process_frame
+	return playback_refs.all(func(playback_ref: WeakRef) -> bool: return playback_ref.get_ref() == null)
 
 func _collect_audio_players() -> Array[AudioStreamPlayer]:
 	var players_to_release: Array[AudioStreamPlayer] = []
