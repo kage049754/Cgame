@@ -15,6 +15,21 @@ var music_enabled := true
 var sfx_enabled := true
 var ambience_enabled := true
 
+func _exit_tree() -> void:
+	_release_audio_resources()
+
+func _release_audio_resources() -> void:
+	if music_transition_tween != null:
+		if music_transition_tween.is_running():
+			music_transition_tween.kill()
+		music_transition_tween = null
+	for candidate in [player, music_player, ambience_player]:
+		var audio_player := candidate as AudioStreamPlayer
+		if audio_player == null or not is_instance_valid(audio_player):
+			continue
+		audio_player.stop()
+		audio_player.stream = null
+
 func _ready() -> void:
 	_load_settings()
 	player = AudioStreamPlayer.new()
