@@ -3,7 +3,8 @@
 **Engine:** Godot 4.4.1 / GDScript  
 **Repository:** kage049754/Cgame  
 **Branch:** main  
-**Latest verified code commit:** 55d6607784356ee6fa8021f2b7ddb449a5d64912  
+**Latest verified code commit:** 55d6607784356ee6fa8021f2b7ddb449a5d64912
+**Current development head:** 81822b4334c523de958afe49038210a4feef29ff  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
 ## Latest verified build
@@ -90,3 +91,13 @@ Physical haptic behavior, device-level contrast/readability, focus/navigation, a
 ## Release verification boundaries
 
 Run #235 verifies project import, automated logic and visual-structure tests, game-flow integration, Android APK export/signatures/package structure, and Windows x86-64 export structure. It does **not** prove successful installation or runtime gameplay on an Android emulator, a physical Android device, or a Windows desktop. These remain release blockers and must be verified separately.
+
+
+## Runtime verification investigation — Run #251
+- Core validation and exports passed on commit `a5584845c920c3afc0a5b19deefa89573b19d876`: all automated suites, game-flow smoke test, Android ARM64 and emulator x86_64 APK exports, APK checks, and Windows x64 export.
+- Android emulator smoke did not reach APK installation. The emulator's Android window service returned `Broken pipe (32)` during display-density inspection after boot; the job exited before capturing install/launch evidence.
+- Windows native executable launched the exported main scene and exited with code 0 after 4.79 seconds. Strict shutdown inspection then detected two retained generated AudioStreamWAV resources and two AudioStreamPlaybackWAV instances.
+- Corrective changes now on `main`: immediately free SFX/music/ambience AudioStreamPlayer nodes and clear references during shutdown; game-flow test asserts player destruction; emulator preset increased to 4 GB RAM/4 cores, disables the runner's animation mutation, and retries nonessential display metadata queries.
+- Commits: `2f99f949475d248402ba049deec065d607583c64`, `6147ae331d5f1cfa74f3fa6c1447ba6a2df33d18`, `81822b4334c523de958afe49038210a4feef29ff`.
+- CI runs #252 and #253 are validating intermediate commits. A new run from the current workflow definition is required after the documentation checkpoint.
+- No Android emulator installation/launch or clean Windows shutdown is marked verified until the latest runtime jobs pass.
