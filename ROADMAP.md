@@ -272,3 +272,14 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Interactive Windows gameplay, physical-device gameplay, production-quality 3D character assets, original numeric-card/environment artwork, final designed/recorded audio, and complete cinematic choreography remain open.
 - Run #290 artifacts: Android ARM64 16919102691; Android emulator x86_64 16919114353; Windows x64 16919164154; Windows runtime evidence 16920477681.
 - Independently inspected Android ARM64 artifact 16919102691: outer ZIP and internal APK ZIP pass integrity; APK size 27,498,654 bytes; ARM64 Godot and C++ native libraries are present. CI apksigner and package-ID checks passed.
+
+## Cached SFX and Android emulator recovery — 16 December 2026
+- [x] AUD-001 verified on Run #300 (49627862669), source commit c4b8b5d0e4c4680d2c62822b299b949b4ed4bd94. All twelve designed procedural cue profiles are built once at AudioDirector startup, cached as AudioStreamWAV resources, reused on playback, and cleared after graceful playback release. Game-flow tests verify distinct waveforms, resource identity reuse, and cache cleanup.
+- [x] Run #300 main validation/export and Windows runtime passed; Run #301 (49627979300) main validation/export and Windows runtime also passed. Android ARM64/x86_64 and Windows exports passed.
+- [ ] AUD-001 does not complete the final audio presentation requirement: effects remain procedurally synthesized, not recorded or a licensed production library. Adaptive music and ambient audio remain open.
+- [x] AND-001 SDK preinstallation now succeeds in Run #300/#301: android-actions/setup-android supplies command-line tools; bounded retries installed Android Emulator v37.3.10 and API 35 Google APIs x86_64 system image.
+- [ ] Android emulator runtime remains blocked before boot: Run #300 (job 152842604986) and Run #301 (job 152843163931) both fail because qemu cannot load libpulse.so.0. The APK downloads and SDK/system-image installations succeed; the game has not yet been installed or launched.
+- [x] Workflow commit 7e9a2b64b90219944f8667a4c66d6974ffd178b3 adds bounded apt update, installs libpulse0, and checks qemu/emulator shared-library dependencies with ldd before emulator launch.
+- [ ] Run #303 (49628807106) is the first validation of that host-library fix and remains in progress. Do not claim Android runtime success until emulator boot, APK installation, launch, process survival, screenshot and logcat are inspected.
+- Other infrastructure failures diagnosed: Run #292 SDK Manager Premature EOF; Run #298 preinstall lacked sdkmanager on PATH; Run #299 export-template curl connection reset. The current workflow adds command-line-tool setup, bounded SDK package retries, and bounded curl retries.
+- Run #301 artifacts: Android ARM64 16919664790; Android emulator x86_64 16921742839; Windows x64 16922087301; Android runtime evidence 16922486125; Windows runtime evidence 16922515280.

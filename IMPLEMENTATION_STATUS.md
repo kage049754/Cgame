@@ -4,12 +4,12 @@
 **Repository:** kage049754/Cgame  
 **Branch:** main  
 **Latest fully completed baseline:** Run #235 / commit 55d6607784356ee6fa8021f2b7ddb449a5d64912
-**Current development head:** 845371d937dd0000a8ff6ff4878dfc13ba8916b6  
+**Current source-code head:** 7e9a2b64b90219944f8667a4c66d6974ffd178b3 (the next checkpoint commit updates documentation only)  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
 ## Latest verified build
 
-**Run #290** — [49624273401](https://github.com/kage049754/Cgame/actions/runs/49624273401): main validation/export job and Windows runtime job **success**; Android emulator runtime job still **in progress**. Run #235 remains the last fully completed overall workflow baseline.
+**Run #301** — [49627979300](https://github.com/kage049754/Cgame/actions/runs/49627979300): main validation/export and Windows runtime jobs **success**; Android emulator job **failed before boot** because qemu could not load libpulse.so.0. Run #303 is validating the host-library fix.
 
 The workflow completed:
 - Godot 4.4.1 project import.
@@ -133,7 +133,7 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Supporting operational records: [AGENT_TASKS.md](AGENT_TASKS.md), [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md), [BUG_TRACKER.md](BUG_TRACKER.md), [TEST_MATRIX.md](TEST_MATRIX.md), [ASSET_CREDITS.md](ASSET_CREDITS.md), and [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 - These are process/documentation improvements only. They do not represent new game features or new test/build passes.
 - Latest documentation update: Godhood operating-system expansion. No new CI run or game artifact is claimed by this documentation change.
-- Next engineering action remains investigation of the current main-branch game-flow failure and shutdown warnings; verify the current branch/workflow evidence before relying on historical run numbers.
+- Current active release blocker is AND-001: complete API 35 emulator host-library setup, then inspect actual install/launch/process/screenshot/logcat evidence. Do not return to the resolved QA-001 audio shutdown leak unless new evidence reopens it.
 
 ## Current execution checkpoint — 16 December 2026
 - Current main head: 845371d937dd0000a8ff6ff4878dfc13ba8916b6.
@@ -146,3 +146,14 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Android emulator job 152830456646 from Run #290 remains in progress; install/launch/process survival/screenshot/logcat are not yet verified. Physical Android testing remains separate.
 - Interactive Windows gameplay, physical-device gameplay, final 3D/card/environment art, final designed/recorded audio, and full cinematic choreography remain open.
 - Next: inspect Run #290 Android emulator logs and runtime evidence; if install/launch passes, update AND-001 and continue the next eligible roadmap task. If it fails, diagnose the first causal failure from its evidence.
+
+## Current execution checkpoint — 16 December 2026
+- Source-code head: 7e9a2b64b90219944f8667a4c66d6974ffd178b3. The current workflow commit adds libpulse0 installation and qemu dependency checks.
+- QA-001 verified on Run #290: audio playback WeakRefs clear; no AudioStreamWAV / AudioStreamPlaybackWAV / ObjectDB or SFX/Music/Ambience bus-name leaks.
+- AUD-001 verified on Run #300: all twelve procedural SFX profiles are prebuilt and cached once, cue playback reuses the same AudioStreamWAV objects, and shutdown clears the cache. All suites/game-flow passed; Android/Windows exports passed; Windows headless runtime passed. Final recorded/licensed effects, adaptive music and ambience remain open.
+- Run #300 (49627862669) main validation/export and Windows runtime jobs passed. Android emulator job 152842604986 preinstalled Android Emulator v37.3.10 and API 35 Google APIs x86_64 successfully, then failed because qemu could not load libpulse.so.0.
+- Run #301 (49627979300) main validation/export and Windows runtime jobs passed. Android emulator job 152843163931 failed at the same missing libpulse.so.0 host dependency. Runtime evidence artifact 16922486125; Windows runtime evidence artifact 16922515280.
+- Run #292 failed SDK Manager emulator download with Premature EOF. Run #298 failed because sdkmanager was not on PATH before command-line-tools setup. Run #299 failed on a transient Godot export-template curl connection reset. Run #300 proves setup-android + bounded SDK preinstall can install the emulator and API 35 system image.
+- Current run #303 (49628807106), commit 7e9a2b64b90219944f8667a4c66d6974ffd178b3, is in progress. It adds apt installation of libpulse0 and ldd checks for both emulator binaries. No Android emulator boot or app launch has yet been verified.
+- AND-001 remains In progress. Next action: inspect Run #303 main validation, then inspect host-library install/ldd logs and emulator launch. If more libraries are missing, install only the observed dependencies and rerun; if emulator boots, verify APK install, activity launch, process survival, screenshot and logcat.
+- AUD-001 is Verified. ART-001 remains Pending. Physical Android gameplay and interactive Windows gameplay remain open.
