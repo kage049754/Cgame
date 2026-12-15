@@ -246,3 +246,17 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Run #266 failed because the attack refactor accidentally removed the `boss_intro_tween` declaration; restored in the latest corrective commit. Do not treat its failed head as a valid build.
 - [ ] Android CI now targets API 35 / Pixel 6 with 4 GB RAM and waits for `service check package` before install. Failure diagnostics capture ADB state, package service, services, processes, and full logcat. APK install uses `--no-streaming` to avoid streamed-install instability.
 - [ ] Verify the new Android 35 runner from actual CI evidence; emulator install/launch, process survival, screenshot/logcat, physical-device gameplay, and Windows interactive gameplay remain separate open gates.
+
+
+## Engineering governance and release-quality system
+
+- [x] Mandatory AI startup read and per-task full Godhood reread gate.
+- [x] Coordinator-led logical workstreams with explicit limits on claims about independent agents and background execution.
+- [x] Task contracts, dependency-aware prioritization, and automatic next-task selection rules.
+- [x] No-false-completion verification ladder and evidence-based task acceptance.
+- [x] Build failure root-cause investigation, regression coverage, bounded retries, and artifact verification policy.
+- [x] Independent QA/security, save/recovery, performance, accessibility, and regression policies.
+- [x] Technical decision, bug, test matrix, asset provenance, and release checklist records.
+- [ ] Apply the new task contracts to active engineering work; first priority is the current game-flow/shutdown failure investigation.
+- [ ] Populate test matrix with measured Android/Windows target results; do not invent performance budgets.
+- [ ] Keep asset credits complete as new third-party assets are introduced.
