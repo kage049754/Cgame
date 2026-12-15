@@ -260,3 +260,15 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Apply the new task contracts to active engineering work; first priority is the current game-flow/shutdown failure investigation.
 - [ ] Populate test matrix with measured Android/Windows target results; do not invent performance budgets.
 - [ ] Keep asset credits complete as new third-party assets are introduced.
+
+## Audio shutdown remediation — Run #290 (16 December 2026)
+- [x] QA-001 verified on commit 845371d937dd0000a8ff6ff4878dfc13ba8916b6.
+- [x] Root cause addressed: AudioServer retains stopped playback references asynchronously; fixed-duration waiting alone is not a reliable guarantee with the headless Dummy audio driver. Shutdown now waits for the actual playback objects' WeakRefs to clear across process frames, with a bounded timeout and explicit failure.
+- [x] Shutdown stops and detaches all three player streams, frees the players after playback release, and removes only the SFX/Music/Ambience buses created by this audio director.
+- [x] All automated suites and the complete game-flow test passed in Run #290 (workflow run 49624273401). Game-flow output contains no AudioStreamWAV / AudioStreamPlaybackWAV / ObjectDB leak diagnostics and no orphan SFX/Music/Ambience bus names. The separate Godot export invocations emit one orphan Node StringName each; this is distinct from the audio leak and is not reported by the game-flow shutdown check.
+- [x] Android ARM64 and x86_64 APK exports and CI structural/signature/package/ABI checks passed; Windows x64 export passed.
+- [x] Windows headless runtime passed: exit code 0, duration 2.33 seconds, no fatal engine or resource-leak diagnostics. This is not interactive desktop gameplay validation.
+- [ ] Android API 35 emulator installation/launch/screenshot check is still running in Run #290, job 152830456646. Physical Android device validation remains separate.
+- [ ] Interactive Windows gameplay, physical-device gameplay, production-quality 3D character assets, original numeric-card/environment artwork, final designed/recorded audio, and complete cinematic choreography remain open.
+- Run #290 artifacts: Android ARM64 16919102691; Android emulator x86_64 16919114353; Windows x64 16919164154; Windows runtime evidence 16920477681.
+- Independently inspected Android ARM64 artifact 16919102691: outer ZIP and internal APK ZIP pass integrity; APK size 27,498,654 bytes; ARM64 Godot and C++ native libraries are present. CI apksigner and package-ID checks passed.

@@ -4,12 +4,12 @@
 **Repository:** kage049754/Cgame  
 **Branch:** main  
 **Latest fully completed baseline:** Run #235 / commit 55d6607784356ee6fa8021f2b7ddb449a5d64912
-**Current development head:** pending latest corrective commit  
+**Current development head:** 845371d937dd0000a8ff6ff4878dfc13ba8916b6  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
 ## Latest verified build
 
-**Run #235** — [49478778059](https://github.com/kage049754/Cgame/actions/runs/49478778059): **success**.
+**Run #290** — [49624273401](https://github.com/kage049754/Cgame/actions/runs/49624273401): main validation/export job and Windows runtime job **success**; Android emulator runtime job still **in progress**. Run #235 remains the last fully completed overall workflow baseline.
 
 The workflow completed:
 - Godot 4.4.1 project import.
@@ -65,7 +65,7 @@ These checks verify export/package structure, not successful runtime installatio
 - First-pass card dealing/reveal, opponent recoil, impact flash, damage camera shake, boss intro, and run-summary reveal.
 - Procedural music, ambience, and synthesized SFX with persisted audio mix controls.
 - Dedicated SFX, Music, and Ambience AudioServer buses route independently to Master; live integration tests cover their per-bus gain/mute state and music re-enable behavior.
-- Graceful audio shutdown stops active voices, waits for AudioServer processing, then releases player nodes and streams; Windows runtime evidence is clean.
+- Graceful audio shutdown now waits until weak references to all active AudioStreamPlayback objects clear across process frames, then frees players and removes only runtime-owned SFX/Music/Ambience buses. Game-flow and Windows headless runtime checks passed on Run #290 without audio resource-leak diagnostics.
 - Dealer hidden-card reveal has a horizontal scale-based flip pose and reveal tween; reduced-motion still suppresses the transition.
 
 The opponent models remain procedural geometry prototypes; they are not final sculpted, rigged, or skinned character assets. Full environments, original illustrated numeric cards, alternate card backs, designed/recorded audio, and complete cinematic choreography remain outstanding.
@@ -134,3 +134,15 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - These are process/documentation improvements only. They do not represent new game features or new test/build passes.
 - Latest documentation update: Godhood operating-system expansion. No new CI run or game artifact is claimed by this documentation change.
 - Next engineering action remains investigation of the current main-branch game-flow failure and shutdown warnings; verify the current branch/workflow evidence before relying on historical run numbers.
+
+## Current execution checkpoint — 16 December 2026
+- Current main head: 845371d937dd0000a8ff6ff4878dfc13ba8916b6.
+- Run #290 (49624273401) main validation/export job passed: project import, all automated suites, game-flow, Android ARM64 and x86_64 APK exports and verification, Windows x64 export, and artifact uploads.
+- Run #290 Windows runtime job passed: exit code 0, 2.33 seconds, main scene loaded, graceful audio shutdown path executed, no fatal engine or resource-leak diagnostics. Runtime evidence artifact: 16920477681.
+- Run #290 game-flow output: BLACKJACK REQUIEM GAME FLOW: PASS; no ObjectDB, AudioStreamWAV, AudioStreamPlaybackWAV, or audio-bus orphan diagnostics. Godot export subprocesses separately report an orphan Node StringName; this is not an audio playback leak.
+- QA-001 is Verified. Its implementation and regression assertion are in scripts/audio_director.gd and tests/test_game_flow.gd.
+- Android ARM64 artifact 16919102691 was downloaded and independently inspected: outer ZIP and internal APK ZIP integrity passed; APK is 27,498,654 bytes; ARM64 native libraries are present. CI verified v1/v2/v3 signatures and package ID org.kage049754.blackjackrequiem.
+- Android emulator x86_64 artifact 16919114353 was downloaded and independently inspected on Run #288 (same export configuration): outer ZIP and internal APK ZIP integrity passed; x86_64 Godot and C++ native libraries are present. Run #290 CI also verified the emulator APK.
+- Android emulator job 152830456646 from Run #290 remains in progress; install/launch/process survival/screenshot/logcat are not yet verified. Physical Android testing remains separate.
+- Interactive Windows gameplay, physical-device gameplay, final 3D/card/environment art, final designed/recorded audio, and full cinematic choreography remain open.
+- Next: inspect Run #290 Android emulator logs and runtime evidence; if install/launch passes, update AND-001 and continue the next eligible roadmap task. If it fails, diagnose the first causal failure from its evidence.
