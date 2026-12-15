@@ -1735,9 +1735,7 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 	var container_id := container.get_instance_id()
 	var previous_signatures: Array = card_visual_signatures.get(container_id, [])
 	var current_signatures: Array = []
-	for child in container.get_children():
-		container.remove_child(child)
-		child.queue_free()
+	var existing_children := container.get_children()
 	for index in range(hand.size()):
 		var card: Dictionary = hand[index]
 		var hidden := hide_dealer_hole_card and index == 1
@@ -1745,6 +1743,13 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 		var rank := str(card.get("rank", "?"))
 		var signature := "%s|%s|%s|%s" % [rank, suit, str(card.get("value", "")), str(hidden)]
 		current_signatures.append(signature)
+		var existing_card: Control = null
+		if index < existing_children.size():
+			existing_card = existing_children[index] as Control
+		var has_existing_card := existing_card != null and is_instance_valid(existing_card) and not existing_card.is_queued_for_deletion()
+		var unchanged := has_existing_card and index < previous_signatures.size() and previous_signatures[index] == signature
+		if unchanged:
+			continue
 		var should_animate: bool = index >= previous_signatures.size() or previous_signatures[index] != signature
 		var is_reveal_transition := index < previous_signatures.size() and str(previous_signatures[index]).ends_with("|true") and not hidden
 		var is_red := suit == "♥" or suit == "♦"
@@ -1851,16 +1856,44 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 			else:
 				card_panel.scale = Vector2(0.72, 0.72)
 				card_panel.modulate = Color(1, 1, 1, 0)
+		if has_existing_card:
+			_release_card_visual(existing_card)
 		container.add_child(card_panel)
+		container.move_child(card_panel, index)
 		if should_animate and not _reduced_motion_enabled():
 			var deal_tween := create_tween()
+			card_panel.set_meta("deal_tween", deal_tween)
 			deal_tween.tween_interval(float(index) * 0.035)
 			if is_reveal_transition:
 				deal_tween.tween_property(card_panel, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 			else:
 				deal_tween.tween_property(card_panel, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 				deal_tween.parallel().tween_property(card_panel, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	for old_index in range(existing_children.size() - 1, hand.size() - 1, -1):
+		var removed_card := existing_children[old_index] as Control
+		_release_card_visual(removed_card)
 	card_visual_signatures[container_id] = current_signatures
+
+func _release_card_visual(card_panel: Control) -> void:
+	if card_panel == null or not is_instance_valid(card_panel):
+		return
+	if card_panel.has_meta("deal_tween"):
+		var tween_value: Variant = card_panel.get_meta("deal_tween")
+		if tween_value is Tween:
+			var deal_tween := tween_value as Tween
+			if deal_tween.is_running():
+				deal_tween.kill()
+	var parent := card_panel.get_parent()
+	if parent != null:
+		parent.remove_child(card_panel)
+	card_panel.queue_free()
+
+func _release_card_visuals(container: HFlowContainer) -> void:
+	if container == null:
+		return
+	for child in container.get_children():
+		_release_card_visual(child as Control)
+	card_visual_signatures.erase(container.get_instance_id())
 
 func _numeric_pip_positions(rank: int) -> Array[Vector2i]:
 	match rank:

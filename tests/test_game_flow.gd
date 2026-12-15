@@ -158,6 +158,7 @@ func _run() -> void:
 					if pip_label != null and pip_label.text == "♣":
 						rendered_pips += 1
 			_check(rendered_pips == numeric_rank, "Numeric card %d should render exactly %d suit pips (rendered %d)." % [numeric_rank, numeric_rank, rendered_pips])
+		game.call("_release_card_visuals", numeric_pip_visuals)
 		numeric_pip_visuals.queue_free()
 		var hole_card_back := dealer_visuals.get_child(1).get_child(0) as TextureRect
 		_check(hole_card_back != null and hole_card_back.texture != null, "Dealer hole card should use the original hidden-card artwork before reveal.")
@@ -166,16 +167,22 @@ func _run() -> void:
 		_check(revealed_hole_card != null and revealed_hole_card.scale.x <= 0.1 and is_equal_approx(revealed_hole_card.scale.y, 1.0), "Revealing the dealer hole card should begin a horizontal flip before opening to the full face.")
 	if player_visuals != null:
 		var opening_hand: Array = (game.get("player_hand") as Array).duplicate(true)
+		var idle_card_before := player_visuals.get_child(0) as Control
+		var idle_tween_before: Tween = idle_card_before.get_meta("deal_tween", null) as Tween if idle_card_before != null else null
 		game.call("_render_card_visuals", player_visuals, opening_hand, false)
 		var idle_card := player_visuals.get_child(0) as Control
-		_check(idle_card != null and idle_card.scale.is_equal_approx(Vector2.ONE), "Refreshing an unchanged hand should not replay its deal animation.")
+		var idle_tween_after: Tween = idle_card.get_meta("deal_tween", null) as Tween if idle_card != null else null
+		_check(idle_card != null and idle_card_before.get_instance_id() == idle_card.get_instance_id(), "Refreshing an unchanged hand should preserve the existing card control instead of rebuilding it.")
+		_check(idle_tween_before == idle_tween_after, "Refreshing an unchanged hand should not replace or restart its deal tween.")
 		var extended_hand: Array = opening_hand.duplicate(true)
 		extended_hand.append(_card("2", 2, "♦"))
 		game.call("_render_card_visuals", player_visuals, extended_hand, false)
 		var newly_dealt_card := player_visuals.get_child(player_visuals.get_child_count() - 1) as Control
 		_check(newly_dealt_card != null and newly_dealt_card.scale.x < 1.0, "A newly added card should begin its deal animation.")
+		var new_card_tween := newly_dealt_card.get_meta("deal_tween", null) as Tween if newly_dealt_card != null else null
 		game.set("player_hand", opening_hand)
 		game.call("_update_ui")
+		_check(new_card_tween == null or not new_card_tween.is_running(), "Removing a card should cancel its pending entrance tween before freeing its control.")
 	_check_fresh_run_health(game, "A new run should reset to full health before opening-hand resolution.")
 	var dungeon_reaper: Dictionary = game.call("_get_encounter_for_index", "dungeon", 2)
 	_check(int(dungeon_reaper.get("health", 0)) == 22, "Dungeon Run should preserve the authored Reaper boss health.")
