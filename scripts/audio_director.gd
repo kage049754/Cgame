@@ -5,6 +5,8 @@ var music_player: AudioStreamPlayer
 var ambience_player: AudioStreamPlayer
 var music_state := "menu"
 var music_transition_tween: Tween
+var owned_audio_buses: Array[String] = []
+var shutdown_started := false
 const SAMPLE_RATE := 22050
 const SETTINGS_PATH := "user://audio_settings.cfg"
 const SFX_BUS := "SFX"
@@ -19,42 +21,69 @@ var sfx_enabled := true
 var ambience_enabled := true
 
 func _exit_tree() -> void:
+	# Synchronous fallback for scene teardown that did not use the graceful path.
 	_release_audio_resources()
 
 func shutdown_audio() -> void:
-	# Stop active voices first, then allow the audio server to process the stop
-	# before their generated streams and player nodes are destroyed.
+	if shutdown_started:
+		return
+	shutdown_started = true
 	if music_transition_tween != null and music_transition_tween.is_running():
 		music_transition_tween.kill()
+	music_transition_tween = null
+
+	var players_to_release := _collect_audio_players()
+	# Stop and detach streams before waiting. AudioServer releases stopped
+	# playback references asynchronously on its mix thread.
+	for audio_player in players_to_release:
+		audio_player.stop()
+		audio_player.stream = null
+	await get_tree().create_timer(0.25).timeout
+
+	_free_audio_players(players_to_release)
+	player = null
+	music_player = null
+	ambience_player = null
+	# Let queued engine-side node/playback cleanup complete before removing buses.
+	await get_tree().process_frame
+	_remove_owned_audio_buses()
+	await get_tree().process_frame
+
+func _collect_audio_players() -> Array[AudioStreamPlayer]:
+	var players_to_release: Array[AudioStreamPlayer] = []
 	for candidate in [player, music_player, ambience_player]:
 		var audio_player := candidate as AudioStreamPlayer
 		if audio_player != null and is_instance_valid(audio_player):
-			audio_player.stop()
-	await get_tree().create_timer(0.15).timeout
-	_release_audio_resources()
-	await get_tree().process_frame
+			players_to_release.append(audio_player)
+	return players_to_release
+
+func _free_audio_players(players_to_release: Array[AudioStreamPlayer]) -> void:
+	for audio_player in players_to_release:
+		if is_instance_valid(audio_player):
+			audio_player.free()
+
+func _remove_owned_audio_buses() -> void:
+	# Remove only buses this director created; never delete project-owned buses.
+	for bus_name in owned_audio_buses.duplicate():
+		var bus_index := AudioServer.get_bus_index(bus_name)
+		if bus_index > 0:
+			AudioServer.remove_bus(bus_index)
+	owned_audio_buses.clear()
 
 func _release_audio_resources() -> void:
 	if music_transition_tween != null:
 		if music_transition_tween.is_running():
 			music_transition_tween.kill()
 		music_transition_tween = null
-	var players_to_release: Array[AudioStreamPlayer] = []
-	for candidate in [player, music_player, ambience_player]:
-		var audio_player := candidate as AudioStreamPlayer
-		if audio_player == null or not is_instance_valid(audio_player):
-			continue
+	var players_to_release := _collect_audio_players()
+	for audio_player in players_to_release:
 		audio_player.stop()
 		audio_player.stream = null
-		players_to_release.append(audio_player)
-	# AudioStreamPlayer owns an internal AudioStreamPlayback reference. Free
-	# the nodes immediately so playback objects are released before engine exit.
-	for audio_player in players_to_release:
-		# The graceful path waits for AudioServer before reaching this free().
-		audio_player.free()
+	_free_audio_players(players_to_release)
 	player = null
 	music_player = null
 	ambience_player = null
+	_remove_owned_audio_buses()
 
 func _ready() -> void:
 	_ensure_audio_bus(SFX_BUS)
@@ -87,6 +116,7 @@ func _ensure_audio_bus(bus_name: String) -> int:
 		AudioServer.add_bus()
 		bus_index = AudioServer.bus_count - 1
 		AudioServer.set_bus_name(bus_index, bus_name)
+		owned_audio_buses.append(bus_name)
 	AudioServer.set_bus_send(bus_index, "Master")
 	return bus_index
 
