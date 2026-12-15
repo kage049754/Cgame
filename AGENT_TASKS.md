@@ -101,10 +101,10 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 ## Active task contract — AUD-001
 
 - **Objective / player value:** Replace the most noticeable synthesized placeholder SFX with a cohesive set of original, designed audio samples for card, UI, combat, reward and run-result feedback.
-- **Scope / out of scope:** Create a first integrated WAV sample pack for card_draw, select, win, lose, reward, route, boss_intro, victory, defeat, attack, shield and heal; load samples once and play through the existing SFX bus; preserve persisted SFX volume/mute settings and procedural fallback. Music and ambience composition remain separate follow-up work.
+- **Scope / out of scope:** Create a first integrated Ogg Vorbis sample pack for card_draw, select, win, lose, reward, route, boss_intro, victory, defeat, attack, shield and heal; load samples once and play through the existing SFX bus; preserve persisted SFX volume/mute settings and procedural fallback. Music and ambience composition remain separate follow-up work.
 - **Dependencies:** QA-001 verified; current SFX bus and graceful audio shutdown behavior.
-- **Affected files / ownership:** Audio lane owns `assets/audio/*.wav`, `scripts/audio_director.gd`, `tests/test_game_flow.gd`, and `ASSET_CREDITS.md`.
-- **Acceptance criteria:** Twelve original mono WAV assets are imported; each effect key maps to a valid stream with nonzero duration; cues play from the asset library without per-play stream generation; missing-asset fallback remains safe; all existing audio settings and shutdown regressions pass.
+- **Affected files / ownership:** Audio lane owns `assets/audio/*.ogg`, `scripts/audio_director.gd`, `tests/test_game_flow.gd`, and `ASSET_CREDITS.md`.
+- **Acceptance criteria:** Twelve original mono Ogg Vorbis assets are imported; each effect key maps to a valid AudioStreamOggVorbis stream with nonzero duration; cues play from the asset library without per-play stream generation; missing-asset fallback remains safe; all existing audio settings and shutdown regressions pass.
 - **Required tests and platform checks:** Godot import; all automated suites; game-flow cue/resource checks; verbose shutdown; Android ARM64/x86_64 APK exports and Windows export/runtime.
 - **Risk / rollback:** Incorrect sample loudness or duration could obscure card information or clip. Keep samples short, peak-normalized below full scale, and mixed through the existing SFX bus; retain the procedural fallback and revert the asset mapping if any platform import fails.
 - **Evidence required:** Asset list and provenance record; game-flow logs; corrected commit; APK/Windows artifact metadata; audio stream duration and peak checks.
