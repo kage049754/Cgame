@@ -597,7 +597,8 @@ func _run() -> void:
 		var shutdown_transition := audio_director.get("music_transition_tween") as Tween
 		_check(shutdown_sfx_player.stream != null and shutdown_music_player.stream != null and shutdown_ambience_player.stream != null, "All audio players should hold their generated streams before shutdown cleanup.")
 		_check(shutdown_transition != null and shutdown_transition.is_running(), "Audio state changes should retain a cancellable transition tween.")
-		await audio_director.call("shutdown_audio")
+		var shutdown_playbacks_released: bool = await audio_director.call("shutdown_audio")
+		_check(shutdown_playbacks_released, "Audio shutdown should wait until AudioServer releases every active playback reference.")
 		_check(not is_instance_valid(shutdown_sfx_player) and not is_instance_valid(shutdown_music_player) and not is_instance_valid(shutdown_ambience_player), "Graceful audio shutdown should stop, release, and free every player after the audio server processes stopped voices.")
 		_check(audio_director.get("player") == null and audio_director.get("music_player") == null and audio_director.get("ambience_player") == null, "Audio shutdown should clear all player references.")
 		_check(audio_director.get("music_transition_tween") == null, "Audio shutdown should release the active transition tween.")
