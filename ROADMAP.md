@@ -51,10 +51,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 
 ## Milestone 5 — Presentation, audio, and accessibility
 - [~] Original parchment card-face texture, dark-fantasy card-back SVG, vector Jack/Queen/King portraits, Knight/Rogue/Dealer class icons, and rank-accurate suit pip layouts for 2–10 are integrated and regression-tested. Procedural brass inlays, a central house seal, chip stacks, candle props, and local candle lights are integrated and checked by the game-flow test. Varied card backs, original illustrated numeric-card artwork, and complete environment art remain outstanding.
-- [ ] Original, distinct 3D Dealer, Shark, and Reaper opponent/boss models and fully staged scenes.
-- [ ] Card deal, draw, flip/reveal, hit, stand, and result animations (first-pass deal/reveal and unchanged-refresh checks passed Run #142; dealer hole-card reveal transition has a regression assertion; Run #161 passed the integrated game-flow suite).
-- [ ] Combat animation and readable feedback for attacks, damage, hit reactions, shields, healing, and abilities (health/status pulses and initial opponent recoil passed Run #161; directional recoil, impact flash lifetime, and player-damage camera shake are integrated; Run #161 passed the gameplay-flow suite).
-- [ ] Distinct victory/defeat cinematics and boss encounter transitions.
+- [~] Procedural Dealer, Shark, and Reaper models now have encounter-specific accessories and silhouettes: Dealer hat/card/medallion, Shark jaw/fins/debt medallion, and Reaper bone crown/chest sigil/scythe details. A nested model root adds subtle idle motion; the dedicated opponent-visual suite verifies all three hierarchies and named meshes. Production-quality sculpted/rigged models, materials, and fully staged boss scenes remain outstanding.
+- [~] First-pass card deal/reveal and unchanged-refresh behavior are integrated; dealer hole-card reveal has a regression assertion. Reduced-motion mode suppresses these entrance transitions. Complete hit/stand and card-result choreography remains outstanding.
+- [~] Health/status pulses, opponent recoil, impact flash, player-damage camera shake, class/reward cues, boss intro, and subtle opponent idle motion are integrated. Full attack/stand/heal/ability animation choreography and production character rigs remain open.
+- [~] Boss introduction and run-summary reveal transitions are integrated; reduced-motion mode bypasses them. Fully staged victory/defeat cinematics and multi-shot boss transitions remain outstanding.
 - [x] Basic synthesized gameplay tones (temporary baseline only; not final sound design).
 - [~] Expanded procedural sound-effect cues cover cards, selection, wins/losses, shields, healing, rewards, routes, bosses, and run results; final designed/recorded sound library remains outstanding.
 - [~] Generated original procedural music now switches between menu, Survival, Dungeon, boss, victory, and defeat loops with fade transitions (Run #196 verified); final designed compositions and adaptive arrangement remain outstanding.
@@ -69,7 +69,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 ## Milestone 6 — Release verification
 - [x] Android debug APK exported and structurally checked in CI.
 - [x] Windows x86-64 build exported in CI.
-- [x] Latest verified CI run #225 passed project import, all automated tests and game-flow assertions, Android ARM64 APK signature/package/ZIP/native-library verification, Windows x86-64 export and binary-type verification, and artifact uploads.
+- [x] Latest verified CI run #235 passed project import, all automated suites including opponent-visual tests, and game-flow assertions, Android ARM64 APK signature/package/ZIP/native-library verification, Windows x86-64 export and binary-type verification, and artifact uploads.
 - [ ] Android emulator install, launch, and full gameplay validation.
 - [ ] Physical Android device install and gameplay validation (separate from emulator testing).
 - [ ] Windows runtime launch and gameplay validation.
@@ -201,4 +201,16 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Both downloaded artifact archives and the APK internal ZIP passed integrity checks; the Windows executable was independently identified as PE32+ x86-64.
 - [ ] Android emulator installation and runtime gameplay.
 - [ ] Physical Android device installation and gameplay (separate from emulator testing).
+- [ ] Windows runtime launch and gameplay.
+
+## Latest verification checkpoint — Run #235
+- [x] Run #235 (49478778059) passed on commit 55d6607784356ee6fa8021f2b7ddb449a5d64912.
+- [x] Godot 4.4.1 project import, all logic/system suites, dedicated opponent-visual tests, and full game-flow smoke test passed.
+- [x] Opponent visual tests verified Dealer hat/card/medallion, Shark jaw/fins/debt medallion, Reaper bone crown/chest sigil/scythe, model replacement cleanup, and idle motion.
+- [x] Existing game-flow assertions now inspect the nested OpponentModel hierarchy; boss intro and model-swap feedback regressions passed.
+- [x] Android ARM64 debug APK export passed; CI verified v1/v2/v3 signatures, package ID org.kage049754.blackjackrequiem, ZIP integrity, and ARM64 native libraries (artifact 16850660626).
+- [x] Windows x86-64 export passed; CI verified PE32+ x86-64 executable type (artifact 16850910308).
+- [x] Both downloaded artifact archives and the APK internal ZIP passed integrity checks; Windows executable independently identified as PE32+ x86-64.
+- [ ] Android emulator installation and runtime gameplay.
+- [ ] Physical Android device installation and gameplay, separate from emulator testing.
 - [ ] Windows runtime launch and gameplay.
