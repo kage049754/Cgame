@@ -50,8 +50,17 @@ func _run() -> void:
 	_check(reduced_motion_toggle != null and contrast_toggle != null and vibration_toggle != null and text_scale_selector != null, "Accessibility panel should expose reduced motion, contrast, haptics, and text size controls.")
 	game.call("_set_accessibility_toggle", true, "reduced_motion")
 	_check(bool((game.get("accessibility_state") as Dictionary).get("reduced_motion", false)), "Reduced motion setting should apply immediately.")
+	var original_menu_style := menu.get_theme_stylebox("panel") as StyleBoxFlat
+	var original_menu_border := original_menu_style.border_color if original_menu_style != null else Color.TRANSPARENT
+	var original_menu_border_width := original_menu_style.get_border_width(SIDE_LEFT) if original_menu_style != null else 0
 	game.call("_set_accessibility_toggle", true, "high_contrast")
 	_check(bool((game.get("accessibility_state") as Dictionary).get("high_contrast", false)), "High contrast setting should apply immediately.")
+	var high_contrast_menu_style := menu.get_theme_stylebox("panel") as StyleBoxFlat
+	_check(high_contrast_menu_style != null and high_contrast_menu_style.get_border_width(SIDE_LEFT) == 2, "High contrast should strengthen panel borders.")
+	game.call("_set_accessibility_toggle", false, "high_contrast")
+	var restored_menu_style := menu.get_theme_stylebox("panel") as StyleBoxFlat
+	_check(restored_menu_style != null and restored_menu_style.get_border_width(SIDE_LEFT) == original_menu_border_width and restored_menu_style.border_color.is_equal_approx(original_menu_border), "Disabling high contrast should restore the original panel border.")
+	game.call("_set_accessibility_toggle", true, "high_contrast")
 	game.call("_set_accessibility_toggle", false, "vibration_enabled")
 	_check(not bool((game.get("accessibility_state") as Dictionary).get("vibration_enabled", true)), "Haptic feedback setting should apply immediately.")
 	game.call("_set_accessibility_text_scale", 1)
@@ -100,6 +109,15 @@ func _run() -> void:
 	var player_visuals := game.get("player_card_visuals") as HFlowContainer
 	_check(dealer_visuals != null and dealer_visuals.get_child_count() == 2, "Dealer opening hand should render two card faces.")
 	_check(player_visuals != null and player_visuals.get_child_count() == 2, "Player opening hand should render two card faces.")
+	game.call("_set_accessibility_toggle", true, "reduced_motion")
+	var reduced_motion_visuals := HFlowContainer.new()
+	game.add_child(reduced_motion_visuals)
+	game.call("_render_card_visuals", reduced_motion_visuals, [_card("5", 5, "♠")], false)
+	await process_frame
+	var reduced_motion_card := reduced_motion_visuals.get_child(0) as Control if reduced_motion_visuals.get_child_count() > 0 else null
+	_check(reduced_motion_card != null and reduced_motion_card.scale.is_equal_approx(Vector2.ONE) and reduced_motion_card.modulate.is_equal_approx(Color.WHITE), "Reduced motion should render newly dealt cards without entrance animation.")
+	reduced_motion_visuals.queue_free()
+	game.call("_set_accessibility_toggle", false, "reduced_motion")
 	if dealer_visuals != null and dealer_visuals.get_child_count() == 2:
 		var face_card := dealer_visuals.get_child(0) as PanelContainer
 		var face_layout := face_card.get_child(0) as VBoxContainer if face_card != null and face_card.get_child_count() > 0 else null
