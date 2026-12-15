@@ -228,6 +228,33 @@ jobs:
           done
           echo 'Android SDK package installation failed after three attempts; inspect runtime-evidence/sdkmanager-android-packages-attempt-*.log.' >&2
           exit 1
+      - name: Install Android emulator host libraries and verify qemu dependencies
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p runtime-evidence
+          for attempt in 1 2 3; do
+            if sudo apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo 'apt-get update failed after three attempts.' >&2
+              exit 1
+            fi
+            sleep $((attempt * 10))
+          done
+          sudo apt-get install -y libpulse0
+          dpkg-query -W -f='${Version}\n' libpulse0 | tee runtime-evidence/libpulse0-version.txt
+          for binary in "$ANDROID_HOME/emulator/emulator" "$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64"; do
+            log="runtime-evidence/$(basename "$binary").ldd.txt"
+            ldd "$binary" | tee "$log"
+            if grep -q 'not found' "$log"; then
+              echo "Unresolved shared-library dependency for $binary; see $log." >&2
+              exit 1
+            fi
+          done
+          echo 'ANDROID_EMULATOR_HOST_LIBRARIES: PASS' | tee runtime-evidence/emulator-host-libraries-result.txt
+
       - name: Install, launch, and capture runtime evidence
         uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
