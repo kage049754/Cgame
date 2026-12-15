@@ -602,6 +602,13 @@ func _run() -> void:
 		_check(audio_director.get("player") == null and audio_director.get("music_player") == null and audio_director.get("ambience_player") == null, "Audio shutdown should clear all player references.")
 		_check(audio_director.get("music_transition_tween") == null, "Audio shutdown should release the active transition tween.")
 
+	# Tear down the instantiated main scene so node-owned tweens, lights, and UI
+	# controls are released before SceneTree exits.
+	if is_instance_valid(game):
+		game.queue_free()
+	await process_frame
+	await process_frame
+
 	if failures == 0:
 		print("BLACKJACK REQUIEM GAME FLOW: PASS (menu, modes, blackjack, insurance, split, surrender, Trump Cards, run-upgrade rewards)")
 	else:
