@@ -477,12 +477,15 @@ func _run() -> void:
 	# Verify a Dungeon victory opens a route map and the elite branch modifies the next room.
 	game.call("_start_game", "dungeon")
 	var opponent_model := game.get("opponent_visuals") as Node3D
-	_check(opponent_model != null and opponent_model.get_child_count() >= 12, "Dealer model should include its mask, shoulders, chest trim, and base details.")
+	var opponent_model_root := opponent_model.get_node_or_null("OpponentModel") as Node3D if opponent_model != null else null
+	_check(opponent_model_root != null and opponent_model_root.get_child_count() >= 22, "Dealer model should include its mask, shoulders, chest trim, base, hat, card, and medallion details.")
 	if opponent_model != null:
 		opponent_model.call("show_opponent", "THE SHARK")
-		_check(opponent_model.get_child_count() >= 18, "Shark model should include its mouth, gills, teeth, fins, and body details.")
+		opponent_model_root = opponent_model.get_node_or_null("OpponentModel") as Node3D
+		_check(opponent_model_root != null and opponent_model_root.get_child_count() >= 30, "Shark model should include its mouth, gills, teeth, fins, medallion, and body details.")
 		opponent_model.call("show_opponent", "THE REAPER")
-		_check(opponent_model.get_child_count() >= 17, "Reaper model should include skull, rib cage, cloak strips, and scythe details.")
+		opponent_model_root = opponent_model.get_node_or_null("OpponentModel") as Node3D
+		_check(opponent_model_root != null and opponent_model_root.get_child_count() >= 27, "Reaper model should include skull, ribs, bone crown, cloak strips, and scythe details.")
 		game.call("_play_boss_intro")
 		var boss_intro := game.get("boss_intro_tween") as Tween
 		var boss_intro_light := game.get_node_or_null("TemporaryBossIntroLight") as OmniLight3D
