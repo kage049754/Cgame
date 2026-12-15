@@ -150,7 +150,7 @@ func _run() -> void:
 					var pip_label := pip_child as Label
 					if pip_label != null and pip_label.text == "♣":
 						rendered_pips += 1
-		_check(rendered_pips == numeric_rank, "Numeric card %d should render exactly %d suit pips (rendered %d)." % [numeric_rank, numeric_rank, rendered_pips])
+			_check(rendered_pips == numeric_rank, "Numeric card %d should render exactly %d suit pips (rendered %d)." % [numeric_rank, numeric_rank, rendered_pips])
 		numeric_pip_visuals.queue_free()
 		var hole_card_back := dealer_visuals.get_child(1).get_child(0) as TextureRect
 		_check(hole_card_back != null and hole_card_back.texture != null, "Dealer hole card should use the original hidden-card artwork before reveal.")
