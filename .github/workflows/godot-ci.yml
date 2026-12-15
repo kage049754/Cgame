@@ -169,7 +169,9 @@ jobs:
     name: Install and launch on Android emulator
     needs: validate-and-export
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    env:
+      ANDROID_I_WANT_MY_TCG: "yes"
     steps:
       - name: Download x86_64 Android emulator APK
         uses: actions/download-artifact@v4
@@ -184,7 +186,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_5
-          emulator-boot-timeout: 600
+          emulator-boot-timeout: 900
           emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
           script: |
