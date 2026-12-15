@@ -1,10 +1,17 @@
 class_name OpponentVisuals
 extends Node3D
 
+var model_root: Node3D
+var idle_clock := 0.0
+
 func show_opponent(opponent_name: String) -> void:
 	for child in get_children().duplicate():
 		remove_child(child)
 		child.free()
+	model_root = Node3D.new()
+	model_root.name = "OpponentModel"
+	add_child(model_root)
+	idle_clock = 0.0
 	match opponent_name:
 		"THE SHARK":
 			_build_shark()
@@ -12,6 +19,13 @@ func show_opponent(opponent_name: String) -> void:
 			_build_reaper()
 		_:
 			_build_dealer()
+
+func _process(delta: float) -> void:
+	if model_root == null or not is_instance_valid(model_root):
+		return
+	idle_clock += delta
+	model_root.position.y = sin(idle_clock * 1.25) * 0.026
+	model_root.rotation.y = sin(idle_clock * 0.72) * 0.018
 
 func _material(color: Color, metallic: float = 0.0, roughness: float = 0.72) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -27,8 +41,32 @@ func _add_mesh(mesh: Mesh, position: Vector3, scale: Vector3, material: Material
 	part.scale = scale
 	part.rotation_degrees = rotation_degrees
 	part.material_override = material
-	add_child(part)
+	if model_root != null and is_instance_valid(model_root):
+		model_root.add_child(part)
+	else:
+		add_child(part)
 	return part
+
+func _add_named_mesh(node_name: String, mesh: Mesh, position: Vector3, scale: Vector3, material: Material, rotation_degrees: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var part := _add_mesh(mesh, position, scale, material, rotation_degrees)
+	part.name = node_name
+	return part
+
+func _cone(radius: float, height: float) -> CylinderMesh:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.0
+	mesh.bottom_radius = radius
+	mesh.height = height
+	mesh.radial_segments = 12
+	return mesh
+
+func _torus(inner_radius: float, outer_radius: float) -> TorusMesh:
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = inner_radius
+	mesh.outer_radius = outer_radius
+	mesh.rings = 32
+	mesh.ring_segments = 8
+	return mesh
 
 func _capsule(radius: float, height: float) -> CapsuleMesh:
 	var mesh := CapsuleMesh.new()
@@ -83,6 +121,20 @@ func _build_dealer() -> void:
 	_add_box(Vector3(0.72, 0.055, 0.08), Vector3(0, 1.62, 0.47), gold)
 	_add_box(Vector3(0.20, 0.20, 0.08), Vector3(0, 1.40, 0.47), gold, Vector3(0, 0, 45))
 
+	var hat_brim := _cylinder(0.68, 0.065)
+	_add_named_mesh("DealerHatBrim", hat_brim, Vector3(0, 2.48, 0.02), Vector3(1.0, 0.78, 0.84), gold)
+	var hat_crown := _cylinder(0.39, 0.48)
+	_add_named_mesh("DealerHatCrown", hat_crown, Vector3(0, 2.72, 0.02), Vector3(1.0, 1.0, 0.82), robe)
+	_add_named_mesh("DealerHatBand", _torus(0.32, 0.37), Vector3(0, 2.65, 0.02), Vector3(1.0, 1.0, 0.82), glow)
+	_add_named_mesh("DealerCollarChain", _torus(0.29, 0.33), Vector3(0, 1.75, 0.02), Vector3(1.0, 0.76, 0.9), gold)
+	_add_named_mesh("DealerHouseMedallion", _sphere(0.16), Vector3(0, 1.42, 0.55), Vector3(1.0, 1.0, 0.38), bright_gold if false else mask)
+	_add_named_mesh("DealerLeftLapel", BoxMesh.new(), Vector3(-0.18, 1.46, 0.45), Vector3(0.46, 0.57, 0.08), gold, Vector3(0, 0, -22))
+	_add_named_mesh("DealerRightLapel", BoxMesh.new(), Vector3(0.18, 1.46, 0.45), Vector3(0.46, 0.57, 0.08), gold, Vector3(0, 0, 22))
+	var card_prop := BoxMesh.new()
+	card_prop.size = Vector3(0.28, 0.44, 0.035)
+	_add_named_mesh("DealerHeldCard", card_prop, Vector3(0.75, 1.16, 0.40), Vector3.ONE, mask, Vector3(0, 0, -18))
+	_add_named_mesh("DealerHeldCardSeal", _sphere(0.055), Vector3(0.75, 1.16, 0.426), Vector3(1.0, 1.0, 0.2), glow)
+
 func _build_shark() -> void:
 	var skin := _material(Color(0.18, 0.31, 0.37), 0.12, 0.42)
 	var belly := _material(Color(0.64, 0.70, 0.68), 0.0, 0.6)
@@ -113,8 +165,24 @@ func _build_shark() -> void:
 		for index in range(3):
 			_add_box(Vector3(0.035, 0.28, 0.045), Vector3(side * (0.43 + float(index) * 0.075), 1.76, 0.30), gill_material, Vector3(0, 0, side * -12.0))
 	for index in range(4):
-		var tooth := _cylinder(0.025, 0.10)
+		var tooth := _cone(0.045, 0.12)
 		_add_mesh(tooth, Vector3(-0.15 + float(index) * 0.10, 1.70, 0.89), Vector3.ONE, belly, Vector3(0, 0, 180))
+
+	var jaw_shadow := BoxMesh.new()
+	jaw_shadow.size = Vector3(0.56, 0.11, 0.065)
+	_add_named_mesh("SharkJawShadow", jaw_shadow, Vector3(0, 1.67, 0.88), Vector3.ONE, gill_material if false else fin)
+	var lower_jaw := _capsule(0.12, 0.56)
+	_add_named_mesh("SharkLowerJaw", lower_jaw, Vector3(0, 1.54, 0.79), Vector3(1.0, 0.38, 0.55), belly)
+	for index in range(4):
+		var lower_tooth := _cone(0.032, 0.085)
+		_add_named_mesh("SharkLowerTooth%d" % index, lower_tooth, Vector3(-0.15 + float(index) * 0.10, 1.61, 0.89), Vector3.ONE, ivory if false else belly)
+	var pectoral_left := _cone(0.34, 0.86)
+	_add_named_mesh("SharkPectoralFinLeft", pectoral_left, Vector3(-0.73, 0.94, 0.0), Vector3(0.85, 0.42, 0.68), fin, Vector3(0, 0, -58))
+	var pectoral_right := _cone(0.34, 0.86)
+	_add_named_mesh("SharkPectoralFinRight", pectoral_right, Vector3(0.73, 0.94, 0.0), Vector3(0.85, 0.42, 0.68), fin, Vector3(0, 0, 58))
+	_add_named_mesh("SharkTailFin", _cone(0.38, 0.92), Vector3(0, 0.56, -0.68), Vector3(0.95, 0.72, 0.54), fin, Vector3(0, 0, 180))
+	_add_named_mesh("SharkDebtMedallion", _sphere(0.17), Vector3(0, 1.36, 0.55), Vector3(1.0, 1.0, 0.28), eye)
+	_add_named_mesh("SharkNeckRing", _torus(0.42, 0.48), Vector3(0, 1.80, 0.0), Vector3(1.0, 0.75, 0.85), gold)
 
 func _build_reaper() -> void:
 	var cloak := _material(Color(0.045, 0.035, 0.075), 0.2, 0.48)
@@ -141,3 +209,13 @@ func _build_reaper() -> void:
 		_add_mesh(_capsule(0.035, 0.62), Vector3(0, 1.18 + float(index) * 0.15, 0.43), Vector3(1.0, 0.22, 0.48), bone, Vector3(0, 0, 90))
 	_add_box(Vector3(0.20, 0.72, 0.10), Vector3(-0.34, 0.48, 0.34), cloak, Vector3(0, 0, -12))
 	_add_box(Vector3(0.20, 0.72, 0.10), Vector3(0.34, 0.48, 0.34), cloak, Vector3(0, 0, 12))
+
+	_add_named_mesh("ReaperBoneCrownCenter", _cone(0.13, 0.52), Vector3(0, 2.76, 0.04), Vector3(0.85, 1.0, 0.8), bone)
+	_add_named_mesh("ReaperBoneCrownLeft", _cone(0.10, 0.40), Vector3(-0.30, 2.57, 0.02), Vector3(0.8, 1.0, 0.8), bone, Vector3(0, 0, -18))
+	_add_named_mesh("ReaperBoneCrownRight", _cone(0.10, 0.40), Vector3(0.30, 2.57, 0.02), Vector3(0.8, 1.0, 0.8), bone, Vector3(0, 0, 18))
+	_add_named_mesh("ReaperShoulderSpikeLeft", _cone(0.15, 0.56), Vector3(-0.67, 1.73, 0.03), Vector3(1.0, 0.78, 0.75), bone, Vector3(0, 0, -55))
+	_add_named_mesh("ReaperShoulderSpikeRight", _cone(0.15, 0.56), Vector3(0.67, 1.73, 0.03), Vector3(1.0, 0.78, 0.75), bone, Vector3(0, 0, 55))
+	_add_named_mesh("ReaperChestSigil", _torus(0.12, 0.18), Vector3(0, 1.70, 0.56), Vector3(1.0, 1.0, 0.3), glow)
+	_add_named_mesh("ReaperChestCore", _sphere(0.075), Vector3(0, 1.70, 0.58), Vector3.ONE, glow)
+	_add_named_mesh("ReaperScytheBladeTip", _cone(0.16, 0.55), Vector3(1.52, 2.40, 0.0), Vector3(1.1, 0.65, 0.55), steel, Vector3(0, 0, -65))
+	_add_named_mesh("ReaperScytheBlade", _sphere(0.36), Vector3(1.40, 2.62, 0.0), Vector3(1.7, 0.24, 0.5), steel, Vector3(0, 0, -30))
