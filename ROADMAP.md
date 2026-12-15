@@ -214,3 +214,12 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Android emulator installation and runtime gameplay.
 - [ ] Physical Android device installation and gameplay, separate from emulator testing.
 - [ ] Windows runtime launch and gameplay.
+
+
+## Runtime verification investigation — Run #251
+- [x] Base logic, visual tests, Android ARM64/x86_64 exports, APK verification, and Windows export passed on commit `a5584845c920c3afc0a5b19deefa89573b19d876`.
+- [ ] Android emulator install/launch smoke: blocked before installation by Android system window-service `Broken pipe (32)` while querying display density.
+- [ ] Windows runtime smoke: executable loaded the main scene and exited code 0, but strict shutdown validation found two generated WAV resources and two playback instances still retained.
+- [x] Audio shutdown now frees all AudioStreamPlayer nodes immediately; regression coverage asserts all three player nodes are freed.
+- [x] Emulator setup now uses 4 GB RAM/4 cores, avoids animation-setting mutations, and retries optional display metadata queries.
+- [ ] Re-run full workflow on the current head and inspect runtime evidence. Do not mark either runtime gate complete until verified.
