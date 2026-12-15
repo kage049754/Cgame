@@ -54,3 +54,33 @@ For each task, record:
 - `Deferred`: deliberately postponed with a documented reason.
 
 Never convert a failed or skipped check into a pass. CI export is not device/runtime gameplay verification. Physical Android testing is separate from emulator testing. Windows headless startup is separate from interactive Windows gameplay.
+
+## Task contract template
+
+For every new task, record:
+- **Objective / player value:**
+- **Scope / out of scope:**
+- **Dependencies:**
+- **Affected files / ownership:**
+- **Acceptance criteria:**
+- **Required tests and platform checks:**
+- **Risk / rollback:**
+- **Evidence required:**
+- **Status / coordinator review:**
+
+## Prioritization policy
+
+P0: data loss, security exposure, crash, broken core gameplay, release-blocking regression.
+P1: major feature gaps, platform compatibility, critical UX/accessibility/performance defects.
+P2: quality improvements, presentation polish, maintainability, non-blocking enhancements.
+P3: optional experiments and low-impact refinements.
+
+Re-score when new evidence changes severity or dependencies. Do not use priority labels to conceal a blocker.
+
+## Build and failure policy
+
+Never mark running/queued builds as passed. On failure, record the first causal error, inspect full relevant logs, identify root cause, fix it, add regression coverage, and rebuild. Infrastructure failures must be distinguished from code failures. Bound retries and document unresolved external blockers.
+
+## Evidence policy
+
+A workstream report is a claim, not evidence. Coordinator review must inspect diffs, test output, workflow logs, artifact metadata and (where required) runtime evidence. Distinguish source/import checks, automated tests, CI exports, emulator runtime, physical-device runtime, Windows headless runtime, and interactive Windows gameplay.
