@@ -169,3 +169,9 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - AND-001 remains In progress until Run #307 emulator job completes and its screenshot/logcat/process evidence is inspected. Physical-device validation remains open.
 - AUD-001 is Verified as procedural SFX caching only; final recorded/licensed SFX, adaptive music and ambience remain open. ART-001 and final cinematic art/animation remain open.
 - Next action: inspect Run #307 Android runtime evidence. If the game screenshot shows the actual menu and the PID-scoped log is clean, verify the emulator smoke test and move to physical Android/interactive Windows and production art tasks. If it shows only the splash screen or a game-specific failure, diagnose startup/rendering from the exact app log and screenshot before changing code.
+
+## Run #308 documentation-checkpoint build — 16 December 2026
+- Documentation-only commit 83efa590228998f10f864b752e3317347e3c53db records the Run #306 false-positive diagnosis and the PID-scoped smoke-test correction. No gameplay or build source changed in this commit.
+- Run #308 (49661381579): main import/tests/game-flow and Android/Windows exports passed; Windows headless runtime passed. Android emulator job 152962536438 is still running at the emulator install/launch/evidence step.
+- Run #307 (49659424790): main validation/export and Windows headless runtime passed; Android emulator job 152955635042 is still running at the emulator install/launch/evidence step.
+- Current source HEAD is 83efa590228998f10f864b752e3317347e3c53db. Both Android runtime jobs must be inspected independently; the first successful screenshot and PID-scoped app log will verify the smoke-script correction, while repeated emulator infrastructure failures must remain distinct from game failures.

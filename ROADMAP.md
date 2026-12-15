@@ -293,3 +293,9 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Independently inspected Run #307 Windows x64 artifact 16935971220: ZIP integrity passed; contains `BlackjackRequiem.exe` (97,860,416 bytes); SHA-256 `4e3be80ef12d76e4d4879a32a9e2918a6a857419ae2e92a96a59d9f597663b53`.
 - [ ] Run #307 Android emulator job 152955635042 is still running the emulator install/launch/screenshot step. No Run #307 screenshot or app-scoped logcat artifact has been inspected yet. Do not mark AND-001 verified until that job finishes and its uploaded evidence is inspected.
 - [ ] Physical Android gameplay and interactive Windows gameplay remain separate open release checks.
+
+## Run #308 documentation-checkpoint build — 16 December 2026
+- Documentation-only commit 83efa590228998f10f864b752e3317347e3c53db records the Run #306 false-positive diagnosis and the PID-scoped smoke-test correction. No gameplay or build source changed in this commit.
+- Run #308 (49661381579): main import/tests/game-flow and Android/Windows exports passed; Windows headless runtime passed. Android emulator job 152962536438 is still running at the emulator install/launch/evidence step.
+- Run #307 (49659424790): main validation/export and Windows headless runtime passed; Android emulator job 152955635042 is still running at the emulator install/launch/evidence step.
+- Current source HEAD is 83efa590228998f10f864b752e3317347e3c53db. Both Android runtime jobs must be inspected independently; the first successful screenshot and PID-scoped app log will verify the smoke-script correction, while repeated emulator infrastructure failures must remain distinct from game failures.

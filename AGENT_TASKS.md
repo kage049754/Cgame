@@ -133,3 +133,9 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Evidence / root cause:** Run #306 (49631171566), job 152854348753. The global log scan matched `FATAL EXCEPTION` from `com.android.phone`, `com.android.systemui`, and `com.google.android.bluetooth` after Android `system_server` died/restarted. The game package installed successfully; PID 3751 survived; `activities.txt` shows the game activity as top-resumed. These system errors were not evidence of a game crash.
 - **Fix:** `scripts/ci/android_emulator_smoke.sh` now captures full emulator logcat separately and captures `app-logcat.txt` using `adb logcat --pid="$APP_PID"`; fatal-error matching is restricted to the game process log.
 - **Verification:** Run #307 (49659424790) main tests/builds and Windows runtime passed. Android emulator job 152955635042 was still running when this record was updated; inspect screenshot and PID-scoped logs before marking Verified.
+
+## AND-001 live CI checkpoint — Run #307 / #308
+- Source HEAD: 83efa590228998f10f864b752e3317347e3c53db (documentation-only update; smoke script unchanged from df7658d).
+- Run #307 (49659424790): main tests/exports and Windows runtime passed; Android job 152955635042 still running at install/launch/evidence step.
+- Run #308 (49661381579): main tests/exports and Windows runtime passed; Android job 152962536438 still running at install/launch/evidence step.
+- Next: inspect both Android jobs independently. Do not mark AND-001 or QA-002 Verified until at least one run yields inspected screenshot + PID-scoped logcat + surviving process/activity evidence; investigate any divergence between runs.
