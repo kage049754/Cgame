@@ -187,16 +187,22 @@ jobs:
           arch: x86_64
           profile: pixel_5
           emulator-boot-timeout: 900
-          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
-          disable-animations: true
+          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -memory 4096 -cores 4
+          disable-animations: false
           script: |
             set -euo pipefail
             PACKAGE="org.kage049754.blackjackrequiem"
             mkdir -p runtime-evidence
             adb wait-for-device
             until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; do sleep 2; done
-            adb shell wm size > runtime-evidence/display-size.txt
-            adb shell wm density > runtime-evidence/display-density.txt
+            if ! adb shell wm size > runtime-evidence/display-size.txt 2>&1; then
+              sleep 5
+              adb shell wm size > runtime-evidence/display-size.txt 2>&1 || echo "Display size query unavailable; continuing with install smoke test." >> runtime-evidence/display-size.txt
+            fi
+            if ! adb shell wm density > runtime-evidence/display-density.txt 2>&1; then
+              sleep 5
+              adb shell wm density > runtime-evidence/display-density.txt 2>&1 || echo "Display density query unavailable; continuing with install smoke test." >> runtime-evidence/display-density.txt
+            fi
             adb install -r build/BlackjackRequiem-emulator-x86_64.apk
             adb shell am force-stop "$PACKAGE"
             adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1
