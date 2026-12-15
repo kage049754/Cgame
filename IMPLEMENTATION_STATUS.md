@@ -125,3 +125,12 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Android emulator validation is being moved to API 35 / Pixel 6, 4 GB RAM / 4 cores, with package-manager service readiness checks and diagnostic capture before/after installation. APK install uses non-streaming transfer.
 - Audio cues now have distinct layered procedural waveform profiles; these are still generated placeholder effects, not final designed/recorded SFX.
 - Remaining blockers: obtain an actual Android install/launch/screenshot/logcat pass; validate on a physical Android device; complete interactive Windows gameplay testing; replace procedural opponent models with production assets; finish original card/environment art, music/ambience/SFX design, and full attack/victory/defeat cinematics.
+
+
+## Godhood operating-system additions
+
+- The repository now uses task contracts, dependency-aware prioritization, a no-false-completion verification ladder, bounded build-failure recovery, independent QA/security review, regression requirements, measured performance checks, technical decision records, asset provenance, and explicit release gates.
+- Supporting operational records: [AGENT_TASKS.md](AGENT_TASKS.md), [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md), [BUG_TRACKER.md](BUG_TRACKER.md), [TEST_MATRIX.md](TEST_MATRIX.md), [ASSET_CREDITS.md](ASSET_CREDITS.md), and [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
+- These are process/documentation improvements only. They do not represent new game features or new test/build passes.
+- Latest documentation update: Godhood operating-system expansion. No new CI run or game artifact is claimed by this documentation change.
+- Next engineering action remains investigation of the current main-branch game-flow failure and shutdown warnings; verify the current branch/workflow evidence before relying on historical run numbers.
