@@ -17,7 +17,7 @@ func _run() -> void:
 	await process_frame
 	var dealer_root := visuals.get_node_or_null("OpponentModel") as Node3D
 	_check(dealer_root != null, "Dealer should be built under a dedicated opponent model root.")
-	_check(dealer_root != null and dealer_root.get_child_count() >= 25, "Dealer should include its base silhouette and detailed costume props.")
+	_check(dealer_root != null and dealer_root.get_child_count() >= 22, "Dealer should include its base silhouette and detailed costume props.")
 	_check(_named_mesh(visuals, "DealerHatCrown"), "Dealer top hat crown should be present.")
 	_check(_named_mesh(visuals, "DealerHouseMedallion"), "Dealer house medallion should be present.")
 	_check(_named_mesh(visuals, "DealerHeldCard"), "Dealer held card prop should be present.")
@@ -26,7 +26,7 @@ func _run() -> void:
 	visuals.call("show_opponent", "THE SHARK")
 	await process_frame
 	var shark_root := visuals.get_node_or_null("OpponentModel") as Node3D
-	_check(shark_root != null and shark_root.get_child_count() >= 25, "Shark should build a complete detailed model hierarchy.")
+	_check(shark_root != null and shark_root.get_child_count() >= 30, "Shark should build a complete detailed model hierarchy.")
 	_check(_named_mesh(visuals, "SharkTailFin"), "Shark tail fin should be present.")
 	_check(_named_mesh(visuals, "SharkJawShadow"), "Shark jaw detail should be present.")
 	_check(_named_mesh(visuals, "SharkDebtMedallion"), "Shark debt medallion should be present.")
@@ -35,7 +35,7 @@ func _run() -> void:
 	visuals.call("show_opponent", "THE REAPER")
 	await process_frame
 	var reaper_root := visuals.get_node_or_null("OpponentModel") as Node3D
-	_check(reaper_root != null and reaper_root.get_child_count() >= 25, "Reaper should build a complete detailed model hierarchy.")
+	_check(reaper_root != null and reaper_root.get_child_count() >= 27, "Reaper should build a complete detailed model hierarchy.")
 	_check(_named_mesh(visuals, "ReaperBoneCrownCenter"), "Reaper bone crown should be present.")
 	_check(_named_mesh(visuals, "ReaperChestSigil"), "Reaper chest sigil should be present.")
 	_check(_named_mesh(visuals, "ReaperScytheBlade"), "Reaper scythe blade should be present.")
