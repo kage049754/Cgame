@@ -1744,8 +1744,8 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 		var existing_card: Control = null
 		if index < existing_children.size():
 			existing_card = existing_children[index] as Control
-		var has_existing_card := existing_card != null and is_instance_valid(existing_card) and not existing_card.is_queued_for_deletion()
-		var unchanged := has_existing_card and index < previous_signatures.size() and previous_signatures[index] == signature
+		var has_existing_card: bool = existing_card != null and is_instance_valid(existing_card) and not existing_card.is_queued_for_deletion()
+		var unchanged: bool = has_existing_card and index < previous_signatures.size() and str(previous_signatures[index]) == signature
 		if unchanged:
 			continue
 		var should_animate: bool = index >= previous_signatures.size() or previous_signatures[index] != signature
