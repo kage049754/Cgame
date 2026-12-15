@@ -67,8 +67,9 @@ if [[ -z "$APP_PID" ]]; then
 fi
 
 printf '%s\n' "$APP_PID" > "$EVIDENCE_DIR/app-pid.txt"
+adb -s "$DEVICE_ID" logcat -b all -d -v threadtime --pid="$APP_PID" > "$EVIDENCE_DIR/app-logcat.txt"
 adb -s "$DEVICE_ID" shell dumpsys activity activities > "$EVIDENCE_DIR/activities.txt"
-if grep -E "FATAL EXCEPTION|Fatal signal|SIGSEGV|SCRIPT ERROR:|ERROR: Failed to load script" "$EVIDENCE_DIR/logcat-full.txt"; then
+if grep -E "FATAL EXCEPTION|Fatal signal|SIGSEGV|SIGABRT|SCRIPT ERROR:|ERROR: Failed to load script" "$EVIDENCE_DIR/app-logcat.txt"; then
   echo "Android runtime log contains a fatal app error." >&2
   exit 1
 fi
