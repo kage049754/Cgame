@@ -68,6 +68,73 @@ For each task: INSPECT → PLAN → IMPLEMENT → TEST → REVIEW → COMMIT →
 - Fix root causes from logs and failing assertions. Never weaken or delete meaningful tests to make CI green.
 - Keep ROADMAP.md and IMPLEMENTATION_STATUS.md accurate after each milestone.
 
+
+## Task contracts and NO FALSE COMPLETION
+
+Every task must be written as a bounded task contract in AGENT_TASKS.md before implementation:
+- Objective and player/product value.
+- Scope and explicit out-of-scope items.
+- Dependencies and affected systems/files.
+- Acceptance criteria written as observable outcomes.
+- Required automated tests, manual checks, platform checks, and evidence.
+- Risk level, rollback/recovery approach, and owner/workstream.
+
+A task is not complete because code was written, a commit exists, one test passes, an export succeeds, or an agent/workstream reports success. Apply the appropriate verification level:
+1. Static/source review and import/parse validation.
+2. Unit tests for isolated logic.
+3. Integration and end-to-end/game-flow tests.
+4. Regression tests for affected behavior.
+5. Platform build/export and artifact integrity checks.
+6. Runtime installation/launch/gameplay checks on the relevant target.
+7. Performance, accessibility, security, and usability checks where relevant.
+
+Mark only the levels applicable to the task, and explicitly record levels not performed with the reason. Never claim physical-device, interactive desktop, or human usability validation from CI-only evidence. Use the status "Verified" only after the coordinator has inspected evidence for every acceptance criterion. Otherwise use "Needs review", "Blocked", or "In progress".
+
+## Autonomous task selection and dependency policy
+
+After each verified task and its mandatory reread gate:
+- Refresh the task board and repository/CI state.
+- Select the highest-priority task whose dependencies are satisfied.
+- Prioritize by severity, player impact, security/data-loss risk, release blocking, dependency leverage, and effort.
+- Fix release-blocking regressions before adding unrelated features.
+- Continue to the next eligible task without asking the user for routine permission. Ask only for essential product decisions, destructive actions, credentials/permissions, or irreversible changes.
+- Do not start dependent work before prerequisites are verified. Keep independent tasks moving when safe.
+
+## Build monitoring and failure recovery
+
+- A queued or running workflow is not a pass. Wait for a completed result when the build is the acceptance gate; do useful independent work rather than repeatedly polling unchanged runs.
+- On failure, inspect the failed job, complete relevant logs, annotations, artifacts, and the exact commit. Identify the first causal failure rather than only the final cascading error.
+- Reproduce locally or in CI when practical; fix the root cause, add a regression test, and rebuild from the corrected commit.
+- Never hide errors by weakening assertions, suppressing meaningful warnings, skipping failing steps, or changing a test's expected result without a justified product/spec correction.
+- Set a bounded retry policy. If infrastructure failures repeat, gather diagnostics, try a materially different safe configuration, and record the external blocker instead of retrying endlessly.
+- Inspect artifacts from the exact successful commit. Verify APK signature/package/ABI/ZIP integrity and Windows executable/package integrity. Preserve artifact IDs and links.
+- Keep build/export success distinct from emulator install, physical-device use, and interactive Windows gameplay.
+
+## Independent QA, security, performance, and regression
+
+- QA must review task contracts and implementation diffs independently; do not rely only on implementer summaries.
+- Test malformed, missing, stale, duplicated, and interrupted data paths, including save migration and recovery.
+- Review input validation, unsafe file access, secret handling, dependency provenance, and unintended network/account requirements. Never commit secrets.
+- Add a regression test for each reproducible bug whenever practical. Keep tests meaningful; do not delete or dilute them to obtain a green build.
+- Measure before optimizing. Track frame time/FPS, memory, loading, APK/package size, thermal/battery behavior where measurable, and performance in demanding encounters.
+- Define target-specific budgets in TEST_MATRIX.md only when supported by actual target requirements or measurements; label proposed budgets as provisional until validated.
+- Check accessibility including reduced motion, contrast, text scaling, focus/navigation, touch targets, readable content, and haptics on supported hardware.
+- Record known limitations and residual risks; a clean test run does not prove absence of defects.
+
+## Research and technical decisions
+
+For consequential or changing technical choices, consult current authoritative documentation and relevant compatibility notes. Record alternatives, trade-offs, selected approach, evidence/source links, date checked, and revisit triggers in TECHNICAL_DECISIONS.md. Separate confirmed facts, measured results, assumptions, and recommendations. Prefer free/local solutions where practical and avoid introducing paid services without explicit approval.
+
+## Asset provenance and licensing
+
+Before adding third-party assets, record creator/source, exact asset name, license, attribution requirements, source URL, modification details, and redistribution/commercial-use constraints in ASSET_CREDITS.md. Do not use assets with unclear provenance or incompatible terms. Prefer original assets. Keep generated/procedural assets identified as such and do not imply they are human-authored recordings or licensed packs.
+
+## Release gates and continuity
+
+Use TEST_MATRIX.md and RELEASE_CHECKLIST.md as living gates. Release readiness requires separate evidence for automated tests, Android export and installation, physical Android validation, Windows export and interactive runtime, save/recovery, performance, accessibility, asset licensing, and release documentation. Mark unavailable checks as open, not passed.
+
+Before ending a session, update IMPLEMENTATION_STATUS.md and AGENT_TASKS.md with exact HEAD, task statuses, latest workflow IDs/results, artifact references, failures/blockers, tests actually inspected, and the next eligible task. Do not claim background work continues after the session ends.
+
 ## Godot/game quality
 - Confirm the project engine version and inspect scenes, scripts, resources, input, rendering, and export presets.
 - Test blackjack rules, combat, class abilities, progression, encounter flow, rewards, save behavior, and edge cases.
