@@ -23,6 +23,13 @@ func _run() -> void:
 	_check(_named_mesh(visuals, "DealerHouseMedallion"), "Dealer house medallion should be present.")
 	_check(_named_mesh(visuals, "DealerHeldCard"), "Dealer held card prop should be present.")
 	_check(float(visuals.get("idle_clock")) > 0.0, "Opponent idle motion should advance while the model is active.")
+	var dealer_card := visuals.find_child("DealerHeldCard", true, false) as Node3D
+	var dealer_card_rest := dealer_card.rotation_degrees
+	visuals.call("play_attack")
+	await create_timer(0.07).timeout
+	_check(dealer_card != null and not dealer_card.rotation_degrees.is_equal_approx(dealer_card_rest), "Dealer attack should animate the held card into a forward strike.")
+	await create_timer(0.35).timeout
+	_check(dealer_card != null and dealer_card.rotation_degrees.is_equal_approx(dealer_card_rest), "Dealer held card should return to its rest pose after attacking.")
 
 	visuals.call("show_opponent", "THE SHARK")
 	await process_frame
@@ -32,6 +39,13 @@ func _run() -> void:
 	_check(_named_mesh(visuals, "SharkJawShadow"), "Shark jaw detail should be present.")
 	_check(_named_mesh(visuals, "SharkDebtMedallion"), "Shark debt medallion should be present.")
 	_check(visuals.find_child("DealerHatCrown", true, false) == null, "Switching opponents should remove the previous Dealer model.")
+	var shark_jaw := visuals.find_child("SharkLowerJaw", true, false) as Node3D
+	var shark_jaw_rest := shark_jaw.position
+	visuals.call("play_attack")
+	await create_timer(0.07).timeout
+	_check(shark_jaw != null and not shark_jaw.position.is_equal_approx(shark_jaw_rest), "Shark attack should animate the lower jaw into a bite lunge.")
+	await create_timer(0.35).timeout
+	_check(shark_jaw != null and shark_jaw.position.is_equal_approx(shark_jaw_rest), "Shark jaw should return to its rest pose after biting.")
 
 	visuals.call("show_opponent", "THE REAPER")
 	await process_frame
@@ -41,6 +55,13 @@ func _run() -> void:
 	_check(_named_mesh(visuals, "ReaperChestSigil"), "Reaper chest sigil should be present.")
 	_check(_named_mesh(visuals, "ReaperScytheBlade"), "Reaper scythe blade should be present.")
 	_check(visuals.find_child("SharkTailFin", true, false) == null, "Switching opponents should remove the previous Shark model.")
+	var reaper_blade := visuals.find_child("ReaperScytheBlade", true, false) as Node3D
+	var reaper_blade_rest := reaper_blade.rotation_degrees
+	visuals.call("play_attack")
+	await create_timer(0.07).timeout
+	_check(reaper_blade != null and not reaper_blade.rotation_degrees.is_equal_approx(reaper_blade_rest), "Reaper attack should swing the scythe blade through an attack arc.")
+	await create_timer(0.36).timeout
+	_check(reaper_blade != null and reaper_blade.rotation_degrees.is_equal_approx(reaper_blade_rest), "Reaper scythe should return to its rest pose after swinging.")
 
 	if failures > 0:
 		push_error("%d opponent visual test(s) failed." % failures)

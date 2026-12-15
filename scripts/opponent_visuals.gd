@@ -3,8 +3,13 @@ extends Node3D
 
 var model_root: Node3D
 var idle_clock := 0.0
+var current_opponent_name := "THE DEALER"
+var attack_tween: Tween
 
 func show_opponent(opponent_name: String) -> void:
+	if attack_tween != null and attack_tween.is_running():
+		attack_tween.kill()
+	current_opponent_name = opponent_name
 	for child in get_children().duplicate():
 		remove_child(child)
 		child.free()
@@ -26,6 +31,39 @@ func _process(delta: float) -> void:
 	idle_clock += delta
 	model_root.position.y = sin(idle_clock * 1.25) * 0.026
 	model_root.rotation.y = sin(idle_clock * 0.72) * 0.018
+
+func play_attack() -> void:
+	if model_root == null or not is_instance_valid(model_root):
+		return
+	if attack_tween != null and attack_tween.is_running():
+		attack_tween.kill()
+	attack_tween = create_tween()
+	match current_opponent_name:
+		"THE SHARK":
+			var jaw := find_child("SharkLowerJaw", true, false) as Node3D
+			if jaw == null:
+				return
+			var base_position := jaw.position
+			attack_tween.tween_property(jaw, "position", base_position + Vector3(0.0, -0.17, 0.09), 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			attack_tween.tween_property(jaw, "position", base_position, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		"THE REAPER":
+			var blade := find_child("ReaperScytheBlade", true, false) as Node3D
+			var blade_tip := find_child("ReaperScytheBladeTip", true, false) as Node3D
+			if blade == null or blade_tip == null:
+				return
+			var blade_rest := blade.rotation_degrees
+			var tip_rest := blade_tip.rotation_degrees
+			attack_tween.tween_property(blade, "rotation_degrees", blade_rest + Vector3(0.0, 0.0, -38.0), 0.13).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+			attack_tween.parallel().tween_property(blade_tip, "rotation_degrees", tip_rest + Vector3(0.0, 0.0, -30.0), 0.13).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+			attack_tween.tween_property(blade, "rotation_degrees", blade_rest, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			attack_tween.parallel().tween_property(blade_tip, "rotation_degrees", tip_rest, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_:
+			var held_card := find_child("DealerHeldCard", true, false) as Node3D
+			if held_card == null:
+				return
+			var card_rest := held_card.rotation_degrees
+			attack_tween.tween_property(held_card, "rotation_degrees", card_rest + Vector3(0.0, 0.0, -34.0), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			attack_tween.tween_property(held_card, "rotation_degrees", card_rest, 0.19).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func _material(color: Color, metallic: float = 0.0, roughness: float = 0.72) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
