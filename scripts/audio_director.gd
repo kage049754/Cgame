@@ -18,6 +18,19 @@ var ambience_enabled := true
 func _exit_tree() -> void:
 	_release_audio_resources()
 
+func shutdown_audio() -> void:
+	# Stop active voices first, then allow the audio server to process the stop
+	# before their generated streams and player nodes are destroyed.
+	if music_transition_tween != null and music_transition_tween.is_running():
+		music_transition_tween.kill()
+	for candidate in [player, music_player, ambience_player]:
+		var audio_player := candidate as AudioStreamPlayer
+		if audio_player != null and is_instance_valid(audio_player):
+			audio_player.stop()
+	await get_tree().create_timer(0.15).timeout
+	_release_audio_resources()
+	await get_tree().process_frame
+
 func _release_audio_resources() -> void:
 	if music_transition_tween != null:
 		if music_transition_tween.is_running():
@@ -34,6 +47,7 @@ func _release_audio_resources() -> void:
 	# AudioStreamPlayer owns an internal AudioStreamPlayback reference. Free
 	# the nodes immediately so playback objects are released before engine exit.
 	for audio_player in players_to_release:
+		# The graceful path waits for AudioServer before reaching this free().
 		audio_player.free()
 	player = null
 	music_player = null

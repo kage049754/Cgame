@@ -90,6 +90,9 @@ static func validate_snapshot(snapshot: Dictionary) -> bool:
 				return _reject_snapshot("unknown upgrade identifier")
 	if snapshot.has("route_pending") and not snapshot.route_pending is bool:
 		return _reject_snapshot("invalid route pending flag")
+	if snapshot.has("enemy_max_health"):
+		if not _is_integer_number(snapshot.enemy_max_health) or int(snapshot.enemy_max_health) < maxi(1, int(snapshot.enemy_health)) or int(snapshot.enemy_max_health) > 1000:
+			return _reject_snapshot("invalid opponent maximum health")
 	if snapshot.has("next_encounter_health_bonus"):
 		if not _is_integer_number(snapshot.next_encounter_health_bonus) or int(snapshot.next_encounter_health_bonus) < 0 or int(snapshot.next_encounter_health_bonus) > 100:
 			return _reject_snapshot("invalid next encounter health bonus")

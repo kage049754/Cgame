@@ -185,10 +185,10 @@ jobs:
           api-level: 30
           target: google_apis
           arch: x86_64
-          profile: pixel_5
+          profile: pixel_2
           emulator-boot-timeout: 900
-          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -memory 4096 -cores 4
-          disable-animations: false
+          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -memory 2048 -cores 2
+          disable-animations: true
           script: |
             set -euo pipefail
             PACKAGE="org.kage049754.blackjackrequiem"
@@ -255,7 +255,7 @@ jobs:
           $stdoutPath = Join-Path $evidenceDir "windows-runtime.stdout.log"
           $stderrPath = Join-Path $evidenceDir "windows-runtime.stderr.log"
           $startedAt = Get-Date
-          $process = Start-Process -FilePath $exe -ArgumentList @("--headless", "--verbose", "--quit-after", "600") -PassThru -Wait -WindowStyle Hidden -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
+          $process = Start-Process -FilePath $exe -ArgumentList @("--headless", "--verbose", "--", "--blackjack-runtime-smoke") -PassThru -Wait -WindowStyle Hidden -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
           $duration = (Get-Date) - $startedAt
           $stdout = if (Test-Path $stdoutPath) { Get-Content $stdoutPath -Raw } else { "" }
           $stderr = if (Test-Path $stderrPath) { Get-Content $stderrPath -Raw } else { "" }
@@ -271,7 +271,7 @@ jobs:
           if ($duration.TotalSeconds -lt 1.0) {
             throw "Windows runtime exited too quickly to establish successful scene startup."
           }
-          "WINDOWS RUNTIME SMOKE: PASS (native executable launched, headless main scene ran, clean exit)." | Set-Content "runtime-evidence/result.txt"
+          "WINDOWS RUNTIME SMOKE: PASS (exported executable loaded the main scene, ran the graceful audio shutdown path, and exited cleanly)." | Set-Content "runtime-evidence/result.txt"
           Write-Host "WINDOWS RUNTIME SMOKE: PASS"
 
       - name: Upload Windows runtime evidence

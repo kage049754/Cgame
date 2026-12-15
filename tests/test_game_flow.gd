@@ -512,8 +512,9 @@ func _run() -> void:
 	_check(int(game.get("run_damage_bonus")) == 2, "Elite route should grant +2 run damage.")
 	game.call("_next_hand")
 	var resumed_enemy_health := int(game.get("enemy_health"))
+	var resumed_enemy_max_health := int(game.get("enemy_max_health"))
 	var resumed_encounter_index := int(game.get("encounter_index"))
-	_check(resumed_encounter_index == 1 and resumed_enemy_health == 20, "Entering the next Dungeon room should apply the Elite route's +4 opponent health (index %d, health %d, active %s, bonus %d)." % [resumed_encounter_index, resumed_enemy_health, str(game.get("game_active")), int(game.get("next_encounter_health_bonus"))])
+	_check(resumed_encounter_index == 1 and resumed_enemy_max_health == 20 and resumed_enemy_health <= resumed_enemy_max_health and int(game.get("next_encounter_health_bonus")) == 0, "Entering the next Dungeon room should set the Elite opponent's starting health to 20 even if an opening blackjack immediately deals damage (index %d, current %d, max %d, bonus %d)." % [resumed_encounter_index, resumed_enemy_health, resumed_enemy_max_health, int(game.get("next_encounter_health_bonus"))])
 
 	# Verify the run-end summary and persistent records.
 	game.call("_start_game", "survival")
@@ -546,8 +547,8 @@ func _run() -> void:
 		var shutdown_transition := audio_director.get("music_transition_tween") as Tween
 		_check(shutdown_sfx_player.stream != null and shutdown_music_player.stream != null and shutdown_ambience_player.stream != null, "All audio players should hold their generated streams before shutdown cleanup.")
 		_check(shutdown_transition != null and shutdown_transition.is_running(), "Audio state changes should retain a cancellable transition tween.")
-		audio_director.call("_release_audio_resources")
-		_check(not is_instance_valid(shutdown_sfx_player) and not is_instance_valid(shutdown_music_player) and not is_instance_valid(shutdown_ambience_player), "Audio shutdown should immediately free every player and its internal playback instance.")
+		await audio_director.call("shutdown_audio")
+		_check(not is_instance_valid(shutdown_sfx_player) and not is_instance_valid(shutdown_music_player) and not is_instance_valid(shutdown_ambience_player), "Graceful audio shutdown should stop, release, and free every player after the audio server processes stopped voices.")
 		_check(audio_director.get("player") == null and audio_director.get("music_player") == null and audio_director.get("ambience_player") == null, "Audio shutdown should clear all player references.")
 		_check(audio_director.get("music_transition_tween") == null, "Audio shutdown should release the active transition tween.")
 

@@ -21,6 +21,7 @@ var mode := "survival"
 var encounter_index := 0
 var player_health := 20
 var enemy_health := 12
+var enemy_max_health := 12
 var second_chance_used := false
 var used_trump_cards: Array = []
 var shield := 0
@@ -71,6 +72,7 @@ var run_hands_pushed := 0
 var run_encounters_cleared := 0
 var upgrade_panel: PanelContainer
 var upgrade_buttons: Array[Button] = []
+var shutdown_in_progress := false
 
 var root_ui: Control
 var menu_panel: PanelContainer
@@ -115,6 +117,10 @@ var trump_cycle_button: Button
 var next_button: Button
 var mode_label: Label
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		call_deferred("_shutdown_before_exit")
+
 func _ready() -> void:
 	accessibility_state = AccessibilityStore.load_settings()
 	progression_state = ProgressionStore.load_state()
@@ -128,6 +134,21 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_apply_responsive_layout)
 	_apply_responsive_layout()
 	_show_menu()
+	if OS.get_cmdline_user_args().has("--blackjack-runtime-smoke"):
+		call_deferred("_run_headless_runtime_smoke")
+
+func _run_headless_runtime_smoke() -> void:
+	await get_tree().create_timer(1.5).timeout
+	await _shutdown_before_exit()
+
+func _shutdown_before_exit() -> void:
+	if shutdown_in_progress:
+		return
+	shutdown_in_progress = true
+	if audio != null and audio.has_method("shutdown_audio"):
+		await audio.call("shutdown_audio")
+	await get_tree().process_frame
+	get_tree().quit()
 
 func _apply_responsive_layout() -> void:
 	if menu_panel == null or game_panel == null or upgrade_panel == null or route_panel == null or run_summary_panel == null:
@@ -849,7 +870,7 @@ func _show_menu() -> void:
 func _active_run_snapshot() -> Dictionary:
 	return {
 		"mode": mode, "encounter_index": encounter_index,
-		"player_health": player_health, "max_player_health": max_player_health, "enemy_health": enemy_health,
+		"player_health": player_health, "max_player_health": max_player_health, "enemy_health": enemy_health, "enemy_max_health": enemy_max_health,
 		"deck": deck.duplicate(true), "player_hand": player_hand.duplicate(true), "dealer_hand": dealer_hand.duplicate(true),
 		"round_finished": round_finished, "selected_class_id": selected_class_id,
 		"second_chance_used": second_chance_used, "used_trump_cards": used_trump_cards.duplicate(),
@@ -890,6 +911,7 @@ func _continue_run() -> void:
 	player_health = int(snapshot.player_health)
 	max_player_health = int(snapshot.max_player_health)
 	enemy_health = int(snapshot.enemy_health)
+	enemy_max_health = int(snapshot.get("enemy_max_health", maxi(1, enemy_health)))
 	deck = snapshot.deck.duplicate(true)
 	player_hand = snapshot.player_hand.duplicate(true)
 	dealer_hand = snapshot.dealer_hand.duplicate(true)
@@ -1071,6 +1093,7 @@ func _start_encounter() -> void:
 		_update_ui()
 		return
 	enemy_health = int(encounter.get("health", 1)) + next_encounter_health_bonus
+	enemy_max_health = enemy_health
 	next_encounter_health_bonus = 0
 	if opponent_visuals != null:
 		opponent_visuals.call("show_opponent", str(encounter.get("name", "THE DEALER")))
@@ -1852,7 +1875,7 @@ func _update_ui() -> void:
 	var current_encounter := _get_encounter_for_index(mode, encounter_index)
 	if current_encounter.is_empty():
 		current_encounter = EncounterDirectorScript.get_encounter("dungeon", EncounterDirectorScript.encounter_count() - 1)
-	enemy_health_label.text = "%s  ♥ %d" % [str(current_encounter.get("name", "OPPONENT")), enemy_health]
+	enemy_health_label.text = "%s  ♥ %d/%d" % [str(current_encounter.get("name", "OPPONENT")), enemy_health, maxi(enemy_max_health, enemy_health)]
 	status_label.text = status_message
 	var class_definition := ClassSystem.get_class_definition(selected_class_id)
 	class_ability_button.text = str(class_definition.get("ability_name", "CLASS ABILITY")).to_upper()
