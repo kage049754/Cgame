@@ -182,7 +182,7 @@ jobs:
       - name: Install, launch, and capture runtime evidence
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 30
           target: google_apis
           arch: x86_64
           profile: pixel_5
