@@ -234,13 +234,19 @@ func _run() -> void:
 	var shield_stream := sound_player.stream as AudioStreamWAV if sound_player != null else null
 	_check(shield_stream != null and shield_stream.data.size() > 0, "A shield ability should generate a non-empty layered sound effect.")
 	if sound_director != null:
-		sound_director.call("heal")
-		var healing_stream := sound_player.stream as AudioStreamWAV if sound_player != null else null
-		_check(healing_stream != null and healing_stream.data.size() > 0, "Healing feedback should generate a non-empty sound effect.")
-		for cue in ["reward", "route", "boss_intro", "victory", "defeat", "attack"]:
+		var cue_waveforms: Array[PackedByteArray] = []
+		for cue in ["card_draw", "select", "win", "lose", "reward", "route", "boss_intro", "victory", "defeat", "attack", "shield", "heal"]:
 			sound_director.call(cue)
 			var cue_stream := sound_player.stream as AudioStreamWAV if sound_player != null else null
-			_check(cue_stream != null and cue_stream.data.size() > 0, "%s cue should generate a non-empty sound effect." % cue)
+			var cue_is_unique := true
+			if cue_stream != null:
+				for previous_waveform in cue_waveforms:
+					if cue_stream.data == previous_waveform:
+						cue_is_unique = false
+						break
+				cue_waveforms.append(cue_stream.data.duplicate())
+			_check(cue_stream != null and cue_stream.data.size() > 2048, "%s cue should generate a designed non-empty waveform." % cue)
+			_check(cue_is_unique, "%s cue should use a distinct waveform profile rather than reuse another event sound." % cue)
 	game.call("_play_opponent_hit_reaction")
 	game.call("_play_opponent_hit_reaction")
 	var impact_flash := game.get_node_or_null("TemporaryHitFlash") as OmniLight3D
