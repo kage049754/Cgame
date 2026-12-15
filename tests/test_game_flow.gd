@@ -136,6 +136,22 @@ func _run() -> void:
 				court_portraits_loaded = false
 		_check(court_portraits_loaded, "Jack, Queen, and King cards should each render their original vector court portrait.")
 		game.call("_update_ui")
+		var numeric_pip_visuals := HFlowContainer.new()
+		game.add_child(numeric_pip_visuals)
+		for numeric_rank in range(2, 11):
+			game.call("_render_card_visuals", numeric_pip_visuals, [_card(str(numeric_rank), numeric_rank, "♣")], false)
+			var numeric_card := numeric_pip_visuals.get_child(0) as PanelContainer if numeric_pip_visuals.get_child_count() > 0 else null
+			var numeric_layout := numeric_card.get_child(0) as VBoxContainer if numeric_card != null and numeric_card.get_child_count() > 0 else null
+			var numeric_center := numeric_layout.get_child(1) as CenterContainer if numeric_layout != null and numeric_layout.get_child_count() > 1 else null
+			var numeric_grid := numeric_center.get_child(0) as GridContainer if numeric_center != null and numeric_center.get_child_count() > 0 else null
+			var rendered_pips := 0
+			if numeric_grid != null:
+				for pip_child in numeric_grid.get_children():
+					var pip_label := pip_child as Label
+					if pip_label != null and pip_label.text == "♣":
+						rendered_pips += 1
+		_check(rendered_pips == numeric_rank, "Numeric card %d should render exactly %d suit pips (rendered %d)." % [numeric_rank, numeric_rank, rendered_pips])
+		numeric_pip_visuals.queue_free()
 		var hole_card_back := dealer_visuals.get_child(1).get_child(0) as TextureRect
 		_check(hole_card_back != null and hole_card_back.texture != null, "Dealer hole card should use the original hidden-card artwork before reveal.")
 		game.call("_render_card_visuals", dealer_visuals, game.get("dealer_hand"), false)
