@@ -38,6 +38,30 @@ func _run() -> void:
 	_check(music_slider != null and effects_slider != null and ambience_slider != null, "Audio settings should expose independent music, effects, and ambience volume sliders.")
 	game.call("_close_audio_settings")
 	_check(not audio_settings_panel.visible and menu.visible, "Audio settings should return to the main menu.")
+	var accessibility_button := game.get("accessibility_settings_button") as Button
+	var accessibility_panel := game.get("accessibility_settings_panel") as PanelContainer
+	_check(accessibility_button != null and accessibility_panel != null and not accessibility_panel.visible, "Main menu should expose a closed accessibility settings panel.")
+	game.call("_show_accessibility_settings")
+	_check(accessibility_panel.visible and not menu.visible, "Accessibility settings should open as a dedicated menu panel.")
+	var reduced_motion_toggle := game.find_child("ReducedMotionToggle", true, false) as CheckButton
+	var contrast_toggle := game.find_child("HighContrastToggle", true, false) as CheckButton
+	var vibration_toggle := game.find_child("VibrationToggle", true, false) as CheckButton
+	var text_scale_selector := game.find_child("TextScaleSelector", true, false) as OptionButton
+	_check(reduced_motion_toggle != null and contrast_toggle != null and vibration_toggle != null and text_scale_selector != null, "Accessibility panel should expose reduced motion, contrast, haptics, and text size controls.")
+	game.call("_set_accessibility_toggle", true, "reduced_motion")
+	_check(bool((game.get("accessibility_state") as Dictionary).get("reduced_motion", false)), "Reduced motion setting should apply immediately.")
+	game.call("_set_accessibility_toggle", true, "high_contrast")
+	_check(bool((game.get("accessibility_state") as Dictionary).get("high_contrast", false)), "High contrast setting should apply immediately.")
+	game.call("_set_accessibility_toggle", false, "vibration_enabled")
+	_check(not bool((game.get("accessibility_state") as Dictionary).get("vibration_enabled", true)), "Haptic feedback setting should apply immediately.")
+	game.call("_set_accessibility_text_scale", 1)
+	_check(is_equal_approx(float((game.get("accessibility_state") as Dictionary).get("text_scale", 1.0)), 1.15), "Text size selection should apply the large text preset.")
+	game.call("_close_accessibility_settings")
+	_check(not accessibility_panel.visible and menu.visible, "Accessibility settings should return to the main menu.")
+	game.call("_set_accessibility_toggle", false, "reduced_motion")
+	game.call("_set_accessibility_toggle", false, "high_contrast")
+	game.call("_set_accessibility_toggle", true, "vibration_enabled")
+	game.call("_set_accessibility_text_scale", 0)
 	game.call("_apply_responsive_layout")
 	var viewport_size := game.get_viewport().get_visible_rect().size
 	_check(menu.size.x <= viewport_size.x and menu.size.y <= viewport_size.y, "Main menu should fit inside the current viewport (menu %.0fx%.0f, viewport %.0fx%.0f)." % [menu.size.x, menu.size.y, viewport_size.x, viewport_size.y])
