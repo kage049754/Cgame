@@ -30,7 +30,7 @@ Tasks are added below with IDs and updated as evidence becomes available. Do not
 | AND-001 | Android | Verify API 35 emulator installation, launch, process survival, screenshot and logcat | In progress | Android lane; .github/workflows/godot-ci.yml, scripts/ci/android_emulator_smoke.sh | Run #290 job 152830456646 is still running; verify actual install, launch, surviving process, screenshot/logcat |
 | WIN-001 | Windows | Reconfirm strict Windows headless runtime and document interactive gameplay boundary | Verified (headless only) | Windows lane | Run #290 Windows runtime evidence artifact 16920477681: exit code 0, 2.33 seconds, no fatal/resource-leak diagnostics; interactive desktop gameplay remains open |
 | ART-001 | Visuals | Continue production opponent/card/environment art and complete animation gaps | Pending | Visual lane; assets/scenes ownership | Integrated in-game assets and visual/runtime evidence |
-| AUD-001 | Audio | Replace procedural placeholders with cohesive designed/licensed music, ambience, and SFX | Pending | Audio lane; audio assets/director ownership | Integrated audio library, settings/mix tests, runtime evidence |
+| AUD-001 | Audio | Add an original integrated WAV sound-effect library for core card, UI, combat, reward and result cues; keep music/ambience work separate | In progress | Audio lane; `assets/audio/`, `scripts/audio_director.gd`, `tests/test_game_flow.gd`, `ASSET_CREDITS.md` | Imported WAV cues play through SFX bus; all cue paths and lengths are tested; settings/mute behavior and shutdown regression remain green; Android/Windows exports pass |
 | REL-001 | QA/Security | Release gate: performance, accessibility, save/recovery edge cases, versioned release packaging | Pending | Coordinator after platform gates | Full test matrix, inspected artifacts, release notes and install instructions |
 
 ## Per-task report template
@@ -97,3 +97,15 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Risk / rollback:** Audio shutdown changes could truncate final sound or remove a shared bus. Track bus ownership and preserve current volume/routing behavior; revert only the cleanup change if regression occurs.
 - **Evidence required:** Corrected commit SHA, workflow/run ID, full game-flow log tail, artifact metadata and APK integrity if exports pass.
 - **Status / coordinator review:** Verified on Run #290 / commit 845371d937dd0000a8ff6ff4878dfc13ba8916b6. Game-flow and all suites passed; shutdown returned success after WeakRefs to active playback objects cleared; audio buses were removed; Android/Windows exports and Windows headless runtime passed. Android emulator installation is tracked separately as AND-001.
+
+## Active task contract — AUD-001
+
+- **Objective / player value:** Replace the most noticeable synthesized placeholder SFX with a cohesive set of original, designed audio samples for card, UI, combat, reward and run-result feedback.
+- **Scope / out of scope:** Create a first integrated WAV sample pack for card_draw, select, win, lose, reward, route, boss_intro, attack, shield and heal; load samples once and play through the existing SFX bus; preserve persisted SFX volume/mute settings and procedural fallback. Music and ambience composition remain separate follow-up work.
+- **Dependencies:** QA-001 verified; current SFX bus and graceful audio shutdown behavior.
+- **Affected files / ownership:** Audio lane owns `assets/audio/*.wav`, `scripts/audio_director.gd`, `tests/test_game_flow.gd`, and `ASSET_CREDITS.md`.
+- **Acceptance criteria:** Ten original mono WAV assets are imported; each effect key maps to a valid stream with nonzero duration; cues play from the asset library without per-play stream generation; missing-asset fallback remains safe; all existing audio settings and shutdown regressions pass.
+- **Required tests and platform checks:** Godot import; all automated suites; game-flow cue/resource checks; verbose shutdown; Android ARM64/x86_64 APK exports and Windows export/runtime.
+- **Risk / rollback:** Incorrect sample loudness or duration could obscure card information or clip. Keep samples short, peak-normalized below full scale, and mixed through the existing SFX bus; retain the procedural fallback and revert the asset mapping if any platform import fails.
+- **Evidence required:** Asset list and provenance record; game-flow logs; corrected commit; APK/Windows artifact metadata; audio stream duration and peak checks.
+- **Status / coordinator review:** In progress. Assets must be described as original procedural synthesis, not recorded instruments or third-party licensed audio.
