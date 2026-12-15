@@ -601,6 +601,7 @@ func _run() -> void:
 		_check(not is_instance_valid(shutdown_sfx_player) and not is_instance_valid(shutdown_music_player) and not is_instance_valid(shutdown_ambience_player), "Graceful audio shutdown should stop, release, and free every player after the audio server processes stopped voices.")
 		_check(audio_director.get("player") == null and audio_director.get("music_player") == null and audio_director.get("ambience_player") == null, "Audio shutdown should clear all player references.")
 		_check(audio_director.get("music_transition_tween") == null, "Audio shutdown should release the active transition tween.")
+		_check(AudioServer.get_bus_index("SFX") == -1 and AudioServer.get_bus_index("Music") == -1 and AudioServer.get_bus_index("Ambience") == -1, "Audio shutdown should remove only the runtime-created SFX, Music, and Ambience buses.")
 
 	# Tear down the instantiated main scene so node-owned tweens, lights, and UI
 	# controls are released before SceneTree exits.
