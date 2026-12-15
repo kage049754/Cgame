@@ -23,12 +23,21 @@ func _release_audio_resources() -> void:
 		if music_transition_tween.is_running():
 			music_transition_tween.kill()
 		music_transition_tween = null
+	var players_to_release: Array[AudioStreamPlayer] = []
 	for candidate in [player, music_player, ambience_player]:
 		var audio_player := candidate as AudioStreamPlayer
 		if audio_player == null or not is_instance_valid(audio_player):
 			continue
 		audio_player.stop()
 		audio_player.stream = null
+		players_to_release.append(audio_player)
+	# AudioStreamPlayer owns an internal AudioStreamPlayback reference. Free
+	# the nodes immediately so playback objects are released before engine exit.
+	for audio_player in players_to_release:
+		audio_player.free()
+	player = null
+	music_player = null
+	ambience_player = null
 
 func _ready() -> void:
 	_load_settings()
