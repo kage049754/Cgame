@@ -1648,6 +1648,24 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 				court_suit.add_theme_color_override("font_color", Color(0.62, 0.12, 0.16) if is_red else Color(0.10, 0.09, 0.09))
 				court_stack.add_child(court_suit)
 				suit_center.add_child(court_stack)
+			elif rank.is_valid_int() and int(rank) >= 2 and int(rank) <= 10:
+				var pip_grid := GridContainer.new()
+				pip_grid.columns = 4
+				pip_grid.add_theme_constant_override("h_separation", 0)
+				pip_grid.add_theme_constant_override("v_separation", 0)
+				pip_grid.custom_minimum_size = Vector2(40, 50)
+				var pip_positions := _numeric_pip_positions(int(rank))
+				for pip_row in range(5):
+					for pip_column in range(4):
+						var pip := Label.new()
+						pip.text = suit if pip_positions.has(Vector2i(pip_column, pip_row)) else ""
+						pip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+						pip.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+						pip.custom_minimum_size = Vector2(10, 10)
+						pip.add_theme_font_size_override("font_size", 10)
+						pip.add_theme_color_override("font_color", Color(0.62, 0.12, 0.16) if is_red else Color(0.10, 0.09, 0.09))
+						pip_grid.add_child(pip)
+				suit_center.add_child(pip_grid)
 			else:
 				var suit_glyph := Label.new()
 				suit_glyph.text = suit
@@ -1675,6 +1693,28 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 			deal_tween.tween_property(card_panel, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			deal_tween.parallel().tween_property(card_panel, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	card_visual_signatures[container_id] = current_signatures
+
+func _numeric_pip_positions(rank: int) -> Array[Vector2i]:
+	match rank:
+		2:
+			return [Vector2i(1, 0), Vector2i(2, 4)]
+		3:
+			return [Vector2i(1, 0), Vector2i(2, 2), Vector2i(1, 4)]
+		4:
+			return [Vector2i(0, 0), Vector2i(3, 0), Vector2i(0, 4), Vector2i(3, 4)]
+		5:
+			return [Vector2i(0, 0), Vector2i(3, 0), Vector2i(1, 2), Vector2i(0, 4), Vector2i(3, 4)]
+		6:
+			return [Vector2i(0, 0), Vector2i(3, 0), Vector2i(0, 2), Vector2i(3, 2), Vector2i(0, 4), Vector2i(3, 4)]
+		7:
+			return [Vector2i(0, 0), Vector2i(3, 0), Vector2i(1, 1), Vector2i(0, 2), Vector2i(3, 2), Vector2i(0, 4), Vector2i(3, 4)]
+		8:
+			return [Vector2i(0, 0), Vector2i(3, 0), Vector2i(1, 1), Vector2i(0, 2), Vector2i(3, 2), Vector2i(2, 3), Vector2i(0, 4), Vector2i(3, 4)]
+		9:
+			return [Vector2i(0, 0), Vector2i(3, 0), Vector2i(1, 1), Vector2i(0, 2), Vector2i(3, 2), Vector2i(2, 2), Vector2i(2, 3), Vector2i(0, 4), Vector2i(3, 4)]
+		10:
+			return [Vector2i(0, 0), Vector2i(3, 0), Vector2i(1, 1), Vector2i(2, 1), Vector2i(0, 2), Vector2i(3, 2), Vector2i(1, 3), Vector2i(2, 3), Vector2i(0, 4), Vector2i(3, 4)]
+	return []
 
 func _update_ui() -> void:
 	var selected_card := TrumpCards.get_card(trump_card_ids[selected_trump_index])
