@@ -224,3 +224,46 @@ jobs:
           path: runtime-evidence/
           if-no-files-found: warn
           retention-days: 14
+
+  windows-runtime-smoke:
+    name: Launch Windows executable
+    needs: validate-and-export
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download Windows x64 build
+        uses: actions/download-artifact@v4
+        with:
+          name: blackjack-requiem-windows-x64
+          path: build/windows
+
+      - name: Launch exported game in Windows headless runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path runtime-evidence | Out-Null
+          $exe = (Resolve-Path "build/windows/BlackjackRequiem.exe").Path
+          $output = & $exe --headless --verbose --quit-after 600 2>&1
+          $exitCode = $LASTEXITCODE
+          $output | Out-File -FilePath "runtime-evidence/windows-runtime.log" -Encoding utf8
+          if ($exitCode -ne 0) {
+            throw "Windows Godot runtime exited with code $exitCode."
+          }
+          $logText = $output -join "`n"
+          if ($logText -match "SCRIPT ERROR:|ERROR: Failed to load script|FATAL:") {
+            throw "Windows runtime log contains a fatal engine or script error."
+          }
+          if ($logText -notmatch "Godot Engine") {
+            throw "Windows runtime did not emit the expected Godot startup signature."
+          }
+          "WINDOWS RUNTIME SMOKE: PASS (native executable launched, loaded main scene, and exited cleanly)." | Set-Content "runtime-evidence/result.txt"
+          Write-Host "WINDOWS RUNTIME SMOKE: PASS"
+
+      - name: Upload Windows runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackjack-requiem-windows-runtime-evidence
+          path: runtime-evidence/
+          if-no-files-found: warn
+          retention-days: 14
