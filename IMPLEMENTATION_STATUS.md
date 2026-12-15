@@ -4,7 +4,7 @@
 **Repository:** kage049754/Cgame  
 **Branch:** main  
 **Latest fully completed baseline:** Run #235 / commit 55d6607784356ee6fa8021f2b7ddb449a5d64912
-**Current development head:** 2058166414e7f0c8b6501269e54c878a4dd08bf4  
+**Current development head:** pending latest corrective commit  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
 ## Latest verified build
@@ -116,3 +116,12 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - APK artifact checks on Runs #257/#259: exported APKs passed CI signature, package-ID, ZIP-integrity, and ABI checks; locally downloaded archives and internal APK ZIPs also passed integrity checks. These do not substitute for runtime installation/gameplay.
 - Latest work: dedicated SFX/Music/Ambience buses, independent gain/mute tests, graceful audio cleanup, corrected Elite route max-health verification, horizontal dealer hole-card reveal, and Android emulator workflow stability changes.
 - Next: inspect Run #261/#262 Android emulator logs and evidence; fix the root cause if install/launch still fails; verify current APK and screenshot/logcat; keep emulator separate from physical-device testing; then continue production audio/art/animation and mobile performance work.
+
+
+## Runtime and animation correction — 15 December 2026
+- Runs #261/#262 both passed their main validation/export jobs and Windows headless runtime smoke, but the Android emulator did not reach app installation. The Android package manager service was absent after reported boot completion (`Can't find service: package` / `Failure calling service package: Broken pipe (32)`).
+- Run #266 exposed a GDScript parse failure after an attack refactor inadvertently removed the `boss_intro_tween` declaration. This was caught by the scene/game-flow smoke test and is restored in the latest corrective commit; Run #266 is a failed build and must not be used as a verified baseline.
+- Dealer/Shark/Reaper first-pass signature attacks are now implemented with component movement and rest-pose tests. The body lunge is constrained to the Z axis so the model's Y idle bob remains independent. Surrender damage also triggers the opponent attack reaction.
+- Android emulator validation is being moved to API 35 / Pixel 6, 4 GB RAM / 4 cores, with package-manager service readiness checks and diagnostic capture before/after installation. APK install uses non-streaming transfer.
+- Audio cues now have distinct layered procedural waveform profiles; these are still generated placeholder effects, not final designed/recorded SFX.
+- Remaining blockers: obtain an actual Android install/launch/screenshot/logcat pass; validate on a physical Android device; complete interactive Windows gameplay testing; replace procedural opponent models with production assets; finish original card/environment art, music/ambience/SFX design, and full attack/victory/defeat cinematics.

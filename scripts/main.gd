@@ -45,6 +45,7 @@ var player_feedback_tween: Tween
 var card_visual_signatures: Dictionary = {}
 var combat_feedback_tweens: Dictionary = {}
 var opponent_feedback_tween: Tween
+var boss_intro_tween: Tween
 var boss_intro_light: OmniLight3D
 var result_cinematic_tween: Tween
 var progression_state: Dictionary = {}
@@ -1258,6 +1259,9 @@ func _surrender() -> void:
 	status_message = "SURRENDER — half damage. Iron Veil absorbs %d; you lose %d health." % [absorbed, taken]
 	audio.lose()
 	_update_ui()
+	if taken > 0:
+		_play_opponent_attack()
+		_play_player_hit_reaction()
 	next_button.text = "NEXT HAND"
 	next_button.visible = player_health > 0
 

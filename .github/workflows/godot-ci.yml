@@ -182,23 +182,52 @@ jobs:
       - name: Install, launch, and capture runtime evidence
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
+          api-level: 35
           target: google_apis
           arch: x86_64
-          profile: pixel_2
+          profile: pixel_6
           emulator-boot-timeout: 900
-          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -memory 2048 -cores 2
+          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -memory 4096 -cores 4
           # Avoid post-boot settings-service mutations; the emulator image can
           # restart system services under CI memory pressure.
           disable-animations: false
           script: |
-            set -euo pipefail
+            set -eEuo pipefail
             PACKAGE="org.kage049754.blackjackrequiem"
             mkdir -p runtime-evidence
+            capture_runtime_failure() {
+              exit_code=$?
+              set +e
+              printf 'ANDROID_SMOKE_EXIT_CODE=%s\n' "$exit_code" > runtime-evidence/failure.txt
+              adb devices -l > runtime-evidence/adb-devices.txt 2>&1
+              adb shell getprop sys.boot_completed > runtime-evidence/boot-complete.txt 2>&1
+              adb shell service check package > runtime-evidence/package-service.txt 2>&1
+              adb shell service list > runtime-evidence/services.txt 2>&1
+              adb shell ps -A > runtime-evidence/processes.txt 2>&1
+              adb logcat -b all -d -v time > runtime-evidence/logcat-failure.txt 2>&1
+              exit "$exit_code"
+            }
+            trap capture_runtime_failure ERR
             adb wait-for-device
-            until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; do sleep 2; done
+            package_ready=false
+            for attempt in $(seq 1 180); do
+              device_state="$(adb get-state 2>/dev/null || true)"
+              boot_state="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+              package_state="$(adb shell service check package 2>/dev/null || true)"
+              printf 'attempt=%s state=%s boot=%s package=%s\n' "$attempt" "$device_state" "$boot_state" "$package_state" >> runtime-evidence/readiness.txt
+              if [ "$device_state" = "device" ] && [ "$boot_state" = "1" ] && printf '%s' "$package_state" | grep -qi 'found'; then
+                package_ready=true
+                break
+              fi
+              sleep 3
+            done
+            if [ "$package_ready" != true ]; then
+              echo "Android package manager service did not become ready after boot." >&2
+              false
+            fi
             adb devices -l > runtime-evidence/adb-devices.txt
-            adb install -r build/BlackjackRequiem-emulator-x86_64.apk
+            adb shell service check package > runtime-evidence/package-service.txt
+            adb install --no-streaming -r build/BlackjackRequiem-emulator-x86_64.apk
             adb shell am force-stop "$PACKAGE"
             adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1
             sleep 20
@@ -217,7 +246,8 @@ jobs:
             adb shell screencap -p /sdcard/blackjack-requiem.png
             adb pull /sdcard/blackjack-requiem.png runtime-evidence/blackjack-requiem.png
             test -s runtime-evidence/blackjack-requiem.png
-            echo "ANDROID EMULATOR SMOKE: PASS (installed, launched, process alive, screenshot captured)"
+            echo "ANDROID EMULATOR SMOKE: PASS (package manager ready, APK installed, app launched, process alive, screenshot captured)"
+            trap - ERR
 
       - name: Upload Android emulator runtime evidence
         if: always()

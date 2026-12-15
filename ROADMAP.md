@@ -236,3 +236,13 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Run #262 (49525146489, commit `2058166414e7f0c8b6501269e54c878a4dd08bf4`) has passed its main test/export job, including the card reveal regression. Windows runtime and Android emulator runtime jobs are still in progress at this checkpoint.
 - [ ] Physical Android device install/gameplay and full interactive Windows desktop gameplay remain unverified.
 - [ ] Production-quality opponent models, full environment/card illustrations, designed/recorded music and ambience, and a complete non-placeholder sound library remain required under GODHOOD_MODE.md.
+
+
+## Runtime remediation and combat animation checkpoint — 15 December 2026
+- [x] Run #261 (49524678940) main export and Windows headless runtime passed; Android emulator booted but package manager was not published: `Can't find service: package`.
+- [x] Run #262 (49525146489) main tests/exports and Windows runtime passed; Android install failed with package service `Broken pipe (32)` after `sys.boot_completed=1`. APK installation and gameplay did not occur.
+- [x] Distinct first-pass opponent attack choreography is implemented for Dealer (held-card strike), Shark (bite/jaw lunge), and Reaper (scythe swing). Opponent visual tests assert movement and return-to-rest for all three.
+- [x] Attack body-lunge motion now targets only the model root's Z property so it cannot overwrite the Y-axis idle bob. Surrender damage now triggers the opponent attack cue and player-hit response.
+- [ ] Run #266 failed because the attack refactor accidentally removed the `boss_intro_tween` declaration; restored in the latest corrective commit. Do not treat its failed head as a valid build.
+- [ ] Android CI now targets API 35 / Pixel 6 with 4 GB RAM and waits for `service check package` before install. Failure diagnostics capture ADB state, package service, services, processes, and full logcat. APK install uses `--no-streaming` to avoid streamed-install instability.
+- [ ] Verify the new Android 35 runner from actual CI evidence; emulator install/launch, process survival, screenshot/logcat, physical-device gameplay, and Windows interactive gameplay remain separate open gates.
