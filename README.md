@@ -22,11 +22,11 @@ A dark-fantasy blackjack roguelite built with **Godot 4.4.1 / GDScript**.
 - Finite three-opponent Dungeon sequence with Reaper as its final encounter.
 - Branching Dungeon routes, Sanctuary healing, Treasure Vault shield, and Elite Table modifiers.
 - Versioned local active-run save/resume and run-end records.
-- Responsive mobile-first interface, safe-area inset handling, and card deal/reveal motion.
+- Responsive mobile-first interface, safe-area inset handling, card dealing motion, and a horizontal dealer hole-card reveal transition.
 - Parchment card faces, custom card back, vector court-card and class portraits, and rank-accurate suit pips for numeric cards 2–10.
 - Procedural 3D Dealer/Shark/Reaper prototypes with encounter-specific costume/creature accessories, named detail meshes, nested model roots, and subtle idle motion.
 - Procedural casino-table dressing: brass inlays, a house seal, chip stacks, candle props, and local candle lighting.
-- Persisted audio mix settings and accessibility controls for reduced motion, high contrast, haptics, and text scaling.
+- Persisted independent SFX/Music/Ambience bus mix settings and accessibility controls for reduced motion, high contrast, haptics, and text scaling.
 
 ## Run locally
 Open the repository in Godot 4.4.1 and run the main scene.
@@ -34,21 +34,17 @@ Open the repository in Godot 4.4.1 and run the main scene.
 ## Automated checks
 GitHub Actions imports the Godot project and runs blackjack rules, Trump Card effects, class, progression, build, active-run recovery, encounter, Dungeon route, safe-area, accessibility settings, opponent mechanics, opponent visuals, and full game-flow tests. It then exports an Android ARM64 debug APK and Windows x86-64 executable, verifies APK signatures/package/native libraries and Windows binary architecture, and uploads both artifacts.
 
-## Latest verified CI
+## Latest CI checkpoint
 
-[Run #235](https://github.com/kage049754/Cgame/actions/runs/49478778059) passed on commit 55d6607784356ee6fa8021f2b7ddb449a5d64912.
-- Godot 4.4.1 import and all automated/game-flow suites passed.
-- Accessibility settings, numeric card pip counts, table dressing, opponent model hierarchy/detail, opponent replacement, and idle-motion checks passed.
-- Android ARM64 debug APK export, v1/v2/v3 signatures, package verification, ZIP integrity, and native-library checks passed.
-- Windows x86-64 export and PE32+ executable verification passed.
+[Run #262](https://github.com/kage049754/Cgame/actions/runs/49525146489) passed its main validation/export job on commit `2058166414e7f0c8b6501269e54c878a4dd08bf4`.
+- All 13 automated suites and full scene/game-flow smoke test passed.
+- Dealer hole-card reveal regression passed.
+- Android ARM64 and emulator x86_64 APK exports and structural/signature/package checks passed.
+- Windows x86-64 export passed.
+- Windows runtime and Android emulator runtime jobs were still running at this checkpoint.
 
-Artifacts:
-- Android debug APK archive ID: 16850660626
-- Windows x64 archive ID: 16850910308
-- Download both from the [Run #235 Actions page](https://github.com/kage049754/Cgame/actions/runs/49478778059).
+[Run #259](https://github.com/kage049754/Cgame/actions/runs/49523027358) also passed all tests, both Android APK exports/verification, Windows export, and the Windows headless runtime smoke. Its Android emulator attempt failed before installation because the runner's post-boot animation setting commands caused Android's settings service to return `Broken pipe (32)`. [Run #261](https://github.com/kage049754/Cgame/actions/runs/49524678940) removes those settings mutations and optional display-service queries; its Android runtime job was still in progress.
 
-The uploaded APK and Windows archives were downloaded and inspected. Both outer archives and the APK's internal ZIP passed integrity checks. The APK is 27,482,270 bytes and includes the expected ARM64 native libraries. The Windows executable is a PE32+ x86-64 binary.
-
-CI export and structural checks do not prove runtime installation or gameplay on a physical Android device, Android emulator, or Windows desktop. Those checks remain open. The three opponent models are still procedural prototype geometry, not final rigged production models. Card illustrations, complete environment art, music, ambience, and sound effects also remain presentation work.
+CI export and structural checks do not prove successful Android installation/gameplay. Windows headless startup and graceful shutdown smoke passed on Runs #257, #259, and #260, but full interactive desktop gameplay remains open. Emulator install/launch, physical Android testing, and mobile performance/safe-area validation remain open. Production opponent models, fully illustrated cards/environments, designed music/ambience/SFX, and complete combat/victory/defeat cinematics are still partial or missing.
 
 See [ROADMAP.md](ROADMAP.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), and [GODHOOD_MODE.md](GODHOOD_MODE.md).

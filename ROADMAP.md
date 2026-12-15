@@ -18,7 +18,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Android ARM64 debug APK export, signing, package metadata, ZIP integrity, and native-library checks in CI.
 - [x] Windows x86-64 export in CI.
 - [ ] Android emulator/device launch, rendered UI, safe areas, and gameplay validation.
-- [ ] Windows executable launch and runtime validation.
+- [~] Windows native executable headless scene-startup and graceful-shutdown smoke check passes on Runs #257, #259, and #260. Full desktop UI launch, interaction, gameplay, and long-session validation remain open.
 
 ## Milestone 2 — Blackjack rules and combat
 - [x] Split, surrender, and insurance decision rules.
@@ -52,14 +52,15 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 ## Milestone 5 — Presentation, audio, and accessibility
 - [~] Original parchment card-face texture, dark-fantasy card-back SVG, vector Jack/Queen/King portraits, Knight/Rogue/Dealer class icons, and rank-accurate suit pip layouts for 2–10 are integrated and regression-tested. Procedural brass inlays, a central house seal, chip stacks, candle props, and local candle lights are integrated and checked by the game-flow test. Varied card backs, original illustrated numeric-card artwork, and complete environment art remain outstanding.
 - [~] Procedural Dealer, Shark, and Reaper models now have encounter-specific accessories and silhouettes: Dealer hat/card/medallion, Shark jaw/fins/debt medallion, and Reaper bone crown/chest sigil/scythe details. A nested model root adds subtle idle motion; the dedicated opponent-visual suite verifies all three hierarchies and named meshes. Production-quality sculpted/rigged models, materials, and fully staged boss scenes remain outstanding.
-- [~] First-pass card deal/reveal and unchanged-refresh behavior are integrated; dealer hole-card reveal has a regression assertion. Reduced-motion mode suppresses these entrance transitions. Complete hit/stand and card-result choreography remains outstanding.
+- [~] First-pass card deal/reveal and unchanged-refresh behavior are integrated; dealer hole-card reveal now begins with a narrow horizontal flip pose and animates open, with a regression assertion. Reduced-motion mode suppresses entrance transitions. This is a 2D scale-based reveal, not a full 3D card flip; complete hit/stand and card-result choreography remains outstanding.
 - [~] Health/status pulses, opponent recoil, impact flash, player-damage camera shake, class/reward cues, boss intro, and subtle opponent idle motion are integrated. Full attack/stand/heal/ability animation choreography and production character rigs remain open.
 - [~] Boss introduction and run-summary reveal transitions are integrated; reduced-motion mode bypasses them. Fully staged victory/defeat cinematics and multi-shot boss transitions remain outstanding.
 - [x] Basic synthesized gameplay tones (temporary baseline only; not final sound design).
 - [~] Expanded procedural sound-effect cues cover cards, selection, wins/losses, shields, healing, rewards, routes, bosses, and run results; final designed/recorded sound library remains outstanding.
 - [~] Generated original procedural music now switches between menu, Survival, Dungeon, boss, victory, and defeat loops with fade transitions (Run #196 verified); final designed compositions and adaptive arrangement remain outstanding.
 - [~] Generated low-drone ambience loop is integrated; state-aware ambience transitions and final mix remain outstanding.
-- [x] Audio settings screen provides separate music/effects/ambience volume sliders and enable/disable controls, persisted locally (Run #186).
+- [x] Audio settings screen provides separate persisted music/effects/ambience volume sliders and enable/disable controls (Run #186).
+- [x] SFX, Music, and Ambience each route through a dedicated AudioServer bus to Master; independent bus volume/mute behavior and music re-enable transitions are covered by live game-flow regression tests (Runs #259–#260).
 - [ ] Presentation integration and runtime verification on Android and Windows; verify performance, readability, safe areas, and reduced-motion behavior on real target devices.
 - [~] Music/effects/ambience controls are implemented and persisted. Accessibility settings now include persisted reduced motion, high contrast, haptic feedback toggle, and 100%/115%/130% text scaling with game-flow and settings-store tests. Physical haptic behavior, device readability, focus/navigation, and remaining accessibility QA are open.
 - [x] Responsive mobile-first layout: viewport-aware menu/reward panels, scrollable gameplay content, wrapping action controls, and compact typography.
@@ -69,8 +70,8 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 ## Milestone 6 — Release verification
 - [x] Android debug APK exported and structurally checked in CI.
 - [x] Windows x86-64 build exported in CI.
-- [x] Latest verified CI run #235 passed project import, all automated suites including opponent-visual tests, and game-flow assertions, Android ARM64 APK signature/package/ZIP/native-library verification, Windows x86-64 export and binary-type verification, and artifact uploads.
-- [ ] Android emulator install, launch, and full gameplay validation.
+- [x] Run #235 remains the last fully completed release-gate baseline. Later Runs #257, #259, and #260 also passed all core tests, game-flow tests, Android ARM64/x86_64 APK export and verification, Windows export, and Windows headless runtime smoke; Run #262 has passed the main validation/export job, with runtime jobs still pending.
+- [ ] Android emulator install, launch, and full gameplay validation. Runs #257 and #259 failed before installation when the runner's animation-disable settings mutation broke Android's settings service; Run #261 removes post-boot settings/display-service mutations and Run #262 is validating the updated path.
 - [ ] Physical Android device install and gameplay validation (separate from emulator testing).
 - [ ] Windows runtime launch and gameplay validation.
 - [ ] Performance, accessibility, and edge-case testing.
@@ -223,3 +224,15 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Audio shutdown now frees all AudioStreamPlayer nodes immediately; regression coverage asserts all three player nodes are freed.
 - [x] Emulator setup now uses 4 GB RAM/4 cores, avoids animation-setting mutations, and retries optional display metadata queries.
 - [ ] Re-run full workflow on the current head and inspect runtime evidence. Do not mark either runtime gate complete until verified.
+
+
+## Runtime and presentation checkpoint — 15 December 2026
+- [x] Run #257 (49522161435, commit `ee667bcee4246c5199b225d78cc1130b5fbf8b4d`): all 13 suites and game-flow passed; Android ARM64/x86_64 APK exports and verification passed; Windows export passed; Windows headless runtime passed after graceful audio shutdown with no ObjectDB/audio playback leak messages.
+- [x] Run #259 (49523027358, commit `83936d155c629437fd356fa721e0d114ede3568a`): all automated/game-flow tests and exports passed; Windows runtime passed. A transient test declaration parse error in Run #258 was corrected before this run.
+- [x] Run #260 (49524446599, commit `1f8f1da522c594b89f1181406c3d3711cdcf6108`): audio bus volume/mute and music re-enable regression tests, main validation/export, and Windows runtime passed. Its Android emulator step still uses the prior runner configuration and is not a release pass.
+- [x] Dedicated SFX, Music, and Ambience buses now exist, route to Master, and control their own gain/mute state. Persisted settings continue to use independent sliders/toggles.
+- [x] Dealer hole-card reveal now starts from a thin horizontal profile and expands to a face-up card; this remains a lightweight 2D reveal, not a full 3D flip.
+- [ ] Run #261 (49524678940, commit `ff373be95eca6db26f7367ce4d304c476fef95c3`) has removed the runner's post-boot animation settings mutation and optional Android display-service queries. Its emulator job is still in progress; install/launch evidence has not yet been verified.
+- [ ] Run #262 (49525146489, commit `2058166414e7f0c8b6501269e54c878a4dd08bf4`) has passed its main test/export job, including the card reveal regression. Windows runtime and Android emulator runtime jobs are still in progress at this checkpoint.
+- [ ] Physical Android device install/gameplay and full interactive Windows desktop gameplay remain unverified.
+- [ ] Production-quality opponent models, full environment/card illustrations, designed/recorded music and ambience, and a complete non-placeholder sound library remain required under GODHOOD_MODE.md.

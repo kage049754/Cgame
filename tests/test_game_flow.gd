@@ -208,6 +208,8 @@ func _run() -> void:
 	var original_audio_settings: Dictionary = sound_director.call("get_settings")
 	sound_director.call("set_sfx_volume", 0.42)
 	_check(is_equal_approx(AudioServer.get_bus_volume_linear(sfx_bus_index), 0.42), "The SFX slider should control the SFX bus gain.")
+	sound_director.call("set_music_volume", 0.37)
+	_check(is_equal_approx(AudioServer.get_bus_volume_linear(music_bus_index), 0.37), "The music slider should control the Music bus gain independently.")
 	sound_director.call("set_sfx_enabled", false)
 	_check(AudioServer.is_bus_mute(sfx_bus_index), "Disabling effects should mute only the SFX bus.")
 	sound_director.call("set_ambience_volume", 0.31)

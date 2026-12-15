@@ -3,8 +3,8 @@
 **Engine:** Godot 4.4.1 / GDScript  
 **Repository:** kage049754/Cgame  
 **Branch:** main  
-**Latest verified code commit:** 55d6607784356ee6fa8021f2b7ddb449a5d64912
-**Current development head:** 81822b4334c523de958afe49038210a4feef29ff  
+**Latest fully completed baseline:** Run #235 / commit 55d6607784356ee6fa8021f2b7ddb449a5d64912
+**Current development head:** 2058166414e7f0c8b6501269e54c878a4dd08bf4  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
 ## Latest verified build
@@ -64,6 +64,9 @@ These checks verify export/package structure, not successful runtime installatio
 - Procedural casino-table dressing: brass inlay rings, central house seal, chip stacks, candle props, and local candle lighting.
 - First-pass card dealing/reveal, opponent recoil, impact flash, damage camera shake, boss intro, and run-summary reveal.
 - Procedural music, ambience, and synthesized SFX with persisted audio mix controls.
+- Dedicated SFX, Music, and Ambience AudioServer buses route independently to Master; live integration tests cover their per-bus gain/mute state and music re-enable behavior.
+- Graceful audio shutdown stops active voices, waits for AudioServer processing, then releases player nodes and streams; Windows runtime evidence is clean.
+- Dealer hidden-card reveal has a horizontal scale-based flip pose and reveal tween; reduced-motion still suppresses the transition.
 
 The opponent models remain procedural geometry prototypes; they are not final sculpted, rigged, or skinned character assets. Full environments, original illustrated numeric cards, alternate card backs, designed/recorded audio, and complete cinematic choreography remain outstanding.
 
@@ -90,7 +93,7 @@ Physical haptic behavior, device-level contrast/readability, focus/navigation, a
 
 ## Release verification boundaries
 
-Run #235 verifies project import, automated logic and visual-structure tests, game-flow integration, Android APK export/signatures/package structure, and Windows x86-64 export structure. It does **not** prove successful installation or runtime gameplay on an Android emulator, a physical Android device, or a Windows desktop. These remain release blockers and must be verified separately.
+Run #235 is the last fully completed baseline. Later main validation/export jobs passed on Runs #257, #259, #260, and #262. Windows native headless scene-startup and graceful-shutdown smoke passed on Runs #257, #259, and #260. Run #262's Windows runtime job and the revised Android emulator job are still in progress at this checkpoint. No Android emulator installation/launch is marked successful yet; physical Android device gameplay and full interactive Windows desktop gameplay remain unverified.
 
 
 ## Runtime verification investigation — Run #251
@@ -101,3 +104,15 @@ Run #235 verifies project import, automated logic and visual-structure tests, ga
 - Commits: `2f99f949475d248402ba049deec065d607583c64`, `6147ae331d5f1cfa74f3fa6c1447ba6a2df33d18`, `81822b4334c523de958afe49038210a4feef29ff`.
 - CI runs #252 and #253 are validating intermediate commits. A new run from the current workflow definition is required after the documentation checkpoint.
 - No Android emulator installation/launch or clean Windows shutdown is marked verified until the latest runtime jobs pass.
+
+
+## Current execution checkpoint — 15 December 2026
+- Current `main` head: `2058166414e7f0c8b6501269e54c878a4dd08bf4` (dealer hole-card reveal animation).
+- Run #257 (49522161435): all automated suites/game-flow and both Android APK exports/verification passed; Windows x64 export and Windows headless runtime passed. Windows runtime exited 0 after the graceful audio cleanup path without resource-leak warnings. Android emulator failed before APK installation when the runner attempted to disable animations and Android returned `Failure calling service settings: Broken pipe (32)`.
+- Run #259 (49523027358): test declaration-order parse error from Run #258 corrected; all tests/game-flow, Android APK exports/verification, Windows export, and Windows runtime passed. Android emulator again failed before install during the same post-boot animation/settings mutation.
+- Run #260 (49524446599): dedicated audio bus tests and music re-enable regression passed; main job and Windows runtime passed. Android runtime remains separate and has not provided a successful install result.
+- Run #261 (49524678940): workflow removes `disable-animations` mutations and optional `wm size/density` calls. Main validation/export and Windows runtime passed. Android emulator job was still running; no install/launch evidence inspected yet.
+- Run #262 (49525146489): full main validation/export passed, including the dealer hole-card reveal assertion. Windows runtime and Android emulator jobs were in progress at this checkpoint.
+- APK artifact checks on Runs #257/#259: exported APKs passed CI signature, package-ID, ZIP-integrity, and ABI checks; locally downloaded archives and internal APK ZIPs also passed integrity checks. These do not substitute for runtime installation/gameplay.
+- Latest work: dedicated SFX/Music/Ambience buses, independent gain/mute tests, graceful audio cleanup, corrected Elite route max-health verification, horizontal dealer hole-card reveal, and Android emulator workflow stability changes.
+- Next: inspect Run #261/#262 Android emulator logs and evidence; fix the root cause if install/launch still fails; verify current APK and screenshot/logcat; keep emulator separate from physical-device testing; then continue production audio/art/animation and mobile performance work.
