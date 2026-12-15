@@ -106,7 +106,7 @@ jobs:
 
       - name: Run scene and mode-flow smoke tests
         run: |
-          godot --headless --path . --quit-after 600 --script tests/test_game_flow.gd 2>&1 | tee /tmp/game-flow.log
+          godot --headless --verbose --path . --quit-after 600 --script tests/test_game_flow.gd 2>&1 | tee /tmp/game-flow.log
           if grep -Eq "ERROR:|SCRIPT ERROR:|WARNING: ObjectDB instances leaked|WARNING: Target object freed before starting" /tmp/game-flow.log; then exit 1; fi
 
       - name: Export Android debug APK
