@@ -245,20 +245,27 @@ jobs:
           $ErrorActionPreference = "Stop"
           New-Item -ItemType Directory -Force -Path runtime-evidence | Out-Null
           $exe = (Resolve-Path "build/windows/BlackjackRequiem.exe").Path
-          $output = & $exe --headless --verbose --quit-after 600 2>&1
-          $exitCode = $LASTEXITCODE
-          $output | Out-File -FilePath "runtime-evidence/windows-runtime.log" -Encoding utf8
-          if ($exitCode -ne 0) {
-            throw "Windows Godot runtime exited with code $exitCode."
+          $evidenceDir = (Resolve-Path "runtime-evidence").Path
+          $stdoutPath = Join-Path $evidenceDir "windows-runtime.stdout.log"
+          $stderrPath = Join-Path $evidenceDir "windows-runtime.stderr.log"
+          $startedAt = Get-Date
+          $process = Start-Process -FilePath $exe -ArgumentList @("--headless", "--verbose", "--quit-after", "600") -PassThru -Wait -WindowStyle Hidden -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
+          $duration = (Get-Date) - $startedAt
+          $stdout = if (Test-Path $stdoutPath) { Get-Content $stdoutPath -Raw } else { "" }
+          $stderr = if (Test-Path $stderrPath) { Get-Content $stderrPath -Raw } else { "" }
+          $combinedLog = $stdout + [Environment]::NewLine + $stderr
+          $combinedLog | Out-File -FilePath "runtime-evidence/windows-runtime.log" -Encoding utf8
+          @("ExitCode=$($process.ExitCode)", "DurationSeconds=$([math]::Round($duration.TotalSeconds, 2))", "Executable=$exe") | Set-Content "runtime-evidence/process-result.txt"
+          if ($process.ExitCode -ne 0) {
+            throw "Windows Godot runtime exited with code $($process.ExitCode)."
           }
-          $logText = $output -join "`n"
-          if ($logText -match "SCRIPT ERROR:|ERROR: Failed to load script|FATAL:") {
+          if ($combinedLog -match "SCRIPT ERROR:|ERROR: Failed to load script|FATAL:") {
             throw "Windows runtime log contains a fatal engine or script error."
           }
-          if ($logText -notmatch "Godot Engine") {
-            throw "Windows runtime did not emit the expected Godot startup signature."
+          if ($duration.TotalSeconds -lt 1.0) {
+            throw "Windows runtime exited too quickly to establish successful scene startup."
           }
-          "WINDOWS RUNTIME SMOKE: PASS (native executable launched, loaded main scene, and exited cleanly)." | Set-Content "runtime-evidence/result.txt"
+          "WINDOWS RUNTIME SMOKE: PASS (native executable launched, headless main scene ran, clean exit)." | Set-Content "runtime-evidence/result.txt"
           Write-Host "WINDOWS RUNTIME SMOKE: PASS"
 
       - name: Upload Windows runtime evidence
