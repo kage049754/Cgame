@@ -7,6 +7,8 @@ var music_state := "menu"
 var music_transition_tween: Tween
 var owned_audio_buses: Array[String] = []
 var shutdown_started := false
+var sfx_stream_cache: Dictionary = {}
+const SFX_EFFECTS: Array[String] = ["card_draw", "select", "win", "lose", "reward", "route", "boss_intro", "victory", "defeat", "attack", "shield", "heal"]
 const SAMPLE_RATE := 22050
 const SETTINGS_PATH := "user://audio_settings.cfg"
 const SFX_BUS := "SFX"
@@ -42,6 +44,7 @@ func shutdown_audio() -> bool:
 	player = null
 	music_player = null
 	ambience_player = null
+	sfx_stream_cache.clear()
 	await get_tree().process_frame
 	_remove_owned_audio_buses()
 	await get_tree().process_frame
@@ -107,6 +110,7 @@ func _release_audio_resources() -> void:
 	player = null
 	music_player = null
 	ambience_player = null
+	sfx_stream_cache.clear()
 	_remove_owned_audio_buses()
 
 func _ready() -> void:
@@ -118,6 +122,7 @@ func _ready() -> void:
 	player.name = "SFXPlayer"
 	player.bus = SFX_BUS
 	add_child(player)
+	_build_sfx_stream_cache()
 	music_player = AudioStreamPlayer.new()
 	music_player.name = "MusicPlayer"
 	music_player.bus = MUSIC_BUS
@@ -344,10 +349,28 @@ func _play_notes(notes: Array[float], note_duration: float, volume: float, noise
 	player.stream = stream
 	player.play()
 
-func _play_designed_effect(effect: String) -> void:
-	if not sfx_enabled or sfx_volume <= 0.0 or player == null:
-		return
+func _build_sfx_stream_cache() -> void:
+	sfx_stream_cache.clear()
+	for effect in SFX_EFFECTS:
+		var stream := _create_designed_effect_stream(effect)
+		if stream != null and stream.data.size() > 0:
+			sfx_stream_cache[effect] = stream
 
+func _play_designed_effect(effect: String) -> void:
+	if not sfx_enabled or sfx_volume <= 0.0 or player == null or shutdown_started:
+		return
+	var stream := sfx_stream_cache.get(effect) as AudioStreamWAV
+	if stream == null:
+		# Safe fallback for a missing cache entry; cache it so later plays do not
+		# allocate a new waveform on every cue.
+		stream = _create_designed_effect_stream(effect)
+		if stream != null:
+			sfx_stream_cache[effect] = stream
+	if stream == null or stream.data.is_empty():
+		return
+	player.stream = stream
+	player.play()
+func _create_designed_effect_stream(effect: String) -> AudioStreamWAV:
 	var notes: Array[float] = []
 	var note_duration := 0.09
 	var output_volume := 0.10
@@ -458,7 +481,7 @@ func _play_designed_effect(effect: String) -> void:
 			pitch_slope = 0.035
 			release_power = 0.92
 		_:
-			return
+			return null
 
 	var frames_per_note := maxi(1, int(SAMPLE_RATE * note_duration))
 	var total_frames := frames_per_note * notes.size()
@@ -490,8 +513,7 @@ func _play_designed_effect(effect: String) -> void:
 	stream.mix_rate = SAMPLE_RATE
 	stream.stereo = false
 	stream.data = bytes
-	player.stream = stream
-	player.play()
+	return stream
 
 func play_tone(frequency: float, duration: float = 0.08, volume: float = 0.12) -> void:
 	_play_notes([frequency], duration, volume)

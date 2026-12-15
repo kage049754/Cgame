@@ -1,5 +1,7 @@
 extends SceneTree
 
+const SFX_EFFECTS_FOR_TEST: Array[String] = ["card_draw", "select", "win", "lose", "reward", "route", "boss_intro", "victory", "defeat", "attack", "shield", "heal"]
+
 const MainScene = preload("res://scenes/main.tscn")
 const Rules = preload("res://scripts/blackjack_engine.gd")
 const ActiveRunStore = preload("res://scripts/active_run_store.gd")
@@ -246,11 +248,14 @@ func _run() -> void:
 	sound_director.call("set_music_state", "boss")
 	await create_timer(0.55).timeout
 	_check(str(sound_director.get("music_state")) == "boss" and music_player != null and music_player.stream is AudioStreamWAV and (music_player.stream as AudioStreamWAV).data != previous_music_data, "Boss state should transition to its distinct procedural music loop.")
+	var sfx_cache: Dictionary = sound_director.get("sfx_stream_cache") if sound_director != null else {}
+	_check(sfx_cache.size() == 12, "The audio director should build and cache all twelve designed SFX streams once at startup.")
 	var shield_stream := sound_player.stream as AudioStreamWAV if sound_player != null else null
-	_check(shield_stream != null and shield_stream.data.size() > 0, "A shield ability should generate a non-empty layered sound effect.")
+	_check(shield_stream != null and shield_stream.data.size() > 0 and shield_stream == sfx_cache.get("shield"), "A shield ability should play its prebuilt cached layered sound effect.")
 	if sound_director != null:
 		var cue_waveforms: Array[PackedByteArray] = []
-		for cue in ["card_draw", "select", "win", "lose", "reward", "route", "boss_intro", "victory", "defeat", "attack", "shield", "heal"]:
+		for cue in SFX_EFFECTS_FOR_TEST:
+			var cached_stream := sfx_cache.get(cue) as AudioStreamWAV
 			sound_director.call(cue)
 			var cue_stream := sound_player.stream as AudioStreamWAV if sound_player != null else null
 			var cue_is_unique := true
@@ -260,7 +265,8 @@ func _run() -> void:
 						cue_is_unique = false
 						break
 				cue_waveforms.append(cue_stream.data.duplicate())
-			_check(cue_stream != null and cue_stream.data.size() > 2048, "%s cue should generate a designed non-empty waveform." % cue)
+			_check(cue_stream != null and cue_stream.data.size() > 2048, "%s cue should play a designed non-empty waveform." % cue)
+			_check(cue_stream == cached_stream, "%s cue should reuse its prebuilt AudioStreamWAV instead of allocating on playback." % cue)
 			_check(cue_is_unique, "%s cue should use a distinct waveform profile rather than reuse another event sound." % cue)
 	game.call("_play_opponent_hit_reaction")
 	game.call("_play_opponent_hit_reaction")
@@ -589,6 +595,8 @@ func _run() -> void:
 	var shutdown_sfx_player := audio_director.get("player") as AudioStreamPlayer if audio_director != null else null
 	var shutdown_music_player := audio_director.get("music_player") as AudioStreamPlayer if audio_director != null else null
 	var shutdown_ambience_player := audio_director.get("ambience_player") as AudioStreamPlayer if audio_director != null else null
+	var shutdown_sfx_cache: Dictionary = audio_director.get("sfx_stream_cache") if audio_director != null else {}
+	_check(shutdown_sfx_cache.size() == 12, "All twelve cached SFX streams should remain available until graceful shutdown.")
 	_check(shutdown_sfx_player != null and shutdown_music_player != null and shutdown_ambience_player != null, "Audio director should expose its SFX, music, and ambience players.")
 	if shutdown_sfx_player != null and shutdown_music_player != null and shutdown_ambience_player != null:
 		shutdown_sfx_player.stream = AudioStreamWAV.new()
@@ -602,6 +610,7 @@ func _run() -> void:
 		_check(not is_instance_valid(shutdown_sfx_player) and not is_instance_valid(shutdown_music_player) and not is_instance_valid(shutdown_ambience_player), "Graceful audio shutdown should stop, release, and free every player after the audio server processes stopped voices.")
 		_check(audio_director.get("player") == null and audio_director.get("music_player") == null and audio_director.get("ambience_player") == null, "Audio shutdown should clear all player references.")
 		_check(audio_director.get("music_transition_tween") == null, "Audio shutdown should release the active transition tween.")
+		_check(shutdown_sfx_cache.is_empty(), "Audio shutdown should clear cached SFX streams after playback references are released.")
 		_check(AudioServer.get_bus_index("SFX") == -1 and AudioServer.get_bus_index("Music") == -1 and AudioServer.get_bus_index("Ambience") == -1, "Audio shutdown should remove only the runtime-created SFX, Music, and Ambience buses.")
 
 	# Tear down the instantiated main scene so node-owned tweens, lights, and UI
