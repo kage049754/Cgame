@@ -3,51 +3,90 @@
 **Engine:** Godot 4.4.1 / GDScript  
 **Repository:** kage049754/Cgame  
 **Branch:** main  
-**Latest verified code commit:** `676c1862f155842959329393a204e99ecdffaba0`  
-**Current branch head:** `676c1862f155842959329393a204e99ecdffaba0` (documentation checkpoint after Run #206)  
+**Latest verified code commit:** c6d9c5d3d1cb0e772d29076c23c1c597cb0d432c  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
 ## Latest verified build
 
-**Run #206** — [49370533835](https://github.com/kage049754/Cgame/actions/runs/49370533835): **success**.
+**Run #225** — [49477403922](https://github.com/kage049754/Cgame/actions/runs/49477403922): **success**.
 
-- Godot 4.4.1 project import passed.
-- All 13 automated suites and the gameplay-flow smoke test passed.
-- Jack, Queen, and King vector court portraits loaded and rendered in the face-card layout.
-- Knight, Rogue, and Dealer portrait icons loaded in the class selector.
-- Dungeon Continue Run and Elite route health modifier checks passed with diagnostic assertions.
-- State-aware procedural music transitions, audio settings, and procedural SFX integration checks passed.
-- Android ARM64 debug APK export and structural verification passed.
-- Windows x86-64 export passed; export emitted a non-fatal rcedit/resource-modification warning.
+The workflow completed all of the following:
+- Godot 4.4.1 project import.
+- Blackjack rules, Trump Card, class, progression, build, active-run save/recovery, encounter director, Dungeon route, safe-area, accessibility settings, and opponent system test suites.
+- Full scene and game-flow smoke test.
+- Accessibility integration checks: persisted settings, high-contrast restoration, reduced-motion rendering, text-size controls, and haptic toggle state.
+- Numeric-card pip-count checks for ranks 2–10.
+- Table-dressing checks for the integrated table node, gold inlays, central house seal, and both candle lights.
+- Android ARM64 debug APK export and verification.
+- Windows x86-64 export and PE32+ executable-type verification.
+- Artifact uploads.
 
-Artifacts:
-- Android debug APK archive: `16798618787` (27,206,756-byte archive).
-- Windows x64 archive: `16800555388` (34,388,402-byte archive).
-- Download from the [Run #206 Actions page](https://github.com/kage049754/Cgame/actions/runs/49370533835).
+## Delivered artifacts
+
+- Android debug APK archive: artifact 16848469799 (27,224,413 bytes).
+- Windows x64 archive: artifact 16848539587 (34,405,569 bytes).
+- Download from the [Run #225 Actions page](https://github.com/kage049754/Cgame/actions/runs/49477403922).
 
 ## Artifact inspection
 
-Both Run #206 archives were downloaded and inspected.
-- APK archive and APK internal ZIP integrity passed. APK size: 27,457,157 bytes.
-- CI verified APK v1/v2/v3 signatures, package ID `org.kage049754.blackjackrequiem`, and ARM64 native libraries.
-- Windows archive passed ZIP integrity; executable is a PE32+ x86-64 Windows GUI binary (97,819,232 bytes).
-- These checks establish export/package structure, not successful runtime installation or gameplay.
+Both downloaded artifact archives passed ZIP integrity checks. The APK inside the Android archive also passed internal ZIP integrity.
 
-## Current milestone
+Android APK:
+- File size: 27,478,001 bytes.
+- Package ID: org.kage049754.blackjackrequiem.
+- CI apksigner verification: v1, v2, and v3 signatures passed.
+- ARM64 native libraries present: libc++_shared.so and libgodot_android.so.
 
-Milestone 5 — Presentation, audio, and accessibility. Verified implementation includes first-pass card deal/reveal motion, custom card-back SVG, parchment card faces, vector Jack/Queen/King portraits, Knight/Rogue/Dealer class icons, procedural Dealer/Shark/Reaper silhouettes with detail checks, directional opponent recoil, impact flash, player-damage camera shake, health/status pulses, class ability and reward cues, expanded procedural SFX, state-aware generated music loops, generated ambience, and persisted audio mix controls.
+Windows:
+- Executable: BlackjackRequiem.exe.
+- File inspection identifies it as a PE32+ Windows GUI executable for x86-64.
+- Outer ZIP integrity passed.
 
-## Remaining work — not yet complete
+These checks verify export/package structure. They do not establish runtime installation or successful gameplay on a target device.
 
-1. Add original illustrations for numeric cards and expand card-back variety, table dressing, and environments.
-2. Replace procedural opponent prototypes with production-quality Dealer, Shark, and Reaper 3D models, materials, animation rigs, and staged boss scenes.
-3. Complete hit, stand, damage, healing, ability, victory, defeat, and boss-transition choreography.
-4. Replace generated placeholder music/ambience and procedural SFX with a cohesive designed/recorded sound library.
-5. Add vibration, reduced-motion, text-scaling, contrast, and other accessibility controls.
-6. Validate safe areas, aspect ratios, touch controls, readability, and performance on Android devices.
-7. Install and launch the Windows build and validate gameplay.
-8. Produce a versioned release package and installation notes.
+## Current implementation
+
+### Gameplay and progression
+- Standard blackjack rules, hit/stand/double/split/surrender/insurance.
+- Survival and finite three-encounter Dungeon Run.
+- Six Trump Cards, Knight/Rogue/Dealer classes, class abilities and passives.
+- Shark and Reaper opponent mechanics.
+- Branching Dungeon routes, room modifiers, and rewards.
+- Versioned active-run save/resume with validation and Continue Run.
+- Local progression, class unlocks, rewards, and run records.
+
+### Presentation and audio — partial, not final
+- Parchment card-face texture and custom dark-fantasy card back.
+- Jack, Queen, King vector court-card portraits and Knight/Rogue/Dealer class icons.
+- Rank-accurate suit pip layouts for cards 2–10, regression-tested.
+- Procedural Dealer, Shark, and Reaper 3D prototypes.
+- Procedural casino-table dressing: brass inlay rings, central house seal, chip stacks, candle props, and local candle lighting.
+- First-pass card dealing/reveal, opponent recoil, impact flash, damage camera shake, boss intro, and run-summary reveal.
+- Procedural music, ambience, and synthesized SFX with persisted audio mix controls.
+
+The opponent shapes, numeric card decoration, table dressing, sound generation, and animation remain first-pass procedural presentation. Production-quality character models, full environment art, alternate card backs, designed/recorded audio, and complete cinematic choreography remain outstanding.
+
+### Accessibility — partial, integrated
+- Persisted reduced-motion setting.
+- Persisted high-contrast setting with original style restoration.
+- Persisted haptic feedback toggle.
+- Text size presets at 100%, 115%, and 130%.
+- Settings store and game-flow regression coverage.
+
+Physical haptic behavior, device-level contrast/readability, focus/navigation, and broad accessibility validation remain open.
+
+## Next priorities
+
+1. Android emulator installation and gameplay validation.
+2. Physical Android device installation and gameplay validation, separate from emulator testing.
+3. Mobile safe areas, aspect ratios, touch targets, readability, performance, memory, and haptic checks on real hardware.
+4. Windows executable runtime launch and gameplay validation.
+5. Production-quality Dealer, Shark, and Reaper models, materials, staged scenes, rigs, and reaction choreography.
+6. Original numeric-card illustrations, alternate card backs, and complete casino/environment art.
+7. Designed/recorded music, ambience, and sound effects.
+8. Complete attack, stand, damage, healing, ability, victory, defeat, and boss-transition choreography.
+9. Broader accessibility polish, including focus/navigation and device-level validation.
 
 ## Release verification boundaries
 
-Run #206 verifies CI exports and structural artifact checks. It does **not** prove successful installation or runtime gameplay on a physical Android device, Android emulator, or Windows desktop. Those checks remain open.
+Run #225 verifies project import, automated logic and game-flow tests, Android APK export/signatures/package structure, and Windows x86-64 export structure. It does **not** prove successful installation or runtime gameplay on an Android emulator, a physical Android device, or a Windows desktop. These remain release blockers and must be verified separately.
