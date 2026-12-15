@@ -25,11 +25,14 @@ func _run() -> void:
 	_check(float(visuals.get("idle_clock")) > 0.0, "Opponent idle motion should advance while the model is active.")
 	var dealer_card := visuals.find_child("DealerHeldCard", true, false) as Node3D
 	var dealer_card_rest := dealer_card.rotation_degrees
+	var dealer_body_rest_z := dealer_root.position.z
 	visuals.call("play_attack")
 	await create_timer(0.07).timeout
 	_check(dealer_card != null and not dealer_card.rotation_degrees.is_equal_approx(dealer_card_rest), "Dealer attack should animate the held card into a forward strike.")
+	_check(dealer_root != null and dealer_root.position.z > dealer_body_rest_z + 0.10, "Dealer body should lunge forward while striking with its card.")
 	await create_timer(0.35).timeout
 	_check(dealer_card != null and dealer_card.rotation_degrees.is_equal_approx(dealer_card_rest), "Dealer held card should return to its rest pose after attacking.")
+	_check(dealer_root != null and is_equal_approx(dealer_root.position.z, dealer_body_rest_z), "Dealer body should return to its rest depth after attacking.")
 
 	visuals.call("show_opponent", "THE SHARK")
 	await process_frame
@@ -41,11 +44,14 @@ func _run() -> void:
 	_check(visuals.find_child("DealerHatCrown", true, false) == null, "Switching opponents should remove the previous Dealer model.")
 	var shark_jaw := visuals.find_child("SharkLowerJaw", true, false) as Node3D
 	var shark_jaw_rest := shark_jaw.position
+	var shark_body_rest_z := shark_root.position.z
 	visuals.call("play_attack")
 	await create_timer(0.07).timeout
 	_check(shark_jaw != null and not shark_jaw.position.is_equal_approx(shark_jaw_rest), "Shark attack should animate the lower jaw into a bite lunge.")
+	_check(shark_root != null and shark_root.position.z > shark_body_rest_z + 0.10, "Shark body should lunge with its jaw during a bite.")
 	await create_timer(0.35).timeout
 	_check(shark_jaw != null and shark_jaw.position.is_equal_approx(shark_jaw_rest), "Shark jaw should return to its rest pose after biting.")
+	_check(shark_root != null and is_equal_approx(shark_root.position.z, shark_body_rest_z), "Shark body should return to its rest depth after biting.")
 
 	visuals.call("show_opponent", "THE REAPER")
 	await process_frame
@@ -57,11 +63,14 @@ func _run() -> void:
 	_check(visuals.find_child("SharkTailFin", true, false) == null, "Switching opponents should remove the previous Shark model.")
 	var reaper_blade := visuals.find_child("ReaperScytheBlade", true, false) as Node3D
 	var reaper_blade_rest := reaper_blade.rotation_degrees
+	var reaper_body_rest_z := reaper_root.position.z
 	visuals.call("play_attack")
 	await create_timer(0.07).timeout
 	_check(reaper_blade != null and not reaper_blade.rotation_degrees.is_equal_approx(reaper_blade_rest), "Reaper attack should swing the scythe blade through an attack arc.")
+	_check(reaper_root != null and reaper_root.position.z > reaper_body_rest_z + 0.10, "Reaper body should lunge while swinging the scythe.")
 	await create_timer(0.36).timeout
 	_check(reaper_blade != null and reaper_blade.rotation_degrees.is_equal_approx(reaper_blade_rest), "Reaper scythe should return to its rest pose after swinging.")
+	_check(reaper_root != null and is_equal_approx(reaper_root.position.z, reaper_body_rest_z), "Reaper body should return to its rest depth after swinging.")
 
 	if failures > 0:
 		push_error("%d opponent visual test(s) failed." % failures)

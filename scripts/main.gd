@@ -1566,12 +1566,10 @@ func _pulse_combat_label(target: Control, accent: Color) -> void:
 	)
 
 func _play_opponent_attack() -> void:
-	if _reduced_motion_enabled():
-		return
-	if opponent_visuals == null or not is_instance_valid(opponent_visuals):
-		return
-	if opponent_visuals.has_method("play_attack"):
-		opponent_visuals.call("play_attack")
+	# Reduced motion affects visual movement only; combat audio remains available.
+	if not _reduced_motion_enabled():
+		if opponent_visuals != null and is_instance_valid(opponent_visuals) and opponent_visuals.has_method("play_attack"):
+			opponent_visuals.call("play_attack")
 	if audio != null and audio.has_method("attack"):
 		audio.call("attack")
 

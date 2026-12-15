@@ -117,6 +117,14 @@ func _run() -> void:
 	_check(dealer_visuals != null and dealer_visuals.get_child_count() == 2, "Dealer opening hand should render two card faces.")
 	_check(player_visuals != null and player_visuals.get_child_count() == 2, "Player opening hand should render two card faces.")
 	game.call("_set_accessibility_toggle", true, "reduced_motion")
+	var opponent_visuals_node := game.get("opponent_visuals") as Node3D
+	var attack_audio_director := game.get("audio") as Node
+	var attack_audio_player := attack_audio_director.get("player") as AudioStreamPlayer if attack_audio_director != null else null
+	game.call("_play_opponent_attack")
+	var reduced_motion_attack_tween := opponent_visuals_node.get("attack_tween") as Tween if opponent_visuals_node != null else null
+	var reduced_motion_attack_stream := attack_audio_player.stream as AudioStreamWAV if attack_audio_player != null else null
+	_check(reduced_motion_attack_tween == null or not reduced_motion_attack_tween.is_running(), "Reduced motion should suppress opponent attack animation.")
+	_check(reduced_motion_attack_stream != null and reduced_motion_attack_stream.data.size() > 2048, "Reduced motion should preserve the opponent attack sound cue.")
 	var reduced_motion_visuals := HFlowContainer.new()
 	game.add_child(reduced_motion_visuals)
 	game.call("_render_card_visuals", reduced_motion_visuals, [_card("5", 5, "♠")], false)
