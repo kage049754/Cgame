@@ -197,6 +197,13 @@ func _run() -> void:
 	_check(ability_feedback.has(effects.get_instance_id()), "A shield-granting class ability should pulse the combat status display.")
 	var sound_director := game.get("audio") as Node
 	var music_player := sound_director.get_node_or_null("MusicPlayer") as AudioStreamPlayer if sound_director != null else null
+	var ambience_player := sound_director.get_node_or_null("AmbiencePlayer") as AudioStreamPlayer if sound_director != null else null
+	var sfx_bus_index := AudioServer.get_bus_index("SFX")
+	var music_bus_index := AudioServer.get_bus_index("Music")
+	var ambience_bus_index := AudioServer.get_bus_index("Ambience")
+	_check(sfx_bus_index >= 0 and music_bus_index >= 0 and ambience_bus_index >= 0 and sfx_bus_index != music_bus_index and music_bus_index != ambience_bus_index and sfx_bus_index != ambience_bus_index, "SFX, music, and ambience should each have a dedicated audio bus.")
+	_check(sound_player.bus == "SFX" and music_player != null and music_player.bus == "Music" and ambience_player != null and ambience_player.bus == "Ambience", "Each audio stream player should route to its dedicated bus.")
+	_check(AudioServer.get_bus_send(sfx_bus_index) == "Master" and AudioServer.get_bus_send(music_bus_index) == "Master" and AudioServer.get_bus_send(ambience_bus_index) == "Master", "All dedicated audio buses should route to Master.")
 	var previous_music_data := (music_player.stream as AudioStreamWAV).data.duplicate() if music_player != null and music_player.stream is AudioStreamWAV else PackedByteArray()
 	sound_director.call("set_music_state", "boss")
 	await create_timer(0.55).timeout

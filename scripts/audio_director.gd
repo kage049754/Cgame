@@ -7,6 +7,9 @@ var music_state := "menu"
 var music_transition_tween: Tween
 const SAMPLE_RATE := 22050
 const SETTINGS_PATH := "user://audio_settings.cfg"
+const SFX_BUS := "SFX"
+const MUSIC_BUS := "Music"
+const AMBIENCE_BUS := "Ambience"
 
 var music_volume := 0.48
 var sfx_volume := 0.78
@@ -54,16 +57,22 @@ func _release_audio_resources() -> void:
 	ambience_player = null
 
 func _ready() -> void:
+	_ensure_audio_bus(SFX_BUS)
+	_ensure_audio_bus(MUSIC_BUS)
+	_ensure_audio_bus(AMBIENCE_BUS)
 	_load_settings()
 	player = AudioStreamPlayer.new()
 	player.name = "SFXPlayer"
+	player.bus = SFX_BUS
 	add_child(player)
 	music_player = AudioStreamPlayer.new()
 	music_player.name = "MusicPlayer"
+	music_player.bus = MUSIC_BUS
 	music_player.stream = _build_music_loop(music_state)
 	add_child(music_player)
 	ambience_player = AudioStreamPlayer.new()
 	ambience_player.name = "AmbiencePlayer"
+	ambience_player.bus = AMBIENCE_BUS
 	ambience_player.stream = _build_ambience_loop()
 	add_child(ambience_player)
 	_apply_volumes()
@@ -71,6 +80,22 @@ func _ready() -> void:
 		music_player.play()
 	if ambience_enabled:
 		ambience_player.play()
+
+func _ensure_audio_bus(bus_name: String) -> int:
+	var bus_index := AudioServer.get_bus_index(bus_name)
+	if bus_index < 0:
+		AudioServer.add_bus()
+		bus_index = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(bus_index, bus_name)
+	AudioServer.set_bus_send(bus_index, "Master")
+	return bus_index
+
+func _set_bus_mix(bus_name: String, volume: float, enabled: bool) -> void:
+	var bus_index := AudioServer.get_bus_index(bus_name)
+	if bus_index < 0:
+		return
+	AudioServer.set_bus_volume_linear(bus_index, maxf(0.0001, volume))
+	AudioServer.set_bus_mute(bus_index, not enabled or volume <= 0.0)
 
 func _build_music_loop(state: String = "menu") -> AudioStreamWAV:
 	var frames := SAMPLE_RATE * 8
@@ -121,12 +146,12 @@ func set_music_state(state: String) -> void:
 		return
 	if music_transition_tween != null and music_transition_tween.is_running():
 		music_transition_tween.kill()
-	var target_volume := linear_to_db(maxf(0.0001, music_volume)) if music_enabled else -80.0
+	var target_volume := 0.0 if music_enabled else -80.0
 	music_transition_tween = create_tween()
 	music_transition_tween.tween_property(music_player, "volume_db", -80.0, 0.16).set_trans(Tween.TRANS_SINE)
 	music_transition_tween.tween_callback(func() -> void:
 		music_player.stream = _build_music_loop(music_state)
-		if music_enabled:
+		if music_enabled and not music_player.playing:
 			music_player.play()
 	)
 	music_transition_tween.tween_property(music_player, "volume_db", target_volume, 0.32).set_trans(Tween.TRANS_SINE)
@@ -175,12 +200,15 @@ func _save_settings() -> void:
 	config.save(SETTINGS_PATH)
 
 func _apply_volumes() -> void:
+	# Keep all player nodes at unity gain; independent mix controls live on
+	# dedicated buses so effects, music, and ambience can be processed separately.
 	if player != null:
-		player.volume_db = linear_to_db(maxf(0.0001, sfx_volume)) if sfx_enabled else -80.0
-	if music_player != null:
-		music_player.volume_db = linear_to_db(maxf(0.0001, music_volume)) if music_enabled else -80.0
+		player.volume_db = 0.0
 	if ambience_player != null:
-		ambience_player.volume_db = linear_to_db(maxf(0.0001, ambience_volume)) if ambience_enabled else -80.0
+		ambience_player.volume_db = 0.0
+	_set_bus_mix(SFX_BUS, sfx_volume, sfx_enabled)
+	_set_bus_mix(MUSIC_BUS, music_volume, music_enabled)
+	_set_bus_mix(AMBIENCE_BUS, ambience_volume, ambience_enabled)
 
 func get_settings() -> Dictionary:
 	return {
@@ -206,10 +234,8 @@ func set_ambience_volume(value: float) -> void:
 func set_music_enabled(enabled: bool) -> void:
 	music_enabled = enabled
 	_apply_volumes()
-	if enabled and not music_player.playing:
+	if enabled and music_player != null and not music_player.playing:
 		music_player.play()
-	elif not enabled:
-		music_player.stop()
 	_save_settings()
 
 func set_sfx_enabled(enabled: bool) -> void:
@@ -220,10 +246,8 @@ func set_sfx_enabled(enabled: bool) -> void:
 func set_ambience_enabled(enabled: bool) -> void:
 	ambience_enabled = enabled
 	_apply_volumes()
-	if enabled and not ambience_player.playing:
+	if enabled and ambience_player != null and not ambience_player.playing:
 		ambience_player.play()
-	elif not enabled:
-		ambience_player.stop()
 	_save_settings()
 
 func _play_notes(notes: Array[float], note_duration: float, volume: float, noise_level: float = 0.0) -> void:
