@@ -214,7 +214,7 @@ jobs:
             set -e
             cat "$log"
             if [ "$install_status" -eq 0 ] && [ -x "$ANDROID_HOME/emulator/emulator" ] && [ -x "$ANDROID_HOME/platform-tools/adb" ]; then
-              "$ANDROID_HOME/emulator/emulator" -version | tee runtime-evidence/emulator-sdk-version.txt
+              stat -c '%n %s bytes' "$ANDROID_HOME/emulator/emulator" | tee runtime-evidence/emulator-binary.txt
               "$ANDROID_HOME/platform-tools/adb" version | tee runtime-evidence/adb-version.txt
               printf 'ANDROID_EMULATOR_SDK_INSTALL: PASS (attempt %s)\n' "$attempt" | tee runtime-evidence/sdkmanager-android-packages-result.txt
               exit 0
@@ -253,6 +253,7 @@ jobs:
               exit 1
             fi
           done
+          "$ANDROID_HOME/emulator/emulator" -version | tee runtime-evidence/emulator-sdk-version.txt
           echo 'ANDROID_EMULATOR_HOST_LIBRARIES: PASS' | tee runtime-evidence/emulator-host-libraries-result.txt
 
       - name: Install, launch, and capture runtime evidence
