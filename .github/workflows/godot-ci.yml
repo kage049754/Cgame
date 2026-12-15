@@ -182,8 +182,38 @@ jobs:
           name: blackjack-requiem-android-emulator-x86_64
           path: build
 
+      - name: Preinstall Android emulator SDK with bounded retries
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p runtime-evidence
+          echo "ANDROID_HOME=$ANDROID_HOME" | tee runtime-evidence/sdkmanager-environment.txt
+          command -v sdkmanager | tee -a runtime-evidence/sdkmanager-environment.txt
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses > runtime-evidence/sdkmanager-licenses.log 2>&1 || true
+          for attempt in 1 2 3; do
+            log="runtime-evidence/sdkmanager-emulator-attempt-${attempt}.log"
+            set +e
+            sdkmanager --sdk_root="$ANDROID_HOME" --install emulator --channel=0 --verbose > "$log" 2>&1
+            install_status=$?
+            set -e
+            cat "$log"
+            if [ "$install_status" -eq 0 ] && [ -x "$ANDROID_HOME/emulator/emulator" ]; then
+              "$ANDROID_HOME/emulator/emulator" -version | tee runtime-evidence/emulator-sdk-version.txt
+              printf 'ANDROID_EMULATOR_SDK_INSTALL: PASS (attempt %s)\n' "$attempt" | tee runtime-evidence/sdkmanager-emulator-result.txt
+              exit 0
+            fi
+            printf 'Attempt %s failed (sdkmanager exit %s; emulator binary present: %s)\n' "$attempt" "$install_status" "$([ -x "$ANDROID_HOME/emulator/emulator" ] && echo yes || echo no)" | tee -a runtime-evidence/sdkmanager-emulator-result.txt
+            if [ "$attempt" -lt 3 ]; then
+              rm -rf "$ANDROID_HOME/temp" "$ANDROID_HOME/.temp"
+              mkdir -p "$ANDROID_HOME/temp"
+              sleep $((attempt * 10))
+            fi
+          done
+          echo 'Android emulator SDK installation failed after three attempts; inspect runtime-evidence/sdkmanager-emulator-attempt-*.log.' >&2
+          exit 1
+
       - name: Install, launch, and capture runtime evidence
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
           api-level: 35
           target: google_apis
