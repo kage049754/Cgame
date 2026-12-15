@@ -12,7 +12,7 @@ jobs:
   validate-and-export:
     name: Import, rules, game flow, Android and Windows exports
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     container:
       image: barichello/godot-ci:4.4.1
     env:
@@ -122,6 +122,18 @@ jobs:
           unzip -l build/BlackjackRequiem-debug.apk | grep -q "lib/arm64-v8a/"
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/BlackjackRequiem-debug.apk | grep "package: name='org.kage049754.blackjackrequiem'"
 
+      - name: Export Android emulator x86_64 APK
+        run: |
+          godot --headless --verbose --path . --export-debug "Android Emulator x86_64" build/BlackjackRequiem-emulator-x86_64.apk
+          test -s build/BlackjackRequiem-emulator-x86_64.apk
+
+      - name: Verify Android emulator APK
+        run: |
+          unzip -tq build/BlackjackRequiem-emulator-x86_64.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs build/BlackjackRequiem-emulator-x86_64.apk
+          unzip -l build/BlackjackRequiem-emulator-x86_64.apk | grep -q "lib/x86_64/"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/BlackjackRequiem-emulator-x86_64.apk | grep "package: name='org.kage049754.blackjackrequiem'"
+
       - name: Export Windows desktop build
         run: |
           mkdir -p build/windows
@@ -137,10 +149,78 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Upload Android emulator APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackjack-requiem-android-emulator-x86_64
+          path: build/BlackjackRequiem-emulator-x86_64.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
         with:
           name: blackjack-requiem-windows-x64
           path: build/windows/
           if-no-files-found: error
+          retention-days: 14
+
+  android-emulator-smoke:
+    name: Install and launch on Android emulator
+    needs: validate-and-export
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download x86_64 Android emulator APK
+        uses: actions/download-artifact@v4
+        with:
+          name: blackjack-requiem-android-emulator-x86_64
+          path: build
+
+      - name: Install, launch, and capture runtime evidence
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          emulator-boot-timeout: 600
+          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            PACKAGE="org.kage049754.blackjackrequiem"
+            mkdir -p runtime-evidence
+            adb wait-for-device
+            until [ "$(adb shell getprop sys.boot_completed | tr -d '\\r')" = "1" ]; do sleep 2; done
+            adb shell wm size > runtime-evidence/display-size.txt
+            adb shell wm density > runtime-evidence/display-density.txt
+            adb install -r build/BlackjackRequiem-emulator-x86_64.apk
+            adb shell am force-stop "$PACKAGE"
+            adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1
+            sleep 20
+            adb logcat -d -v time > runtime-evidence/logcat-full.txt
+            APP_PID="$(adb shell pidof "$PACKAGE" | tr -d '\\r' || true)"
+            if [ -z "$APP_PID" ]; then
+              echo "BLACKJACK REQUIEM process did not remain alive after launch." >&2
+              exit 1
+            fi
+            printf '%s\\n' "$APP_PID" > runtime-evidence/app-pid.txt
+            adb shell dumpsys activity activities > runtime-evidence/activities.txt
+            if grep -E "FATAL EXCEPTION|Fatal signal|SIGSEGV|SCRIPT ERROR:|ERROR: Failed to load script" runtime-evidence/logcat-full.txt; then
+              echo "Android runtime log contains a fatal app error." >&2
+              exit 1
+            fi
+            adb shell screencap -p /sdcard/blackjack-requiem.png
+            adb pull /sdcard/blackjack-requiem.png runtime-evidence/blackjack-requiem.png
+            test -s runtime-evidence/blackjack-requiem.png
+            echo "ANDROID EMULATOR SMOKE: PASS (installed, launched, process alive, screenshot captured)"
+
+      - name: Upload Android emulator runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackjack-requiem-android-emulator-runtime-evidence
+          path: runtime-evidence/
+          if-no-files-found: warn
           retention-days: 14
