@@ -1732,6 +1732,7 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 		var signature := "%s|%s|%s|%s" % [rank, suit, str(card.get("value", "")), str(hidden)]
 		current_signatures.append(signature)
 		var should_animate: bool = index >= previous_signatures.size() or previous_signatures[index] != signature
+		var is_reveal_transition := index < previous_signatures.size() and str(previous_signatures[index]).ends_with("|true") and not hidden
 		var is_red := suit == "♥" or suit == "♦"
 		var card_panel := PanelContainer.new()
 		card_panel.custom_minimum_size = Vector2(48, 70)
@@ -1830,14 +1831,21 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 			card_panel.add_child(face_layout)
 		card_panel.tooltip_text = "Hidden card" if hidden else "%s of %s" % [rank, suit]
 		if should_animate and not _reduced_motion_enabled():
-			card_panel.scale = Vector2(0.72, 0.72)
-			card_panel.modulate = Color(1, 1, 1, 0)
+			if is_reveal_transition:
+				# A narrow horizontal profile makes the new face read as a card flip.
+				card_panel.scale = Vector2(0.035, 1.0)
+			else:
+				card_panel.scale = Vector2(0.72, 0.72)
+				card_panel.modulate = Color(1, 1, 1, 0)
 		container.add_child(card_panel)
 		if should_animate and not _reduced_motion_enabled():
 			var deal_tween := create_tween()
 			deal_tween.tween_interval(float(index) * 0.035)
-			deal_tween.tween_property(card_panel, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			deal_tween.parallel().tween_property(card_panel, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			if is_reveal_transition:
+				deal_tween.tween_property(card_panel, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			else:
+				deal_tween.tween_property(card_panel, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				deal_tween.parallel().tween_property(card_panel, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	card_visual_signatures[container_id] = current_signatures
 
 func _numeric_pip_positions(rank: int) -> Array[Vector2i]:
