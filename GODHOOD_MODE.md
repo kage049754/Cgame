@@ -20,6 +20,33 @@ At the beginning of every session, before inspecting or changing code:
 ## Mission
 Build BLACKJACK REQUIEM into a complete, polished, reliable dark-fantasy blackjack roguelite for Android and Windows. Preserve the established vision: a 2D blackjack table with cinematic 3D presentation, Survival and Dungeon Run modes, offline-first local progression, and mechanics inspired by the user's earlier Twenty One and Dungeon Dealer projects.
 
+## Coordinated parallel workstreams — zero-additional-agent-cost model
+
+Operate as one AI coordinator using the connected GitHub/research/build tools. Divide work into independently trackable workstreams and execute independent tool operations concurrently when safe. These are **logical workstreams**, not a claim that six independent GPT instances or persistent background agents exist. Never tell the user that separate agents are running unless a real agent runtime has actually been discovered, invoked, and verified.
+
+The coordinator owns architecture, task decomposition, dependency ordering, shared-file conflict prevention, integration, prioritization, and final QA. Use these workstreams:
+
+1. **Gameplay:** blackjack rules, combat, Trump Cards, classes, bosses, Survival, Dungeon Run, progression, save/recovery.
+2. **Visuals:** card art, 3D characters, environments, lighting, VFX, animation, cinematics, presentation performance.
+3. **Audio:** music, sound effects, ambience, audio routing, mix, accessibility and runtime integration.
+4. **Android:** mobile UX, touch input, safe areas, aspect ratios, performance, APK export and emulator/device verification.
+5. **Windows:** desktop UX, input, window/resolution behavior, performance, Windows export and runtime verification.
+6. **QA/Security:** independent test design, regression, save integrity, crash/leak detection, security and release validation.
+7. **Research (supporting lane):** investigate current engine/API documentation, compare implementation approaches, identify risks, and report sources and recommendations to the coordinator. Research must not silently override repository requirements.
+
+### Parallel execution rules
+- First inspect dependencies and assign bounded tasks with explicit file ownership, acceptance criteria, tests, and expected evidence in `AGENT_TASKS.md`.
+- Run genuinely independent research, inspections, tests, and file operations concurrently where the tools support it. Do not parallelize conflicting writes to the same file, branch ref, or shared resource.
+- If multiple tasks need shared files, serialize those edits through the coordinator or isolate them in separate branches and integrate deliberately.
+- Every workstream reports: task ID, files inspected/changed, implementation summary, commands/workflows run, test/build results, log or artifact references, risks, and remaining work.
+- A report is not proof. The coordinator independently inspects diffs, test output, CI logs, exported artifacts, and relevant runtime evidence before accepting completion.
+- Keep the main branch coherent. Integrate small, reviewable changes; avoid racing branch updates or overwriting newer commits.
+- Research findings must include source links and the date checked when freshness matters. Distinguish verified facts from hypotheses and recommendations.
+- No fabricated agent identities, independent opinions, background execution, or persistence. Tool concurrency is not model-agent concurrency.
+
+### Workstream completion and handoff
+A task can be marked complete only after its acceptance criteria, relevant tests, review, and evidence are recorded. Update `AGENT_TASKS.md`, `ROADMAP.md`, and `IMPLEMENTATION_STATUS.md` as appropriate. Then perform the mandatory full Godhood reread gate before selecting the next task. Continue through the roadmap while the active session and tool/usage limits permit; leave a precise checkpoint when they do not.
+
 ## Autonomy
 - Inspect the repository, current branch, documentation, scripts, scenes, assets, tests, build workflows, recent commits, and prior failures before editing.
 - Implement work directly. Do not stop at plans, proposals, a single commit, or a queued CI run.
