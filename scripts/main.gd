@@ -177,15 +177,15 @@ func _apply_responsive_layout() -> void:
 		button.custom_minimum_size = Vector2(maxf(200.0, reward_width - 60.0), 76.0)
 	var compact := viewport_size.x < 520.0
 	if title_label != null:
-		title_label.add_theme_font_size_override("font_size", 20 if compact else 25)
+		_set_accessibility_font_size(title_label, 20 if compact else 25)
 	if subtitle_label != null:
-		subtitle_label.add_theme_font_size_override("font_size", 14 if compact else 16)
+		_set_accessibility_font_size(subtitle_label, 14 if compact else 16)
 	if player_health_label != null:
-		player_health_label.add_theme_font_size_override("font_size", 14 if compact else 17)
+		_set_accessibility_font_size(player_health_label, 14 if compact else 17)
 	if enemy_health_label != null:
-		enemy_health_label.add_theme_font_size_override("font_size", 14 if compact else 17)
+		_set_accessibility_font_size(enemy_health_label, 14 if compact else 17)
 	if status_label != null:
-		status_label.add_theme_font_size_override("font_size", 14 if compact else 17)
+		_set_accessibility_font_size(status_label, 14 if compact else 17)
 	_apply_accessibility_settings()
 
 func _build_3d_table() -> void:
@@ -640,6 +640,13 @@ func _apply_accessibility_settings() -> void:
 		return
 	_apply_accessibility_control(root_ui)
 
+func _set_accessibility_font_size(control: Control, base_size: int) -> void:
+	if control == null:
+		return
+	control.set_meta("accessibility_base_font_size", base_size)
+	var scale := float(accessibility_state.get("text_scale", 1.0))
+	control.add_theme_font_size_override("font_size", maxi(8, roundi(float(base_size) * scale)))
+
 func _apply_accessibility_control(control: Control) -> void:
 	if control.has_theme_font_size_override("font_size"):
 		if not control.has_meta("accessibility_base_font_size"):
@@ -647,18 +654,26 @@ func _apply_accessibility_control(control: Control) -> void:
 		var base_size := int(control.get_meta("accessibility_base_font_size"))
 		var scale := float(accessibility_state.get("text_scale", 1.0))
 		control.add_theme_font_size_override("font_size", maxi(8, roundi(float(base_size) * scale)))
-	if bool(accessibility_state.get("high_contrast", false)):
-		if control is Label or control is Button:
-			control.add_theme_color_override("font_color", Color(1.0, 0.97, 0.88))
-		if control is PanelContainer:
-			var panel_style := control.get_theme_stylebox("panel")
-			if panel_style is StyleBoxFlat:
-				if not control.has_meta("accessibility_original_panel_style"):
-					control.set_meta("accessibility_original_panel_style", panel_style)
-				var contrast_style := (control.get_meta("accessibility_original_panel_style") as StyleBoxFlat).duplicate()
-				contrast_style.set_border_width_all(2)
-				contrast_style.border_color = Color(0.95, 0.78, 0.42)
-				control.add_theme_stylebox_override("panel", contrast_style)
+
+	var high_contrast := bool(accessibility_state.get("high_contrast", false))
+	if control is Label or control is Button:
+		if not control.has_meta("accessibility_original_font_color"):
+			control.set_meta("accessibility_original_font_color", control.get_theme_color("font_color"))
+		var original_font_color: Color = control.get_meta("accessibility_original_font_color")
+		control.add_theme_color_override("font_color", Color(1.0, 0.97, 0.88) if high_contrast else original_font_color)
+
+	if control is PanelContainer:
+		if not control.has_meta("accessibility_original_panel_style"):
+			control.set_meta("accessibility_original_panel_style", control.get_theme_stylebox("panel"))
+		var original_panel_style := control.get_meta("accessibility_original_panel_style") as StyleBox
+		if high_contrast and original_panel_style is StyleBoxFlat:
+			var contrast_style := (original_panel_style as StyleBoxFlat).duplicate() as StyleBoxFlat
+			contrast_style.set_border_width_all(2)
+			contrast_style.border_color = Color(0.95, 0.78, 0.42)
+			control.add_theme_stylebox_override("panel", contrast_style)
+		else:
+			control.add_theme_stylebox_override("panel", original_panel_style)
+
 	for child in control.get_children():
 		if child is Control:
 			_apply_accessibility_control(child)
@@ -1510,16 +1525,21 @@ func _finish_run(victory: bool) -> void:
 	route_panel.visible = false
 	run_summary_panel.visible = true
 	run_summary_panel.pivot_offset = run_summary_panel.size * 0.5
-	run_summary_panel.scale = Vector2(0.88, 0.88)
-	run_summary_panel.modulate = Color(1.0, 1.0, 1.0, 0.0)
 	if result_cinematic_tween != null and result_cinematic_tween.is_running():
 		result_cinematic_tween.kill()
-	result_cinematic_tween = create_tween()
-	result_cinematic_tween.tween_property(run_summary_panel, "scale", Vector2.ONE, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	result_cinematic_tween.parallel().tween_property(run_summary_panel, "modulate", Color.WHITE, 0.32).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	var result_accent := Color(1.0, 0.78, 0.42) if victory else Color(0.92, 0.28, 0.30)
-	run_summary_title.modulate = result_accent
-	result_cinematic_tween.tween_property(run_summary_title, "modulate", Color.WHITE, 0.45).set_trans(Tween.TRANS_SINE)
+	if _reduced_motion_enabled():
+		run_summary_panel.scale = Vector2.ONE
+		run_summary_panel.modulate = Color.WHITE
+		run_summary_title.modulate = Color.WHITE
+	else:
+		run_summary_panel.scale = Vector2(0.88, 0.88)
+		run_summary_panel.modulate = Color(1.0, 1.0, 1.0, 0.0)
+		result_cinematic_tween = create_tween()
+		result_cinematic_tween.tween_property(run_summary_panel, "scale", Vector2.ONE, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		result_cinematic_tween.parallel().tween_property(run_summary_panel, "modulate", Color.WHITE, 0.32).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		run_summary_title.modulate = result_accent
+		result_cinematic_tween.tween_property(run_summary_title, "modulate", Color.WHITE, 0.45).set_trans(Tween.TRANS_SINE)
 	next_button.visible = false
 	_set_action_buttons(false)
 
@@ -1645,7 +1665,7 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 			face_layout.add_child(corner_bottom)
 			card_panel.add_child(face_layout)
 		card_panel.tooltip_text = "Hidden card" if hidden else "%s of %s" % [rank, suit]
-			if should_animate and not _reduced_motion_enabled():
+		if should_animate and not _reduced_motion_enabled():
 			card_panel.scale = Vector2(0.72, 0.72)
 			card_panel.modulate = Color(1, 1, 1, 0)
 		container.add_child(card_panel)
