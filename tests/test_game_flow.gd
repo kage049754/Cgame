@@ -535,20 +535,20 @@ func _run() -> void:
 
 	# Verify every generated audio stream is explicitly released during shutdown.
 	var audio_director := game.get("audio") as Node
-	var sfx_player := audio_director.get("player") as AudioStreamPlayer if audio_director != null else null
-	var music_player := audio_director.get("music_player") as AudioStreamPlayer if audio_director != null else null
-	var ambience_player := audio_director.get("ambience_player") as AudioStreamPlayer if audio_director != null else null
-	_check(sfx_player != null and music_player != null and ambience_player != null, "Audio director should expose its SFX, music, and ambience players.")
-	if sfx_player != null and music_player != null and ambience_player != null:
-		sfx_player.stream = AudioStreamWAV.new()
-		sfx_player.play()
+	var shutdown_sfx_player := audio_director.get("player") as AudioStreamPlayer if audio_director != null else null
+	var shutdown_music_player := audio_director.get("music_player") as AudioStreamPlayer if audio_director != null else null
+	var shutdown_ambience_player := audio_director.get("ambience_player") as AudioStreamPlayer if audio_director != null else null
+	_check(shutdown_sfx_player != null and shutdown_music_player != null and shutdown_ambience_player != null, "Audio director should expose its SFX, music, and ambience players.")
+	if shutdown_sfx_player != null and shutdown_music_player != null and shutdown_ambience_player != null:
+		shutdown_sfx_player.stream = AudioStreamWAV.new()
+		shutdown_sfx_player.play()
 		audio_director.call("set_music_state", "boss")
-		var transition := audio_director.get("music_transition_tween") as Tween
-		_check(sfx_player.stream != null and music_player.stream != null and ambience_player.stream != null, "All audio players should hold their generated streams before shutdown cleanup.")
-		_check(transition != null and transition.is_running(), "Audio state changes should retain a cancellable transition tween.")
+		var shutdown_transition := audio_director.get("music_transition_tween") as Tween
+		_check(shutdown_sfx_player.stream != null and shutdown_music_player.stream != null and shutdown_ambience_player.stream != null, "All audio players should hold their generated streams before shutdown cleanup.")
+		_check(shutdown_transition != null and shutdown_transition.is_running(), "Audio state changes should retain a cancellable transition tween.")
 		audio_director.call("_release_audio_resources")
-		_check(not sfx_player.playing and not music_player.playing and not ambience_player.playing, "Audio shutdown should stop every playback instance.")
-		_check(sfx_player.stream == null and music_player.stream == null and ambience_player.stream == null, "Audio shutdown should clear every retained stream resource.")
+		_check(not shutdown_sfx_player.playing and not shutdown_music_player.playing and not shutdown_ambience_player.playing, "Audio shutdown should stop every playback instance.")
+		_check(shutdown_sfx_player.stream == null and shutdown_music_player.stream == null and shutdown_ambience_player.stream == null, "Audio shutdown should clear every retained stream resource.")
 		_check(audio_director.get("music_transition_tween") == null, "Audio shutdown should release the active transition tween.")
 
 	if failures == 0:
