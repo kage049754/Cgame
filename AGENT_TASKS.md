@@ -26,7 +26,7 @@ Tasks are added below with IDs and updated as evidence becomes available. Do not
 
 | ID | Lane | Task | Status | Owner / file boundary | Acceptance evidence |
 |---|---|---|---|---|---|
-| QA-001 | QA/Security | Diagnose current main-branch game-flow failure and ObjectDB/freed-Tween shutdown warnings from Run #272; inspect full logs and reproduce root cause | Pending | Coordinator; inspect tests and shutdown paths before edits | Exact failing assertion/root cause, corrected tests or code, green rerun, clean shutdown evidence |
+| QA-001 | QA/Security | Fix Run #285 AudioStreamWAV / AudioStreamPlaybackWAV / custom AudioServer bus shutdown leaks | In progress | Coordinator; `scripts/audio_director.gd`, `tests/test_game_flow.gd`, task/status docs | Game-flow passes; verbose exit has no ObjectDB leaks or orphan audio StringNames; Android and Windows exports run from the corrected commit |
 | AND-001 | Android | Verify latest API 35 emulator job; diagnose package-manager readiness/install failures | Blocked pending QA-001/current workflow inspection | Android lane; workflow/script ownership | Actual install, app launch, surviving process, screenshot/logcat |
 | WIN-001 | Windows | Reconfirm strict Windows headless runtime and plan interactive launch/gameplay validation | Pending | Windows lane | Actual runtime logs and documented boundary between headless and interactive checks |
 | ART-001 | Visuals | Continue production opponent/card/environment art and complete animation gaps | Pending | Visual lane; assets/scenes ownership | Integrated in-game assets and visual/runtime evidence |
@@ -84,3 +84,16 @@ Never mark running/queued builds as passed. On failure, record the first causal 
 ## Evidence policy
 
 A workstream report is a claim, not evidence. Coordinator review must inspect diffs, test output, workflow logs, artifact metadata and (where required) runtime evidence. Distinguish source/import checks, automated tests, CI exports, emulator runtime, physical-device runtime, Windows headless runtime, and interactive Windows gameplay.
+
+
+## Active task contract — QA-001
+
+- **Objective / player value:** Ensure audio playback, generated WAV streams, and runtime-created audio buses shut down cleanly without retaining engine resources or producing shutdown warnings.
+- **Scope / out of scope:** Trace Run #285 verbose diagnostics; correct audio player stop/stream release ordering and ownership/cleanup of runtime-created buses; add regression assertions. Do not replace the procedural audio library or alter mix behavior.
+- **Dependencies:** Current main head and Run #285 logs; Godot 4.4.1 audio lifecycle.
+- **Affected files / ownership:** Coordinator owns `scripts/audio_director.gd`, `tests/test_game_flow.gd`, and operational status documents.
+- **Acceptance criteria:** All three players stop and release streams before node destruction; only buses created by this director are removed; test verifies cleanup; game-flow verbose shutdown has no AudioStreamWAV, AudioStreamPlaybackWAV, ObjectDB leak, or orphan SFX/Music/Ambience StringName diagnostics.
+- **Required tests and platform checks:** Godot import, all existing suites, verbose game-flow; Android ARM64 + emulator APK exports and Windows export; inspect exact workflow logs. Emulator install and physical-device use remain separate gates.
+- **Risk / rollback:** Audio shutdown changes could truncate final sound or remove a shared bus. Track bus ownership and preserve current volume/routing behavior; revert only the cleanup change if regression occurs.
+- **Evidence required:** Corrected commit SHA, workflow/run ID, full game-flow log tail, artifact metadata and APK integrity if exports pass.
+- **Status / coordinator review:** In progress; root-cause evidence points to stream playback cleanup being asynchronous and runtime-created bus names persisting because buses are not removed. This is a hypothesis to validate with the regression run, not yet a verified fix.
