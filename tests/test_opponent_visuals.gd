@@ -14,7 +14,8 @@ func _run() -> void:
 	host.add_child(visuals)
 
 	visuals.call("show_opponent", "THE DEALER")
-	await process_frame
+	for frame_index in range(3):
+		await process_frame
 	var dealer_root := visuals.get_node_or_null("OpponentModel") as Node3D
 	_check(dealer_root != null, "Dealer should be built under a dedicated opponent model root.")
 	_check(dealer_root != null and dealer_root.get_child_count() >= 22, "Dealer should include its base silhouette and detailed costume props.")
