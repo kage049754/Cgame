@@ -1,0 +1,58 @@
+extends SceneTree
+
+const OpponentVisualsScript = preload("res://scripts/opponent_visuals.gd")
+
+var failures := 0
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	var host := Node3D.new()
+	root.add_child(host)
+	var visuals := OpponentVisualsScript.new()
+	host.add_child(visuals)
+
+	visuals.call("show_opponent", "THE DEALER")
+	await process_frame
+	var dealer_root := visuals.get_node_or_null("OpponentModel") as Node3D
+	_check(dealer_root != null, "Dealer should be built under a dedicated opponent model root.")
+	_check(dealer_root != null and dealer_root.get_child_count() >= 25, "Dealer should include its base silhouette and detailed costume props.")
+	_check(_named_mesh(visuals, "DealerHatCrown"), "Dealer top hat crown should be present.")
+	_check(_named_mesh(visuals, "DealerHouseMedallion"), "Dealer house medallion should be present.")
+	_check(_named_mesh(visuals, "DealerHeldCard"), "Dealer held card prop should be present.")
+	_check(float(visuals.get("idle_clock")) > 0.0, "Opponent idle motion should advance while the model is active.")
+
+	visuals.call("show_opponent", "THE SHARK")
+	await process_frame
+	var shark_root := visuals.get_node_or_null("OpponentModel") as Node3D
+	_check(shark_root != null and shark_root.get_child_count() >= 25, "Shark should build a complete detailed model hierarchy.")
+	_check(_named_mesh(visuals, "SharkTailFin"), "Shark tail fin should be present.")
+	_check(_named_mesh(visuals, "SharkJawShadow"), "Shark jaw detail should be present.")
+	_check(_named_mesh(visuals, "SharkDebtMedallion"), "Shark debt medallion should be present.")
+	_check(visuals.find_child("DealerHatCrown", true, false) == null, "Switching opponents should remove the previous Dealer model.")
+
+	visuals.call("show_opponent", "THE REAPER")
+	await process_frame
+	var reaper_root := visuals.get_node_or_null("OpponentModel") as Node3D
+	_check(reaper_root != null and reaper_root.get_child_count() >= 25, "Reaper should build a complete detailed model hierarchy.")
+	_check(_named_mesh(visuals, "ReaperBoneCrownCenter"), "Reaper bone crown should be present.")
+	_check(_named_mesh(visuals, "ReaperChestSigil"), "Reaper chest sigil should be present.")
+	_check(_named_mesh(visuals, "ReaperScytheBlade"), "Reaper scythe blade should be present.")
+	_check(visuals.find_child("SharkTailFin", true, false) == null, "Switching opponents should remove the previous Shark model.")
+
+	if failures > 0:
+		push_error("%d opponent visual test(s) failed." % failures)
+	else:
+		print("OPPONENT VISUAL TESTS: PASS (3 opponent models)")
+	host.queue_free()
+	quit(1 if failures > 0 else 0)
+
+func _named_mesh(parent: Node, node_name: String) -> bool:
+	var part := parent.find_child(node_name, true, false) as MeshInstance3D
+	return part != null and part.mesh != null and part.material_override != null
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		failures += 1
+		push_error(message)
