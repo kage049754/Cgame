@@ -172,6 +172,8 @@ jobs:
     timeout-minutes: 30
     env:
       ANDROID_I_WANT_MY_TCG: "yes"
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - name: Checkout Android smoke script
         uses: actions/checkout@v4
@@ -182,36 +184,50 @@ jobs:
           name: blackjack-requiem-android-emulator-x86_64
           path: build
 
-      - name: Preinstall Android emulator SDK with bounded retries
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: 15859902
+          packages: ''
+
+      - name: Preinstall Android emulator SDK packages with bounded retries
         shell: bash
         run: |
           set -Eeuo pipefail
           mkdir -p runtime-evidence
           echo "ANDROID_HOME=$ANDROID_HOME" | tee runtime-evidence/sdkmanager-environment.txt
-          command -v sdkmanager | tee -a runtime-evidence/sdkmanager-environment.txt
-          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses > runtime-evidence/sdkmanager-licenses.log 2>&1 || true
+          SDKMANAGER="$(command -v sdkmanager)"
+          echo "SDKMANAGER=$SDKMANAGER" | tee -a runtime-evidence/sdkmanager-environment.txt
+          "$SDKMANAGER" --version | tee runtime-evidence/sdkmanager-version.txt
+          CMDLINE_TOOLS_DIR="$(dirname "$(dirname "$SDKMANAGER")")"
+          if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            rm -rf "$ANDROID_HOME/cmdline-tools/latest"
+            ln -s "$CMDLINE_TOOLS_DIR" "$ANDROID_HOME/cmdline-tools/latest"
+          fi
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           for attempt in 1 2 3; do
-            log="runtime-evidence/sdkmanager-emulator-attempt-${attempt}.log"
+            log="runtime-evidence/sdkmanager-android-packages-attempt-${attempt}.log"
             set +e
-            sdkmanager --sdk_root="$ANDROID_HOME" --install emulator --channel=0 --verbose > "$log" 2>&1
+            "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "build-tools;37.0.0" platform-tools "platforms;android-35" emulator "system-images;android-35;google_apis;x86_64" --channel=0 --verbose > "$log" 2>&1
             install_status=$?
             set -e
             cat "$log"
-            if [ "$install_status" -eq 0 ] && [ -x "$ANDROID_HOME/emulator/emulator" ]; then
+            if [ "$install_status" -eq 0 ] && [ -x "$ANDROID_HOME/emulator/emulator" ] && [ -x "$ANDROID_HOME/platform-tools/adb" ]; then
               "$ANDROID_HOME/emulator/emulator" -version | tee runtime-evidence/emulator-sdk-version.txt
-              printf 'ANDROID_EMULATOR_SDK_INSTALL: PASS (attempt %s)\n' "$attempt" | tee runtime-evidence/sdkmanager-emulator-result.txt
+              "$ANDROID_HOME/platform-tools/adb" version | tee runtime-evidence/adb-version.txt
+              printf 'ANDROID_EMULATOR_SDK_INSTALL: PASS (attempt %s)\n' "$attempt" | tee runtime-evidence/sdkmanager-android-packages-result.txt
               exit 0
             fi
-            printf 'Attempt %s failed (sdkmanager exit %s; emulator binary present: %s)\n' "$attempt" "$install_status" "$([ -x "$ANDROID_HOME/emulator/emulator" ] && echo yes || echo no)" | tee -a runtime-evidence/sdkmanager-emulator-result.txt
+            printf 'Attempt %s failed (sdkmanager exit %s; emulator binary present: %s)\n' "$attempt" "$install_status" "$([ -x "$ANDROID_HOME/emulator/emulator" ] && echo yes || echo no)" | tee -a runtime-evidence/sdkmanager-android-packages-result.txt
             if [ "$attempt" -lt 3 ]; then
               rm -rf "$ANDROID_HOME/temp" "$ANDROID_HOME/.temp"
               mkdir -p "$ANDROID_HOME/temp"
               sleep $((attempt * 10))
             fi
           done
-          echo 'Android emulator SDK installation failed after three attempts; inspect runtime-evidence/sdkmanager-emulator-attempt-*.log.' >&2
+          echo 'Android SDK package installation failed after three attempts; inspect runtime-evidence/sdkmanager-android-packages-attempt-*.log.' >&2
           exit 1
-
       - name: Install, launch, and capture runtime evidence
         uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
