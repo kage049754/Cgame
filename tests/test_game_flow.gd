@@ -247,6 +247,7 @@ func _run() -> void:
 	_check(bool(game.get("second_chance_used")), "Second Chance should be marked as used.")
 
 	game.call("_start_game", "survival")
+	_check_fresh_run_health(game, "A fresh Survival run should reset to full health before opening-hand resolution.")
 	_check(str(game.get("mode")) == "survival", "Survival selection should be retained.")
 	game.set("shield", 0)
 	game.set("round_finished", false)
@@ -254,7 +255,6 @@ func _run() -> void:
 	game.set("class_ability_used", false)
 	game.call("_use_class_ability")
 	_check(int(game.get("shield")) == 4 and bool(game.get("class_ability_used")), "Knight Aegis Guard should add four shield in the live game.")
-	_check_fresh_run_health(game, "A fresh Survival run should reset to full health before opening-hand resolution.")
 	game.set("used_trump_cards", [])
 	game.set("second_chance_used", false)
 	game.set("shield", 0)
