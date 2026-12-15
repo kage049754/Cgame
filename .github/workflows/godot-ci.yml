@@ -259,8 +259,8 @@ jobs:
           if ($process.ExitCode -ne 0) {
             throw "Windows Godot runtime exited with code $($process.ExitCode)."
           }
-          if ($combinedLog -match "SCRIPT ERROR:|ERROR: Failed to load script|FATAL:") {
-            throw "Windows runtime log contains a fatal engine or script error."
+          if ($combinedLog -match "SCRIPT ERROR:|ERROR: Failed to load script|FATAL:|ObjectDB instances leaked|Leaked instance:") {
+            throw "Windows runtime log contains a fatal engine error or leaked audio/resource instances."
           }
           if ($duration.TotalSeconds -lt 1.0) {
             throw "Windows runtime exited too quickly to establish successful scene startup."
