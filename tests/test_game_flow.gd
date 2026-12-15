@@ -27,6 +27,13 @@ func _run() -> void:
 	var player_score := game.get("player_score_label") as Label
 	_check(menu != null and menu.visible, "Main menu should be visible on first launch.")
 	_check(panel != null and not panel.visible, "Game panel should be hidden on first launch.")
+	var table_dressing := game.find_child("TableDressing", true, false) as Node3D
+	_check(table_dressing != null, "The 3D table should include its integrated dressing scene.")
+	if table_dressing != null:
+		_check(table_dressing.get_child_count() >= 28, "The table dressing should contain inlays, house seal, chips, candle props, and lighting.")
+		_check(table_dressing.find_child("OuterGoldInlay", true, false) != null, "The table should render its outer gold inlay.")
+		_check(table_dressing.find_child("CentralHouseSeal", true, false) != null, "The table should render its central house seal.")
+		_check(table_dressing.find_child("CandleLight0", true, false) is OmniLight3D and table_dressing.find_child("CandleLight1", true, false) is OmniLight3D, "Both table candles should contribute local light.")
 	var audio_settings_button := game.get("audio_settings_button") as Button
 	var audio_settings_panel := game.get("audio_settings_panel") as PanelContainer
 	_check(audio_settings_button != null and audio_settings_panel != null and not audio_settings_panel.visible, "Main menu should expose a closed audio settings panel.")
