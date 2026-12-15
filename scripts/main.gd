@@ -11,6 +11,7 @@ const OpponentRules = preload("res://scripts/opponent_system.gd")
 const ActiveRunStore = preload("res://scripts/active_run_store.gd")
 const DungeonRouteSystem = preload("res://scripts/dungeon_route_system.gd")
 const SafeAreaLayout = preload("res://scripts/safe_area_layout.gd")
+const AccessibilityStore = preload("res://scripts/accessibility_settings.gd")
 const OpponentVisualsScript = preload("res://scripts/opponent_visuals.gd")
 
 var deck: Array = []
@@ -75,6 +76,9 @@ var root_ui: Control
 var menu_panel: PanelContainer
 var audio_settings_panel: PanelContainer
 var audio_settings_button: Button
+var accessibility_settings_panel: PanelContainer
+var accessibility_settings_button: Button
+var accessibility_state: Dictionary = {}
 var music_volume_slider: HSlider
 var sfx_volume_slider: HSlider
 var ambience_volume_slider: HSlider
@@ -112,6 +116,7 @@ var next_button: Button
 var mode_label: Label
 
 func _ready() -> void:
+	accessibility_state = AccessibilityStore.load_settings()
 	progression_state = ProgressionStore.load_state()
 	selected_class_id = str(progression_state.get("selected_class", "knight"))
 	if not ProgressionStore.is_class_unlocked(progression_state, selected_class_id):
@@ -146,6 +151,10 @@ func _apply_responsive_layout() -> void:
 		var settings_size := Vector2(minf(520.0, maxf(240.0, usable_width - 24.0)), minf(560.0, maxf(300.0, usable_height - 24.0)))
 		audio_settings_panel.size = settings_size
 		audio_settings_panel.position = safe_center_offset - settings_size * 0.5
+	if accessibility_settings_panel != null:
+		var accessibility_size := Vector2(minf(520.0, maxf(240.0, usable_width - 24.0)), minf(560.0, maxf(300.0, usable_height - 24.0)))
+		accessibility_settings_panel.size = accessibility_size
+		accessibility_settings_panel.position = safe_center_offset - accessibility_size * 0.5
 	if class_selector != null:
 		class_selector.custom_minimum_size = Vector2(maxf(200.0, menu_width - 48.0), 46.0)
 	var horizontal_margin := minf(28.0, viewport_size.x * 0.04)
@@ -177,6 +186,7 @@ func _apply_responsive_layout() -> void:
 		enemy_health_label.add_theme_font_size_override("font_size", 14 if compact else 17)
 	if status_label != null:
 		status_label.add_theme_font_size_override("font_size", 14 if compact else 17)
+	_apply_accessibility_settings()
 
 func _build_3d_table() -> void:
 	var world := WorldEnvironment.new()
@@ -287,6 +297,9 @@ func _build_interface() -> void:
 	audio_settings_button = _button("AUDIO SETTINGS", 16)
 	audio_settings_button.pressed.connect(_show_audio_settings)
 	menu_box.add_child(audio_settings_button)
+	accessibility_settings_button = _button("ACCESSIBILITY", 16)
+	accessibility_settings_button.pressed.connect(_show_accessibility_settings)
+	menu_box.add_child(accessibility_settings_button)
 	menu_box.add_child(_label("Offline • Single-player • Local progression", 13, Color(0.58, 0.56, 0.53), HORIZONTAL_ALIGNMENT_CENTER))
 
 	audio_settings_panel = PanelContainer.new()
@@ -316,6 +329,44 @@ func _build_interface() -> void:
 	var close_audio := _button("BACK TO MENU", 16)
 	close_audio.pressed.connect(_close_audio_settings)
 	audio_box.add_child(close_audio)
+
+	accessibility_settings_panel = PanelContainer.new()
+	accessibility_settings_panel.set_anchors_preset(Control.PRESET_CENTER)
+	accessibility_settings_panel.size = Vector2(520, 560)
+	accessibility_settings_panel.position = Vector2(-260, -280)
+	accessibility_settings_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.035, 0.025, 0.03, 0.98), Color(0.55, 0.34, 0.16)))
+	accessibility_settings_panel.visible = false
+	root_ui.add_child(accessibility_settings_panel)
+	var accessibility_scroll := ScrollContainer.new()
+	accessibility_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	accessibility_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	accessibility_settings_panel.add_child(accessibility_scroll)
+	var accessibility_box := VBoxContainer.new()
+	accessibility_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	accessibility_box.add_theme_constant_override("separation", 14)
+	accessibility_scroll.add_child(accessibility_box)
+	accessibility_box.add_child(_label("ACCESSIBILITY", 26, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER))
+	accessibility_box.add_child(_label("Changes save automatically and apply immediately.", 13, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER))
+	var reduced_motion_toggle := _audio_toggle(accessibility_box, "REDUCED MOTION", bool(accessibility_state.get("reduced_motion", false)), Callable(self, "_set_accessibility_toggle").bind("reduced_motion"))
+	reduced_motion_toggle.name = "ReducedMotionToggle"
+	var high_contrast_toggle := _audio_toggle(accessibility_box, "HIGH CONTRAST", bool(accessibility_state.get("high_contrast", false)), Callable(self, "_set_accessibility_toggle").bind("high_contrast"))
+	high_contrast_toggle.name = "HighContrastToggle"
+	var vibration_toggle := _audio_toggle(accessibility_box, "HAPTIC FEEDBACK", bool(accessibility_state.get("vibration_enabled", true)), Callable(self, "_set_accessibility_toggle").bind("vibration_enabled"))
+	vibration_toggle.name = "VibrationToggle"
+	var scale_label := _label("TEXT SIZE", 13, Color(0.78, 0.72, 0.64))
+	accessibility_box.add_child(scale_label)
+	var text_scale_selector := OptionButton.new()
+	text_scale_selector.name = "TextScaleSelector"
+	text_scale_selector.add_item("100% — Standard", 100)
+	text_scale_selector.add_item("115% — Large", 115)
+	text_scale_selector.add_item("130% — Extra Large", 130)
+	var current_scale := float(accessibility_state.get("text_scale", 1.0))
+	text_scale_selector.select(2 if current_scale >= 1.22 else (1 if current_scale >= 1.07 else 0))
+	text_scale_selector.item_selected.connect(_set_accessibility_text_scale)
+	accessibility_box.add_child(text_scale_selector)
+	var close_accessibility := _button("BACK TO MENU", 16)
+	close_accessibility.pressed.connect(_close_accessibility_settings)
+	accessibility_box.add_child(close_accessibility)
 
 	game_panel = PanelContainer.new()
 	game_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -528,6 +579,7 @@ func _label(value: String, font_size: int, color: Color, alignment: int = HORIZO
 
 func _button(value: String, font_size: int) -> Button:
 	var button := Button.new()
+	button.pressed.connect(_trigger_haptic_feedback)
 	button.text = value
 	button.custom_minimum_size = Vector2(130, 48)
 	button.add_theme_font_size_override("font_size", font_size)
@@ -557,6 +609,65 @@ func _close_audio_settings() -> void:
 	audio_settings_panel.visible = false
 	menu_panel.visible = true
 
+func _show_accessibility_settings() -> void:
+	menu_panel.visible = false
+	accessibility_settings_panel.visible = true
+
+func _close_accessibility_settings() -> void:
+	accessibility_settings_panel.visible = false
+	menu_panel.visible = true
+
+func _set_accessibility_toggle(enabled: bool, setting: String) -> void:
+	accessibility_state[setting] = enabled
+	accessibility_state = AccessibilityStore.normalize(accessibility_state)
+	AccessibilityStore.save_settings(accessibility_state)
+	_apply_accessibility_settings()
+
+func _set_accessibility_text_scale(index: int) -> void:
+	var scales := [1.0, 1.15, 1.3]
+	if index < 0 or index >= scales.size():
+		return
+	accessibility_state["text_scale"] = scales[index]
+	accessibility_state = AccessibilityStore.normalize(accessibility_state)
+	AccessibilityStore.save_settings(accessibility_state)
+	_apply_accessibility_settings()
+
+func _reduced_motion_enabled() -> bool:
+	return bool(accessibility_state.get("reduced_motion", false))
+
+func _apply_accessibility_settings() -> void:
+	if root_ui == null:
+		return
+	_apply_accessibility_control(root_ui)
+
+func _apply_accessibility_control(control: Control) -> void:
+	if control.has_theme_font_size_override("font_size"):
+		if not control.has_meta("accessibility_base_font_size"):
+			control.set_meta("accessibility_base_font_size", control.get_theme_font_size("font_size"))
+		var base_size := int(control.get_meta("accessibility_base_font_size"))
+		var scale := float(accessibility_state.get("text_scale", 1.0))
+		control.add_theme_font_size_override("font_size", maxi(8, roundi(float(base_size) * scale)))
+	if bool(accessibility_state.get("high_contrast", false)):
+		if control is Label or control is Button:
+			control.add_theme_color_override("font_color", Color(1.0, 0.97, 0.88))
+		if control is PanelContainer:
+			var panel_style := control.get_theme_stylebox("panel")
+			if panel_style is StyleBoxFlat:
+				if not control.has_meta("accessibility_original_panel_style"):
+					control.set_meta("accessibility_original_panel_style", panel_style)
+				var contrast_style := (control.get_meta("accessibility_original_panel_style") as StyleBoxFlat).duplicate()
+				contrast_style.set_border_width_all(2)
+				contrast_style.border_color = Color(0.95, 0.78, 0.42)
+				control.add_theme_stylebox_override("panel", contrast_style)
+	for child in control.get_children():
+		if child is Control:
+			_apply_accessibility_control(child)
+
+func _trigger_haptic_feedback() -> void:
+	if not bool(accessibility_state.get("vibration_enabled", true)) or not OS.has_feature("mobile"):
+		return
+	Input.vibrate_handheld(24)
+
 func _audio_toggle(parent: VBoxContainer, title: String, enabled: bool, callback: Callable) -> CheckButton:
 	var toggle := CheckButton.new()
 	toggle.text = title
@@ -583,6 +694,8 @@ func _audio_slider(parent: VBoxContainer, title: String, value: float, callback:
 func _show_menu() -> void:
 	if audio_settings_panel != null:
 		audio_settings_panel.visible = false
+	if accessibility_settings_panel != null:
+		accessibility_settings_panel.visible = false
 	audio.call("set_music_state", "menu")
 	game_active = false
 	progression_state = ProgressionStore.load_state()
@@ -1264,6 +1377,10 @@ func _resolve_round() -> void:
 func _pulse_combat_label(target: Control, accent: Color) -> void:
 	if target == null or not is_instance_valid(target):
 		return
+	if _reduced_motion_enabled():
+		target.scale = Vector2.ONE
+		target.modulate = Color.WHITE
+		return
 	var target_id := target.get_instance_id()
 	if combat_feedback_tweens.has(target_id):
 		var active_tween: Tween = combat_feedback_tweens[target_id]
@@ -1284,6 +1401,8 @@ func _pulse_combat_label(target: Control, accent: Color) -> void:
 	)
 
 func _play_boss_intro() -> void:
+	if _reduced_motion_enabled():
+		return
 	if gameplay_camera == null or not is_instance_valid(gameplay_camera) or opponent_visuals == null or not is_instance_valid(opponent_visuals):
 		return
 	if boss_intro_tween != null and boss_intro_tween.is_running():
@@ -1314,6 +1433,8 @@ func _play_boss_intro() -> void:
 	)
 
 func _play_player_hit_reaction() -> void:
+	if _reduced_motion_enabled():
+		return
 	if gameplay_camera == null or not is_instance_valid(gameplay_camera):
 		return
 	if player_feedback_tween != null and player_feedback_tween.is_running():
@@ -1329,6 +1450,8 @@ func _play_player_hit_reaction() -> void:
 	player_feedback_tween.parallel().tween_property(gameplay_camera, "rotation", base_rotation, 0.11).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func _play_opponent_hit_reaction() -> void:
+	if _reduced_motion_enabled():
+		return
 	if opponent_visuals == null or not is_instance_valid(opponent_visuals):
 		return
 	if opponent_feedback_tween != null and opponent_feedback_tween.is_running():
@@ -1522,11 +1645,11 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 			face_layout.add_child(corner_bottom)
 			card_panel.add_child(face_layout)
 		card_panel.tooltip_text = "Hidden card" if hidden else "%s of %s" % [rank, suit]
-		if should_animate:
+			if should_animate and not _reduced_motion_enabled():
 			card_panel.scale = Vector2(0.72, 0.72)
 			card_panel.modulate = Color(1, 1, 1, 0)
 		container.add_child(card_panel)
-		if should_animate:
+		if should_animate and not _reduced_motion_enabled():
 			var deal_tween := create_tween()
 			deal_tween.tween_interval(float(index) * 0.035)
 			deal_tween.tween_property(card_panel, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -1593,4 +1716,5 @@ func _update_ui() -> void:
 		trump_button.disabled = not _can_use_selected_trump()
 	else:
 		stand_button.text = "STAND"
+	_apply_accessibility_settings()
 	_save_active_run()
