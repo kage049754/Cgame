@@ -245,15 +245,16 @@ jobs:
           done
           sudo apt-get install -y libpulse0
           dpkg-query -W -f='${Version}\n' libpulse0 | tee runtime-evidence/libpulse0-version.txt
+          EMULATOR_LIBRARY_PATH="$ANDROID_HOME/emulator/lib64:$ANDROID_HOME/emulator/lib64/qt/lib:$ANDROID_HOME/emulator/lib64/gles_swiftshader"
           for binary in "$ANDROID_HOME/emulator/emulator" "$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64"; do
             log="runtime-evidence/$(basename "$binary").ldd.txt"
-            ldd "$binary" | tee "$log"
+            LD_LIBRARY_PATH="$EMULATOR_LIBRARY_PATH${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ldd "$binary" | tee "$log"
             if grep -q 'not found' "$log"; then
               echo "Unresolved shared-library dependency for $binary; see $log." >&2
               exit 1
             fi
           done
-          "$ANDROID_HOME/emulator/emulator" -version | tee runtime-evidence/emulator-sdk-version.txt
+          LD_LIBRARY_PATH="$EMULATOR_LIBRARY_PATH${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$ANDROID_HOME/emulator/emulator" -version | tee runtime-evidence/emulator-sdk-version.txt
           echo 'ANDROID_EMULATOR_HOST_LIBRARIES: PASS' | tee runtime-evidence/emulator-host-libraries-result.txt
 
       - name: Install, launch, and capture runtime evidence
