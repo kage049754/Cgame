@@ -45,7 +45,6 @@ var player_feedback_tween: Tween
 var card_visual_signatures: Dictionary = {}
 var combat_feedback_tweens: Dictionary = {}
 var opponent_feedback_tween: Tween
-var opponent_attack_tween: Tween
 var boss_intro_light: OmniLight3D
 var result_cinematic_tween: Tween
 var progression_state: Dictionary = {}
@@ -1569,20 +1568,6 @@ func _play_opponent_attack() -> void:
 		return
 	if opponent_visuals.has_method("play_attack"):
 		opponent_visuals.call("play_attack")
-	if opponent_attack_tween != null and opponent_attack_tween.is_running():
-		opponent_attack_tween.kill()
-	var base_position := opponent_visuals.position
-	var base_rotation := opponent_visuals.rotation
-	var attack_position := base_position + Vector3(0.0, -0.015, 0.48)
-	var recoil_position := base_position + Vector3(0.0, 0.025, -0.08)
-	var attack_rotation := base_rotation + Vector3(-0.12, 0.0, 0.025)
-	opponent_attack_tween = create_tween()
-	opponent_attack_tween.tween_property(opponent_visuals, "position", attack_position, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	opponent_attack_tween.parallel().tween_property(opponent_visuals, "rotation", attack_rotation, 0.12).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	opponent_attack_tween.tween_property(opponent_visuals, "position", recoil_position, 0.07).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	opponent_attack_tween.parallel().tween_property(opponent_visuals, "rotation", base_rotation + Vector3(0.045, 0.0, -0.015), 0.07)
-	opponent_attack_tween.tween_property(opponent_visuals, "position", base_position, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	opponent_attack_tween.parallel().tween_property(opponent_visuals, "rotation", base_rotation, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	if audio != null and audio.has_method("attack"):
 		audio.call("attack")
 

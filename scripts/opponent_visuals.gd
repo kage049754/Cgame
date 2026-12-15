@@ -38,14 +38,18 @@ func play_attack() -> void:
 	if attack_tween != null and attack_tween.is_running():
 		attack_tween.kill()
 	attack_tween = create_tween()
+	var body_rest := model_root.position
+	var body_lunge := body_rest + Vector3(0.0, 0.0, 0.42)
 	match current_opponent_name:
 		"THE SHARK":
 			var jaw := find_child("SharkLowerJaw", true, false) as Node3D
 			if jaw == null:
 				return
-			var base_position := jaw.position
-			attack_tween.tween_property(jaw, "position", base_position + Vector3(0.0, -0.17, 0.09), 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			attack_tween.tween_property(jaw, "position", base_position, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			var jaw_rest := jaw.position
+			attack_tween.tween_property(model_root, "position", body_lunge, 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			attack_tween.parallel().tween_property(jaw, "position", jaw_rest + Vector3(0.0, -0.17, 0.09), 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			attack_tween.tween_property(model_root, "position", body_rest, 0.20).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			attack_tween.parallel().tween_property(jaw, "position", jaw_rest, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		"THE REAPER":
 			var blade := find_child("ReaperScytheBlade", true, false) as Node3D
 			var blade_tip := find_child("ReaperScytheBladeTip", true, false) as Node3D
@@ -53,17 +57,21 @@ func play_attack() -> void:
 				return
 			var blade_rest := blade.rotation_degrees
 			var tip_rest := blade_tip.rotation_degrees
-			attack_tween.tween_property(blade, "rotation_degrees", blade_rest + Vector3(0.0, 0.0, -38.0), 0.13).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+			attack_tween.tween_property(model_root, "position", body_lunge, 0.12).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			attack_tween.parallel().tween_property(blade, "rotation_degrees", blade_rest + Vector3(0.0, 0.0, -38.0), 0.13).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 			attack_tween.parallel().tween_property(blade_tip, "rotation_degrees", tip_rest + Vector3(0.0, 0.0, -30.0), 0.13).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-			attack_tween.tween_property(blade, "rotation_degrees", blade_rest, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			attack_tween.tween_property(model_root, "position", body_rest, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			attack_tween.parallel().tween_property(blade, "rotation_degrees", blade_rest, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			attack_tween.parallel().tween_property(blade_tip, "rotation_degrees", tip_rest, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		_:
 			var held_card := find_child("DealerHeldCard", true, false) as Node3D
 			if held_card == null:
 				return
 			var card_rest := held_card.rotation_degrees
-			attack_tween.tween_property(held_card, "rotation_degrees", card_rest + Vector3(0.0, 0.0, -34.0), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			attack_tween.tween_property(held_card, "rotation_degrees", card_rest, 0.19).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			attack_tween.tween_property(model_root, "position", body_lunge, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			attack_tween.parallel().tween_property(held_card, "rotation_degrees", card_rest + Vector3(0.0, 0.0, -34.0), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			attack_tween.tween_property(model_root, "position", body_rest, 0.20).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			attack_tween.parallel().tween_property(held_card, "rotation_degrees", card_rest, 0.19).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func _material(color: Color, metallic: float = 0.0, roughness: float = 0.72) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
