@@ -94,6 +94,9 @@ jobs:
       - name: Run safe-area layout tests
         run: godot --headless --path . --script tests/test_safe_area_layout.gd
 
+      - name: Run accessibility settings tests
+        run: godot --headless --path . --script tests/test_accessibility_settings.gd
+
       - name: Run opponent system tests
         run: godot --headless --path . --script tests/test_opponent_system.gd
 
