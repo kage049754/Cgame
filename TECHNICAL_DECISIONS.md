@@ -131,3 +131,13 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Trade-offs:** SVG icons are scalable and license-free but require import validation and may add several TextureRect nodes per card; existing card size and pip count remain unchanged.
 - **Verification:** Pending card-art test, game-flow, exports and rendered screenshot.
 - **Revisit:** If card readability at small phone scale is poor, simplify icon detail or use a packed atlas.
+
+
+## ART-005 — Original vector suit icon integration
+- **ID / date / status:** ART-005 / 16 December 2026 / Implemented; CI pending.
+- **Assets:** Four original 64×64 SVGs with transparent backgrounds, enamel gradients and restrained gold outlines.
+- **Decision:** Use one suit-to-resource mapping helper in main.gd and TextureRect for numeric pip marks, court suit marks and Ace center mark. Keep Unicode corner labels for quick rank/suit recognition and fallback readability.
+- **Constraints preserved:** 48×70 logical card size, numeric pip grid positions, rank corner labels, tooltip and reveal animation.
+- **Tests:** tests/test_card_art.gd verifies mapping and imported 64×64 textures; workflow invokes the test.
+- **Implementation commits:** SVG assets b714c6341403cbd3521142ca2c7ed2a517056ba8, 325e4cc2674e81b895858bec608757cef14527e6, 11fa0638e2b91de2601e1d694f077e75e1783aea, 3c2382e142a0ab79df9754d21c72fb314608418b; test 48519730554ed762178e9c8b45f250608abc7f59; renderer daa2c8b6b85077d09251ab73a7c4a5d4adc134af; CI step 73621ad44ed0611e786a374e06c99b4dc40ea88c.
+- **Verification:** Pending Godot import/card-art/game-flow/platform build.
