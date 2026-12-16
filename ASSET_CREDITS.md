@@ -15,13 +15,13 @@ Record every third-party asset before integrating it into a release.
 - Preserve license files and attribution notices where required.
 - Record fonts, sound effects, music, textures, models, plugins, code snippets, and other bundled third-party materials.
 
-## Original procedural audio
-- **Assets:** Twelve gameplay sound-effect cue profiles: card draw, selection, win, loss, reward, route, boss intro, victory, defeat, attack, shield, and heal.
-- **Source / creator:** Original procedural synthesis implemented in `scripts/audio_director.gd` for BLACKJACK REQUIEM.
-- **Format / integration:** Generated as AudioStreamWAV resources once at AudioDirector startup and cached for playback through the SFX bus.
-- **Third-party source / license:** None. No external recordings, sample packs, or third-party audio files are used for these cues.
-- **Limitations:** These are procedural first-pass effects, not final recorded, commissioned, or licensed production audio. Adaptive music and ambient audio remain separate unfinished requirements.
-- **Verification:** Run #300 game-flow checks verify all twelve cue resources, distinct waveforms, cache reuse, and shutdown cleanup.
+## Original generated gameplay SFX — AUD-001
+- **Assets:** Twelve original PCM WAV cues: card draw, selection, win, loss, reward, route, boss intro, victory, defeat, attack, shield, and heal.
+- **Creator / source:** Authored specifically for BLACKJACK REQUIEM by `tools/generate_sfx.py`, a deterministic Python standard-library synthesis renderer. The generator creates distinct transient, filtered-noise, resonant-metal, low-impact and tonal layers with per-cue envelopes; it uses no downloaded recordings or samples.
+- **Format / integration:** 22050 Hz, 16-bit mono PCM WAV files generated into `assets/audio/sfx/` before Godot import/export, loaded once and cached by `scripts/audio_director.gd` for playback through the dedicated SFX bus.
+- **Third-party source / license:** None. No external recordings, sample packs, audio plugins or paid services are used.
+- **Limitations:** These are original procedural game sound assets, not human-recorded or professionally mastered recordings. Physical speaker/mix validation remains open. Background music and ambience are still unfinished and must not be inferred from the SFX library.
+- **Verification:** AUD-001 CI run pending; `tests/test_audio_director.gd` validates all cue resources, format, duration, distinct waveform data, cache dispatch, unknown cue rejection and graceful shutdown.
 
 
 ## Original procedural 3D opponent geometry — ART-001
