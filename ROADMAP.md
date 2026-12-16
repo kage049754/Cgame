@@ -379,3 +379,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Regression tests assert ring mesh types, emission, per-boss light color, unique stage details and removal of stale stage markers.
 - Implementation commits: stage geometry/lighting 440005652bb059964ce96b78f2b415992159c1a0; per-opponent assertions 2992177e977ea37a8d371b7a799dbf4f0cdb984f. CI pending.
 - Godot 4.4 API references checked 16 Dec 2026: TorusMesh, OmniLight3D and BaseMaterial3D docs. One local OmniLight3D is used per active opponent to stay far below the renderer's documented per-mesh light limit.
+
+
+## AND-003 — Require Godot scene readiness and reject emulator ANR screenshots
+- **In progress:** Run #313's API 34 emulator booted and installed the APK, but its smoke test falsely passed on PID survival + PNG existence. The launch command timed out; the captured image is the Android system "Process system isn't responding" dialog, and the app-scoped log ends at "Creating new Godot fragment instance" with no engine/scene-ready output.
+- **Fix:** Emit an explicit `BLACKJACK_REQUIEM_SCENE_READY` marker at the end of the real main-scene `_ready()`. Smoke test waits for that marker, verifies the top activity window is not a splash/ANR dialog, rejects "Application Not Responding" windows, checks app PID survives, then captures screenshot and app-scoped logs.
+- **Acceptance:** The screenshot must show the actual BLACKJACK REQUIEM menu, not the splash screen or Android ANR dialog. A running PID alone is not sufficient.
+- **Verification:** Rebuild from corrected HEAD and inspect screenshot + app logcat. Run #313's API 34 install succeeded but game startup is NOT verified.
