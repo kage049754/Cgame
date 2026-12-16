@@ -42,6 +42,8 @@ var game_active := false
 var status_message := "Choose your table."
 var audio: Node
 var opponent_visuals: Node3D
+var opponent_home_transform := Transform3D.IDENTITY
+var default_gameplay_camera_fov := 43.0
 var gameplay_camera: Camera3D
 var player_feedback_tween: Tween
 var card_visual_signatures: Dictionary = {}
@@ -254,7 +256,7 @@ func _build_3d_table() -> void:
 	gameplay_camera.position = Vector3(0, 7.2, 10.8)
 	gameplay_camera.rotation_degrees = Vector3(-31, 0, 0)
 	gameplay_camera.current = true
-	gameplay_camera.fov = 43.0
+	gameplay_camera.fov = default_gameplay_camera_fov
 	add_child(gameplay_camera)
 
 	var key_light := DirectionalLight3D.new()
@@ -273,6 +275,7 @@ func _build_3d_table() -> void:
 	opponent_visuals = DealerOpponentScene.instantiate() as Node3D
 	opponent_visuals.position = Vector3(0, -0.82, -3.35)
 	opponent_visuals.scale = Vector3(0.56, 0.56, 0.56)
+	opponent_home_transform = opponent_visuals.transform
 	add_child(opponent_visuals)
 
 func _add_dressing_mesh(parent: Node3D, node_name: String, mesh: Mesh, position: Vector3, material: Material, rotation_degrees: Vector3 = Vector3.ZERO) -> MeshInstance3D:
@@ -1095,7 +1098,7 @@ func _set_opponent_scene(opponent_name: String) -> void:
 		"THE REAPER":
 			selected_scene = ReaperOpponentScene
 	var previous := opponent_visuals
-	var previous_transform := previous.transform if previous != null else Transform3D(Basis.from_scale(Vector3(0.56, 0.56, 0.56)), Vector3(0, -0.82, -3.35))
+	var previous_transform := opponent_home_transform
 	var parent := previous.get_parent() if previous != null else self
 	# Stop every tween that owns a reference to the outgoing scene before it is freed.
 	if boss_intro_tween != null and boss_intro_tween.is_running():
@@ -1109,6 +1112,8 @@ func _set_opponent_scene(opponent_name: String) -> void:
 	if boss_intro_light != null and is_instance_valid(boss_intro_light):
 		boss_intro_light.queue_free()
 	boss_intro_light = null
+	if gameplay_camera != null and is_instance_valid(gameplay_camera):
+		gameplay_camera.fov = default_gameplay_camera_fov
 	var replacement := selected_scene.instantiate() as Node3D
 	replacement.transform = previous_transform
 	parent.add_child(replacement)
