@@ -346,3 +346,24 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 ## AND-005 screenshot-cleanup implementation review
 - Source review caught escaped `\${dimensions...}` parameter expansions in the display-size parser. Corrected them before the validation build; this was caught during review, not an observed runtime failure.
 - The script now derives width/height from `wm size`, taps only when a visible `ImmersiveModeConfirmation` window is detected, verifies that exact overlay disappears, and repeats the resumed/no-ANR checks before capture.
+
+
+## ART-001 subtask — card-deal tilt and settle (rebased on current main)
+- **Objective / player value:** Make each newly dealt card visibly arrive with a small controlled tilt and settle upright, improving deal readability without slowing decisions.
+- **Scope:** Add deterministic alternating tilt to the existing staggered scale/fade entrance; tween rotation to neutral; preserve horizontal dealer-hole reveal, reduced-motion behavior, unchanged-card identity, and tween cleanup.
+- **Out of scope:** Deck-to-hand travel, physics, new card artwork, hit/stand/result choreography, and audio redesign.
+- **Dependencies:** Current card renderer and persisted reduced-motion setting.
+- **Affected files:** `scripts/main.gd`, `tests/test_game_flow.gd`, `AGENT_TASKS.md`.
+- **Acceptance:** Newly added cards begin at alternating ±7° and settle to 0°; reduced-motion cards stay neutral; reveal remains horizontal and unaffected; removing cards cancels active tweens; existing game-flow behavior remains intact.
+- **Required verification:** Godot import/parse, full game-flow test, all automated suites, Android ARM64/x86_64 and Windows exports, Windows runtime. Android emulator remains a separate AND-005 gate.
+- **Risk / rollback:** Low. Revert the tilt property/tween and matching assertions if layout or reveal behavior regresses.
+- **Owner / workstream:** Coordinator / Visuals + QA.
+- **Status:** In progress on `card-deal-animation-polish-v2`, based on current main HEAD `91b297edb26448ee1059bc0a803db93d49672705`.
+
+
+## ART-001 — card-deal tilt/settle implementation (PR #4)
+- **Branch:** `card-deal-animation-polish-v2`; base `91b297edb26448ee1059bc0a803db93d49672705`.
+- **Files:** `scripts/main.gd`, `tests/test_game_flow.gd`, this task board, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`.
+- **Behavior:** Newly dealt cards start at alternating ±7° and settle upright via the existing deal tween. Existing scale/fade/stagger is retained; dealer-hole horizontal reveal is unchanged.
+- **Coverage:** Game-flow checks initial tilt, final upright/full-size/opaque pose, reduced-motion neutral rendering, and cancellation when removed.
+- **Status:** PR #4 open; CI validation pending. No verification/merge claim.
