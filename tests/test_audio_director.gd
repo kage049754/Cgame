@@ -33,7 +33,7 @@ func _test_all_original_wav_resources() -> void:
 	_begin_suite()
 	var previous_buffers: Array[PackedByteArray] = []
 	for effect in EFFECTS:
-		var path := "res://assets/audio/sfx/" + effect + ".wav"
+		var path: String = "res://assets/audio/sfx/" + str(effect) + ".wav"
 		_check(ResourceLoader.exists(path), "Original audio resource exists: " + effect)
 		if not ResourceLoader.exists(path):
 			continue
