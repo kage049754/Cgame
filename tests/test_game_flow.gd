@@ -190,8 +190,8 @@ func _run() -> void:
 			var rendered_pips := 0
 			if numeric_grid != null:
 				for pip_child in numeric_grid.get_children():
-					var pip_label := pip_child as Label
-					if pip_label != null and pip_label.text == "♣":
+					var pip_icon := pip_child as TextureRect
+					if pip_icon != null and pip_icon.texture != null:
 						rendered_pips += 1
 			_check(rendered_pips == numeric_rank, "Numeric card %d should render exactly %d suit pips (rendered %d)." % [numeric_rank, numeric_rank, rendered_pips])
 		game.call("_release_card_visuals", numeric_pip_visuals)
