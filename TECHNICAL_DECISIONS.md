@@ -112,3 +112,11 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Acceptance:** Screenshot must visibly show the game menu; a process PID or PNG file alone is insufficient.
 - **Evidence:** Run #313 artifact 16962056221; screenshot 1920×1080 displays the system ANR dialog; app PID 3201; launch status timeout; app log lacks the scene-ready marker.
 - **Revisit:** After the first corrected API34 run; if emulator remains system-ANR-bound, test a materially different API/system image or treat CI emulator runtime as blocked and require separate physical-device verification.
+
+
+## AND-003 implementation — explicit Godot scene-ready marker
+- **Implementation commits:** 07e716a8364119b264db015021d8282d644af678 (main scene marker); e166b49c1bb4c4ffecffe7d5cc9c56c78407ce62 (Android smoke assertions).
+- **Marker location:** scripts/main.gd, after _show_menu() at the end of _ready(). This is later than Android activity creation and proves the actual main scene initialized its table, audio, UI, responsive layout and menu.
+- **Smoke behavior:** wait up to 180 seconds for marker in app-scoped logcat; verify resumed Godot activity; dump window state; reject splash and ANR dialogs; reject app-scoped fatal/ANR logs; wait for a render frame; capture screenshot and PID.
+- **Failure evidence:** capture app-scoped logcat, activity dump and window dump even if marker never appears.
+- **Verification:** Pending corrected Run. Run #313's old smoke PASS was invalidated after screenshot inspection revealed a system ANR dialog.
