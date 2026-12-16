@@ -346,3 +346,16 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 ## AND-005 screenshot-cleanup implementation review
 - Source review caught escaped `\${dimensions...}` parameter expansions in the display-size parser. Corrected them before the validation build; this was caught during review, not an observed runtime failure.
 - The script now derives width/height from `wm size`, taps only when a visible `ImmersiveModeConfirmation` window is detected, verifies that exact overlay disappears, and repeats the resumed/no-ANR checks before capture.
+
+
+## DOC-001 — reconcile Godhood presentation baseline with verified repository state
+- **Objective / player value:** Keep the mandatory presentation checklist truthful so future development prioritizes remaining work rather than repeating features that already exist.
+- **Scope:** Audit the current main-branch source, scenes, tests, and verified CI evidence for imported opponent cores, card art, card-deal/reveal animation, opponent attack motion, SFX, procedural music, ambience and final cinematics; update only the baseline wording in `GODHOOD_MODE.md` to implemented/partial/missing states supported by evidence.
+- **Out of scope:** Marking any production-art/audio requirement complete; claiming human/physical-device visual or audio quality review; changing gameplay code.
+- **Dependencies:** Current main HEAD `91b297edb26448ee1059bc0a803db93d49672705`; Run #408 verified import, opponent visuals, card art, game flow and Android/Windows exports.
+- **Affected files:** `GODHOOD_MODE.md`, `AGENT_TASKS.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`.
+- **Acceptance:** Every baseline matches current code/evidence; all procedural/static placeholders remain explicitly partial; final rigged/UV/recorded/cinematic work stays open; no production-quality claim is inferred from existence or CI export.
+- **Required verification:** Source cross-check and compare against roadmap/status; no build required because no executable code changes.
+- **Risk / rollback:** Low; revert wording if any baseline claim is unsupported.
+- **Owner / workstream:** Coordinator / QA + all presentation lanes.
+- **Status:** In progress; contract committed before documentation update.
