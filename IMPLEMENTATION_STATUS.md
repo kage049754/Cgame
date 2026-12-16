@@ -172,8 +172,8 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 
 ## Run #308 documentation-checkpoint build — 16 December 2026
 - Documentation-only commit 83efa590228998f10f864b752e3317347e3c53db records the Run #306 false-positive diagnosis and the PID-scoped smoke-test correction. No gameplay or build source changed in this commit.
-- Run #308 (49661381579): main import/tests/game-flow and Android/Windows exports passed; Windows headless runtime passed. Android emulator job 152962536438 is still running at the emulator install/launch/evidence step.
-- Run #307 (49659424790): main validation/export and Windows headless runtime passed; Android emulator job 152955635042 is still running at the emulator install/launch/evidence step.
+- Run #308 (49661381579): main import/tests/game-flow and Android/Windows exports passed; Windows headless runtime passed. Android emulator job 152962536438 completed with failure after severe emulator system-service ANRs and Monkey abort; no game PID was confirmed.
+- Run #307 (49659424790): main validation/export and Windows headless runtime passed; Android job 152955635042 completed after APK installation and game activity launch (PID 3767, top-resumed); screenshot capture failed because `/sdcard` was denied.
 - Current source HEAD is 83efa590228998f10f864b752e3317347e3c53db. Both Android runtime jobs must be inspected independently; the first successful screenshot and PID-scoped app log will verify the smoke-script correction, while repeated emulator infrastructure failures must remain distinct from game failures.
 
 
