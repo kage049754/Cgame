@@ -147,3 +147,12 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - Test file tests/test_card_art.gd first checks all suit-to-resource mappings and 64×64 Texture2D imports.
 - Commit 77c89bebf82bd62a38533e8b1ffda1b53de7540c adds live main-scene renderer checks for eight numeric pip textures, a court-card suit mark and an Ace center mark.
 - This verifies the icons are integrated into the real card layout, not merely present as unused files.
+
+
+## AND-004 — API34 emulator software GPU and larger AVD
+- **ID / date / status:** AND-004 / 16 December 2026 / In progress.
+- **Evidence:** Run #334 emulator version 37.3.10.0 with API34 Pixel2, 2048MB, 2 cores and `-gpu swiftshader_indirect`: 639.7s boot; install success; app launch timeout; screenshot system UI ANR; Android system_server contention and multiple system component ANRs; app log stops at GraphicsEnvironment; emulator reports invalid ColorBuffer/texture binding. The Godot project renderer is GL Compatibility.
+- **Research checked 16 Dec 2026:** Android Emulator docs say `software` selects the most suitable software renderer and is recommended when auto/host GPU modes cause compatibility problems; `swiftshader_indirect` is deprecated in newer emulator releases. See https://developer.android.com/studio/run/emulator-acceleration and https://developer.android.com/studio/run/emulator-troubleshooting.
+- **Decision under test:** API34 Google APIs x86_64, Pixel6 profile, 4096MB RAM, 4 cores, `-gpu software`. Preserve strict scene-ready marker and no-ANR/screenshot checks.
+- **Trade-offs:** More memory/cores may improve system UI responsiveness; software renderer prioritizes compatibility over speed. This remains CI emulator evidence, not physical-device validation.
+- **Revisit:** Corrected API34 result. If it still fails, stop repetitive emulator retries and treat Android runtime as blocked pending physical device test or a different host runner.
