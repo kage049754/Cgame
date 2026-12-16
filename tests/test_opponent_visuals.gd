@@ -42,7 +42,7 @@ func _run() -> void:
 	visuals.call("show_opponent", "THE SHARK")
 	await process_frame
 	var shark_root := visuals.get_node_or_null("OpponentModel") as Node3D
-	_check(shark_root != null and shark_root.get_child_count() >= 27, "Shark should build a complete detailed model hierarchy.")
+	_check(shark_root != null and shark_root.find_children("*", "MeshInstance3D", true, false).size() >= 27, "Shark should retain its complete detailed mesh hierarchy beneath the animation pivots.")
 	_check_imported_core(visuals, "SharkImportedCore", 3, 2.0, "Shark")
 	_check_attachment(visuals, "SharkJawPivot", ["SharkJawShadow", "SharkLowerJaw", "SharkLowerTooth0", "SharkLowerTooth1", "SharkLowerTooth2", "SharkLowerTooth3"], "Shark jaw")
 	_check(_named_mesh(visuals, "SharkTailFin"), "Shark tail fin should be present.")
@@ -69,7 +69,7 @@ func _run() -> void:
 	visuals.call("show_opponent", "THE REAPER")
 	await process_frame
 	var reaper_root := visuals.get_node_or_null("OpponentModel") as Node3D
-	_check(reaper_root != null and reaper_root.get_child_count() >= 21, "Reaper should build a complete detailed model hierarchy.")
+	_check(reaper_root != null and reaper_root.find_children("*", "MeshInstance3D", true, false).size() >= 21, "Reaper should retain its complete detailed mesh hierarchy beneath the animation pivots.")
 	_check_imported_core(visuals, "ReaperImportedCore", 3, 2.5, "Reaper")
 	_check_attachment(visuals, "ReaperScythePivot", ["ReaperScytheBlade", "ReaperScytheBladeTip", "ReaperScytheSocket", "ReaperScytheRune"], "Reaper scythe")
 	_check(_named_mesh(visuals, "ReaperBoneCrownCenter"), "Reaper bone crown should be present.")
