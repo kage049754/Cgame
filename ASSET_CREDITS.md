@@ -60,3 +60,12 @@ Record every third-party asset before integrating it into a release.
 - **Third-party source / license:** None; no external fonts, textures or icon packs used.
 - **Integration:** Main card renderer uses these SVGs for numeric pips, court-card suit marks and Ace center marks. Unicode corner labels remain as readable rank/suit cues.
 - **Limitations:** These are suit glyphs, not full illustrated numeric-card faces or expanded court portraits.
+
+
+## Original imported opponent core meshes — ART-006 (first integration slice)
+- **Assets:** `assets/models/opponents/dealer.obj` + `dealer.mtl`; `shark.obj` + `shark.mtl`; `reaper.obj` + `reaper.mtl`.
+- **Creator / source:** Original low-poly mesh geometry generated specifically for BLACKJACK REQUIEM and committed as editable Wavefront OBJ source with companion MTL material definitions.
+- **Third-party source / license:** None. No external meshes, textures, fonts, or asset packs are used.
+- **Integration:** The shared opponent controller loads each OBJ as a Mesh resource beneath the stable `OpponentModel` root. Existing named attack props, boss stages, and gameplay hooks remain in the scene hierarchy.
+- **Materials:** Separate original MTL material groups provide distinct dark-fantasy palettes for the Dealer, Shark, and Reaper; no external texture maps are referenced.
+- **Limitations:** This is the first static imported-core integration slice, not final production character art. The OBJ models are not skeletal/rigged, do not yet include authored UV texture atlases or animation clips, and still coexist with procedural accessory meshes. In-engine visual inspection, mobile performance measurement, and platform runtime verification remain required.
