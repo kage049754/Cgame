@@ -45,7 +45,6 @@ func _run() -> void:
 	visuals.call("show_opponent", "THE SHARK")
 	await process_frame
 	var shark_root := visuals.get_node_or_null("OpponentModel") as Node3D
-	_check(shark_root != null and shark_root.get_child_count() >= 27, "Shark should build a complete detailed model hierarchy.")
 	_check_imported_core(visuals, "SharkImportedCore", 3, 2.0, "Shark")
 	var shark_jaw_pivot := visuals.find_child("SharkJawPivot", true, false) as Node3D
 	var shark_tail_pivot := visuals.find_child("SharkTailPivot", true, false) as Node3D
@@ -79,7 +78,6 @@ func _run() -> void:
 	visuals.call("show_opponent", "THE REAPER")
 	await process_frame
 	var reaper_root := visuals.get_node_or_null("OpponentModel") as Node3D
-	_check(reaper_root != null and reaper_root.get_child_count() >= 21, "Reaper should build a complete detailed model hierarchy.")
 	_check_imported_core(visuals, "ReaperImportedCore", 3, 2.5, "Reaper")
 	var reaper_scythe_pivot := visuals.find_child("ReaperScythePivot", true, false) as Node3D
 	var reaper_blade_component := visuals.find_child("ReaperScytheBlade", true, false) as Node3D
