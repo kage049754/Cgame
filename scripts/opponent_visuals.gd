@@ -284,15 +284,26 @@ func _build_boss_stage(opponent_name: String) -> void:
 			for index in range(sigil_positions.size()):
 				_add_stage_mesh(stage_root, "DealerStageSigil%d" % index, sigil_mesh, sigil_positions[index], Vector3.ONE, sigil_material, Vector3(90, 0, float(index) * 90.0))
 
+func _add_imported_core(model_key: String, node_name: String) -> MeshInstance3D:
+	var model_path := "res://assets/models/opponents/%s.obj" % model_key
+	var imported_mesh := load(model_path) as Mesh
+	if imported_mesh == null:
+		push_error("Could not load imported opponent core model: %s" % model_path)
+		return null
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	instance.mesh = imported_mesh
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	model_root.add_child(instance)
+	return instance
+
 func _build_dealer() -> void:
 	var robe := _material(Color(0.055, 0.045, 0.065), 0.18)
 	var hood := _material(Color(0.12, 0.075, 0.08), 0.08)
 	var mask := _material(Color(0.70, 0.54, 0.31), 0.72, 0.3)
 	var glow := _material(Color(0.9, 0.12, 0.16), 0.15, 0.25)
 	var gold := _material(Color(0.62, 0.36, 0.13), 0.7, 0.32)
-	_add_mesh(_capsule(0.55, 1.65), Vector3(0, 0.92, 0), Vector3(1, 1, 0.78), robe)
-	_add_mesh(_sphere(0.55), Vector3(0, 1.72, 0), Vector3(1.05, 0.82, 0.82), hood)
-	_add_mesh(_sphere(0.43), Vector3(0, 2.0, 0.08), Vector3(0.95, 1.15, 0.85), robe)
+	_add_imported_core("dealer", "DealerImportedCore")
 	_add_named_mesh("DealerMaskPlate", _extruded_polygon(PackedVector2Array([
 		Vector2(-0.30, -0.15), Vector2(-0.24, 0.13), Vector2(-0.12, 0.20),
 		Vector2(0.12, 0.20), Vector2(0.24, 0.13), Vector2(0.30, -0.15),
@@ -337,16 +348,7 @@ func _build_shark() -> void:
 	var fin := _material(Color(0.075, 0.16, 0.21), 0.18, 0.42)
 	var eye := _material(Color(0.95, 0.20, 0.08), 0.15, 0.25)
 	var gold := _material(Color(0.62, 0.36, 0.13), 0.7, 0.32)
-	_add_mesh(_capsule(0.62, 1.7), Vector3(0, 0.98, 0), Vector3(1, 1, 0.78), skin)
-	_add_mesh(_sphere(0.52), Vector3(0, 2.0, 0.12), Vector3(1.0, 0.86, 1.15), skin)
-	var snout := CylinderMesh.new()
-	snout.top_radius = 0.0
-	snout.bottom_radius = 0.34
-	snout.height = 0.78
-	snout.radial_segments = 12
-	_add_mesh(snout, Vector3(0, 1.88, 0.58), Vector3(1, 0.72, 1.0), belly, Vector3(90, 0, 0))
-	_add_mesh(_sphere(0.07), Vector3(-0.25, 2.08, 0.43), Vector3.ONE, eye)
-	_add_mesh(_sphere(0.07), Vector3(0.25, 2.08, 0.43), Vector3.ONE, eye)
+	_add_imported_core("shark", "SharkImportedCore")
 	_add_named_mesh("SharkDorsalFin", _shark_dorsal_fin_mesh(), Vector3(0, 2.72, -0.12), Vector3(0.78, 0.92, 0.42), fin, Vector3(0, 0, 8))
 	_add_mesh(_capsule(0.16, 1.0), Vector3(-0.72, 1.16, 0), Vector3.ONE, skin, Vector3(0, 0, -26))
 	_add_mesh(_capsule(0.16, 1.0), Vector3(0.72, 1.16, 0), Vector3.ONE, skin, Vector3(0, 0, 26))
@@ -380,14 +382,7 @@ func _build_reaper() -> void:
 	var bone := _material(Color(0.78, 0.72, 0.59), 0.12, 0.5)
 	var glow := _material(Color(0.95, 0.08, 0.10), 0.1, 0.2)
 	var steel := _material(Color(0.46, 0.51, 0.58), 0.82, 0.25)
-	_add_mesh(_capsule(0.58, 1.85), Vector3(0, 0.98, 0), Vector3(1, 1.12, 0.82), cloak)
-	_add_mesh(_sphere(0.53), Vector3(0, 2.08, 0), Vector3(1.0, 1.12, 0.9), hood)
-	_add_mesh(_sphere(0.32), Vector3(0, 2.03, 0.37), Vector3(0.88, 1.1, 0.55), bone)
-	_add_mesh(_sphere(0.065), Vector3(-0.13, 2.08, 0.55), Vector3.ONE, glow)
-	_add_mesh(_sphere(0.065), Vector3(0.13, 2.08, 0.55), Vector3.ONE, glow)
-	_add_mesh(_capsule(0.13, 0.9), Vector3(-0.62, 1.35, 0), Vector3.ONE, cloak, Vector3(0, 0, -28))
-	_add_mesh(_capsule(0.13, 0.9), Vector3(0.62, 1.35, 0), Vector3.ONE, cloak, Vector3(0, 0, 28))
-	_add_mesh(_cylinder(0.045, 2.2), Vector3(0.95, 1.58, 0), Vector3.ONE, steel, Vector3(0, 0, -18))
+	_add_imported_core("reaper", "ReaperImportedCore")
 	_add_named_mesh("ReaperScytheBlade", _reaper_scythe_blade_mesh(), Vector3(1.22, 2.48, 0.05), Vector3(0.72, 0.72, 0.50), steel, Vector3(0, 0, -34))
 	_add_mesh(_cylinder(0.62, 0.12), Vector3(0, 0.08, 0), Vector3.ONE, steel)
 	_add_box(Vector3(0.38, 0.13, 0.08), Vector3(0, 1.82, 0.64), bone)
