@@ -158,13 +158,14 @@ func _run() -> void:
 	_check(player_visuals != null and player_visuals.get_child_count() == 2, "Player opening hand should render two card faces.")
 	game.call("_set_accessibility_toggle", true, "reduced_motion")
 	var opponent_visuals_node := game.get("opponent_visuals") as Node3D
+	var prior_attack_tween := opponent_visuals_node.get("attack_tween") as Tween if opponent_visuals_node != null else null
 	var attack_audio_director := game.get("audio") as Node
 	var attack_audio_player := attack_audio_director.get("player") as AudioStreamPlayer if attack_audio_director != null else null
 	game.call("_play_opponent_attack")
 	var reduced_motion_attack_tween := opponent_visuals_node.get("attack_tween") as Tween if opponent_visuals_node != null else null
 	var reduced_motion_attack_stream := attack_audio_player.stream as AudioStreamWAV if attack_audio_player != null else null
-	_check(reduced_motion_attack_tween == null or not reduced_motion_attack_tween.is_running(), "Reduced motion should suppress opponent attack animation.")
-	_check(reduced_motion_attack_stream != null and reduced_motion_attack_stream.data.size() > 2048, "Reduced motion should preserve the opponent attack sound cue.")
+	_check(reduced_motion_attack_tween == prior_attack_tween, "Reduced motion should not create or replace an opponent attack animation tween.")
+	_check(reduced_motion_attack_stream != null and reduced_motion_attack_stream.get_length() > 0.08, "Reduced motion should preserve the imported opponent attack sound cue.")
 	var reduced_motion_visuals := HFlowContainer.new()
 	game.add_child(reduced_motion_visuals)
 	game.call("_render_card_visuals", reduced_motion_visuals, [_card("5", 5, "♠")], false)
@@ -304,7 +305,7 @@ func _run() -> void:
 						cue_is_unique = false
 						break
 				cue_waveforms.append(cue_stream.data.duplicate())
-			_check(cue_stream != null and cue_stream.data.size() > 2048, "%s cue should play a designed non-empty waveform." % cue)
+			_check(cue_stream != null and cue_stream.get_length() > 0.08, "%s cue should play its imported original WAV resource." % cue)
 			_check(cue_stream == cached_stream, "%s cue should reuse its prebuilt AudioStreamWAV instead of allocating on playback." % cue)
 			_check(cue_is_unique, "%s cue should use a distinct waveform profile rather than reuse another event sound." % cue)
 	game.call("_play_opponent_hit_reaction")
