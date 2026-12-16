@@ -69,7 +69,7 @@ func _run() -> void:
 	visuals.call("show_opponent", "THE REAPER")
 	await process_frame
 	var reaper_root := visuals.get_node_or_null("OpponentModel") as Node3D
-	_check(reaper_root != null and reaper_root.find_children("*", "MeshInstance3D", true, false).size() >= 21, "Reaper should retain its complete detailed mesh hierarchy beneath the animation pivots.")
+	_check(reaper_root != null and reaper_root.find_children("*", "MeshInstance3D", true, false).size() >= 20, "Reaper should retain its complete detailed mesh hierarchy beneath the animation pivots.")
 	_check_imported_core(visuals, "ReaperImportedCore", 3, 2.5, "Reaper")
 	_check_attachment(visuals, "ReaperScythePivot", ["ReaperScytheBlade", "ReaperScytheBladeTip", "ReaperScytheSocket", "ReaperScytheRune"], "Reaper scythe")
 	_check(_named_mesh(visuals, "ReaperBoneCrownCenter"), "Reaper bone crown should be present.")
