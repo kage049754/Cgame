@@ -342,3 +342,9 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Implementation:** scenes/opponents/dealer.tscn, shark.tscn, reaper.tscn; shared controller uses an exported initial identity and builds the correct model on scene readiness. CI has a dedicated scene-instantiation test and main-scene integration assertion.
 - **Verification:** Run #314 will test scene imports, identity/model/signature mesh, full game-flow, exports and Windows runtime. Run #313 verified the preceding mesh/card-back work and all exports; its Android API 34 emulator job is still pending.
 - **Limitations:** Geometry remains original procedural low-poly meshes. Imported sculpted/rigged GLB models, UV maps, skeleton animation, boss-specific stage/lighting scenes and target-device visual review remain open.
+
+
+## ART-003 regression correction — Run #321
+- Run #321 (49714478493), code commit 4ab6978d3213f7ecb88c12d05d9851f88d095bc3: import and isolated rule/system/opponent tests passed; full game-flow printed PASS but CI correctly failed on three `Target object freed before starting, aborting Tweener` warnings during boss scene replacement.
+- Root cause: outgoing boss scene was freed while boss-intro and hit-reaction tweens still referenced it; the outgoing opponent controller could also retain its attack tween.
+- Fix: kill boss-intro and opponent-hit tweens, clean up the temporary intro light, and call the outgoing controller's new `stop_animations()` before queue_free. Add a regression path that starts all three outgoing tweens, swaps Shark to Reaper, and asserts they stop and temporary light is removed. Keep warning detection enabled.
