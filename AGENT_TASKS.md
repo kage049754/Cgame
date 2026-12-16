@@ -359,3 +359,11 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Risk / rollback:** Low. Revert the tilt property/tween and matching assertions if layout or reveal behavior regresses.
 - **Owner / workstream:** Coordinator / Visuals + QA.
 - **Status:** In progress on `card-deal-animation-polish-v2`, based on current main HEAD `91b297edb26448ee1059bc0a803db93d49672705`.
+
+
+## ART-001 — card-deal tilt/settle implementation (PR #4)
+- **Branch:** `card-deal-animation-polish-v2`; base `91b297edb26448ee1059bc0a803db93d49672705`.
+- **Files:** `scripts/main.gd`, `tests/test_game_flow.gd`, this task board, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`.
+- **Behavior:** Newly dealt cards start at alternating ±7° and settle upright via the existing deal tween. Existing scale/fade/stagger is retained; dealer-hole horizontal reveal is unchanged.
+- **Coverage:** Game-flow checks initial tilt, final upright/full-size/opaque pose, reduced-motion neutral rendering, and cancellation when removed.
+- **Status:** PR #4 open; CI validation pending. No verification/merge claim.

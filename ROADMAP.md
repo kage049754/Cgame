@@ -484,3 +484,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Android smoke log: scene-ready marker at attempt 4, Godot activity resumed, no active ANR dialog, PID alive, and smoke gate passed. The app reached the actual game menu.
 - **Remaining evidence-quality issue:** the captured screenshot still showed Android's first-boot `ImmersiveModeConfirmation` "Viewing full screen / GOT IT" overlay. This is not an ANR and did not invalidate the runtime pass, but it obscures the final screenshot.
 - The next AND-005 subtask detects that exact visible system window, taps its confirmation button using display dimensions, verifies the overlay is gone, rechecks resumed activity/no ANR, and only then captures the final screenshot. The strict ANR gate remains unchanged.
+
+
+## ART-001 — card-deal tilt/settle PR #4 (16 December 2026)
+- Branch `card-deal-animation-polish-v2`, based on main HEAD `91b297edb26448ee1059bc0a803db93d49672705`.
+- New cards alternate a subtle ±7° initial tilt and tween upright with the existing scale/fade entrance. Horizontal dealer-hole reveal and reduced-motion behavior are unchanged.
+- Game-flow tests now check initial tilt, final upright/full-size/opaque pose, reduced-motion suppression and tween cancellation.
+- PR #4: https://github.com/kage049754/Cgame/pull/4. CI validation pending; no merge or verification claim.
