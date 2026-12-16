@@ -1097,6 +1097,18 @@ func _set_opponent_scene(opponent_name: String) -> void:
 	var previous := opponent_visuals
 	var previous_transform := previous.transform if previous != null else Transform3D(Basis.from_scale(Vector3(0.56, 0.56, 0.56)), Vector3(0, -0.82, -3.35))
 	var parent := previous.get_parent() if previous != null else self
+	# Stop every tween that owns a reference to the outgoing scene before it is freed.
+	if boss_intro_tween != null and boss_intro_tween.is_running():
+		boss_intro_tween.kill()
+	boss_intro_tween = null
+	if opponent_feedback_tween != null and opponent_feedback_tween.is_running():
+		opponent_feedback_tween.kill()
+	opponent_feedback_tween = null
+	if previous != null and is_instance_valid(previous) and previous.has_method("stop_animations"):
+		previous.call("stop_animations")
+	if boss_intro_light != null and is_instance_valid(boss_intro_light):
+		boss_intro_light.queue_free()
+	boss_intro_light = null
 	var replacement := selected_scene.instantiate() as Node3D
 	replacement.transform = previous_transform
 	parent.add_child(replacement)
