@@ -387,3 +387,10 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Risk / rollback:** Medium. Preserve source material names and face indices when splitting OBJ groups; rollback by restoring original OBJ and pivot-child list if import or transforms regress.
 - **Owner / workstream:** Coordinator / Visuals + QA.
 - **Status:** In progress; contract committed before implementation.
+
+
+## ART-006 subtask — Reaper scythe attachment integration report
+- **Branch:** `art006-animation-pivots`.
+- **Files:** `reaper.obj`, new `reaper_scythe.obj`, `opponent_visuals.gd`, `test_opponent_visuals.gd`, `ASSET_CREDITS.md`, roadmap/status/task board.
+- **Fix:** Original `ScytheShaft` and `BladeSocket` OBJ groups are now separated from the body core and imported as `ReaperScytheAssembly`. The complete imported shaft/socket plus procedural blade/tip/rune now share `ReaperScythePivot`.
+- **Verification status:** OBJ group split and bounds reviewed; Godot import/test/exports/runtime still pending.

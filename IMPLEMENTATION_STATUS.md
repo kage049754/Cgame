@@ -419,3 +419,10 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - This is a stale test identifier, not a runtime/model failure. Earlier suites in the same job passed through opponent system tests; the parser stopped the opponent visual suite before execution.
 - Correction replaces the stale identifier with `reaper_scythe_pivot`; the test still asserts the complete pivot returns to its rest rotation.
 - Next PR run must parse and execute the full opponent visual suite, then game-flow, Android/Windows exports and Windows runtime. Do not merge until required checks pass.
+
+
+## ART-006 — Reaper scythe assembly split (branch implementation)
+- **Finding:** The original `reaper.obj` contained `ScytheShaft` and `BladeSocket` groups inside `ReaperImportedCore`, outside the new attack pivot. The first pivot implementation would swing only the blade overlays while leaving the imported shaft static.
+- **Fix:** Split both original OBJ groups into `reaper_scythe.obj`, preserving vertex coordinates, face indices, and existing MTL references; remove them from `reaper.obj`; load the new attachment as `ReaperScytheAssembly`; parent it, the blade, tip and rune under `ReaperScythePivot`; remove duplicate procedural socket geometry.
+- **Geometry review:** Attachment bounds 0.78,0.625,-0.06 to 1.62,2.92,0.14; diagonal 2.452; source faces 248; attachment materials steel/bone.
+- **Status:** Source implementation committed on PR branch; import and runtime validation pending.

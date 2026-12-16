@@ -76,7 +76,7 @@ func play_attack() -> void:
 			attack_tween.parallel().tween_property(jaw_pivot, "rotation_degrees", jaw_rest, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		"THE REAPER":
 			var scythe_pivot := find_child("ReaperScythePivot", true, false) as Node3D
-			if scythe_pivot == null or find_child("ReaperScytheBlade", true, false) == null or find_child("ReaperScytheBladeTip", true, false) == null:
+			if scythe_pivot == null or find_child("ReaperScytheAssembly", true, false) == null or find_child("ReaperScytheBlade", true, false) == null or find_child("ReaperScytheBladeTip", true, false) == null:
 				return
 			var scythe_rest := scythe_pivot.rotation_degrees
 			attack_tween.tween_property(model_root, "position:z", body_rest_z + 0.42, 0.12).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -395,6 +395,7 @@ func _build_reaper() -> void:
 	var glow := _material(Color(0.95, 0.08, 0.10), 0.1, 0.2)
 	var steel := _material(Color(0.46, 0.51, 0.58), 0.82, 0.25)
 	_add_imported_core("reaper", "ReaperImportedCore")
+	_add_imported_core("reaper_scythe", "ReaperScytheAssembly")
 	_add_named_mesh("ReaperScytheBlade", _reaper_scythe_blade_mesh(), Vector3(1.22, 2.48, 0.05), Vector3(0.72, 0.72, 0.50), steel, Vector3(0, 0, -34))
 	_add_mesh(_cylinder(0.62, 0.12), Vector3(0, 0.08, 0), Vector3.ONE, steel)
 	_add_box(Vector3(0.38, 0.13, 0.08), Vector3(0, 1.82, 0.64), bone)
@@ -411,7 +412,6 @@ func _build_reaper() -> void:
 	_add_named_mesh("ReaperChestSigil", _torus(0.12, 0.18), Vector3(0, 1.70, 0.56), Vector3(1.0, 1.0, 0.3), glow)
 	_add_named_mesh("ReaperChestCore", _sphere(0.075), Vector3(0, 1.70, 0.58), Vector3.ONE, glow)
 	_add_named_mesh("ReaperScytheBladeTip", _cone(0.16, 0.55), Vector3(1.52, 2.40, 0.0), Vector3(1.1, 0.65, 0.55), steel, Vector3(0, 0, -65))
-	_add_named_mesh("ReaperScytheSocket", _sphere(0.11), Vector3(1.10, 2.43, 0.08), Vector3(1.0, 1.0, 0.62), bone)
 	_add_named_mesh("ReaperScytheRune", _sphere(0.045), Vector3(1.10, 2.43, 0.15), Vector3.ONE, glow)
-	_create_attachment_pivot("ReaperScythePivot", Vector3(1.22, 2.48, 0.05), ["ReaperScytheBlade", "ReaperScytheBladeTip", "ReaperScytheSocket", "ReaperScytheRune"])
+	_create_attachment_pivot("ReaperScythePivot", Vector3(1.22, 2.48, 0.05), ["ReaperScytheAssembly", "ReaperScytheBlade", "ReaperScytheBladeTip", "ReaperScytheRune"])
 

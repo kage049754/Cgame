@@ -491,3 +491,9 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Dealer card strike, Shark jaw bite, and Reaper scythe swing now animate the corresponding parent pivot, so grouped geometry moves as one assembly.
 - `tests/test_opponent_visuals.gd` asserts pivot ownership, component parentage, all four Shark lower teeth, and pivot attack/rest motion.
 - **Status:** Source implementation complete on this branch; Godot import, visual suite, full game flow, platform exports and Windows runtime await PR CI. No merge or verification claim yet.
+
+
+## ART-006 — complete Reaper scythe pivot assembly
+- Source review found the original Reaper core OBJ still contained `ScytheShaft` and `BladeSocket` groups while only the procedural blade/tip/rune were under the new pivot. This would leave the shaft stationary during attacks.
+- The branch now splits those original OBJ groups into `reaper_scythe.obj`, removes them from the body core, imports the attachment as `ReaperScytheAssembly`, and reparents it with blade/tip/rune under `ReaperScythePivot`. The duplicate procedural socket is removed.
+- Visual tests assert the imported attachment mesh has both steel/bone surfaces, valid bounds, and correct pivot parentage. CI validation pending.
