@@ -348,3 +348,9 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Run #321 (49714478493), code commit 4ab6978d3213f7ecb88c12d05d9851f88d095bc3: import and isolated rule/system/opponent tests passed; full game-flow printed PASS but CI correctly failed on three `Target object freed before starting, aborting Tweener` warnings during boss scene replacement.
 - Root cause: outgoing boss scene was freed while boss-intro and hit-reaction tweens still referenced it; the outgoing opponent controller could also retain its attack tween.
 - Fix: kill boss-intro and opponent-hit tweens, clean up the temporary intro light, and call the outgoing controller's new `stop_animations()` before queue_free. Add a regression path that starts all three outgoing tweens, swaps Shark to Reaper, and asserts they stop and temporary light is removed. Keep warning detection enabled.
+
+
+## ART-003 scene-transition follow-up — neutral pose restoration
+- The first tween cleanup also needs to avoid carrying a partially animated transform into the replacement scene. Main now stores the neutral table transform at initial setup and applies it to every replacement scene.
+- Cancelling a boss intro restores the camera to its configured base FOV; regression coverage checks both the neutral transform and FOV after an immediate scene swap.
+- Corrective commits: base transform/camera reset 8c52b58a633fbe35c95e9e990f2c25499ec326a4; game-flow assertions 2ea10932c16996337eae69edb71723a932503816. Rebuild from the latest HEAD.
