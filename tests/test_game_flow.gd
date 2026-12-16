@@ -31,6 +31,25 @@ func _run() -> void:
 	_check(panel != null and not panel.visible, "Game panel should be hidden on first launch.")
 	var initial_opponent_scene := game.get("opponent_visuals") as Node3D
 	_check(initial_opponent_scene != null and str(initial_opponent_scene.get("current_opponent_name")) == "THE DEALER", "Main scene should instantiate the dedicated Dealer opponent scene on first launch.")
+	game.call("_set_opponent_scene", "THE SHARK")
+	await process_frame
+	var shark_scene_for_transition := game.get("opponent_visuals") as Node3D
+	_check(shark_scene_for_transition != null and str(shark_scene_for_transition.get("current_opponent_name")) == "THE SHARK", "Encounter scene swap should instantiate the Shark scene.")
+	if shark_scene_for_transition != null:
+		shark_scene_for_transition.call("play_attack")
+	var outgoing_attack_tween := shark_scene_for_transition.get("attack_tween") as Tween if shark_scene_for_transition != null else null
+	game.call("_play_boss_intro")
+	game.call("_play_opponent_hit_reaction")
+	var outgoing_intro_tween := game.get("boss_intro_tween") as Tween
+	var outgoing_hit_tween := game.get("opponent_feedback_tween") as Tween
+	game.call("_set_opponent_scene", "THE REAPER")
+	_check(outgoing_attack_tween == null or not outgoing_attack_tween.is_running(), "Scene swap should stop the outgoing opponent attack tween.")
+	_check(outgoing_intro_tween == null or not outgoing_intro_tween.is_running(), "Scene swap should stop the outgoing boss intro tween.")
+	_check(outgoing_hit_tween == null or not outgoing_hit_tween.is_running(), "Scene swap should stop the outgoing hit-reaction tween.")
+	await process_frame
+	_check(game.find_child("TemporaryBossIntroLight", true, false) == null, "Scene swap should clean up the temporary boss intro light.")
+	game.call("_set_opponent_scene", "THE DEALER")
+	await process_frame
 	var table_dressing := game.find_child("TableDressing", true, false) as Node3D
 	_check(table_dressing != null, "The 3D table should include its integrated dressing scene.")
 	if table_dressing != null:
