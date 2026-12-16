@@ -370,3 +370,12 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Integration:** Build stage under a separate BossStage root alongside the opponent model so boss idle/attack motion remains independent. Stage is recreated cleanly on opponent changes.
 - **Verification:** Add per-opponent tests for stage root, TorusMesh rings, unique named detail, material emission and exact light accent; run full tests/game-flow, exports and platform runtime checks.
 - **Limitations:** This adds original procedural stage dressing and lighting, not a fully authored 3D environment, imported texture atlas or cinematic boss arena.
+
+
+## ART-004 implementation checkpoint
+- Original boss-specific stage dressing is implemented in scripts/opponent_visuals.gd. Each opponent now owns a separate BossStage root with two low-segment emissive TorusMesh rings and one accent OmniLight3D.
+- Dealer stage: gold/crimson rings and four House/suit diamond sigils. Shark stage: sea-glass/teal rings and four bubbles. Reaper stage: blood-crimson/iron rings and four grave-shard markers.
+- Stage is outside OpponentModel so idle bob and attack motion do not distort the stage; show_opponent rebuilds and clears the previous stage on transitions.
+- Regression tests assert ring mesh types, emission, per-boss light color, unique stage details and removal of stale stage markers.
+- Implementation commits: stage geometry/lighting 440005652bb059964ce96b78f2b415992159c1a0; per-opponent assertions 2992177e977ea37a8d371b7a799dbf4f0cdb984f. CI pending.
+- Godot 4.4 API references checked 16 Dec 2026: TorusMesh, OmniLight3D and BaseMaterial3D docs. One local OmniLight3D is used per active opponent to stay far below the renderer's documented per-mesh light limit.
