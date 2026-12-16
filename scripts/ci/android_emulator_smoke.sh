@@ -145,17 +145,22 @@ fi
 : > "$EVIDENCE_DIR/immersive-overlay-dismissal.txt"
 if immersive_confirmation_visible; then
   echo "IMMERSIVE_CONFIRMATION=visible" | tee -a "$EVIDENCE_DIR/immersive-overlay-dismissal.txt"
-  size_output="$(adb -s "$DEVICE_ID" shell wm size | tr -d '\r')"
-  size_line="$(grep -E '^(Override|Physical) size:' <<< "$size_output" | tail -n 1 || true)"
-  dimensions="$(sed -E 's/.*size: ([0-9]+)x([0-9]+).*/\1 \2/' <<< "$size_line")"
+  # wm size can report the panel's unrotated physical dimensions (1080x2400)
+  # while the landscape emulator framebuffer is 2400x1080. Measure the actual
+  # current-orientation framebuffer so tap coordinates match Android input space.
+  adb -s "$DEVICE_ID" exec-out screencap -p > "$EVIDENCE_DIR/immersive-overlay-before-dismiss.png"
+  screenshot_info="$(file "$EVIDENCE_DIR/immersive-overlay-before-dismiss.png")"
+  printf '%s\n' "$screenshot_info" > "$EVIDENCE_DIR/immersive-overlay-before-dismiss-info.txt"
+  dimensions="$(sed -nE 's/.*PNG image data, ([0-9]+) x ([0-9]+).*/\1 \2/p' <<< "$screenshot_info")"
   screen_width="${dimensions%% *}"
   screen_height="${dimensions##* }"
-  if [[ ! "$screen_width" =~ ^[0-9]+$ || ! "$screen_height" =~ ^[0-9]+$ ]]; then
-    echo "Could not determine Android display dimensions to dismiss the visible immersive-mode confirmation." >&2
+  if [[ ! "$screen_width" =~ ^[0-9]+$ || ! "$screen_height" =~ ^[0-9]+$ || ! -s "$EVIDENCE_DIR/immersive-overlay-before-dismiss.png" ]]; then
+    echo "Could not determine current-orientation Android screenshot dimensions to dismiss the visible immersive-mode confirmation." >&2
     exit 1
   fi
   tap_x=$((screen_width / 2))
   tap_y=$((screen_height * 38 / 100))
+  printf 'FRAMEBUFFER_WIDTH=%s\nFRAMEBUFFER_HEIGHT=%s\nTAP_X=%s\nTAP_Y=%s\n' "$screen_width" "$screen_height" "$tap_x" "$tap_y" >> "$EVIDENCE_DIR/immersive-overlay-dismissal.txt"
   dismissed=false
   for attempt in 1 2 3; do
     echo "Dismissing visible Android immersive-mode confirmation (attempt $attempt/3) at $tap_x,$tap_y."
