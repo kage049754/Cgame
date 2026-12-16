@@ -5,11 +5,17 @@ var model_root: Node3D
 var idle_clock := 0.0
 var current_opponent_name := "THE DEALER"
 var attack_tween: Tween
+@export var initial_opponent_name := ""
+
+func _ready() -> void:
+	if not initial_opponent_name.is_empty():
+		show_opponent(initial_opponent_name)
 
 func show_opponent(opponent_name: String) -> void:
 	if attack_tween != null and attack_tween.is_running():
 		attack_tween.kill()
 	current_opponent_name = opponent_name
+	initial_opponent_name = opponent_name
 	for child in get_children().duplicate():
 		remove_child(child)
 		child.free()
