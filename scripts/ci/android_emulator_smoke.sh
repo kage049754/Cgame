@@ -152,8 +152,8 @@ if immersive_confirmation_visible; then
   screenshot_info="$(file "$EVIDENCE_DIR/immersive-overlay-before-dismiss.png")"
   printf '%s\n' "$screenshot_info" > "$EVIDENCE_DIR/immersive-overlay-before-dismiss-info.txt"
   dimensions="$(sed -nE 's/.*PNG image data, ([0-9]+) x ([0-9]+).*/\1 \2/p' <<< "$screenshot_info")"
-  screen_width="\${dimensions%% *}"
-  screen_height="\${dimensions##* }"
+  screen_width="${dimensions%% *}"
+  screen_height="${dimensions##* }"
   if [[ ! "$screen_width" =~ ^[0-9]+$ || ! "$screen_height" =~ ^[0-9]+$ || ! -s "$EVIDENCE_DIR/immersive-overlay-before-dismiss.png" ]]; then
     echo "Could not determine current-orientation Android screenshot dimensions." >&2
     exit 1
