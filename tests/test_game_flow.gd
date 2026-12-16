@@ -561,14 +561,14 @@ func _run() -> void:
 	game.call("_start_game", "dungeon")
 	var opponent_model := game.get("opponent_visuals") as Node3D
 	var opponent_model_root := opponent_model.get_node_or_null("OpponentModel") as Node3D if opponent_model != null else null
-	_check(opponent_model_root != null and opponent_model_root.get_child_count() >= 22, "Dealer model should include its mask, shoulders, chest trim, base, hat, card, and medallion details.")
+	_check(opponent_model_root != null and _has_imported_core(opponent_model, "DealerImportedCore") and opponent_model.find_child("DealerMaskPlate", true, false) != null and opponent_model.find_child("DealerHeldCard", true, false) != null and opponent_model.find_child("DealerHouseMedallion", true, false) != null, "Dealer encounter should integrate its imported core, mask, held card, and House medallion.")
 	if opponent_model != null:
 		opponent_model.call("show_opponent", "THE SHARK")
 		opponent_model_root = opponent_model.get_node_or_null("OpponentModel") as Node3D
-		_check(opponent_model_root != null and opponent_model_root.get_child_count() >= 30, "Shark model should include its mouth, gills, teeth, fins, medallion, and body details.")
+		_check(opponent_model_root != null and _has_imported_core(opponent_model, "SharkImportedCore") and opponent_model.find_child("SharkLowerJaw", true, false) != null and opponent_model.find_child("SharkTailFin", true, false) != null and opponent_model.find_child("SharkDebtMedallion", true, false) != null, "Shark encounter should integrate its imported core, articulated jaw, tail fin, and debt medallion.")
 		opponent_model.call("show_opponent", "THE REAPER")
 		opponent_model_root = opponent_model.get_node_or_null("OpponentModel") as Node3D
-		_check(opponent_model_root != null and opponent_model_root.get_child_count() >= 27, "Reaper model should include skull, ribs, bone crown, cloak strips, and scythe details.")
+		_check(opponent_model_root != null and _has_imported_core(opponent_model, "ReaperImportedCore") and opponent_model.find_child("ReaperBoneCrownCenter", true, false) != null and opponent_model.find_child("ReaperChestSigil", true, false) != null and opponent_model.find_child("ReaperScytheBlade", true, false) != null, "Reaper encounter should integrate its imported core, bone crown, chest sigil, and scythe.")
 		game.call("_play_boss_intro")
 		var boss_intro := game.get("boss_intro_tween") as Tween
 		var boss_intro_light := game.get_node_or_null("TemporaryBossIntroLight") as OmniLight3D
@@ -652,6 +652,12 @@ func _run() -> void:
 	else:
 		push_error("BLACKJACK REQUIEM GAME FLOW: FAIL (%d checks)" % failures)
 	quit(1 if failures > 0 else 0)
+
+func _has_imported_core(parent: Node, node_name: String) -> bool:
+	if parent == null:
+		return false
+	var instance := parent.find_child(node_name, true, false) as MeshInstance3D
+	return instance != null and instance.mesh != null and instance.mesh.get_surface_count() >= 3 and instance.mesh.get_aabb().size.length() > 2.0
 
 func _check(condition: bool, message: String) -> void:
 	if not condition:
