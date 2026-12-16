@@ -18,7 +18,7 @@ jobs:
   validate-and-export:
     name: Import, rules, game flow, Android and Windows exports
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     container:
       image: barichello/godot-ci:4.4.1
     env:
