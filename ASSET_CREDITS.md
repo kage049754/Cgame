@@ -37,3 +37,10 @@ Record every third-party asset before integrating it into a release.
 - **Third-party source / license:** None; no external image, font, texture, or asset pack is embedded.
 - **Design:** Dark charcoal/crimson field, layered gold border and filigree, central House sigil medallion, engraved radial geometry and corner ornaments.
 - **Limitations:** Only the hidden-card back is upgraded; illustrated numeric card faces and full character/environment texture sets remain unfinished.
+
+
+## Dedicated opponent scenes — ART-003
+- **Assets:** scenes/opponents/dealer.tscn, scenes/opponents/shark.tscn, scenes/opponents/reaper.tscn.
+- **Creator / source:** Original Godot scene wrappers authored in this repository; each scene instantiates the shared original scripts/opponent_visuals.gd model builder.
+- **Third-party source / license:** None.
+- **Limitations:** The scene wrappers are modular Godot assets; the character geometry remains procedural low-poly mesh content, not imported sculpted or rigged character art.
