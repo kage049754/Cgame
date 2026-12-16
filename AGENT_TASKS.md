@@ -394,3 +394,8 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Files:** `reaper.obj`, new `reaper_scythe.obj`, `opponent_visuals.gd`, `test_opponent_visuals.gd`, `ASSET_CREDITS.md`, roadmap/status/task board.
 - **Fix:** Original `ScytheShaft` and `BladeSocket` OBJ groups are now separated from the body core and imported as `ReaperScytheAssembly`. The complete imported shaft/socket plus procedural blade/tip/rune now share `ReaperScythePivot`.
 - **Verification status:** OBJ group split and bounds reviewed; Godot import/test/exports/runtime still pending.
+
+
+## ART-006 Reaper scythe pivot regression-test correction
+- Review caught a stale `reaper_socket_component` reference after removing the duplicate procedural socket. Replaced it with explicit checks for the imported two-surface `ReaperScytheAssembly` mesh and complete pivot hierarchy.
+- This was corrected before accepting CI; the dedicated visual suite must still execute successfully.

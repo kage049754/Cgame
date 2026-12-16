@@ -426,3 +426,8 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Fix:** Split both original OBJ groups into `reaper_scythe.obj`, preserving vertex coordinates, face indices, and existing MTL references; remove them from `reaper.obj`; load the new attachment as `ReaperScytheAssembly`; parent it, the blade, tip and rune under `ReaperScythePivot`; remove duplicate procedural socket geometry.
 - **Geometry review:** Attachment bounds 0.78,0.625,-0.06 to 1.62,2.92,0.14; diagonal 2.452; source faces 248; attachment materials steel/bone.
 - **Status:** Source implementation committed on PR branch; import and runtime validation pending.
+
+
+## ART-006 Reaper scythe test review correction
+- Source review after the OBJ split found one remaining assertion referencing the removed procedural `reaper_socket_component`. The imported assembly variable was present, but the parentage assertion had not been replaced.
+- Corrected the assertion to require the imported `ReaperScytheAssembly` mesh, at least two material surfaces, valid bounds, and shared pivot parentage for shaft/socket/blade/tip/rune. No assertion was weakened.

@@ -87,7 +87,8 @@ func _run() -> void:
 	var reaper_assembly_component := visuals.find_child("ReaperScytheAssembly", true, false) as MeshInstance3D
 	var reaper_rune_component := visuals.find_child("ReaperScytheRune", true, false) as Node3D
 	_check(reaper_scythe_pivot != null and reaper_scythe_pivot.get_parent() == reaper_root, "Reaper scythe pivot should be a stable child of the opponent model root.")
-	_check(reaper_blade_component != null and reaper_blade_component.get_parent() == reaper_scythe_pivot and reaper_blade_tip_component != null and reaper_blade_tip_component.get_parent() == reaper_scythe_pivot and reaper_socket_component != null and reaper_socket_component.get_parent() == reaper_scythe_pivot and reaper_rune_component != null and reaper_rune_component.get_parent() == reaper_scythe_pivot, "Reaper scythe blade, tip, socket and rune should form one pivoted assembly.")
+	_check(reaper_assembly_component != null and reaper_assembly_component.get_parent() == reaper_scythe_pivot and reaper_assembly_component.mesh != null and reaper_assembly_component.mesh.get_surface_count() >= 2 and reaper_assembly_component.get_aabb().size.length() > 1.0, "Imported Reaper scythe shaft and socket should load as a separate two-material attachment mesh.")
+	_check(reaper_blade_component != null and reaper_blade_component.get_parent() == reaper_scythe_pivot and reaper_blade_tip_component != null and reaper_blade_tip_component.get_parent() == reaper_scythe_pivot and reaper_rune_component != null and reaper_rune_component.get_parent() == reaper_scythe_pivot, "Reaper scythe shaft, blade, tip and rune should form one pivoted assembly.")
 	_check(_named_mesh(visuals, "ReaperBoneCrownCenter"), "Reaper bone crown should be present.")
 	_check(_named_mesh(visuals, "ReaperChestSigil"), "Reaper chest sigil should be present.")
 	_check(_named_mesh(visuals, "ReaperScytheBlade"), "Reaper scythe blade should be present.")
