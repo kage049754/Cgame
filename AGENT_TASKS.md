@@ -376,3 +376,16 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Change:** Save pre-dismiss screenshot; parse actual PNG framebuffer dimensions; derive and record tap coordinates in the current orientation; retain strict visible-window and post-tap checks.
 - **Root cause:** `wm size` physical dimensions did not reflect the 90-degree landscape rotation, producing an incorrect tap.
 - **Status:** In progress. Run #412 failed the overlay dismissal; branch correction requires Bash syntax, full CI, Android runtime and screenshot review.
+
+
+## AND-005 follow-up — accessibility-bounds tap for immersive confirmation
+- **Objective / player value:** Reliably dismiss the visible first-boot tutorial using the actual clickable control bounds, rather than a guessed percentage coordinate.
+- **Scope:** After exact `ImmersiveModeConfirmation` detection, capture screenshot and dimensions, dump the Android UIAutomator hierarchy, locate the visible `GOT IT` text node and its nearest clickable ancestor, derive the center of that node's bounds, tap that point, and preserve XML/screenshot/coordinate evidence. Fail closed if the text/bounds cannot be found; never tap a guessed location.
+- **Out of scope:** Dismissing ANR dialogs, tapping other system UI, disabling immersive mode, or weakening runtime checks.
+- **Dependencies:** AND-005 overlay detection and screenshot evidence; Android emulator exposes UIAutomator.
+- **Affected files:** `scripts/ci/android_emulator_smoke.sh`, `AGENT_TASKS.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`.
+- **Acceptance:** UIAutomator resolves the clickable bounds for the visible GOT IT control; tap is inside those bounds; the confirmation window disappears; activity remains resumed, no ANR is present, app PID survives and clean screenshot is captured. Missing accessibility node produces diagnostic failure, not a guessed tap.
+- **Required verification:** Bash syntax, Android runtime and artifact inspection, full regression/export and Windows runtime.
+- **Risk / rollback:** Medium. A hierarchy dump may omit system overlay nodes; fail closed and preserve the dump rather than tap arbitrary coordinates.
+- **Owner / workstream:** Coordinator / Android + QA.
+- **Status:** In progress on `and005-immersive-overlay-coordinates`; screenshot-ratio tap (1200,410) did not dismiss the overlay in Run #420 / job 153385487321.
