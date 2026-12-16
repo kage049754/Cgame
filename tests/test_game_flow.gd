@@ -109,6 +109,10 @@ func _run() -> void:
 	game.call("_apply_responsive_layout")
 	var viewport_size := game.get_viewport().get_visible_rect().size
 	_check(menu.size.x <= viewport_size.x and menu.size.y <= viewport_size.y, "Main menu should fit inside the current viewport (menu %.0fx%.0f, viewport %.0fx%.0f)." % [menu.size.x, menu.size.y, viewport_size.x, viewport_size.y])
+	var menu_rect := menu.get_global_rect()
+	var visible_rect := game.get_viewport().get_visible_rect()
+	_check(visible_rect.encloses(menu_rect), "Main menu panel must remain fully inside the visible viewport (menu %s, viewport %s)." % [menu_rect, visible_rect])
+	_check(menu_rect.get_center().distance_to(visible_rect.get_center()) <= 2.0, "Main menu panel should be centered in the visible viewport (menu center %s, viewport center %s)." % [menu_rect.get_center(), visible_rect.get_center()])
 	var action_controls := game.find_child("ActionControls", true, false) as HFlowContainer
 	_check(action_controls != null, "Gameplay actions should use wrapping controls for narrow screens.")
 	_check(class_selector != null and class_selector.item_count == 3, "Class selector should list Knight, Rogue, and Dealer.")
