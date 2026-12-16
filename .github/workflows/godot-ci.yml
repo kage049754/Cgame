@@ -215,7 +215,7 @@ jobs:
           for attempt in 1 2 3; do
             log="runtime-evidence/sdkmanager-android-packages-attempt-${attempt}.log"
             set +e
-            "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "build-tools;37.0.0" platform-tools "platforms;android-34" emulator "system-images;android-34;google_apis;x86_64" --channel=0 --verbose > "$log" 2>&1
+            "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "build-tools;37.0.0" platform-tools "platforms;android-34" emulator "system-images;android-34;default;x86_64" --channel=0 --verbose > "$log" 2>&1
             install_status=$?
             set -e
             cat "$log"
@@ -267,7 +267,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
           api-level: 34
-          target: google_apis
+          target: default
           arch: x86_64
           profile: pixel_6
           emulator-boot-timeout: 900
