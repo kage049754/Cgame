@@ -44,3 +44,11 @@ Record every third-party asset before integrating it into a release.
 - **Creator / source:** Original Godot scene wrappers authored in this repository; each scene instantiates the shared original scripts/opponent_visuals.gd model builder.
 - **Third-party source / license:** None.
 - **Limitations:** The scene wrappers are modular Godot assets; the character geometry remains procedural low-poly mesh content, not imported sculpted or rigged character art.
+
+
+## Original boss stage geometry and lighting — ART-004
+- **Assets:** Runtime-generated BossStage rings, Dealer suit sigils, Shark bubble markers and Reaper grave-shard markers in scripts/opponent_visuals.gd.
+- **Creator / source:** Original procedural Godot mesh and material construction in this repository.
+- **Third-party source / license:** None; no external models, textures, fonts or packs used.
+- **Lighting:** One boss-specific OmniLight3D per active opponent; emissive StandardMaterial3D rings.
+- **Limitations:** Lightweight table-stage dressing, not a fully authored 3D arena or baked environment-lighting solution.
