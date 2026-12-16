@@ -183,7 +183,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      ANDROID_I_WANT_MY_TCG: "yes"
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
@@ -269,6 +268,25 @@ jobs:
           LD_LIBRARY_PATH="$EMULATOR_LIBRARY_PATH${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$ANDROID_HOME/emulator/emulator" -version | tee runtime-evidence/emulator-sdk-version.txt
           echo 'ANDROID_EMULATOR_HOST_LIBRARIES: PASS' | tee runtime-evidence/emulator-host-libraries-result.txt
 
+      - name: Enable KVM acceleration when available
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p runtime-evidence
+          if [[ -e /dev/kvm ]]; then
+            sudo chmod 666 /dev/kvm
+          fi
+          if [[ -r /dev/kvm && -w /dev/kvm ]] && "$ANDROID_HOME/emulator/emulator" -accel-check > runtime-evidence/kvm-accel-check.txt 2>&1; then
+            echo "KVM_AVAILABLE=true" | tee runtime-evidence/kvm-availability.txt
+            cat runtime-evidence/kvm-accel-check.txt
+          else
+            echo "KVM_AVAILABLE=false; falling back to Android Emulator TCG mode." | tee runtime-evidence/kvm-availability.txt
+            echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
+            "$ANDROID_HOME/emulator/emulator" -accel-check > runtime-evidence/kvm-accel-check.txt 2>&1 || true
+            cat runtime-evidence/kvm-accel-check.txt
+          fi
+          ls -l /dev/kvm > runtime-evidence/kvm-device.txt 2>&1 || true
+
       - name: Install, launch, and capture runtime evidence
         uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
@@ -276,8 +294,10 @@ jobs:
           target: default
           arch: x86_64
           profile: pixel_6
+          cores: 2
           emulator-boot-timeout: 900
-          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu software -noaudio -no-boot-anim -camera-back none -camera-front none -memory 4096 -cores 4
+          disable-linux-hw-accel: auto
+          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu software -noaudio -no-boot-anim -camera-back none -camera-front none -memory 4096
           # Avoid post-boot settings-service mutations; the emulator image can
           # restart system services under CI memory pressure.
           disable-animations: false
