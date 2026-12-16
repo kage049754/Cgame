@@ -45,6 +45,16 @@ func _test_all_original_wav_resources() -> void:
 		_check(stream.mix_rate == 22050, "Effect uses the 22050 Hz project sample rate: " + effect)
 		_check(not stream.stereo, "Effect is mono to keep mobile memory and decode costs low: " + effect)
 		_check(stream.data.size() >= 4096, "Effect contains a non-trivial PCM sample: " + effect)
+		var peak_sample := 0
+		var sum_squares := 0.0
+		for offset in range(0, stream.data.size(), 2):
+			var sample := stream.data.decode_s16(offset)
+			peak_sample = maxi(peak_sample, absi(sample))
+			sum_squares += float(sample) * float(sample)
+		var peak_level := float(peak_sample) / 32767.0
+		var rms_level := sqrt(sum_squares / float(stream.data.size() / 2)) / 32767.0
+		_check(peak_level >= 0.68 and peak_level <= 0.72, "Effect peak should be normalized near -3 dBFS with headroom: " + effect)
+		_check(rms_level >= 0.005 and rms_level <= 0.45, "Effect RMS should be audible without excessive sustained energy: " + effect)
 		_check(stream.get_length() >= 0.08 and stream.get_length() <= 1.5, "Effect duration stays within the designed cue range: " + effect)
 		for prior in previous_buffers:
 			_check(stream.data != prior, "Each gameplay cue has a distinct rendered waveform: " + effect)
@@ -64,6 +74,9 @@ func _test_audio_director_dispatch_and_shutdown() -> void:
 		director.call(effect)
 		_check(director.player.stream == cached, "Cue dispatch reuses the cached WAV stream for " + effect)
 	_check(director.call("_load_sfx_resource", "not_a_gameplay_effect") == null, "Unknown cue identifiers fail closed without synthesizing a fallback.")
+	var missing_stream = director.call("_load_sfx_resource_at_path", "card_draw", "res://assets/audio/sfx/missing_regression_fixture.wav")
+	_check(missing_stream == null, "A missing known cue resource fails gracefully without generating a replacement tone.")
+	_check(director.missing_sfx_resources.has("card_draw"), "A missing known cue resource is recorded for one-time diagnostics.")
 	var shutdown_complete: bool = await director.shutdown_audio()
 	_check(shutdown_complete, "Audio playback references are released during graceful shutdown.")
 	director.queue_free()
