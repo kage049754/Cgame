@@ -334,3 +334,12 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Corrected in a48973aeb75e71850a3d7a1c2a56ac2166731c66: count non-null TextureRect textures while preserving exact numeric rank counts 2 through 10.
 - New run triggered by this commit; game-flow/card-art tests, exports and Windows runtime require fresh evidence.
 - Run #359 main build/export passed at source 67affac50c9aead95a6dad3a6daed11a21b93876; Windows runtime passed; Android emulator job 153154866983 still running at last poll. It predates the card-renderer test correction.
+
+
+## Android cold-start lifecycle investigation — 16 December 2026
+- Current source before AND-005: `188074eb680d42d91bd3287a33df8d132eb26f54`.
+- Runs #373 and #374: all tests/game-flow, Android ARM64/x86_64 APK exports and Windows export passed; Windows headless runtime passed. Android runtime failed on both attempts.
+- Run #373 job 153164540249: emulator booted, then ADB input service returned Broken pipe before APK installation. Treat as emulator infrastructure failure.
+- Run #374 job 153165028737: APK installed, Godot activity started, but `am start -W` timed out. The app's activity was recreated in the same process; second Godot native initialization logged duplicate singleton registrations and SIGILL before `BLACKJACK_REQUIEM_SCENE_READY`. Android runtime is not verified.
+- AND-005 changes both Android export presets from portrait to landscape to match the 1280×720 blackjack table and changes activity launch to non-blocking `am start -n`. Strict scene readiness, resumed activity, fatal-log and screenshot checks remain mandatory.
+- Next gate: inspect the corrected CI run's Android app log, scene-ready marker, screenshot and Windows runtime. Physical Android device playtesting remains open.
