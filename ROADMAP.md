@@ -406,7 +406,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **In progress:** Replace generic Unicode-only center pips with original vector suit icons for spade, heart, diamond and club. Use the same icon language for numeric pips, court-card center marks and Ace center marks.
 - **Design:** Transparent 64×64 SVG glyphs with suit-specific silhouettes, dark/crimson enamel fills and restrained gold edging; keep corner rank/suit labels for quick reading.
 - **Integration:** Load each icon through a single suit-to-resource mapping helper; preserve existing card sizing, pip layout, rank text, reveal animation and tooltip behavior.
-- **Verification:** Add a card-art test for mapping, import and 64×64 texture dimensions; run full import/tests/game-flow and Android/Windows exports. Review rendered screenshot when available.
+- **Verification:** Add a card-art test for mapping, import and 64×64 texture dimensions plus real rendered numeric pips, court marks and Ace marks; run full import/tests/game-flow and Android/Windows exports. Review rendered screenshot when available.
 - **Limitations:** This upgrades pip/icon artwork; full illustrated numeric faces, richer court portraits, and complete table/environment texture atlases remain open.
 
 
