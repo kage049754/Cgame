@@ -69,3 +69,8 @@ Record every third-party asset before integrating it into a release.
 - **Integration:** The shared opponent controller loads each OBJ as a Mesh resource beneath the stable `OpponentModel` root. Existing named attack props, boss stages, and gameplay hooks remain in the scene hierarchy.
 - **Materials:** Separate original MTL material groups provide distinct dark-fantasy palettes for the Dealer, Shark, and Reaper; no external texture maps are referenced.
 - **Limitations:** This is the first static imported-core integration slice, not final production character art. The OBJ models are not skeletal/rigged, do not yet include authored UV texture atlases or animation clips, and still coexist with procedural accessory meshes. In-engine visual inspection, mobile performance measurement, and platform runtime verification remain required.
+
+
+### Reaper scythe attachment split
+- `assets/models/opponents/reaper_scythe.obj` contains the original `ScytheShaft` and `BladeSocket` OBJ groups split from `reaper.obj` so they can move under `ReaperScythePivot`.
+- Vertex coordinates, face indices, and existing `reaper.mtl` material references are preserved; this is a structural split of the original generated asset, not a new third-party asset.

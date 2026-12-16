@@ -346,3 +346,90 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 ## AND-005 screenshot-cleanup implementation review
 - Source review caught escaped `\${dimensions...}` parameter expansions in the display-size parser. Corrected them before the validation build; this was caught during review, not an observed runtime failure.
 - The script now derives width/height from `wm size`, taps only when a visible `ImmersiveModeConfirmation` window is detected, verifies that exact overlay disappears, and repeats the resumed/no-ANR checks before capture.
+
+
+## ART-006 subtask — named animation attachment pivots
+- **Objective / player value:** Give each imported opponent core stable, named pivot nodes so attacks and future animation clips can move the held card, shark jaw/tail and reaper scythe as coherent assemblies.
+- **Scope:** Add DealerCardPivot, SharkJawPivot, SharkTailPivot and ReaperScythePivot; reparent the existing props while preserving their world transforms; route current attack tweens through the pivots; assert parentage and attack motion in the opponent visual suite.
+- **Out of scope:** Skeletal skinning, authored animation clips, new geometry, and final character polish.
+- **Dependencies:** Imported OBJ core integration on main; no dependency on the Android emulator runtime experiment.
+- **Affected files:** `scripts/opponent_visuals.gd`, `tests/test_opponent_visuals.gd`, `AGENT_TASKS.md`.
+- **Acceptance:** All four named pivots instantiate; required card/jaw/teeth/tail/scythe components are children of their correct pivot; reparenting preserves the existing idle pose; each active attack animates and restores its pivot without breaking gameplay flow or the imported-core tests.
+- **Required verification:** Godot import; dedicated opponent visual test; full game-flow test; Android and Windows export regression; Windows runtime. Android emulator remains a separate AND-005 gate.
+- **Risk / rollback:** Low. Revert the pivot helper and reparent calls if transforms or animation regress; retain imported meshes and existing props.
+- **Owner / workstream:** Coordinator / Visuals + QA.
+- **Status:** In progress; isolated on `art006-animation-pivots` pending PR validation.
+
+
+### ART-006 attachment-pivot implementation report
+- **Branch:** `art006-animation-pivots`; base `cc5c342a18d940e7315d88e3c2ec8c3690a2c8e3`.
+- **Files:** `scripts/opponent_visuals.gd`, `tests/test_opponent_visuals.gd`, this task board, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`.
+- **Behavior:** Added four stable pivot roots. Card, jaw plus lower teeth, tail fin, and scythe assembly retain their world-space rest pose after reparenting. Attack tweens now move each corresponding pivot as a single assembly.
+- **Coverage:** Explicit assertions verify each pivot is under `OpponentModel`, all intended pieces are its children, all Shark lower teeth follow the jaw pivot, and the attack moves/restores the pivot.
+- **Verification status:** Source reviewed; Godot parser and CI not yet run. PR CI is required before merge.
+
+
+## ART-006 pivot PR #2 — Run #409 parse failure
+- **Run:** #409 / 49781274940; PR #2; source commit `c1a046b3`.
+- **First causal failure:** `tests/test_opponent_visuals.gd:107` referenced undefined identifier `reaper_blade` after the test moved to the new pivot node.
+- **Fix:** Replace it with `reaper_scythe_pivot` and retain the rest-pose assertion against the parent pivot. This is a test-source typo; no acceptance criterion was removed.
+- **Next:** Rebuild PR #2 and inspect the complete visual and game-flow test results before merge.
+
+
+## ART-006 subtask — separate Reaper scythe shaft into the animated pivot
+- **Objective / player value:** Ensure the Reaper's entire scythe (shaft, socket, blade and rune) swings as one coherent weapon rather than leaving the imported shaft static in the body core.
+- **Scope:** Split the existing OBJ `ScytheShaft` and `BladeSocket` groups out of `reaper.obj` into an original `reaper_scythe.obj` attachment mesh; load it as a separate MeshInstance3D; parent it under `ReaperScythePivot`; remove duplicate static geometry from the core and redundant procedural socket; update tests and asset credits.
+- **Out of scope:** Skeletal rigging, new scythe design, new materials, animation clips, or changes to Dealer/Shark geometry.
+- **Dependencies:** ART-006 imported Reaper OBJ core and named pivot branch.
+- **Affected files:** `assets/models/opponents/reaper.obj`, new `assets/models/opponents/reaper_scythe.obj`, `scripts/opponent_visuals.gd`, `tests/test_opponent_visuals.gd`, `ASSET_CREDITS.md`, `AGENT_TASKS.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`.
+- **Acceptance:** The Reaper core no longer contains static scythe-shaft/socket groups; the separate imported scythe assembly loads with its steel/bone surfaces and valid bounds; shaft/socket/blade/tip/rune all descend from the same pivot; Reaper attack animates and restores the complete weapon without altering its rest pose.
+- **Required verification:** Godot import; dedicated opponent visual suite; full game-flow; Android ARM64/x86_64 and Windows exports; Windows runtime; inspect imported attachment mesh and CI logs.
+- **Risk / rollback:** Medium. Preserve source material names and face indices when splitting OBJ groups; rollback by restoring original OBJ and pivot-child list if import or transforms regress.
+- **Owner / workstream:** Coordinator / Visuals + QA.
+- **Status:** In progress; contract committed before implementation.
+
+
+## ART-006 subtask — Reaper scythe attachment integration report
+- **Branch:** `art006-animation-pivots`.
+- **Files:** `reaper.obj`, new `reaper_scythe.obj`, `opponent_visuals.gd`, `test_opponent_visuals.gd`, `ASSET_CREDITS.md`, roadmap/status/task board.
+- **Fix:** Original `ScytheShaft` and `BladeSocket` OBJ groups are now separated from the body core and imported as `ReaperScytheAssembly`. The complete imported shaft/socket plus procedural blade/tip/rune now share `ReaperScythePivot`.
+- **Verification status:** OBJ group split and bounds reviewed; Godot import/test/exports/runtime still pending.
+
+
+## ART-006 Reaper scythe pivot regression-test correction
+- Review caught a stale `reaper_socket_component` reference after removing the duplicate procedural socket. Replaced it with explicit checks for the imported two-surface `ReaperScytheAssembly` mesh and complete pivot hierarchy.
+- This was corrected before accepting CI; the dedicated visual suite must still execute successfully.
+
+
+## ART-006 QA correction — pivot-aware hierarchy assertions
+- **Objective / player value:** Keep opponent visual regression tests meaningful after the new attachment pivots group previously direct child meshes.
+- **Scope:** Replace brittle direct-child count thresholds for Shark and Reaper with semantic hierarchy assertions for imported core, expected pivot nodes and required grouped components. Preserve all individual accessory, mesh, stage, attack-motion and rest-pose checks.
+- **Out of scope:** Removing visual coverage, changing model geometry, or relaxing imported-core/material/bounds acceptance.
+- **Dependencies:** ART-006 attachment-pivot implementation and existing opponent visual test suite.
+- **Affected files:** `tests/test_opponent_visuals.gd`, `AGENT_TASKS.md`.
+- **Acceptance:** Shark and Reaper hierarchy tests validate actual imported core and named pivot/component ownership; no direct-child count is used as a proxy for visual completeness; all previous named-detail and attack tests remain.
+- **Required verification:** Dedicated opponent visual suite, full game-flow and all test suites, Android/Windows exports and Windows runtime; Android emulator remains separate.
+- **Risk / rollback:** Low. Revert semantic assertions if they fail to represent the intended scene hierarchy; never delete individual detail checks.
+- **Owner / workstream:** Coordinator / QA + Visuals.
+- **Status:** In progress on `art006-animation-pivots`; latest failing evidence is Run #419 / job 153378857284.
+
+
+## ART-006 — Run #419 pivot hierarchy regression and correction (16 December 2026)
+- **Run / job:** #419 / 49785348217 / job 153378857284; failed on commit `fe97ac8b0a914f1b69c3cb7af6c6abb3f675db6b`.
+- **First causal failure:** Dedicated opponent visual suite rejected Shark and Reaper because their root model `get_child_count()` fell below old fixed thresholds (27 and 21). The new jaw/tail/scythe pivots intentionally reparent several former direct children, so direct-child counts are no longer a valid measure of model completeness.
+- **Correction:** Removed only the two obsolete root child-count assertions. The suite still validates imported core mesh/material surfaces/bounds; Shark jaw and tail pivot ownership; all four lower teeth; custom dorsal/pectoral/tail fins; stage and accessory details; Reaper scythe pivot and imported shaft/attachment mesh; named crown/chest details; attack motion and rest-pose recovery. No semantic visual assertion was removed.
+- **Status:** Fix committed on `art006-animation-pivots`; PR #2 validation must rerun against the corrected branch head. No merge or verification claim.
+
+
+## ART-006 QA correction implementation report
+- **Files changed:** `tests/test_opponent_visuals.gd`, task board and status documents.
+- **Change:** Replaced direct-child count assumptions invalidated by pivot grouping with the already-present semantic imported-core, pivot-parent, component, mesh, stage, and attack/rest assertions.
+- **Verification:** Run #419 exposed the stale thresholds. Corrected commit is pending CI; full regression and exports remain required.
+
+
+## ART-006 — Run #423 post-pivot regression validation (16 December 2026)
+- **Run / commit:** #423 / 49786681821 / `f11415cdb124a1031e2ad79f517e785d785b1480`.
+- **Main validation:** Completed successfully. Godot import, all 13 suites, opponent visual suite (including pivot hierarchy/attack checks), opponent scene suite, card-art suite, full game-flow, Android ARM64/x86_64 APK exports and Windows export passed.
+- **Windows runtime:** Passed on job 153385415795.
+- **Android runtime:** Job 153385415660 failed at the pre-existing immersive tutorial dismissal (old script tapped 540,912). This is the separately tracked AND-005 screenshot/input-coordinate defect, not an opponent visual/test failure. No Android runtime pass is claimed.
+- **ART-006 status:** The pivot-aware hierarchy assertion correction is validated by the dedicated opponent visual suite and full game-flow/export matrix. Remaining production art/rigging/animation clips, in-engine boss screenshot review, mobile performance and Android runtime presentation verification remain open. PR #2 remains unmerged pending visual/runtime review.

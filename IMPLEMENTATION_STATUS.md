@@ -403,3 +403,46 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 ## AND-005 screenshot-cleanup source review (16 December 2026)
 - Source review of commit `caf50ca158c97b703d31e7d14fa83ff7e70d64e3` caught an escaped Bash parameter-expansion token in the new display-size parsing. Corrected it before accepting the CI result; the dimension variables now expand normally.
 - CI now includes `bash -n scripts/ci/android_emulator_smoke.sh`. The next runtime build must prove the targeted immersive overlay dismissal works and the final screenshot is clean.
+
+
+## ART-006 — attachment-pivot branch checkpoint (16 December 2026)
+- **Branch:** `art006-animation-pivots`; base `main` HEAD `cc5c342a18d940e7315d88e3c2ec8c3690a2c8e3`.
+- **Implementation:** `scripts/opponent_visuals.gd` adds DealerCardPivot, SharkJawPivot, SharkTailPivot and ReaperScythePivot. Existing card/seal, lower jaw/four teeth, tail fin, and scythe blade/tip/socket/rune are reparented with global transforms preserved.
+- **Animation:** Current Dealer card strike, Shark bite, and Reaper scythe swing now tween their parent pivots instead of independent child pieces.
+- **Tests:** `tests/test_opponent_visuals.gd` checks pivot root ownership, component parentage, all four shark teeth, and that each active attack animates and restores its pivot.
+- **Status:** Branch implementation committed; PR CI not yet run. This does not complete ART-006. Imported cores remain static, with rigging, authored UVs/textures, clips, rendered review, mobile performance and Android runtime still open.
+- **Next:** Open PR against main, inspect the dedicated visual test and full CI logs, fix any transform/animation regressions, then merge only after required checks pass.
+
+
+## ART-006 pivot PR #2 — first CI failure and correction
+- PR #2 workflow Run #409 (49781274940), commit `c1a046b3`, failed in the dedicated opponent visual test at GDScript parse time: line 107 still referenced the old local variable `reaper_blade` after the test was converted to assert the new `reaper_scythe_pivot`.
+- This is a stale test identifier, not a runtime/model failure. Earlier suites in the same job passed through opponent system tests; the parser stopped the opponent visual suite before execution.
+- Correction replaces the stale identifier with `reaper_scythe_pivot`; the test still asserts the complete pivot returns to its rest rotation.
+- Next PR run must parse and execute the full opponent visual suite, then game-flow, Android/Windows exports and Windows runtime. Do not merge until required checks pass.
+
+
+## ART-006 — Reaper scythe assembly split (branch implementation)
+- **Finding:** The original `reaper.obj` contained `ScytheShaft` and `BladeSocket` groups inside `ReaperImportedCore`, outside the new attack pivot. The first pivot implementation would swing only the blade overlays while leaving the imported shaft static.
+- **Fix:** Split both original OBJ groups into `reaper_scythe.obj`, preserving vertex coordinates, face indices, and existing MTL references; remove them from `reaper.obj`; load the new attachment as `ReaperScytheAssembly`; parent it, the blade, tip and rune under `ReaperScythePivot`; remove duplicate procedural socket geometry.
+- **Geometry review:** Attachment bounds 0.78,0.625,-0.06 to 1.62,2.92,0.14; diagonal 2.452; source faces 248; attachment materials steel/bone.
+- **Status:** Source implementation committed on PR branch; import and runtime validation pending.
+
+
+## ART-006 Reaper scythe test review correction
+- Source review after the OBJ split found one remaining assertion referencing the removed procedural `reaper_socket_component`. The imported assembly variable was present, but the parentage assertion had not been replaced.
+- Corrected the assertion to require the imported `ReaperScytheAssembly` mesh, at least two material surfaces, valid bounds, and shared pivot parentage for shaft/socket/blade/tip/rune. No assertion was weakened.
+
+
+## ART-006 — Run #419 pivot hierarchy regression and correction (16 December 2026)
+- **Run / job:** #419 / 49785348217 / job 153378857284; failed on commit `fe97ac8b0a914f1b69c3cb7af6c6abb3f675db6b`.
+- **First causal failure:** Dedicated opponent visual suite rejected Shark and Reaper because their root model `get_child_count()` fell below old fixed thresholds (27 and 21). The new jaw/tail/scythe pivots intentionally reparent several former direct children, so direct-child counts are no longer a valid measure of model completeness.
+- **Correction:** Removed only the two obsolete root child-count assertions. The suite still validates imported core mesh/material surfaces/bounds; Shark jaw and tail pivot ownership; all four lower teeth; custom dorsal/pectoral/tail fins; stage and accessory details; Reaper scythe pivot and imported shaft/attachment mesh; named crown/chest details; attack motion and rest-pose recovery. No semantic visual assertion was removed.
+- **Status:** Fix committed on `art006-animation-pivots`; PR #2 validation must rerun against the corrected branch head. No merge or verification claim.
+
+
+## ART-006 — Run #423 post-pivot regression validation (16 December 2026)
+- **Run / commit:** #423 / 49786681821 / `f11415cdb124a1031e2ad79f517e785d785b1480`.
+- **Main validation:** Completed successfully. Godot import, all 13 suites, opponent visual suite (including pivot hierarchy/attack checks), opponent scene suite, card-art suite, full game-flow, Android ARM64/x86_64 APK exports and Windows export passed.
+- **Windows runtime:** Passed on job 153385415795.
+- **Android runtime:** Job 153385415660 failed at the pre-existing immersive tutorial dismissal (old script tapped 540,912). This is the separately tracked AND-005 screenshot/input-coordinate defect, not an opponent visual/test failure. No Android runtime pass is claimed.
+- **ART-006 status:** The pivot-aware hierarchy assertion correction is validated by the dedicated opponent visual suite and full game-flow/export matrix. Remaining production art/rigging/animation clips, in-engine boss screenshot review, mobile performance and Android runtime presentation verification remain open. PR #2 remains unmerged pending visual/runtime review.
