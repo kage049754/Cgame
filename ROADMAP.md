@@ -416,3 +416,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Added tests/test_card_art.gd for mapping and imported texture dimensions; CI invokes it after opponent scene tests.
 - Implementation commits: four icon assets b714c6341403cbd3521142ca2c7ed2a517056ba8, 325e4cc2674e81b895858bec608757cef14527e6, 11fa0638e2b91de2601e1d694f077e75e1783aea, 3c2382e142a0ab79df9754d21c72fb314608418b; test 48519730554ed762178e9c8b45f250608abc7f59; card renderer daa2c8b6b85077d09251ab73a7c4a5d4adc134af; CI step 73621ad44ed0611e786a374e06c99b4dc40ea88c.
 - Corrected Android scene-ready verification and ART-004 stage build are in the same CI queue; card-art verification pending.
+
+
+## AND-004 — API 34 emulator graphics/resource configuration
+- **In progress:** Run #334 repeats the false-positive Android result on API34/Pixel2/2GB/2 cores with `swiftshader_indirect`. APK installs, but activity start times out after 33.4s; screenshot shows "System UI isn't responding"; ActivityManager dumps time out; global log shows system-server contention and ANRs in Google Play services/media provider/system UI. App log stops at Android GraphicsEnvironment and never emits the Godot scene-ready marker.
+- **Additional evidence:** Emulator version is 37.3.10.0. Emulator stderr reports `Failed to find ColorBuffer` and `Failed to bind to texture: invalid color buffer`. Project renderer is Godot GL Compatibility. Android Emulator docs now mark `swiftshader_indirect` deprecated and recommend `software` mode when GPU compatibility problems occur.
+- **Change under test:** Keep API34 Google APIs x86_64 but use Pixel 6, 4096MB RAM, 4 cores and `-gpu software`. Keep strict AND-003 marker/window/screenshot checks unchanged.
+- **Acceptance:** Actual scene-ready marker, resumed Godot window, no system/app ANR, screenshot of menu, PID alive, clean app log. Do not accept install/PID alone.
