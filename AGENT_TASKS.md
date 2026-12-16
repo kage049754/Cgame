@@ -200,3 +200,16 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Risk / rollback:** Scene swaps may queue-free a model during a running tween or change world transform. Preserve transform before adding the replacement, let the old node free after swap, and keep the existing controller/test suite; revert only scene swapping if combat or transform regressions occur.
 - **Evidence required:** Commit SHA, workflow/run IDs, dedicated scene test output, full game-flow output, Android/Windows artifact metadata, Windows runtime evidence and Android screenshot/app logs.
 - **Status / coordinator review:** Automated checks pass in Run #334 (49715036362): opponent visual and dedicated scene suites, full game-flow with warning scan, Android ARM64/x86_64 exports and Windows export/runtime. Regression starts Shark attack, boss intro and hit reaction, swaps scenes, and verifies outgoing tweens stop, temporary light is removed, neutral transform is restored and camera FOV returns to baseline. Android API34 emulator install/launch and rendered screenshot review remain in progress; models remain procedural meshes, not final imported rigged assets.
+
+
+## Active task contract — ART-004: Opponent-specific stage rings and lighting
+- **Objective / player value:** Make each boss encounter read as a distinct staged presentation, not just a character model floating over the table.
+- **Scope:** Add a separate BossStage root with two emissive TorusMesh rings, a boss-specific local OmniLight3D, and original lightweight accent details: Dealer House/suit sigils, Shark bubbles/wave markers, Reaper grave-shards. Keep stage separate from OpponentModel so idle and attack motion do not distort the stage.
+- **Out of scope:** Full 3D arena environments, imported GLB/FBX models, UV texture atlases, skeletal rigs, particle-heavy cinematics or third-party asset packs.
+- **Dependencies:** ART-001 custom mesh silhouettes and ART-003 dedicated boss scene lifecycle.
+- **Affected files / ownership:** Visuals lane owns scripts/opponent_visuals.gd, tests/test_opponent_visuals.gd, tests/test_opponent_scenes.gd and ASSET_CREDITS.md.
+- **Acceptance criteria:** Dealer, Shark and Reaper each build a BossStage with two non-empty TorusMesh rings, one unique accent OmniLight3D color, and a named opponent-specific stage detail; switching opponents removes the previous stage without stale nodes; existing model/attack tests remain green.
+- **Required checks:** Godot import, opponent visual tests, opponent scene tests, full game-flow with warning scan, Android ARM64/x86_64 and Windows exports, artifact integrity, Windows runtime and Android emulator evidence.
+- **Risk / rollback:** Stage meshes/lights could obscure cards, exceed mobile fill-rate or be destroyed incorrectly on scene swaps. Keep geometry small and static, isolate it under BossStage, assert node cleanup and remove stage additions independently if frame-time or visibility regresses.
+- **Evidence required:** Commit SHA, CI run/job IDs, per-opponent stage assertions, runtime screenshot, artifact metadata and platform logs.
+- **Status / coordinator review:** In progress; task contract added before implementation. ART-003 automated tests/exports and Windows runtime pass in Run #334; Android runtime remains pending.
