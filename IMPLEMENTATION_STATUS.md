@@ -272,3 +272,9 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Reclassify the smoke test:** The workflow's prior PASS was a false positive because it accepted PID survival and any PNG. Android runtime remains unverified.
 - AND-003 adds an explicit main-scene ready log marker, waits for it, checks the focused/top window for splash/ANR state, rejects system ANR dialogs, and captures evidence only after the actual scene is ready. A valid PID or screenshot file alone can no longer pass.
 - Run #334 API34 emulator job 153145864756 remains in progress on an earlier source commit; inspect its evidence independently.
+
+
+## AND-003 implementation commits
+- Main scene emits BLACKJACK_REQUIEM_SCENE_READY only after _ready has built the 3D table, audio node, UI, responsive layout and visible main menu: commit 07e716a8364119b264db015021d8282d644af678.
+- Android smoke waits up to 180 seconds for that marker, verifies the resumed Godot activity, checks window dump for ANR/splash state, rejects app-scoped fatal/ANR logs, then captures screenshot and app PID evidence: commit e166b49c1bb4c4ffecffe7d5cc9c56c78407ce62.
+- The failure handler now saves PID-scoped app log, window state and activities even on failure. Build/runtime verification pending; no Android pass is claimed until screenshot visibly shows the game menu.
