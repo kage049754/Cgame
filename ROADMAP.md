@@ -323,3 +323,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Change under test:** Use API 34 Google APIs x86_64 with a Pixel 2 profile and a bounded 2 GB / 2-core virtual device. Keep the same APK, explicit app launch, PID-scoped fatal checks, screenshot capture and runtime acceptance criteria.
 - **Reason:** A materially different Android system image and smaller AVD profile are preferable to repeating the same unstable API 35/Pixel 6 configuration. This is a compatibility diagnostic, not a reduction in game-runtime acceptance criteria.
 - **Verification:** First run from this commit: emulator boot, package service stable, APK installation, Godot activity launch, surviving PID, clean app-scoped log, screenshot showing the actual menu. Physical Android remains separate.
+
+
+## ART-002 — House sigil card-back artwork
+- **In progress:** Replace the generic geometric hidden-card back with an original 512×768 dark-fantasy House sigil illustration: layered border filigree, central crimson-and-gold emblem, radial engraving and corner ornaments.
+- **Integration:** Existing hidden dealer card continues to load `res://assets/art/card_back.svg`; card dimensions, rank visibility and reveal animation remain unchanged.
+- **Verification:** Game-flow assertion checks the imported card-back texture dimensions; full CI import/tests/game-flow and Android/Windows exports must pass. Review rendered card screenshot before calling the artwork final.
+- **Limitations:** This upgrades the back only. Illustrated numeric faces, additional backs, complete environment textures and character texture maps remain open.

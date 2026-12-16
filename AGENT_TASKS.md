@@ -174,3 +174,16 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Risk / rollback:** API 34 may reveal target-SDK compatibility differences or may not resolve host instability. Revert only the emulator image/profile change if it introduces a new failure; retain the original API 35 evidence.
 - **Evidence required:** Exact commit/run/job IDs, SDK image installation output, emulator boot and package-service logs, screenshot, process/activity/logcat, APK artifact metadata.
 - **Status / coordinator review:** In progress; Run #309 confirms the API 35 emulator system_server watchdog killed Android before the game APK installation. API 34 is a bounded, materially different diagnostic attempt.
+
+
+## Active task contract — ART-002: Original House sigil card-back
+- **Objective / player value:** Give hidden dealer cards a distinctive, legible visual identity that matches the dark-fantasy House theme.
+- **Scope:** Replace `assets/art/card_back.svg` with original vector artwork at 512×768; preserve the existing file path and hidden-card rendering behavior; add a game-flow texture-dimension assertion.
+- **Out of scope:** Numeric face illustration, alternate card-back selection UI, external fonts/textures, and claims of final art approval before rendered review.
+- **Dependencies:** Existing hidden-card TextureRect rendering and SVG import pipeline.
+- **Affected files / ownership:** Visuals lane owns `assets/art/card_back.svg` and `tests/test_game_flow.gd`; coordinator owns roadmap/status/provenance.
+- **Acceptance criteria:** SVG imports to a 512×768 Texture2D; hidden dealer card still loads it; reveal animation and rank readability regressions pass; all CI suites/game-flow and Android/Windows exports pass.
+- **Required checks:** Godot import, all suites, full game-flow, Android/Windows exports, artifact integrity and rendered screenshot review.
+- **Risk / rollback:** Unsupported SVG primitives could fail import. Use basic paths, shapes, gradients and patterns; retain the previous SVG in Git history for immediate rollback.
+- **Evidence required:** Commit SHA, workflow/run IDs, test output, exported artifacts and rendered card screenshot.
+- **Status / coordinator review:** In progress; visual approval remains pending screenshot review.

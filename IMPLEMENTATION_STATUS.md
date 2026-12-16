@@ -202,3 +202,10 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - AND-001 remains In progress. Commit ac343970643e37b2766b52ad5e712591495cbe21 begins ART-001 custom mesh work; Run #310 is queued at this checkpoint.
 - AND-002 changes the emulator test to API 34 Google APIs x86_64, Pixel 2 profile, 2048 MB and 2 cores. The same install/launch/process/screenshot/logcat acceptance criteria remain unchanged. This is a materially different platform configuration after repeated API 35 system_server watchdog failures.
 - Next: inspect Run #310's source/build results, then the AND-002 run's emulator boot and app evidence. Keep physical-device and interactive Windows gameplay unverified until separately tested.
+
+
+## ART-002 implementation checkpoint
+- Exact source HEAD before ART-002: adece3c12c0809e9325b70936027e6e0b64edb6c.
+- Added an original 512×768 House sigil card-back SVG with layered dark-fantasy border work, a crimson/gold central emblem and corner ornaments. The existing hidden-card rendering path is preserved.
+- Added a game-flow regression assertion for the imported texture dimensions. Run #310 (ART-001 commit ac343970643e37b2766b52ad5e712591495cbe21) and Run #311 (AND-002 commit adece3c12c0809e9325b70936027e6e0b64edb6c) are in progress; inspect their actual results before accepting ART-001 or AND-002.
+- ART-002 remains In progress pending CI import/game-flow/export and visual screenshot review. Numeric card illustration and complete character/environment textures remain open.
