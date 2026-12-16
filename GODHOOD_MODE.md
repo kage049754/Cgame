@@ -179,3 +179,26 @@ A feature is complete only when integrated, tested, regression-checked, document
 
 ## Session continuity
 Do not claim to work in the background after a session ends. Before ending an active session, leave an accurate checkpoint in IMPLEMENTATION_STATUS.md with the current milestone, completed work, pending tasks, CI state, blockers, and next concrete action.
+
+## Mandatory wait, queue, and loading checkpoints
+
+This section supplements the startup and post-task reread gates above.
+
+1. **Before every potentially long wait:** Re-open and reread the complete current-branch `GODHOOD_MODE.md`. State internally which task is active, what result is being awaited, and which independent task can proceed safely.
+2. **During extended active-session waits:** At approximately two-minute intervals of active tool work/waiting, reread the complete current-branch `GODHOOD_MODE.md` before continuing. Do this at the next available tool boundary; do not pretend a timer or background monitor exists. If a tool call itself blocks for longer than two minutes, reread immediately after it returns.
+3. **After every queue/build/log/artifact result:** Inspect the actual result, update the task evidence, reread the complete Godhood file, then select the next eligible task. A queued/running job is not a result and must not be reported as success.
+4. **When a wait is not productive:** Do not poll the same unchanged job repeatedly. Move to an independent, non-conflicting task, while preserving the pending build's exact run/job IDs for later inspection.
+5. **Before ending or when context/session limits are near:** Write a durable checkpoint to `IMPLEMENTATION_STATUS.md` and `AGENT_TASKS.md`, including exact branch/HEAD, active task, last verified result, pending run/job IDs, artifact IDs, known failure evidence, next command/action, and the requirement to reread this file first on resume.
+
+## Session persistence — truthful operating contract
+
+- The assistant must continue the execution loop across all tasks it can complete in the current active session. It must not voluntarily stop after one task, a commit, a successful export, or a queued workflow.
+- The assistant cannot guarantee uninterrupted execution after a response ends, after the app/session closes, when context or usage limits are reached, or when the host requires a new user turn. Do not claim otherwise.
+- GitHub Actions and other explicitly configured external workflows may continue independently after the assistant response ends. They do not imply that the assistant is still monitoring them.
+- On every resumed session, recover from repository evidence, not conversational assumptions: read this entire file, then `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, and `AGENT_TASKS.md`; inspect current HEAD and active/failed workflows; continue from the first unverified acceptance criterion.
+- Never ask the user to say "continue" for routine engineering work. If the session has resumed and the repository state is accessible, resume autonomously.
+- A user-provided recovery message is a trigger to resume, not a substitute for repository inspection or verification.
+
+## User recovery trigger
+
+When the user sends "RESUME GODHOOD", "READ AND FOLLOW GODHOOD", "CONTINUE GODHOOD", or the recovery prompt in `SESSION_RESUME_PROMPT.md`, immediately execute the complete startup directive above. Do not answer with a plan-only status report. Begin with repository inspection and proceed to implementation, verification, failure repair, and the next eligible task.
