@@ -299,3 +299,13 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Run #308 (49661381579): main import/tests/game-flow and Android/Windows exports passed; Windows headless runtime passed. Android emulator job 152962536438 is still running at the emulator install/launch/evidence step.
 - Run #307 (49659424790): main validation/export and Windows headless runtime passed; Android emulator job 152955635042 is still running at the emulator install/launch/evidence step.
 - Current source HEAD is 83efa590228998f10f864b752e3317347e3c53db. Both Android runtime jobs must be inspected independently; the first successful screenshot and PID-scoped app log will verify the smoke-script correction, while repeated emulator infrastructure failures must remain distinct from game failures.
+
+
+## Android emulator verification — Run #307–#309 (16 December 2026)
+- [x] Run #307 confirms the game package installs and launches: PID 3767 remained alive, `GodotApp` was top-resumed, and PID-scoped app logcat had no fatal game errors. The job failed only because writing a screenshot to `/sdcard` was denied by scoped storage.
+- [x] Run #308 diagnosed a separate emulator-host/image instability: Google APIs emulator system services entered severe ANRs and CPU pressure; Monkey aborted before a game PID was confirmed. No game-specific crash was established.
+- [x] Commit 5a95d6ba9427319edd43bf35f2f1d0187a4bad8a fixes screenshot transport by using `adb exec-out screencap -p` and replaces Monkey launch with explicit `am start -W` for the Godot activity.
+- [x] Run #309 main validation: import, all rule/system/integration/game-flow tests passed; Android ARM64/x86_64 exports and Windows x64 export passed. Windows headless runtime passed (ExitCode=0, 2.28s).
+- [x] Run #309 artifacts independently inspected: ARM64 APK ZIP and inner APK ZIP valid, native ARM64 Godot/C++ libraries present; x86_64 APK ZIP and inner APK ZIP valid, native x86_64 Godot/C++ libraries present; Windows ZIP valid and runtime evidence inspected.
+- [ ] Run #309 Android emulator job 153130608101 is still running in the install/launch/evidence step. Do not mark emulator smoke verified until screenshot, top-resumed activity, surviving PID and PID-scoped logcat are inspected.
+- [ ] Physical Android gameplay and interactive Windows gameplay remain open; neither is substituted by CI evidence.
