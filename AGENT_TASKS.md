@@ -287,3 +287,12 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Correction commit:** 2c5c2d1771d429b9c4b9a25fe1096f19461b9de9 changes the collector to an EXIT trap, preserves the original non-zero status, and captures logs/window/activity/screenshot for explicit acceptance failures.
 - **Environment experiment commit:** fcc75df48429ad350ee4fc7e5c5fb4dd215db100 switches the API 34 emulator from the Google APIs image to the leaner AOSP default;x86_64 image / target: default. All application acceptance gates remain unchanged, including rejecting any active ANR dialog.
 - **Verification:** Pending CI run triggered by the corrective commits. Do not mark AND-005 verified until a clean game screenshot, scene-ready marker, resumed activity, surviving PID, no app fatal error, and no active ANR dialog are all inspected.
+## QA-002 — CI branch concurrency and Android emulator contention
+- **Objective:** Prevent successive pushes from running competing full Godot/Android emulator workflows for the same branch, reducing redundant SDK/emulator load and ensuring the newest branch state receives the primary runtime verification.
+- **Scope:** Add a GitHub Actions concurrency group keyed by workflow and ref with cancel-in-progress enabled. Keep all validation assertions and job timeouts unchanged.
+- **Out of scope:** Cancelling workflows on other branches or pull requests; weakening Android runtime acceptance; treating cancellation as a pass.
+- **Affected files:** .github/workflows/godot-ci.yml.
+- **Acceptance:** New workflow runs on the same branch share one concurrency group; newer pushes supersede older queued/in-progress runs; newest main run executes all validation jobs and preserves strict Android runtime gates.
+- **Evidence:** Commit 7c222c859c29b9217874c1579ab4fc8f7eb075e8; workflow run #389 (49776290905) is the first run using the concurrency policy. Verify its job outcome. Earlier runs #381–#388 were created before the policy and may continue occupying runners.
+- **Risk / rollback:** GitHub concurrency permits one running and one pending run per group; cancel-in-progress can cancel an older validation run. This is intentional for pushes to the same ref; the newest full validation is authoritative.
+- **Status:** Implemented; CI verification pending.
