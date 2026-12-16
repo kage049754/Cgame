@@ -226,3 +226,16 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Risk / rollback:** Emulator image may continue to ANR due GitHub runner resource pressure. Keep strict acceptance and classify repeated emulator-only failures as infrastructure blockers; do not weaken the scene-ready check.
 - **Evidence required:** Commit SHA, run/job IDs, launch output, app logcat with marker, window/activity dump, screenshot, PID before/after and artifact ID.
 - **Status / coordinator review:** In progress. Run #313 API34 install succeeded but launch timed out; app never emitted scene-ready marker and screenshot shows Android system ANR dialog. Prior smoke PASS is invalidated. Fix committed: main scene marker 07e716a8364119b264db015021d8282d644af678; smoke script waits for marker, checks resumed window/ANR and captures failure evidence in e166b49c1bb4c4ffecffe7d5cc9c56c78407ce62. Rebuild and inspect actual screenshot.
+
+
+## Active task contract — ART-005: Original vector suit icons
+- **Objective / player value:** Improve the visual identity and consistency of card faces by using original, crisp vector suit marks instead of generic Unicode glyphs for the central pips.
+- **Scope:** Create four original transparent 64×64 SVG icons (spade, heart, diamond, club); add a suit-to-resource helper in main.gd; use TextureRect icons for numeric pips, court-card center marks and Ace center mark; keep corner rank/suit labels, pip positions, card dimensions and animations unchanged; add card-art tests and CI invocation.
+- **Out of scope:** Redesigning card layout, changing blackjack rules, full portrait illustrations for every rank, alternative back selection, or external font/texture packs.
+- **Dependencies:** Existing card renderer, SVG import pipeline, numeric pip layout.
+- **Affected files / ownership:** Visuals lane owns assets/art/suit_*.svg, scripts/main.gd, tests/test_card_art.gd, tests/test_game_flow.gd if integration assertions are needed, CI workflow and ASSET_CREDITS.md.
+- **Acceptance criteria:** All four suit mappings return correct resource paths; each SVG imports as a non-null 64×64 Texture2D; card renderer uses TextureRect for center pips/court/Ace marks; rank labels and existing card reveal animation remain unchanged; full test/game-flow and exports pass.
+- **Required checks:** Godot import, card-art test, opponent visual/scene suites, full game-flow, Android ARM64/x86_64 and Windows exports, artifact integrity, Windows runtime and Android screenshot review.
+- **Risk / rollback:** Missing or unsupported SVG import can make card marks invisible. Keep corner glyph labels as readable fallback, validate imported dimensions, and revert only icon substitutions if card readability regresses.
+- **Evidence required:** Commit SHA, card-art test output, full game-flow output, exported artifacts and rendered card screenshot.
+- **Status / coordinator review:** In progress; task contract added before implementation. ART-004 automated tests and exports passed Run #344; Windows/Android runtime checks are pending. AND-003 Android scene-ready smoke correction is queued.
