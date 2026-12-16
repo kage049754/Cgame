@@ -239,3 +239,16 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Risk / rollback:** Missing or unsupported SVG import can make card marks invisible. Keep corner glyph labels as readable fallback, validate imported dimensions, and revert only icon substitutions if card readability regresses.
 - **Evidence required:** Commit SHA, card-art test output, full game-flow output, exported artifacts and rendered card screenshot.
 - **Status / coordinator review:** In progress. Original suit SVGs, renderer integration and card-art test are committed (assets b714c634..., 325e4cc..., 11fa0638..., 3c2382e...; test 4851973...; renderer daa2c8b...; CI 73621ad...). Verification pending. ART-004 automated tests/exports passed Run #344; Android/Windows runtime checks are pending. AND-003 scene-ready smoke correction is also awaiting CI.
+
+
+## Active task contract — AND-004: API34 software-renderer/resource retry
+- **Objective / player value:** Determine whether a better-provisioned API34 emulator using the current supported software GPU mode can initialize Godot and render the real game menu.
+- **Scope:** Change emulator lane from API34 Pixel2 / 2048MB / 2 cores / deprecated swiftshader_indirect to API34 Pixel6 / 4096MB / 4 cores / -gpu software. Keep the same x86_64 APK, package, scene-ready marker, 180-second wait, resumed activity/window checks, ANR rejection, app-scoped fatal checks and screenshot review.
+- **Out of scope:** Weakening AND-003 assertions, claiming a pass from PID survival, or replacing physical-device verification.
+- **Dependencies:** AND-003 scene-ready smoke script and main-scene marker; API34 Google APIs x86_64 system image; Godot GL Compatibility export.
+- **Affected files / ownership:** Android lane owns .github/workflows/godot-ci.yml and run evidence; no game-renderer changes unless the new evidence shows a game-side failure.
+- **Acceptance criteria:** Emulator boots; APK installs; launch reaches BLACKJACK_REQUIEM_SCENE_READY within 180 seconds; Godot activity is resumed; no splash/ANR window; app PID survives; screenshot visibly shows menu; app-scoped log contains no fatal/script/ANR errors.
+- **Required checks:** SDK/system image install, emulator boot logs, app install/launch, scene marker, activity/window dump, screenshot, app logcat, Android ARM64/x86_64 and Windows export/runtime regression.
+- **Risk / rollback:** Larger AVD may take longer to boot; software GPU may reduce performance but is intended for compatibility. Keep boot timeout bounded at 900s. If still unstable, stop repeating API34 and record emulator infrastructure blocker; require physical-device validation.
+- **Evidence required:** Commit SHA, workflow/job IDs, emulator version/options, launch status, scene marker log, PID/activity/window evidence, screenshot and app-scoped log.
+- **Status / coordinator review:** In progress. Run #334 proves API34 Pixel2/2GB with swiftshader_indirect still hits emulator system UI ANR and invalid color-buffer errors. Android runtime is not verified.
