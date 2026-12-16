@@ -24,6 +24,7 @@ func _run() -> void:
 	_check(_named_mesh(visuals, "DealerHeldCard"), "Dealer held card prop should be present.")
 	_check(_custom_mesh(visuals, "DealerMaskPlate"), "Dealer mask should use a closed custom low-poly mesh.")
 	_check(_custom_mesh(visuals, "DealerMantle"), "Dealer shoulder mantle should use a closed custom low-poly mesh.")
+	_check_stage(visuals, "DealerStageSigil0", Color(0.92, 0.56, 0.20))
 	_check(float(visuals.get("idle_clock")) > 0.0, "Opponent idle motion should advance while the model is active.")
 	var dealer_card := visuals.find_child("DealerHeldCard", true, false) as Node3D
 	var dealer_card_rest := dealer_card.rotation_degrees
@@ -45,6 +46,8 @@ func _run() -> void:
 	_check(_custom_mesh(visuals, "SharkPectoralFinLeft"), "Shark pectoral fins should use custom extruded silhouettes.")
 	_check(_custom_mesh(visuals, "SharkPectoralFinRight"), "Both shark pectoral fins should be custom meshes.")
 	_check(_custom_mesh(visuals, "SharkTailFin"), "Shark tail should use a custom forked fin mesh.")
+	_check_stage(visuals, "SharkStageBubble0", Color(0.16, 0.76, 0.82))
+	_check(visuals.find_child("DealerStageSigil0", true, false) == null, "Switching to Shark should remove the Dealer stage sigils.")
 	_check(_named_mesh(visuals, "SharkJawShadow"), "Shark jaw detail should be present.")
 	_check(_named_mesh(visuals, "SharkDebtMedallion"), "Shark debt medallion should be present.")
 	_check(visuals.find_child("DealerHatCrown", true, false) == null, "Switching opponents should remove the previous Dealer model.")
@@ -69,6 +72,8 @@ func _run() -> void:
 	_check(_custom_mesh(visuals, "ReaperScytheBlade"), "Reaper scythe blade should use a curved crescent mesh.")
 	_check(_named_mesh(visuals, "ReaperScytheSocket"), "Reaper scythe should have an armored blade socket.")
 	_check(_named_mesh(visuals, "ReaperScytheRune"), "Reaper scythe socket should carry a glowing rune.")
+	_check_stage(visuals, "ReaperStageShard0", Color(0.82, 0.12, 0.24))
+	_check(visuals.find_child("SharkStageBubble0", true, false) == null, "Switching to Reaper should remove the Shark stage bubbles.")
 	_check(visuals.find_child("SharkTailFin", true, false) == null, "Switching opponents should remove the previous Shark model.")
 	var reaper_blade := visuals.find_child("ReaperScytheBlade", true, false) as Node3D
 	var reaper_blade_rest := reaper_blade.rotation_degrees
@@ -87,6 +92,21 @@ func _run() -> void:
 		print("OPPONENT VISUAL TESTS: PASS (3 opponent models)")
 	host.queue_free()
 	quit(1 if failures > 0 else 0)
+
+func _check_stage(parent: Node, detail_name: String, expected_light_color: Color) -> void:
+	var stage := parent.get_node_or_null("BossStage") as Node3D
+	_check(stage != null, "Every opponent should own a separate BossStage root.")
+	if stage == null:
+		return
+	var outer_ring := stage.get_node_or_null("BossStageOuterRing") as MeshInstance3D
+	var inner_ring := stage.get_node_or_null("BossStageInnerRing") as MeshInstance3D
+	_check(outer_ring != null and outer_ring.mesh is TorusMesh, "Boss stage outer ring should use a TorusMesh.")
+	_check(inner_ring != null and inner_ring.mesh is TorusMesh, "Boss stage inner ring should use a TorusMesh.")
+	var outer_material := outer_ring.material_override as StandardMaterial3D if outer_ring != null else null
+	_check(outer_material != null and outer_material.emission_enabled, "Boss stage rings should use emissive materials.")
+	var stage_light := stage.get_node_or_null("BossStageLight") as OmniLight3D
+	_check(stage_light != null and stage_light.light_color.is_equal_approx(expected_light_color), "Boss stage should use its unique accent light color.")
+	_check(stage.find_child(detail_name, true, false) != null, "Boss stage should contain its opponent-specific decorative detail.")
 
 func _named_mesh(parent: Node, node_name: String) -> bool:
 	var part := parent.find_child(node_name, true, false) as MeshInstance3D
