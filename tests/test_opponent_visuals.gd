@@ -20,6 +20,7 @@ func _run() -> void:
 	_check(dealer_root != null, "Dealer should be built under a dedicated opponent model root.")
 	_check(dealer_root != null and dealer_root.get_child_count() >= 20, "Dealer should include its imported core and detailed costume props.")
 	_check_imported_core(visuals, "DealerImportedCore", 3, 2.0, "Dealer")
+	_check_attachment(visuals, "DealerCardPivot", ["DealerHeldCard", "DealerHeldCardSeal"], "Dealer card")
 	_check(_named_mesh(visuals, "DealerHatCrown"), "Dealer top hat crown should be present.")
 	_check(_named_mesh(visuals, "DealerHouseMedallion"), "Dealer house medallion should be present.")
 	_check(_named_mesh(visuals, "DealerHeldCard"), "Dealer held card prop should be present.")
@@ -43,6 +44,7 @@ func _run() -> void:
 	var shark_root := visuals.get_node_or_null("OpponentModel") as Node3D
 	_check(shark_root != null and shark_root.get_child_count() >= 27, "Shark should build a complete detailed model hierarchy.")
 	_check_imported_core(visuals, "SharkImportedCore", 3, 2.0, "Shark")
+	_check_attachment(visuals, "SharkJawPivot", ["SharkJawShadow", "SharkLowerJaw", "SharkLowerTooth0", "SharkLowerTooth1", "SharkLowerTooth2", "SharkLowerTooth3"], "Shark jaw")
 	_check(_named_mesh(visuals, "SharkTailFin"), "Shark tail fin should be present.")
 	_check(_custom_mesh(visuals, "SharkDorsalFin"), "Shark dorsal fin should use a custom extruded silhouette.")
 	_check(_custom_mesh(visuals, "SharkPectoralFinLeft"), "Shark pectoral fins should use custom extruded silhouettes.")
@@ -69,6 +71,7 @@ func _run() -> void:
 	var reaper_root := visuals.get_node_or_null("OpponentModel") as Node3D
 	_check(reaper_root != null and reaper_root.get_child_count() >= 21, "Reaper should build a complete detailed model hierarchy.")
 	_check_imported_core(visuals, "ReaperImportedCore", 3, 2.5, "Reaper")
+	_check_attachment(visuals, "ReaperScythePivot", ["ReaperScytheBlade", "ReaperScytheBladeTip", "ReaperScytheSocket", "ReaperScytheRune"], "Reaper scythe")
 	_check(_named_mesh(visuals, "ReaperBoneCrownCenter"), "Reaper bone crown should be present.")
 	_check(_named_mesh(visuals, "ReaperChestSigil"), "Reaper chest sigil should be present.")
 	_check(_named_mesh(visuals, "ReaperScytheBlade"), "Reaper scythe blade should be present.")
@@ -103,6 +106,15 @@ func _check_imported_core(parent: Node, node_name: String, minimum_surfaces: int
 		return
 	_check(instance.mesh.get_surface_count() >= minimum_surfaces, "%s imported core should retain separate material surfaces." % label)
 	_check(instance.mesh.get_aabb().size.length() >= minimum_extent, "%s imported core should have a non-trivial 3D silhouette." % label)
+
+func _check_attachment(parent: Node, pivot_name: String, part_names: Array[String], label: String) -> void:
+	var pivot := parent.find_child(pivot_name, true, false) as Node3D
+	_check(pivot != null, "%s should expose a stable animation attachment pivot." % label)
+	if pivot == null:
+		return
+	for part_name in part_names:
+		var part := parent.find_child(part_name, true, false) as Node3D
+		_check(part != null and part.get_parent() == pivot, "%s part %s should be parented beneath its animation pivot." % [label, part_name])
 
 func _check_stage(parent: Node, detail_name: String, expected_light_color: Color) -> void:
 	var stage := parent.get_node_or_null("BossStage") as Node3D
