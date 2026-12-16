@@ -484,3 +484,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Android smoke log: scene-ready marker at attempt 4, Godot activity resumed, no active ANR dialog, PID alive, and smoke gate passed. The app reached the actual game menu.
 - **Remaining evidence-quality issue:** the captured screenshot still showed Android's first-boot `ImmersiveModeConfirmation` "Viewing full screen / GOT IT" overlay. This is not an ANR and did not invalidate the runtime pass, but it obscures the final screenshot.
 - The next AND-005 subtask detects that exact visible system window, taps its confirmation button using display dimensions, verifies the overlay is gone, rechecks resumed activity/no ANR, and only then captures the final screenshot. The strict ANR gate remains unchanged.
+
+
+## ART-006 — named attachment-pivot implementation (branch validation pending)
+- Branch `art006-animation-pivots` adds `DealerCardPivot`, `SharkJawPivot`, `SharkTailPivot`, and `ReaperScythePivot`. Existing card, jaw/teeth, tail, and scythe parts are reparented while preserving their global rest transforms.
+- Dealer card strike, Shark jaw bite, and Reaper scythe swing now animate the corresponding parent pivot, so grouped geometry moves as one assembly.
+- `tests/test_opponent_visuals.gd` asserts pivot ownership, component parentage, all four Shark lower teeth, and pivot attack/rest motion.
+- **Status:** Source implementation complete on this branch; Godot import, visual suite, full game flow, platform exports and Windows runtime await PR CI. No merge or verification claim yet.

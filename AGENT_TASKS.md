@@ -346,3 +346,31 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 ## AND-005 screenshot-cleanup implementation review
 - Source review caught escaped `\${dimensions...}` parameter expansions in the display-size parser. Corrected them before the validation build; this was caught during review, not an observed runtime failure.
 - The script now derives width/height from `wm size`, taps only when a visible `ImmersiveModeConfirmation` window is detected, verifies that exact overlay disappears, and repeats the resumed/no-ANR checks before capture.
+
+
+## ART-006 subtask — named animation attachment pivots
+- **Objective / player value:** Give each imported opponent core stable, named pivot nodes so attacks and future animation clips can move the held card, shark jaw/tail and reaper scythe as coherent assemblies.
+- **Scope:** Add DealerCardPivot, SharkJawPivot, SharkTailPivot and ReaperScythePivot; reparent the existing props while preserving their world transforms; route current attack tweens through the pivots; assert parentage and attack motion in the opponent visual suite.
+- **Out of scope:** Skeletal skinning, authored animation clips, new geometry, and final character polish.
+- **Dependencies:** Imported OBJ core integration on main; no dependency on the Android emulator runtime experiment.
+- **Affected files:** `scripts/opponent_visuals.gd`, `tests/test_opponent_visuals.gd`, `AGENT_TASKS.md`.
+- **Acceptance:** All four named pivots instantiate; required card/jaw/teeth/tail/scythe components are children of their correct pivot; reparenting preserves the existing idle pose; each active attack animates and restores its pivot without breaking gameplay flow or the imported-core tests.
+- **Required verification:** Godot import; dedicated opponent visual test; full game-flow test; Android and Windows export regression; Windows runtime. Android emulator remains a separate AND-005 gate.
+- **Risk / rollback:** Low. Revert the pivot helper and reparent calls if transforms or animation regress; retain imported meshes and existing props.
+- **Owner / workstream:** Coordinator / Visuals + QA.
+- **Status:** In progress; isolated on `art006-animation-pivots` pending PR validation.
+
+
+### ART-006 attachment-pivot implementation report
+- **Branch:** `art006-animation-pivots`; base `cc5c342a18d940e7315d88e3c2ec8c3690a2c8e3`.
+- **Files:** `scripts/opponent_visuals.gd`, `tests/test_opponent_visuals.gd`, this task board, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`.
+- **Behavior:** Added four stable pivot roots. Card, jaw plus lower teeth, tail fin, and scythe assembly retain their world-space rest pose after reparenting. Attack tweens now move each corresponding pivot as a single assembly.
+- **Coverage:** Explicit assertions verify each pivot is under `OpponentModel`, all intended pieces are its children, all Shark lower teeth follow the jaw pivot, and the attack moves/restores the pivot.
+- **Verification status:** Source reviewed; Godot parser and CI not yet run. PR CI is required before merge.
+
+
+## ART-006 pivot PR #2 — Run #409 parse failure
+- **Run:** #409 / 49781274940; PR #2; source commit `c1a046b3`.
+- **First causal failure:** `tests/test_opponent_visuals.gd:107` referenced undefined identifier `reaper_blade` after the test moved to the new pivot node.
+- **Fix:** Replace it with `reaper_scythe_pivot` and retain the rest-pose assertion against the parent pivot. This is a test-source typo; no acceptance criterion was removed.
+- **Next:** Rebuild PR #2 and inspect the complete visual and game-flow test results before merge.

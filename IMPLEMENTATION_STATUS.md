@@ -403,3 +403,19 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 ## AND-005 screenshot-cleanup source review (16 December 2026)
 - Source review of commit `caf50ca158c97b703d31e7d14fa83ff7e70d64e3` caught an escaped Bash parameter-expansion token in the new display-size parsing. Corrected it before accepting the CI result; the dimension variables now expand normally.
 - CI now includes `bash -n scripts/ci/android_emulator_smoke.sh`. The next runtime build must prove the targeted immersive overlay dismissal works and the final screenshot is clean.
+
+
+## ART-006 — attachment-pivot branch checkpoint (16 December 2026)
+- **Branch:** `art006-animation-pivots`; base `main` HEAD `cc5c342a18d940e7315d88e3c2ec8c3690a2c8e3`.
+- **Implementation:** `scripts/opponent_visuals.gd` adds DealerCardPivot, SharkJawPivot, SharkTailPivot and ReaperScythePivot. Existing card/seal, lower jaw/four teeth, tail fin, and scythe blade/tip/socket/rune are reparented with global transforms preserved.
+- **Animation:** Current Dealer card strike, Shark bite, and Reaper scythe swing now tween their parent pivots instead of independent child pieces.
+- **Tests:** `tests/test_opponent_visuals.gd` checks pivot root ownership, component parentage, all four shark teeth, and that each active attack animates and restores its pivot.
+- **Status:** Branch implementation committed; PR CI not yet run. This does not complete ART-006. Imported cores remain static, with rigging, authored UVs/textures, clips, rendered review, mobile performance and Android runtime still open.
+- **Next:** Open PR against main, inspect the dedicated visual test and full CI logs, fix any transform/animation regressions, then merge only after required checks pass.
+
+
+## ART-006 pivot PR #2 — first CI failure and correction
+- PR #2 workflow Run #409 (49781274940), commit `c1a046b3`, failed in the dedicated opponent visual test at GDScript parse time: line 107 still referenced the old local variable `reaper_blade` after the test was converted to assert the new `reaper_scythe_pivot`.
+- This is a stale test identifier, not a runtime/model failure. Earlier suites in the same job passed through opponent system tests; the parser stopped the opponent visual suite before execution.
+- Correction replaces the stale identifier with `reaper_scythe_pivot`; the test still asserts the complete pivot returns to its rest rotation.
+- Next PR run must parse and execute the full opponent visual suite, then game-flow, Android/Windows exports and Windows runtime. Do not merge until required checks pass.
