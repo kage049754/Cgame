@@ -490,3 +490,12 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Artifact archive digests:** ARM64 artifact `682c9dd281e0f96f333b2df9df021153000854f42dc644391d7dbb66395f3d7d`; x86_64 artifact `0e27568eb7ffa0eaed8542c26c2a23cc32164ece8e588156c5270539df4b0a82`; Windows artifact `ec3ef73bcae589aab3547aac015556937a1dcf4d05b9f8d6a370ccea1002ded8`.
 - **Residual work:** Physical Android speaker/mix review; interactive Windows gameplay; final authored/recorded SFX polish is still a separate product-quality improvement. Background music and ambience remain procedural and are not part of AUD-001.
 - **Next eligible task:** ART-006 imported production opponent models; inspect the existing contract and latest model source/assets before implementation.
+
+
+## ART-006 — Run #475 verified pivot checkpoint
+- **Main source:** `dd9f2ff9e02bf6431f6b7a14a348ccb8a7b418eb`; Run #475 / 49881461498 succeeded across main, Android emulator, and Windows runtime jobs.
+- **Verified:** Godot import; 15 test suites; opponent system/visual/scene suites; full game-flow; Android ARM64 and x86_64 exports, ZIP integrity, package ID and v2/v3 signatures; Android emulator install/launch/scene-ready/activity-resume/no-ANR/PID/screenshot; Windows PE32+ export and headless runtime exit code 0.
+- **Artifact IDs:** ARM64 17038726637; x86_64 17039061129; Windows 17036829643; Android runtime 17039038090; Windows runtime 17039580870. Hashes and detailed evidence are in `IMPLEMENTATION_STATUS.md`.
+- **Root-cause regression:** Run #470 failed because tests assumed opponent meshes were direct children. The corrected descendant-mesh assertions passed Run #475; no behavior test was weakened.
+- **PR #7 / ART-006 UV stage:** Branch `art-006-opponent-uvs`, latest commit `369b869121f6922b247fb1f1f59317ee78023a93`, Run #479 / 49882036012 is still running. Its UV-generation CI step and subsequent import/tests/exports/runtime are not yet verified.
+- **Status:** Imported low-poly OBJ cores and named attack pivots are integrated and CI/runtime checked. UV preparation is pending PR validation. Production GLB rigs, texture atlases, animation clips, opponent visual screenshot, physical-device performance, and interactive Windows checks remain open.
