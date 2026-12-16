@@ -504,3 +504,11 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **First causal failure:** Dedicated opponent visual suite rejected Shark and Reaper because their root model `get_child_count()` fell below old fixed thresholds (27 and 21). The new jaw/tail/scythe pivots intentionally reparent several former direct children, so direct-child counts are no longer a valid measure of model completeness.
 - **Correction:** Removed only the two obsolete root child-count assertions. The suite still validates imported core mesh/material surfaces/bounds; Shark jaw and tail pivot ownership; all four lower teeth; custom dorsal/pectoral/tail fins; stage and accessory details; Reaper scythe pivot and imported shaft/attachment mesh; named crown/chest details; attack motion and rest-pose recovery. No semantic visual assertion was removed.
 - **Status:** Fix committed on `art006-animation-pivots`; PR #2 validation must rerun against the corrected branch head. No merge or verification claim.
+
+
+## ART-006 — Run #423 post-pivot regression validation (16 December 2026)
+- **Run / commit:** #423 / 49786681821 / `f11415cdb124a1031e2ad79f517e785d785b1480`.
+- **Main validation:** Completed successfully. Godot import, all 13 suites, opponent visual suite (including pivot hierarchy/attack checks), opponent scene suite, card-art suite, full game-flow, Android ARM64/x86_64 APK exports and Windows export passed.
+- **Windows runtime:** Passed on job 153385415795.
+- **Android runtime:** Job 153385415660 failed at the pre-existing immersive tutorial dismissal (old script tapped 540,912). This is the separately tracked AND-005 screenshot/input-coordinate defect, not an opponent visual/test failure. No Android runtime pass is claimed.
+- **ART-006 status:** The pivot-aware hierarchy assertion correction is validated by the dedicated opponent visual suite and full game-flow/export matrix. Remaining production art/rigging/animation clips, in-engine boss screenshot review, mobile performance and Android runtime presentation verification remain open. PR #2 remains unmerged pending visual/runtime review.

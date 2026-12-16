@@ -425,3 +425,11 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Files changed:** `tests/test_opponent_visuals.gd`, task board and status documents.
 - **Change:** Replaced direct-child count assumptions invalidated by pivot grouping with the already-present semantic imported-core, pivot-parent, component, mesh, stage, and attack/rest assertions.
 - **Verification:** Run #419 exposed the stale thresholds. Corrected commit is pending CI; full regression and exports remain required.
+
+
+## ART-006 — Run #423 post-pivot regression validation (16 December 2026)
+- **Run / commit:** #423 / 49786681821 / `f11415cdb124a1031e2ad79f517e785d785b1480`.
+- **Main validation:** Completed successfully. Godot import, all 13 suites, opponent visual suite (including pivot hierarchy/attack checks), opponent scene suite, card-art suite, full game-flow, Android ARM64/x86_64 APK exports and Windows export passed.
+- **Windows runtime:** Passed on job 153385415795.
+- **Android runtime:** Job 153385415660 failed at the pre-existing immersive tutorial dismissal (old script tapped 540,912). This is the separately tracked AND-005 screenshot/input-coordinate defect, not an opponent visual/test failure. No Android runtime pass is claimed.
+- **ART-006 status:** The pivot-aware hierarchy assertion correction is validated by the dedicated opponent visual suite and full game-flow/export matrix. Remaining production art/rigging/animation clips, in-engine boss screenshot review, mobile performance and Android runtime presentation verification remain open. PR #2 remains unmerged pending visual/runtime review.
