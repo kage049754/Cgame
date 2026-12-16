@@ -393,3 +393,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Android smoke now waits up to 180 seconds for that exact app-scoped marker; a live PID is not accepted. It then checks the resumed Godot activity, captures dumpsys window windows, rejects splash/ANR windows and app-scoped fatal/ANR logs, waits 3 seconds for rendering, then captures the screenshot.
 - Failure trap now saves activity/window state and PID-scoped app logcat alongside global logcat and failure screenshot.
 - Implementation commits: main scene marker 07e716a8364119b264db015021d8282d644af678; smoke acceptance e166b49c1bb4c4ffecffe7d5cc9c56c78407ce62. Corrected build/runtime verification pending.
+
+
+## ART-004 automated verification — Run #344
+- Run #344 (49715847516), source commit 2992177e977ea37a8d371b7a799dbf4f0cdb984f: Godot import, all gameplay/system tests, opponent visual tests, dedicated scene tests and full scene/mode-flow passed.
+- Android ARM64 and x86_64 exports + structural checks passed; Windows x64 export passed. Artifact ZIPs and inner APK ZIPs passed integrity checks and contain the expected ABI-specific Godot and C++ native libraries.
+- Artifacts: ARM64 APK 16961859160, SHA-256 4ec9d7a7de335137724f67c3a84cae91c17378da482a49371ceedb7bb7cee67b; x86_64 APK 16962216786, SHA-256 2380440385e812a1ec5f7a4d8c38420a5c99e8f84c122de6b16b3219f3b3312d; Windows ZIP 16962186873 (BlackjackRequiem.exe 97,895,584 bytes).
+- Windows runtime and API34 Android emulator jobs are queued. ART-004 remains In progress until Windows runtime and actual rendered visual evidence are inspected.
