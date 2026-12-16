@@ -19,6 +19,11 @@ capture_runtime_failure() {
   adb -s "$DEVICE_ID" shell service check package > "$EVIDENCE_DIR/package-service.txt" 2>&1
   adb -s "$DEVICE_ID" shell service list > "$EVIDENCE_DIR/services.txt" 2>&1
   adb -s "$DEVICE_ID" shell ps -A > "$EVIDENCE_DIR/processes.txt" 2>&1
+  adb -s "$DEVICE_ID" shell dumpsys window windows > "$EVIDENCE_DIR/window-state-failure.txt" 2>&1
+  adb -s "$DEVICE_ID" shell dumpsys activity activities > "$EVIDENCE_DIR/activities-failure.txt" 2>&1
+  if [[ -n "${APP_PID:-}" ]]; then
+    adb -s "$DEVICE_ID" logcat -b all -d -v threadtime --pid="$APP_PID" > "$EVIDENCE_DIR/app-logcat-failure.txt" 2>&1
+  fi
   adb -s "$DEVICE_ID" logcat -b all -d -v time > "$EVIDENCE_DIR/logcat-failure.txt" 2>&1
   adb -s "$DEVICE_ID" exec-out screencap -p > "$EVIDENCE_DIR/failure-screen.png" 2> "$EVIDENCE_DIR/screencap-result.txt"
   printf 'failure_screenshot_exit=%s\n' "$?" >> "$EVIDENCE_DIR/screencap-result.txt"
@@ -69,18 +74,56 @@ for attempt in $(seq 1 60); do
   fi
   sleep 2
 done
-
-adb -s "$DEVICE_ID" logcat -b all -d -v time > "$EVIDENCE_DIR/logcat-full.txt"
 if [[ -z "$APP_PID" ]]; then
   echo "BLACKJACK REQUIEM process did not remain alive after launch." >&2
   exit 1
 fi
-
 printf '%s\n' "$APP_PID" > "$EVIDENCE_DIR/app-pid.txt"
+
+# A live Android process is not proof that Godot initialized or rendered the main scene.
+scene_ready=false
+for attempt in $(seq 1 90); do
+  APP_PID_NOW="$(adb -s "$DEVICE_ID" shell pidof "$PACKAGE" 2>/dev/null | tr -d '\r' || true)"
+  if [[ -z "$APP_PID_NOW" ]]; then
+    echo "BLACKJACK REQUIEM process exited before main-scene readiness." >&2
+    exit 1
+  fi
+  adb -s "$DEVICE_ID" logcat -b all -d -v threadtime --pid="$APP_PID" > "$EVIDENCE_DIR/app-logcat.txt"
+  if grep -q "BLACKJACK_REQUIEM_SCENE_READY" "$EVIDENCE_DIR/app-logcat.txt"; then
+    scene_ready=true
+    printf 'SCENE_READY_ATTEMPT=%s\n' "$attempt" > "$EVIDENCE_DIR/scene-ready.txt"
+    break
+  fi
+  if (( attempt == 1 || attempt % 15 == 0 )); then
+    echo "Waiting for BLACKJACK_REQUIEM_SCENE_READY (attempt $attempt/90)"
+  fi
+  sleep 2
+done
+if [[ "$scene_ready" != true ]]; then
+  echo "Godot main scene did not reach BLACKJACK_REQUIEM_SCENE_READY within 180 seconds." >&2
+  exit 1
+fi
+
+sleep 3
+adb -s "$DEVICE_ID" logcat -b all -d -v time > "$EVIDENCE_DIR/logcat-full.txt"
 adb -s "$DEVICE_ID" logcat -b all -d -v threadtime --pid="$APP_PID" > "$EVIDENCE_DIR/app-logcat.txt"
 adb -s "$DEVICE_ID" shell dumpsys activity activities > "$EVIDENCE_DIR/activities.txt"
-if grep -E "FATAL EXCEPTION|Fatal signal|SIGSEGV|SIGABRT|SCRIPT ERROR:|ERROR: Failed to load script" "$EVIDENCE_DIR/app-logcat.txt"; then
-  echo "Android runtime log contains a fatal app error." >&2
+adb -s "$DEVICE_ID" shell dumpsys window windows > "$EVIDENCE_DIR/window-state.txt"
+
+if grep -E "FATAL EXCEPTION|Fatal signal|SIGSEGV|SIGABRT|SCRIPT ERROR:|ERROR: Failed to load script|ANR in $PACKAGE|Input dispatching timed out" "$EVIDENCE_DIR/app-logcat.txt"; then
+  echo "Android runtime log contains a fatal app error or app-scoped ANR." >&2
+  exit 1
+fi
+if grep -Eiq "Application Not Responding|ANR dialog|Process system isn't responding" "$EVIDENCE_DIR/window-state.txt"; then
+  echo "Android emulator has an active system/application ANR dialog." >&2
+  exit 1
+fi
+if grep -E "mTopFullscreenOpaqueWindowState=.*Splash Screen" "$EVIDENCE_DIR/activities.txt"; then
+  echo "Android activity is still showing the splash screen after the main-scene-ready marker." >&2
+  exit 1
+fi
+if ! grep -E "topResumedActivity=.*$PACKAGE/com.godot.game.GodotApp|mResumedActivity:.*$PACKAGE/com.godot.game.GodotApp" "$EVIDENCE_DIR/activities.txt"; then
+  echo "Godot activity is not the resumed activity after scene readiness." >&2
   exit 1
 fi
 
@@ -89,5 +132,5 @@ test -s "$EVIDENCE_DIR/blackjack-requiem.png"
 file "$EVIDENCE_DIR/blackjack-requiem.png" | tee "$EVIDENCE_DIR/screenshot-file.txt" | grep -q "PNG image data"
 adb -s "$DEVICE_ID" shell pidof "$PACKAGE" | tr -d '\r' > "$EVIDENCE_DIR/app-pid-after-screenshot.txt"
 test -s "$EVIDENCE_DIR/app-pid-after-screenshot.txt"
-echo "ANDROID EMULATOR SMOKE: PASS (package manager ready, APK installed, explicit activity start completed, process alive, PNG screenshot captured)"
+echo "ANDROID EMULATOR SMOKE: PASS (Godot main-scene readiness marker observed, resumed activity verified, no active ANR dialog, app PID alive, screenshot captured)"
 trap - ERR
