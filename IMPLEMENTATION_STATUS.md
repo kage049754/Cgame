@@ -495,3 +495,11 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Failure history:** Run #470 / 49880368041 failed only because two visual tests counted direct children after meshes were nested under pivots. Corrected descendant-mesh assertions passed in Run #475. No test was removed or reduced below the equivalent minimum mesh count.
 - **PR #7:** `https://github.com/kage049754/Cgame/pull/7` adds deterministic UV preparation/validation for the three OBJ sources and is still awaiting its own complete CI on the latest branch head. Do not merge until UV generation, Godot import, tests, exports and runtime jobs pass on the PR tree.
 - **Open acceptance:** No rendered screenshot of an opponent encounter, no UV paint/texture atlas review, no skeletal rigs/animation clips, no physical Android visual/performance test, and no interactive Windows gameplay. Keep ART-006 In progress.
+
+
+## AND-010 — Android startup orientation failure checkpoint — 17 December 2026
+- **Observed:** PR #7 Run #481 / 49885059878. Main tests/exports and Windows runtime passed; Android emulator runtime failed at install/launch job 153733770029.
+- **Root cause from runtime artifact 17041436631:** Emulator booted portrait (ROTATION_0). After GodotApp launch, Android relaunches the Activity for ROTATION_90 while native Godot initialization is active. The same PID then creates a second GodotFragment and calls native setup again; log shows `Singleton for Time already exists`, duplicate utility function registration, `Instantiating a new ProjectSettings singleton is not supported`, followed by SIGILL in libgodot_android.so. No game-scene-ready marker or app PID survives.
+- **Comparison:** PR #7 Run #479 Android runtime passed with the same feature source, so the failure is nondeterministic and correlated with orientation lifecycle timing. Do not attribute it to OBJ UV generation without evidence.
+- **Fix plan:** Lock Android emulator display 0 to landscape rotation 1 before app launch using the supported WindowManager shell command; verify readback and display state; then repeat install/launch/scene-ready/PID/logcat/screenshot checks.
+- **Next run:** AND-010 branch validation; PR #7 remains In progress until its synchronized latest-head Android runtime passes. Keep Android physical-device validation separate.

@@ -548,3 +548,5 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Physical Android speaker/mix and device usability/performance validation.
 - [ ] Interactive Windows gameplay and long-session performance validation.
 - [ ] Final authored/recorded SFX, music and ambience remain presentation improvements.
+
+- [ ] AND-010: Stabilize Android CI startup by locking the emulator to the app's landscape orientation before Godot activity launch; verify the activity is not recreated during native engine initialization.
