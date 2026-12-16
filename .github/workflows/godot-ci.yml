@@ -106,6 +106,9 @@ jobs:
       - name: Run opponent scene tests
         run: godot --headless --path . --script tests/test_opponent_scenes.gd
 
+      - name: Run card art tests
+        run: godot --headless --path . --script tests/test_card_art.gd
+
 
       - name: Run scene and mode-flow smoke tests
         run: |
