@@ -8,12 +8,13 @@ var music_transition_tween: Tween
 var owned_audio_buses: Array[String] = []
 var shutdown_started := false
 var sfx_stream_cache: Dictionary = {}
+var missing_sfx_resources: Dictionary = {}
 const SFX_EFFECTS: Array[String] = ["card_draw", "select", "win", "lose", "reward", "route", "boss_intro", "victory", "defeat", "attack", "shield", "heal"]
-const SAMPLE_RATE := 22050
 const SETTINGS_PATH := "user://audio_settings.cfg"
 const SFX_BUS := "SFX"
 const MUSIC_BUS := "Music"
 const AMBIENCE_BUS := "Ambience"
+const SFX_RESOURCE_ROOT := "res://assets/audio/sfx/"
 
 var music_volume := 0.48
 var sfx_volume := 0.78
@@ -320,50 +321,37 @@ func set_ambience_enabled(enabled: bool) -> void:
 		ambience_player.play()
 	_save_settings()
 
-func _play_notes(notes: Array[float], note_duration: float, volume: float, noise_level: float = 0.0) -> void:
-	if notes.is_empty() or not sfx_enabled or sfx_volume <= 0.0:
-		return
-	var frames_per_note := maxi(1, int(SAMPLE_RATE * note_duration))
-	var total_frames := frames_per_note * notes.size()
-	var bytes := PackedByteArray()
-	bytes.resize(total_frames * 2)
-	for frame in range(total_frames):
-		var note_index := mini(int(frame / frames_per_note), notes.size() - 1)
-		var note_frame := frame % frames_per_note
-		var frequency := notes[note_index]
-		var time := float(note_frame) / float(SAMPLE_RATE)
-		var progress := float(note_frame) / float(frames_per_note)
-		var attack := minf(1.0, float(note_frame) / maxf(1.0, float(SAMPLE_RATE) * 0.008))
-		var release := pow(1.0 - progress, 1.65)
-		var fundamental := sin(TAU * frequency * time)
-		var overtone := sin(TAU * frequency * 2.01 * time) * 0.22
-		var upper_harmonic := sin(TAU * frequency * 3.98 * time) * 0.07
-		var noise := randf_range(-1.0, 1.0) * noise_level * (1.0 - progress)
-		var sample := (fundamental + overtone + upper_harmonic + noise) * attack * release * volume
-		bytes.encode_s16(frame * 2, int(clampf(sample, -1.0, 1.0) * 32767.0))
-	var stream := AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_16_BITS
-	stream.mix_rate = SAMPLE_RATE
-	stream.stereo = false
-	stream.data = bytes
-	player.stream = stream
-	player.play()
-
 func _build_sfx_stream_cache() -> void:
 	sfx_stream_cache.clear()
+	missing_sfx_resources.clear()
 	for effect in SFX_EFFECTS:
-		var stream := _create_designed_effect_stream(effect)
-		if stream != null and stream.data.size() > 0:
+		var stream := _load_sfx_resource(effect)
+		if stream != null and not stream.data.is_empty():
 			sfx_stream_cache[effect] = stream
+
+func _load_sfx_resource(effect: String) -> AudioStreamWAV:
+	if not SFX_EFFECTS.has(effect):
+		return null
+	var resource_path := SFX_RESOURCE_ROOT + effect + ".wav"
+	if not ResourceLoader.exists(resource_path):
+		if not missing_sfx_resources.has(effect):
+			missing_sfx_resources[effect] = true
+			push_warning("Missing original SFX resource: " + resource_path)
+		return null
+	var stream := load(resource_path) as AudioStreamWAV
+	if stream == null or stream.data.is_empty():
+		if not missing_sfx_resources.has(effect):
+			missing_sfx_resources[effect] = true
+			push_warning("Invalid or empty SFX resource: " + resource_path)
+		return null
+	return stream
 
 func _play_designed_effect(effect: String) -> void:
 	if not sfx_enabled or sfx_volume <= 0.0 or player == null or shutdown_started:
 		return
 	var stream := sfx_stream_cache.get(effect) as AudioStreamWAV
 	if stream == null:
-		# Safe fallback for a missing cache entry; cache it so later plays do not
-		# allocate a new waveform on every cue.
-		stream = _create_designed_effect_stream(effect)
+		stream = _load_sfx_resource(effect)
 		if stream != null:
 			sfx_stream_cache[effect] = stream
 	if stream == null or stream.data.is_empty():
@@ -514,9 +502,6 @@ func _create_designed_effect_stream(effect: String) -> AudioStreamWAV:
 	stream.stereo = false
 	stream.data = bytes
 	return stream
-
-func play_tone(frequency: float, duration: float = 0.08, volume: float = 0.12) -> void:
-	_play_notes([frequency], duration, volume)
 
 func card_draw() -> void:
 	_play_designed_effect("card_draw")
