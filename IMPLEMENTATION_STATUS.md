@@ -288,3 +288,8 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Artifact IDs and hashes: ARM64 16961859160 / 4ec9d7a7de335137724f67c3a84cae91c17378da482a49371ceedb7bb7cee67b; x86_64 16962216786 / 2380440385e812a1ec5f7a4d8c38420a5c99e8f84c122de6b16b3219f3b3312d; Windows 16962186873 / executable 97,895,584 bytes.
 - Windows runtime job 153150521015 and Android API34 emulator job 153150520904 are queued; no runtime result yet. The earlier Run #313 Android screenshot was an ANR dialog, so no Android runtime pass is claimed.
 - ART-004 stage geometry/tests pass automated verification; screenshot review and platform runtime remain open.
+
+
+## ART-005 task checkpoint
+- Selected next independent visual task while Android scene-ready smoke is being rebuilt: replace generic Unicode center pips with original vector suit icons. Existing card-face parchment frame and House sigil back remain intact.
+- Run #344 has passed the ART-004 stage/scene/game-flow tests and Android/Windows exports; runtime jobs are queued. AND-003 corrected Android smoke marker and strict window checks are committed but its workflow is still queued at Run #359.
