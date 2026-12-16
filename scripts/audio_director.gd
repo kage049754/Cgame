@@ -333,7 +333,11 @@ func _build_sfx_stream_cache() -> void:
 func _load_sfx_resource(effect: String) -> AudioStreamWAV:
 	if not SFX_EFFECTS.has(effect):
 		return null
-	var resource_path := SFX_RESOURCE_ROOT + effect + ".wav"
+	return _load_sfx_resource_at_path(effect, SFX_RESOURCE_ROOT + effect + ".wav")
+
+func _load_sfx_resource_at_path(effect: String, resource_path: String) -> AudioStreamWAV:
+	if not SFX_EFFECTS.has(effect):
+		return null
 	if not ResourceLoader.exists(resource_path):
 		if not missing_sfx_resources.has(effect):
 			missing_sfx_resources[effect] = true
