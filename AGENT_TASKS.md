@@ -399,3 +399,16 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 ## ART-006 Reaper scythe pivot regression-test correction
 - Review caught a stale `reaper_socket_component` reference after removing the duplicate procedural socket. Replaced it with explicit checks for the imported two-surface `ReaperScytheAssembly` mesh and complete pivot hierarchy.
 - This was corrected before accepting CI; the dedicated visual suite must still execute successfully.
+
+
+## ART-006 QA correction — pivot-aware hierarchy assertions
+- **Objective / player value:** Keep opponent visual regression tests meaningful after the new attachment pivots group previously direct child meshes.
+- **Scope:** Replace brittle direct-child count thresholds for Shark and Reaper with semantic hierarchy assertions for imported core, expected pivot nodes and required grouped components. Preserve all individual accessory, mesh, stage, attack-motion and rest-pose checks.
+- **Out of scope:** Removing visual coverage, changing model geometry, or relaxing imported-core/material/bounds acceptance.
+- **Dependencies:** ART-006 attachment-pivot implementation and existing opponent visual test suite.
+- **Affected files:** `tests/test_opponent_visuals.gd`, `AGENT_TASKS.md`.
+- **Acceptance:** Shark and Reaper hierarchy tests validate actual imported core and named pivot/component ownership; no direct-child count is used as a proxy for visual completeness; all previous named-detail and attack tests remain.
+- **Required verification:** Dedicated opponent visual suite, full game-flow and all test suites, Android/Windows exports and Windows runtime; Android emulator remains separate.
+- **Risk / rollback:** Low. Revert semantic assertions if they fail to represent the intended scene hierarchy; never delete individual detail checks.
+- **Owner / workstream:** Coordinator / QA + Visuals.
+- **Status:** In progress on `art006-animation-pivots`; latest failing evidence is Run #419 / job 153378857284.
