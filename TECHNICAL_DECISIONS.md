@@ -141,3 +141,9 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Tests:** tests/test_card_art.gd verifies mapping and imported 64×64 textures; workflow invokes the test.
 - **Implementation commits:** SVG assets b714c6341403cbd3521142ca2c7ed2a517056ba8, 325e4cc2674e81b895858bec608757cef14527e6, 11fa0638e2b91de2601e1d694f077e75e1783aea, 3c2382e142a0ab79df9754d21c72fb314608418b; test 48519730554ed762178e9c8b45f250608abc7f59; renderer daa2c8b6b85077d09251ab73a7c4a5d4adc134af; CI step 73621ad44ed0611e786a374e06c99b4dc40ea88c.
 - **Verification:** Pending Godot import/card-art/game-flow/platform build.
+
+
+## ART-005 renderer regression coverage
+- Test file tests/test_card_art.gd first checks all suit-to-resource mappings and 64×64 Texture2D imports.
+- Commit 77c89bebf82bd62a38533e8b1ffda1b53de7540c adds live main-scene renderer checks for eight numeric pip textures, a court-card suit mark and an Ace center mark.
+- This verifies the icons are integrated into the real card layout, not merely present as unused files.
