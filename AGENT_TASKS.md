@@ -213,3 +213,16 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Risk / rollback:** Stage meshes/lights could obscure cards, exceed mobile fill-rate or be destroyed incorrectly on scene swaps. Keep geometry small and static, isolate it under BossStage, assert node cleanup and remove stage additions independently if frame-time or visibility regresses.
 - **Evidence required:** Commit SHA, CI run/job IDs, per-opponent stage assertions, runtime screenshot, artifact metadata and platform logs.
 - **Status / coordinator review:** Implementation committed in 440005652bb059964ce96b78f2b415992159c1a0 and regression tests in 2992177e977ea37a8d371b7a799dbf4f0cdb984f. CI pending. ART-003 tests/exports and Windows runtime pass in Run #334; Android emulator runtime remains pending.
+
+
+## Active task contract — AND-003: Android scene-ready runtime verification
+- **Objective / player value:** Ensure the Android APK reaches and renders the actual BLACKJACK REQUIEM main menu, rather than treating a live native process or splash/ANR screenshot as a successful launch.
+- **Scope:** Add `BLACKJACK_REQUIEM_SCENE_READY` print marker at the end of main scene `_ready()`; update Android emulator smoke script to wait for the marker, preserve app-scoped fatal checks, inspect top/resumed activity and window dump, reject Splash Screen / Application Not Responding windows, verify PID remains alive, then capture PNG and logs.
+- **Out of scope:** Treating system-service ANRs as game crashes; physical-device validation; gameplay automation beyond confirming main menu.
+- **Dependencies:** Android API34 emulator boot, x86_64 APK export, current main scene initialization.
+- **Affected files / ownership:** Android lane owns scripts/ci/android_emulator_smoke.sh and .github/workflows/godot-ci.yml if dependencies change; gameplay lane owns scripts/main.gd readiness marker.
+- **Acceptance criteria:** Install succeeds; launch returns/continues to actual app; scene-ready marker appears in app-scoped logcat within 180 seconds; PID remains alive; top focused window is Godot app, not splash/ANR; no app-scoped fatal/script errors; screenshot visibly shows the BLACKJACK REQUIEM menu; evidence uploaded.
+- **Required checks:** Godot import/full suites, Android ARM64/x86_64 exports, emulator install/launch, scene-ready marker, PID/activity/window evidence, screenshot visual inspection, app-scoped logcat, Windows export/runtime regression.
+- **Risk / rollback:** Emulator image may continue to ANR due GitHub runner resource pressure. Keep strict acceptance and classify repeated emulator-only failures as infrastructure blockers; do not weaken the scene-ready check.
+- **Evidence required:** Commit SHA, run/job IDs, launch output, app logcat with marker, window/activity dump, screenshot, PID before/after and artifact ID.
+- **Status / coordinator review:** In progress. Run #313 API34 install succeeded but launch timed out; app never emitted scene-ready marker and screenshot shows Android system ANR dialog. Prior smoke PASS is invalidated.
