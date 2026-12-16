@@ -232,3 +232,10 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Fix commit sequence: main scene cleanup c6a7cd06d7307bb3b617cffa681bda4ba3ee0a76; opponent controller stop_animations ade7e348b6fc5bf2b8a2f2260286d0da9cde74e2; regression test 2c22528b6bb3cc9e6a24c7dab84a445a4ff433cd.
 - Regression test starts Shark attack, boss intro and hit reaction, swaps to Reaper, asserts all outgoing tweens stop and temporary intro light is removed, then restores Dealer.
 - Rebuild and inspect from corrected HEAD. Run #313 still has its separate API 34 Android emulator install/launch job in progress; it is independent of this new scene-transition correction.
+
+
+## ART-003 follow-up — neutral transform and camera reset
+- After killing outgoing tweens, preserve the neutral table transform rather than a transient hit/intro pose. Main stores `opponent_home_transform` at initial setup and applies it to each replacement boss scene.
+- Cancelling a boss intro now restores the camera to `default_gameplay_camera_fov`. Game-flow regression asserts the new Reaper scene has the original Dealer home transform and the camera returns to 43 degrees.
+- Commits: c6a7cd06d7307bb3b617cffa681bda4ba3ee0a76 (kill outgoing tweens/clean temporary light), ade7e348b6fc5bf2b8a2f2260286d0da9cde74e2 (controller attack stop), 2c22528b6bb3cc9e6a24c7dab84a445a4ff433cd (initial regression), 8c52b58a633fbe35c95e9e990f2c25499ec326a4 (neutral transform/FOV), 2ea10932c16996337eae69edb71723a932503816 (assertions).
+- Latest corrected source must pass the full scene/game-flow log warning gate before ART-003 is accepted.
