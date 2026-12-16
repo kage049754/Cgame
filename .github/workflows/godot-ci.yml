@@ -269,9 +269,9 @@ jobs:
           api-level: 34
           target: google_apis
           arch: x86_64
-          profile: pixel_2
+          profile: pixel_6
           emulator-boot-timeout: 900
-          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -memory 2048 -cores 2
+          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu software -noaudio -no-boot-anim -camera-back none -camera-front none -memory 4096 -cores 4
           # Avoid post-boot settings-service mutations; the emulator image can
           # restart system services under CI memory pressure.
           disable-animations: false
