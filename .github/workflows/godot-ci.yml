@@ -33,7 +33,7 @@ jobs:
 
 
       - name: Install Android build dependencies
-        timeout-minutes: 26
+        timeout-minutes: 25
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -41,13 +41,13 @@ jobs:
           echo "Updating apt package indexes (maximum 5 minutes)."
           timeout --kill-after=30s 5m apt-get update -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
           echo "Installing Android host dependencies (maximum 5 minutes)."
-          timeout --kill-after=30s 5m apt-get install -y --no-install-recommends openjdk-17-jdk-headless unzip curl file
+          timeout --kill-after=30s 4m apt-get install -y --no-install-recommends openjdk-17-jdk-headless unzip curl file
           echo "Accepting Android SDK licenses (maximum 2 minutes)."
-          timeout --kill-after=15s 2m bash -c 'yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses'
+          timeout --kill-after=15s 1m bash -c 'yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses'
           echo "Installing pinned Android SDK/NDK/CMake packages with verbose progress (maximum 14 minutes)."
-          timeout --kill-after=30s 14m sdkmanager --verbose --sdk_root="$ANDROID_HOME" "platform-tools" "build-tools;34.0.0" "platforms;android-34" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
+          timeout --kill-after=30s 13m sdkmanager --verbose --sdk_root="$ANDROID_HOME" "platform-tools" "build-tools;34.0.0" "platforms;android-34" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
           mkdir -p "$HOME/.android"
-          timeout --kill-after=15s 2m keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          timeout --kill-after=15s 1m keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
           echo "ANDROID_SDK_INSTALL_FINISHED_UTC=$(date -u +%FT%TZ)"
 
       - name: Install matching Godot export templates

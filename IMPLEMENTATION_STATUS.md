@@ -408,6 +408,6 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 ## CI-002 — Android dependency installation reliability branch
 - **Branch:** `ci-android-sdk-reliability`; base main `91b297edb26448ee1059bc0a803db93d49672705`.
 - **Observed blocker:** Runs #412 (49782537413) and #413 (49782882343) stayed in `Install Android build dependencies` for more than 15 minutes; job logs are not published until completion. Run #408 had completed the same setup.
-- **Change:** The branch bounds apt update/install to 5 minutes each, license acceptance to 2 minutes, verbose pinned SDK/NDK/CMake installation to 14 minutes, and debug keystore generation to 2 minutes; the step itself is limited to 26 minutes and records UTC start/end markers.
+- **Change:** The branch bounds apt update/install to 5 minutes each, license acceptance to 2 minutes, verbose pinned SDK/NDK/CMake installation to 14 minutes, and debug keystore generation to 2 minutes; the step itself is limited to 25 minutes and records UTC start/end markers.
 - **Scope preserved:** platform-tools, API 34, build-tools 34.0.0, command-line tools latest, CMake 3.10.2.4988404, and NDK 23.2.8568313 remain required; no tests, exports, or runtime gates are skipped.
 - **Status:** Source implementation committed on branch; CI validation pending.
