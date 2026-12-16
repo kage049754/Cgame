@@ -346,3 +346,16 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 ## AND-005 screenshot-cleanup implementation review
 - Source review caught escaped `\${dimensions...}` parameter expansions in the display-size parser. Corrected them before the validation build; this was caught during review, not an observed runtime failure.
 - The script now derives width/height from `wm size`, taps only when a visible `ImmersiveModeConfirmation` window is detected, verifies that exact overlay disappears, and repeats the resumed/no-ANR checks before capture.
+
+
+## AND-005 subtask — rotation-aware immersive tutorial tap coordinates
+- **Objective / player value:** Capture an unobscured Android game-menu screenshot after first-boot immersive confirmation without dismissing unrelated system UI.
+- **Scope:** Replace raw `wm size` coordinate derivation with dimensions measured from an actual PNG screenshot in the emulator's current rotation; tap the known confirmation-button region proportionally; preserve exact-window detection, post-tap disappearance verification, resumed-activity/no-ANR checks, and failure evidence.
+- **Out of scope:** Disabling immersive mode in the game, dismissing ANR dialogs, tapping outside the confirmed tutorial, or relaxing runtime acceptance.
+- **Dependencies:** Existing AND-005 smoke script, KVM-enabled emulator, and visible `ImmersiveModeConfirmation` window.
+- **Affected files:** `scripts/ci/android_emulator_smoke.sh`, `AGENT_TASKS.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`.
+- **Acceptance:** On a rotated 2400x1080 landscape emulator, the measured screenshot dimensions are used (not the unrotated 1080x2400 physical panel dimensions); tap lands on the visible GOT IT control; overlay disappears; activity remains resumed, no ANR is present, app PID survives, and final screenshot is unobscured.
+- **Required verification:** Bash syntax; full import/tests/game-flow/exports; Android emulator install/launch, overlay disappearance, clean screenshot artifact inspection; Windows runtime. Physical Android remains separate.
+- **Risk / rollback:** Medium. A wrong coordinate can leave the tutorial visible or tap game content. Tap only after exact window detection, use screenshot-derived orientation, preserve pre-tap screenshot and refuse to pass if the overlay remains.
+- **Owner / workstream:** Coordinator / Android + QA.
+- **Status:** In progress on `and005-immersive-overlay-coordinates`, based on main `91b297edb26448ee1059bc0a803db93d49672705`.
