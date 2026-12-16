@@ -52,3 +52,11 @@ Record every third-party asset before integrating it into a release.
 - **Third-party source / license:** None; no external models, textures, fonts or packs used.
 - **Lighting:** One boss-specific OmniLight3D per active opponent; emissive StandardMaterial3D rings.
 - **Limitations:** Lightweight table-stage dressing, not a fully authored 3D arena or baked environment-lighting solution.
+
+
+## Original playing-card suit icons — ART-005
+- **Assets:** assets/art/suit_spade.svg, suit_heart.svg, suit_diamond.svg, suit_club.svg (64×64 each).
+- **Creator / source:** Original vector illustrations authored for BLACKJACK REQUIEM in this repository.
+- **Third-party source / license:** None; no external fonts, textures or icon packs used.
+- **Integration:** Main card renderer uses these SVGs for numeric pips, court-card suit marks and Ace center marks. Unicode corner labels remain as readable rank/suit cues.
+- **Limitations:** These are suit glyphs, not full illustrated numeric-card faces or expanded court portraits.
