@@ -103,3 +103,12 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Implementation:** scripts/opponent_visuals.gd; regression coverage in tests/test_opponent_visuals.gd.
 - **Verification:** Pending CI import/visual tests/game-flow/exports and runtime screenshots.
 - **Revisit:** If Android fill-rate or light contribution causes visible overexposure or frame-time regression, reduce ring segments/light range/energy or switch to emissive-only stage lighting.
+
+
+## AND-003 — Verify Android scene readiness, not process existence
+- **ID / date / status:** AND-003 / 16 December 2026 / In progress.
+- **Context:** Run #313 API34 emulator successfully booted and installed APK, but `am start -W` returned timeout; app-scoped log stopped at Godot fragment creation; screenshot showed Android "Process system isn't responding" dialog. PID survival alone did not prove the app rendered.
+- **Decision:** Add a main-scene readiness marker emitted only after the actual main scene completes `_ready()`. Android smoke waits for it, checks the focused/top window for Splash Screen or Application Not Responding, verifies PID still alive and app log has no fatal/script errors, then captures the screenshot. Do not grep unrelated global system ANRs as app crashes, but do reject an active ANR dialog/window.
+- **Acceptance:** Screenshot must visibly show the game menu; a process PID or PNG file alone is insufficient.
+- **Evidence:** Run #313 artifact 16962056221; screenshot 1920×1080 displays the system ANR dialog; app PID 3201; launch status timeout; app log lacks the scene-ready marker.
+- **Revisit:** After the first corrected API34 run; if emulator remains system-ANR-bound, test a materially different API/system image or treat CI emulator runtime as blocked and require separate physical-device verification.
