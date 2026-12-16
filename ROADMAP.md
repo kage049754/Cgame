@@ -408,3 +408,11 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Integration:** Load each icon through a single suit-to-resource mapping helper; preserve existing card sizing, pip layout, rank text, reveal animation and tooltip behavior.
 - **Verification:** Add a card-art test for mapping, import and 64×64 texture dimensions; run full import/tests/game-flow and Android/Windows exports. Review rendered screenshot when available.
 - **Limitations:** This upgrades pip/icon artwork; full illustrated numeric faces, richer court portraits, and complete table/environment texture atlases remain open.
+
+
+## ART-005 implementation checkpoint
+- Added original transparent SVG suit icons: suit_spade.svg, suit_heart.svg, suit_diamond.svg and suit_club.svg, each 64×64 with suit-specific enamel fill and gold edging.
+- Main card renderer now maps each suit to its SVG and uses TextureRect artwork for numeric pips, court-card center suit marks and Ace center marks. Corner rank/suit labels, card dimensions, pip positions and reveal animation remain unchanged.
+- Added tests/test_card_art.gd for mapping and imported texture dimensions; CI invokes it after opponent scene tests.
+- Implementation commits: four icon assets b714c6341403cbd3521142ca2c7ed2a517056ba8, 325e4cc2674e81b895858bec608757cef14527e6, 11fa0638e2b91de2601e1d694f077e75e1783aea, 3c2382e142a0ab79df9754d21c72fb314608418b; test 48519730554ed762178e9c8b45f250608abc7f59; card renderer daa2c8b6b85077d09251ab73a7c4a5d4adc134af; CI step 73621ad44ed0611e786a374e06c99b4dc40ea88c.
+- Corrected Android scene-ready verification and ART-004 stage build are in the same CI queue; card-art verification pending.
