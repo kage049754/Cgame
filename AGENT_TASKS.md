@@ -341,3 +341,8 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Artifact:** Android runtime evidence 16993020385. The screenshot displays the live game menu and 3D table but is obscured by the Android `ImmersiveModeConfirmation` tutorial. This is not an ANR; the runtime gate passed, but the screenshot is not clean.
 - **Correction under AND-005 subtask:** Detect only a visible `ImmersiveModeConfirmation` window, tap its GOT IT area using the device's reported display size, verify it disappears, recheck no ANR/resumed activity, and capture the final screenshot. Add `bash -n` validation to CI.
 - **Do not** dismiss or ignore any ANR dialog; do not weaken scene-ready, resumed, PID, fatal-log, ANR, or screenshot checks.
+
+
+## AND-005 screenshot-cleanup implementation review
+- Source review caught escaped `\${dimensions...}` parameter expansions in the display-size parser. Corrected them before the validation build; this was caught during review, not an observed runtime failure.
+- The script now derives width/height from `wm size`, taps only when a visible `ImmersiveModeConfirmation` window is detected, verifies that exact overlay disappears, and repeats the resumed/no-ANR checks before capture.

@@ -148,8 +148,8 @@ if immersive_confirmation_visible; then
   size_output="$(adb -s "$DEVICE_ID" shell wm size | tr -d '\r')"
   size_line="$(grep -E '^(Override|Physical) size:' <<< "$size_output" | tail -n 1 || true)"
   dimensions="$(sed -E 's/.*size: ([0-9]+)x([0-9]+).*/\1 \2/' <<< "$size_line")"
-  screen_width="\${dimensions%% *}"
-  screen_height="\${dimensions##* }"
+  screen_width="${dimensions%% *}"
+  screen_height="${dimensions##* }"
   if [[ ! "$screen_width" =~ ^[0-9]+$ || ! "$screen_height" =~ ^[0-9]+$ ]]; then
     echo "Could not determine Android display dimensions to dismiss the visible immersive-mode confirmation." >&2
     exit 1
