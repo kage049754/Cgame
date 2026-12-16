@@ -150,10 +150,10 @@ if immersive_confirmation_visible; then
   # rotated physical/logical display coordinate spaces.
   adb -s "$DEVICE_ID" exec-out screencap -p > "$EVIDENCE_DIR/immersive-overlay-before-dismiss.png"
   screenshot_info="$(file "$EVIDENCE_DIR/immersive-overlay-before-dismiss.png")"
-  printf '%s\\n' "$screenshot_info" > "$EVIDENCE_DIR/immersive-overlay-before-dismiss-info.txt"
-  dimensions="$(sed -nE 's/.*PNG image data, ([0-9]+) x ([0-9]+).*/\\1 \\2/p' <<< "$screenshot_info")"
-  screen_width="${dimensions%% *}"
-  screen_height="${dimensions##* }"
+  printf '%s\n' "$screenshot_info" > "$EVIDENCE_DIR/immersive-overlay-before-dismiss-info.txt"
+  dimensions="$(sed -nE 's/.*PNG image data, ([0-9]+) x ([0-9]+).*/\1 \2/p' <<< "$screenshot_info")"
+  screen_width="\${dimensions%% *}"
+  screen_height="\${dimensions##* }"
   if [[ ! "$screen_width" =~ ^[0-9]+$ || ! "$screen_height" =~ ^[0-9]+$ || ! -s "$EVIDENCE_DIR/immersive-overlay-before-dismiss.png" ]]; then
     echo "Could not determine current-orientation Android screenshot dimensions." >&2
     exit 1
@@ -180,7 +180,7 @@ for node in root.iter("node"):
             target = ancestor
             break
         ancestor = parents.get(ancestor)
-    match = re.fullmatch(r"\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]", target.attrib.get("bounds", ""))
+    match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", target.attrib.get("bounds", ""))
     if not match:
         continue
     left, top, right, bottom = map(int, match.groups())
@@ -196,7 +196,7 @@ PY
     echo "UIAutomator did not return valid GOT IT tap coordinates." >&2
     exit 1
   fi
-  printf 'FRAMEBUFFER_WIDTH=%s\\nFRAMEBUFFER_HEIGHT=%s\\nTAP_X=%s\\nTAP_Y=%s\\n' "$screen_width" "$screen_height" "$tap_x" "$tap_y" >> "$EVIDENCE_DIR/immersive-overlay-dismissal.txt"
+  printf 'FRAMEBUFFER_WIDTH=%s\nFRAMEBUFFER_HEIGHT=%s\nTAP_X=%s\nTAP_Y=%s\n' "$screen_width" "$screen_height" "$tap_x" "$tap_y" >> "$EVIDENCE_DIR/immersive-overlay-dismissal.txt"
   dismissed=false
   for attempt in 1 2 3; do
     echo "Dismissing visible Android immersive-mode confirmation (attempt $attempt/3) at $tap_x,$tap_y."
