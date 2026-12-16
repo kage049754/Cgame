@@ -113,6 +113,14 @@ func _run() -> void:
 	var visible_rect := game.get_viewport().get_visible_rect()
 	_check(visible_rect.encloses(menu_rect), "Main menu panel must remain fully inside the visible viewport (menu %s, viewport %s)." % [menu_rect, visible_rect])
 	_check(menu_rect.get_center().distance_to(visible_rect.get_center()) <= 2.0, "Main menu panel should be centered in the visible viewport (menu center %s, viewport center %s)." % [menu_rect.get_center(), visible_rect.get_center()])
+	var audio_panel_for_layout := game.get("audio_settings_panel") as Control
+	var accessibility_panel_for_layout := game.get("accessibility_settings_panel") as Control
+	_check(audio_panel_for_layout != null and visible_rect.encloses(audio_panel_for_layout.get_global_rect()), "Audio settings panel must remain inside the visible viewport.")
+	_check(accessibility_panel_for_layout != null and visible_rect.encloses(accessibility_panel_for_layout.get_global_rect()), "Accessibility settings panel must remain inside the visible viewport.")
+	if audio_panel_for_layout != null:
+		_check(audio_panel_for_layout.get_global_rect().get_center().distance_to(visible_rect.get_center()) <= 2.0, "Audio settings panel should be centered in the visible viewport.")
+	if accessibility_panel_for_layout != null:
+		_check(accessibility_panel_for_layout.get_global_rect().get_center().distance_to(visible_rect.get_center()) <= 2.0, "Accessibility settings panel should be centered in the visible viewport.")
 	var action_controls := game.find_child("ActionControls", true, false) as HFlowContainer
 	_check(action_controls != null, "Gameplay actions should use wrapping controls for narrow screens.")
 	_check(class_selector != null and class_selector.item_count == 3, "Class selector should list Knight, Rogue, and Dealer.")
