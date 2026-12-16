@@ -521,3 +521,12 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - `scripts/main.gd` now logs viewport, physical screen, safe rectangle and calculated insets for direct Android runtime evidence.
 - **Source commits:** `2fad58aaa7f07ea6daae4542bf2856952a9beed0`, `3c9bb92e4fc563a5c03d05ce57fbb33d429b674b`, `7b3d74dd9770b62f486731f4b4185fb3e2e3b873`.
 - **Validation:** Run #437 / 49838909226 on `7b3d74dd9770b62f486731f4b4185fb3e2e3b873` is in progress. No test/build/runtime pass is claimed for AND-008 yet.
+
+
+## AND-008 / AND-009 — landscape safe-area and responsive viewport verification (17 December 2026)
+- **Status:** Verified for CI and Android emulator scope on Run #445 / 49843506165, commit `ae6d5f72315e84e459c208461f6e6680e6cd7e58`.
+- Safe-area orientation normalization is validated against the actual rotated 2400x1080 emulator. Godot reports viewport 1600x720, safe rectangle (128,0)-(2400,1080), and insets (85.33334,0,0,0). Menu global rect is (542.6666,60,600,600), centered in the safe usable rectangle; settings and gameplay/reward panels remain within bounds.
+- `window/stretch/aspect="expand"` provides the wide landscape logical viewport. Responsive panels now receive explicit centered anchors and offsets; regression tests cover menu containment/centering and settings panel bounds/centering. Run #443 exposed an anchor/offset interaction; it was corrected without relaxing tests. Run #445 passed all 13 suites and full game-flow.
+- Android ARM64/x86_64 APK exports, signing, package ID and ABI library checks passed. x86_64 APK installed/launched in the emulator, scene-ready marker observed, immersive confirmation dismissed, no active ANR, PID survived screenshot capture; inspected 2400x1080 screenshot shows the full menu panel centered in the usable area and table visible behind it. Android runtime evidence artifact 17022985007.
+- Windows x64 export and headless runtime passed; runtime evidence artifact 17022211563. Android APK artifacts 17021881261 and 17020748505; Windows package artifact 17021981055.
+- **Residual validation:** Physical Android device, interactive Windows gameplay, touch-scroll usability, other aspect ratios and sustained performance remain open. Emulator/CI evidence is not a substitute for these checks.
