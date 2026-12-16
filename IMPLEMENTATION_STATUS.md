@@ -224,3 +224,11 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - ART-003 remains In progress pending the next CI run. These are modular Godot scenes, not imported sculpted/rigged production models.
 - Run #313 (49713603630), source commit 159d22236785012699aef52ddf73575589d6525a: all automated tests/game-flow passed; Android ARM64/x86_64 APK and Windows exports passed; Windows headless runtime passed (ExitCode=0, 2.05s). Artifact IDs: ARM64 16959938916, x86_64 16960348048, Windows 16959639841, Windows runtime 16961515481. APK SHA-256: ARM64 662933a637589c51186bbe7e586f2418b7ec6bb13ab61aa3acd86f56c69bd7de; x86_64 796f6938a8c5725eeccc0fdc9819cd1b607fa45b8a0f6a3412589d09b0990fda.
 - Run #313 Android API 34 emulator job 153141306477 is still at SDK preinstall/host dependency setup; no install/launch or screenshot result yet. Physical Android and interactive Windows gameplay remain separate open checks.
+
+
+## ART-003 scene-transition regression — Run #321
+- Run #321 (49714478493), code commit 4ab6978d3213f7ecb88c12d05d9851f88d095bc3: Godot import, gameplay/system suites and opponent visual suite passed. Scene/game-flow smoke printed its PASS marker, but CI correctly failed because its log contained three `Target object freed before starting, aborting Tweener` warnings.
+- Exact root cause: the old boss Node3D was queue_freed while `boss_intro_tween` and `opponent_feedback_tween` still had property tweeners targeting it; the outgoing OpponentVisuals controller also needed to stop its attack tween. This is a real lifetime/cleanup issue, not an infrastructure failure.
+- Fix commit sequence: main scene cleanup c6a7cd06d7307bb3b617cffa681bda4ba3ee0a76; opponent controller stop_animations ade7e348b6fc5bf2b8a2f2260286d0da9cde74e2; regression test 2c22528b6bb3cc9e6a24c7dab84a445a4ff433cd.
+- Regression test starts Shark attack, boss intro and hit reaction, swaps to Reaper, asserts all outgoing tweens stop and temporary intro light is removed, then restores Dealer.
+- Rebuild and inspect from corrected HEAD. Run #313 still has its separate API 34 Android emulator install/launch job in progress; it is independent of this new scene-transition correction.
