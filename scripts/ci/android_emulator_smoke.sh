@@ -85,7 +85,7 @@ if ! grep -qx "lock 1" "$EVIDENCE_DIR/orientation-lock-readback.txt"; then
 fi
 orientation_ready=false
 for attempt in $(seq 1 30); do
-  adb -s "$DEVICE_ID" shell dumpsys window displays > "$EVIDENCE_DIR/display-state-before-launch.txt"
+  adb -s "$DEVICE_ID" shell dumpsys window > "$EVIDENCE_DIR/display-state-before-launch.txt"
   if grep -q "mCurrentRotation=ROTATION_90" "$EVIDENCE_DIR/display-state-before-launch.txt"; then
     orientation_ready=true
     printf 'LANDSCAPE_ROTATION_READY_ATTEMPT=%s\n' "$attempt" > "$EVIDENCE_DIR/orientation-ready.txt"
