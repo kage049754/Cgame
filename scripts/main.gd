@@ -138,6 +138,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_apply_responsive_layout)
 	_apply_responsive_layout()
 	_show_menu()
+	print("BLACKJACK_REQUIEM_SCENE_READY")
 	if OS.get_cmdline_user_args().has("--blackjack-runtime-smoke"):
 		call_deferred("_run_headless_runtime_smoke")
 
