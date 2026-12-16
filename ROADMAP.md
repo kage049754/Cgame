@@ -423,3 +423,9 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Additional evidence:** Emulator version is 37.3.10.0. Emulator stderr reports `Failed to find ColorBuffer` and `Failed to bind to texture: invalid color buffer`. Project renderer is Godot GL Compatibility. Android Emulator docs now mark `swiftshader_indirect` deprecated and recommend `software` mode when GPU compatibility problems occur.
 - **Change under test:** Keep API34 Google APIs x86_64 but use Pixel 6, 4096MB RAM, 4 cores and `-gpu software`. Keep strict AND-003 marker/window/screenshot checks unchanged.
 - **Acceptance:** Actual scene-ready marker, resumed Godot window, no system/app ANR, screenshot of menu, PID alive, clean app log. Do not accept install/PID alone.
+
+
+## AND-004 configuration committed
+- Workflow commit e8be1cf167c0bd07a23ed69f9cb94689e36b8700 changes the API34 AVD from Pixel2/2048MB/2 cores with deprecated swiftshader_indirect to Pixel6/4096MB/4 cores with -gpu software.
+- AND-003's scene-ready marker, 180-second wait, resumed-window check, ANR rejection and screenshot capture remain unchanged.
+- The next corrected run must show BLACKJACK_REQUIEM_SCENE_READY and a real menu screenshot; no weaker fallback.
