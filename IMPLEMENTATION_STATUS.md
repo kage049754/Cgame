@@ -215,3 +215,12 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Run #310 (49713162066), source commit ac343970643e37b2766b52ad5e712591495cbe21: import passed; blackjack, Trump Card, class, progression, build, save/recovery, encounter, route, safe-area, accessibility and opponent system tests passed.
 - Dedicated opponent visual test failed at the Reaper hierarchy count (expected at least 27 children). The custom crescent mesh replaced the old stretched-sphere placeholder and the duplicate old named blade was removed, reducing the hierarchy by one. No mesh import/triangulation error was logged.
 - Root-cause fix: add a distinct armored scythe socket and luminous rune as meaningful model details; add explicit assertions for both; keep the hierarchy threshold unchanged. Rebuild from the corrected commit.
+
+
+## ART-003 implementation checkpoint
+- Exact implementation commits: scene assets febe21e5f646923666a34d5380621b2650004a41, 841949e90c58c9dfd0aa9ef9119b4e9697931311, e34817b1fa6c11da90c973431c43805c1a4a65cb; scene tests 717c75c685dc49eff9ccc8ee05712773101ad84d; main integration ebb0fb8120b7beca97fabe5c0f16be920e643ef1; opponent controller 6e300ae90cf1ac37c827df88c5841ceb0a2aaa1d; flow test dce10a31eb369bf51d7b140cce5ef2804aee6eb8; CI test step 4ab6978d3213f7ecb88c12d05d9851f88d095bc3.
+- Created scenes/opponents/dealer.tscn, shark.tscn, and reaper.tscn; main game instantiates the Dealer scene and swaps to the correct PackedScene for later encounters while preserving the existing transform. Each scene builds its corresponding model via the shared controller.
+- Added tests/test_opponent_scenes.gd and main scene integration coverage; CI now invokes the scene test suite.
+- ART-003 remains In progress pending the next CI run. These are modular Godot scenes, not imported sculpted/rigged production models.
+- Run #313 (49713603630), source commit 159d22236785012699aef52ddf73575589d6525a: all automated tests/game-flow passed; Android ARM64/x86_64 APK and Windows exports passed; Windows headless runtime passed (ExitCode=0, 2.05s). Artifact IDs: ARM64 16959938916, x86_64 16960348048, Windows 16959639841, Windows runtime 16961515481. APK SHA-256: ARM64 662933a637589c51186bbe7e586f2418b7ec6bb13ab61aa3acd86f56c69bd7de; x86_64 796f6938a8c5725eeccc0fdc9819cd1b607fa45b8a0f6a3412589d09b0990fda.
+- Run #313 Android API 34 emulator job 153141306477 is still at SDK preinstall/host dependency setup; no install/launch or screenshot result yet. Physical Android and interactive Windows gameplay remain separate open checks.
