@@ -69,3 +69,14 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Evidence:** Run #309 artifact 16960191577: `install.txt` says package service broken pipe; `package-service.txt` says service not found; screenshot is black; logcat contains `Watchdog KILLING SYSTEM PROCESS` after 69-second system_server main-thread blockage. No game PID exists.
 - **Trade-offs:** API 34 is a different Android image and may behave differently from API 35. A smaller virtual device lowers emulator resource pressure but is not a physical-device substitute.
 - **Revisit:** API 34 boot/install result, Android app launch compatibility, and future runner image changes.
+
+
+## ART-003 — Dedicated PackedScenes for boss encounters
+- **ID / date / status:** ART-003 / 16 December 2026 / In progress pending CI.
+- **Context:** All three boss models were created through a shared visual controller, but the main game held one generic controller instance and rebuilt its children on every encounter. Separate scene resources make encounter presentation modular and enable scene-specific stage content later.
+- **Constraints:** Preserve current encounter names, combat tween behavior, opponent model transforms and mobile rendering performance.
+- **Options:** Keep rebuilding one generic Node3D (rejected for modularity); create separate scenes with duplicated geometry scripts (rejected due drift); use three small PackedScenes sharing one controller with an exported initial identity (selected).
+- **Decision:** Create Dealer/Shark/Reaper PackedScenes and instantiate the matching scene when encounter identity changes. Preserve the previous transform; the controller builds the correct model on ready.
+- **Implementation:** scenes/opponents/*.tscn, scripts/main.gd, scripts/opponent_visuals.gd, tests/test_opponent_scenes.gd.
+- **Verification:** Pending Run #314 import/scene/game-flow/export checks. Run #313 verified preceding custom meshes/card-back and all platform exports.
+- **Revisit:** Imported rigged character assets become available; scene-specific lighting, animations or staged environments are introduced.
