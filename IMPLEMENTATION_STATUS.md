@@ -249,3 +249,8 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Artifacts: ARM64 16960284044 (SHA-256 d0470996198448d519de55eac14ca2d475fbc8f939f75e2ec78455f5fafb32c7); x86_64 16961630643 (SHA-256 9f571bbf3d7deea602bb21df946855cd50516390258326a1f4ed0d46241b80a6); Windows 16960683498 (BlackjackRequiem.exe 97,891,680 bytes); Windows runtime evidence 16962265144 (ExitCode=0, DurationSeconds=2.37, stderr empty, PASS marker).
 - Android API 34 emulator job 153145864756 is at SDK package preinstall; Run #313 API34 job 153141306477 remains at emulator install/launch. Runtime installation, actual rendered screenshot and PID-scoped logcat are not yet verified.
 - ART-003 automated scene integration and Windows runtime criteria pass; full acceptance remains In progress until Android runtime evidence and visual review are inspected. Physical Android and interactive Windows play remain open.
+
+
+## ART-004 task checkpoint
+- Selected next visual task after the ART-003 Run #334 automated/build checkpoint: add distinct, low-cost stage dressing and accent lighting for each boss. This addresses the Godhood requirement for integrated lighting/staging while preserving the existing mobile-friendly procedural geometry.
+- Run #334 main job and Windows runtime passed; artifact integrity and ABI contents were inspected. Android API34 emulator job 153145864756 remains in its runtime step. Run #313 API34 job 153141306477 also remains active. Physical Android and interactive Windows play remain unverified.
