@@ -254,3 +254,12 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 ## ART-004 task checkpoint
 - Selected next visual task after the ART-003 Run #334 automated/build checkpoint: add distinct, low-cost stage dressing and accent lighting for each boss. This addresses the Godhood requirement for integrated lighting/staging while preserving the existing mobile-friendly procedural geometry.
 - Run #334 main job and Windows runtime passed; artifact integrity and ABI contents were inspected. Android API34 emulator job 153145864756 remains in its runtime step. Run #313 API34 job 153141306477 also remains active. Physical Android and interactive Windows play remain unverified.
+
+
+## ART-004 implementation status
+- Commit 440005652bb059964ce96b78f2b415992159c1a0 adds BossStage construction; commit 2992177e977ea37a8d371b7a799dbf4f0cdb984f adds regression checks.
+- Dealer stage: two gold/crimson emissive rings, House/suit sigils and gold local light.
+- Shark stage: two teal emissive rings, bubble markers and sea-glass local light.
+- Reaper stage: two crimson/iron emissive rings, grave-shard markers and blood-red local light.
+- Stage root is a sibling of OpponentModel; model idle/attack motion remains independent. Opponent changes rebuild the stage through the same clean child lifecycle.
+- Pending Run #339 (or first run from the latest source commit): import, opponent visual tests, scene tests, full game-flow, Android/Windows exports and runtime checks. Android API34 jobs 153141306477 and 153145864756 remain active on earlier source commits; inspect their actual results separately.
