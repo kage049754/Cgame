@@ -325,7 +325,7 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 
 ## AND-005 subtask — dismiss Android immersive-mode tutorial before clean screenshot
 - **Objective / player value:** Preserve the strict Android runtime smoke gate while ensuring the saved screenshot is a clean capture of the running game, not the first-boot Android immersive-mode tutorial.
-- **Scope:** Detect the visible `ImmersiveModeConfirmation` system window after the app has passed ANR/resumed checks; derive the display center/confirmation-button location from `wm size`; tap only when that exact system window is visibly shown; verify the overlay is gone; recheck resumed activity/no ANR; then capture the game screenshot.
+- **Scope:** Detect the visible `ImmersiveModeConfirmation` system window after the app has passed ANR/resumed checks; derive active logical display bounds from the visible confirmation window's `mBounds`, with a rotation-aware `wm size` fallback; tap only when that exact system window is visibly shown; verify the overlay is gone; recheck resumed activity/no ANR; then capture the game screenshot.
 - **Out of scope:** Dismissing any ANR dialog, tapping game controls, weakening the ANR gate, modifying the game to disable fullscreen, or changing the required scene-ready marker.
 - **Dependencies:** AND-007 KVM-enabled emulator run; current clean runtime acceptance.
 - **Affected files:** `scripts/ci/android_emulator_smoke.sh`, `AGENT_TASKS.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`.
@@ -346,3 +346,9 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 ## AND-005 screenshot-cleanup implementation review
 - Source review caught escaped `\${dimensions...}` parameter expansions in the display-size parser. Corrected them before the validation build; this was caught during review, not an observed runtime failure.
 - The script now derives width/height from `wm size`, taps only when a visible `ImmersiveModeConfirmation` window is detected, verifies that exact overlay disappears, and repeats the resumed/no-ANR checks before capture.
+
+
+## AND-005 — immersive-overlay orientation failure diagnosis
+- Runs #412 (49782537413) and #414 (49784474787) both reached scene-ready at attempt 4, kept the Godot activity resumed and PID alive, and had no app/system ANR or fatal log. They failed only because the first-boot immersive tutorial remained visible after three taps.
+- **Root cause:** `wm size` reported the physical panel as 1080x2400, while the active fullscreen window was rotated to logical bounds 2400x1080 (`ROTATION_90`). The script therefore tapped 540,912 instead of the tutorial button near 1200,410.
+- **Correction:** Prefer the visible `ImmersiveModeConfirmation` window's `mBounds=Rect(0, 0 - width, height)`; fall back to physical `wm size` with a 90/270-degree rotation swap. Evidence records the logical size and tap coordinates. The ANR gate and all other acceptance checks remain unchanged.

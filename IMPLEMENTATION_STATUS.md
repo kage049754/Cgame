@@ -403,3 +403,10 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 ## AND-005 screenshot-cleanup source review (16 December 2026)
 - Source review of commit `caf50ca158c97b703d31e7d14fa83ff7e70d64e3` caught an escaped Bash parameter-expansion token in the new display-size parsing. Corrected it before accepting the CI result; the dimension variables now expand normally.
 - CI now includes `bash -n scripts/ci/android_emulator_smoke.sh`. The next runtime build must prove the targeted immersive overlay dismissal works and the final screenshot is clean.
+
+
+## AND-005 — immersive overlay orientation correction
+- **Failed runs:** #412 / 49782537413 and #414 / 49784474787. Both reached scene-ready at attempt 4; Godot remained resumed; PID remained alive; no fatal or ANR evidence was found.
+- **Failure cause:** The detector found `ImmersiveModeConfirmation`, but the tap used physical panel dimensions (1080x2400) instead of active logical landscape dimensions (2400x1080). The incorrect tap point was 540,912; the button is near 1200,410.
+- **Fix branch:** `android-overlay-logical-size` parses the visible window's `mBounds` first, then falls back to `wm size` with display rotation correction. It records `LOGICAL_DISPLAY_SIZE` and retains the strict three-attempt dismissal/fail behavior.
+- **Status:** Source implementation and local evidence-fixture parsing reviewed; next CI must verify the overlay disappears and the saved screenshot is unobscured.

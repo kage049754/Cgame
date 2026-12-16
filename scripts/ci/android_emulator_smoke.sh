@@ -145,11 +145,23 @@ fi
 : > "$EVIDENCE_DIR/immersive-overlay-dismissal.txt"
 if immersive_confirmation_visible; then
   echo "IMMERSIVE_CONFIRMATION=visible" | tee -a "$EVIDENCE_DIR/immersive-overlay-dismissal.txt"
-  size_output="$(adb -s "$DEVICE_ID" shell wm size | tr -d '\r')"
-  size_line="$(grep -E '^(Override|Physical) size:' <<< "$size_output" | tail -n 1 || true)"
-  dimensions="$(sed -E 's/.*size: ([0-9]+)x([0-9]+).*/\1 \2/' <<< "$size_line")"
+  # wm size reports physical panel orientation; fullscreen apps may rotate the logical display.
+  # Prefer the active ImmersiveModeConfirmation window's logical bounds.
+  dimensions="$(grep -A24 -E 'Window #[0-9]+ .*ImmersiveModeConfirmation' "$EVIDENCE_DIR/window-state.txt" | sed -nE 's/.*mBounds=Rect\(0, 0 - ([0-9]+), ([0-9]+)\).*/\1 \2/p' | head -n 1)"
+  if [[ -z "$dimensions" ]]; then
+    size_output="$(adb -s "$DEVICE_ID" shell wm size | tr -d '\r')"
+    size_line="$(grep -E '^(Override|Physical) size:' <<< "$size_output" | tail -n 1 || true)"
+    physical_dimensions="$(sed -E 's/.*size: ([0-9]+)x([0-9]+).*/\1 \2/' <<< "$size_line")"
+    rotation="$(grep -oE 'mDisplayRotation=ROTATION_[0-9]+' "$EVIDENCE_DIR/window-state.txt" | head -n 1 | sed -E 's/.*ROTATION_([0-9]+)/\1/')"
+    if [[ "$rotation" == "90" || "$rotation" == "270" ]]; then
+      dimensions="$(awk '{print $2, $1}' <<< "$physical_dimensions")"
+    else
+      dimensions="$physical_dimensions"
+    fi
+  fi
   screen_width="${dimensions%% *}"
   screen_height="${dimensions##* }"
+  echo "LOGICAL_DISPLAY_SIZE=${screen_width}x${screen_height}" | tee -a "$EVIDENCE_DIR/immersive-overlay-dismissal.txt"
   if [[ ! "$screen_width" =~ ^[0-9]+$ || ! "$screen_height" =~ ^[0-9]+$ ]]; then
     echo "Could not determine Android display dimensions to dismiss the visible immersive-mode confirmation." >&2
     exit 1

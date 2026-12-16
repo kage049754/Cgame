@@ -484,3 +484,8 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Android smoke log: scene-ready marker at attempt 4, Godot activity resumed, no active ANR dialog, PID alive, and smoke gate passed. The app reached the actual game menu.
 - **Remaining evidence-quality issue:** the captured screenshot still showed Android's first-boot `ImmersiveModeConfirmation` "Viewing full screen / GOT IT" overlay. This is not an ANR and did not invalidate the runtime pass, but it obscures the final screenshot.
 - The next AND-005 subtask detects that exact visible system window, taps its confirmation button using display dimensions, verifies the overlay is gone, rechecks resumed activity/no ANR, and only then captures the final screenshot. The strict ANR gate remains unchanged.
+
+
+## AND-005 — logical-orientation correction for clean screenshot
+- Runs #412 and #414 proved the overlay detector worked, but both failed to dismiss the tutorial because Android's `wm size` returned physical portrait dimensions (1080x2400) while the app's active logical display was landscape (2400x1080, rotation 90).
+- The new branch reads logical bounds from the visible confirmation window and uses a rotation-aware fallback. For the observed emulator it computes the expected tap point at 1200,410, matching the actual "GOT IT" button. No ANR check is relaxed.
