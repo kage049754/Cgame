@@ -346,3 +346,61 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 ## AND-005 screenshot-cleanup implementation review
 - Source review caught escaped `\${dimensions...}` parameter expansions in the display-size parser. Corrected them before the validation build; this was caught during review, not an observed runtime failure.
 - The script now derives width/height from `wm size`, taps only when a visible `ImmersiveModeConfirmation` window is detected, verifies that exact overlay disappears, and repeats the resumed/no-ANR checks before capture.
+
+
+## AND-005 subtask — rotation-aware immersive tutorial tap coordinates
+- **Objective / player value:** Capture an unobscured Android game-menu screenshot after first-boot immersive confirmation without dismissing unrelated system UI.
+- **Scope:** Replace raw `wm size` coordinate derivation with dimensions measured from an actual PNG screenshot in the emulator's current rotation; tap the known confirmation-button region proportionally; preserve exact-window detection, post-tap disappearance verification, resumed-activity/no-ANR checks, and failure evidence.
+- **Out of scope:** Disabling immersive mode in the game, dismissing ANR dialogs, tapping outside the confirmed tutorial, or relaxing runtime acceptance.
+- **Dependencies:** Existing AND-005 smoke script, KVM-enabled emulator, and visible `ImmersiveModeConfirmation` window.
+- **Affected files:** `scripts/ci/android_emulator_smoke.sh`, `AGENT_TASKS.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`.
+- **Acceptance:** On a rotated 2400x1080 landscape emulator, the measured screenshot dimensions are used (not the unrotated 1080x2400 physical panel dimensions); tap lands on the visible GOT IT control; overlay disappears; activity remains resumed, no ANR is present, app PID survives, and final screenshot is unobscured.
+- **Required verification:** Bash syntax; full import/tests/game-flow/exports; Android emulator install/launch, overlay disappearance, clean screenshot artifact inspection; Windows runtime. Physical Android remains separate.
+- **Risk / rollback:** Medium. A wrong coordinate can leave the tutorial visible or tap game content. Tap only after exact window detection, use screenshot-derived orientation, preserve pre-tap screenshot and refuse to pass if the overlay remains.
+- **Owner / workstream:** Coordinator / Android + QA.
+- **Status:** In progress on `and005-immersive-overlay-coordinates`, based on main `91b297edb26448ee1059bc0a803db93d49672705`.
+
+
+## AND-005 — Run #412 immersive tutorial dismissal failure (16 December 2026)
+- **Run / commit:** #412 / 49782537413 / `91b297edb26448ee1059bc0a803db93d49672705`.
+- **Main validation:** import, all 13 suites, opponent visual/scene/card-art tests, game-flow, Android ARM64/x86_64 exports and Windows export passed; Windows runtime job passed.
+- **Android runtime:** APK installed; KVM available; scene-ready marker observed at attempt 4; Godot activity resumed; no ANR was present. The strict smoke test failed only because the first-boot immersive confirmation remained visible after three taps.
+- **First causal defect:** The script used `wm size` and selected the physical panel dimensions 1080x2400, but Android was rotated to a 2400x1080 landscape framebuffer. It tapped (540,912), far outside the visible GOT IT control. Artifact 16992759582 contains the failure screenshot, app/system logs, window state and evidence.
+- **Visual evidence:** The screenshot is 2400x1080. The confirmation occupies the upper-center of the screen; GOT IT is near the center at roughly 50% width and 38% height. Window dump confirms `ImmersiveModeConfirmation` is visible.
+- **Correction on branch `and005-immersive-overlay-coordinates`:** Capture a pre-dismiss screenshot, parse its actual PNG width/height with `file`, and derive the tap coordinate from the current rotated framebuffer. Preserve exact window detection and all post-tap no-ANR/resumed/PID checks. Record screenshot dimensions and tap coordinates.
+- **Do not claim AND-005 complete until a new run dismisses the overlay, captures a clean menu screenshot, and the screenshot itself is inspected.**
+
+
+## AND-005 rotation-aware immersive overlay correction — implementation report
+- **Branch:** `and005-immersive-overlay-coordinates`.
+- **Change:** Save pre-dismiss screenshot; parse actual PNG framebuffer dimensions; derive and record tap coordinates in the current orientation; retain strict visible-window and post-tap checks.
+- **Root cause:** `wm size` physical dimensions did not reflect the 90-degree landscape rotation, producing an incorrect tap.
+- **Status:** In progress. Run #412 failed the overlay dismissal; branch correction requires Bash syntax, full CI, Android runtime and screenshot review.
+
+
+## AND-005 follow-up — accessibility-bounds tap for immersive confirmation
+- **Objective / player value:** Reliably dismiss the visible first-boot tutorial using the actual clickable control bounds, rather than a guessed percentage coordinate.
+- **Scope:** After exact `ImmersiveModeConfirmation` detection, capture screenshot and dimensions, dump the Android UIAutomator hierarchy, locate the visible `GOT IT` text node and its nearest clickable ancestor, derive the center of that node's bounds, tap that point, and preserve XML/screenshot/coordinate evidence. Fail closed if the text/bounds cannot be found; never tap a guessed location.
+- **Out of scope:** Dismissing ANR dialogs, tapping other system UI, disabling immersive mode, or weakening runtime checks.
+- **Dependencies:** AND-005 overlay detection and screenshot evidence; Android emulator exposes UIAutomator.
+- **Affected files:** `scripts/ci/android_emulator_smoke.sh`, `AGENT_TASKS.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`.
+- **Acceptance:** UIAutomator resolves the clickable bounds for the visible GOT IT control; tap is inside those bounds; the confirmation window disappears; activity remains resumed, no ANR is present, app PID survives and clean screenshot is captured. Missing accessibility node produces diagnostic failure, not a guessed tap.
+- **Required verification:** Bash syntax, Android runtime and artifact inspection, full regression/export and Windows runtime.
+- **Risk / rollback:** Medium. A hierarchy dump may omit system overlay nodes; fail closed and preserve the dump rather than tap arbitrary coordinates.
+- **Owner / workstream:** Coordinator / Android + QA.
+- **Status:** In progress on `and005-immersive-overlay-coordinates`; screenshot-ratio tap (1200,410) did not dismiss the overlay in Run #420 / job 153385487321.
+
+
+## AND-005 — Run #420 screenshot-coordinate attempt and next correction (16 December 2026)
+- **Run / commit:** #420 / 49786025449 / initial rotation-aware commit `ad211b7c4ff8fdb20e151790e4f9cbc59c260b36`.
+- **Main job:** Bash syntax, Godot import, all 13 suites, dedicated opponent visual/scene/card-art tests, game-flow, Android ARM64/x86_64 exports and Windows export passed. Windows runtime passed.
+- **Android runtime:** APK installed; scene-ready and resumed activity observed; no ANR. Pre-dismiss screenshot is 2400x1080. The script calculated and recorded tap (1200,410), matching the visible GOT IT text in the screenshot, but the system overlay remained visible after three attempts.
+- **Artifact:** 16995300409. Reviewed `immersive-overlay-before-dismiss.png`, screenshot metadata, dismissal record and window dump; `ImmersiveModeConfirmation` remained shown. This disproves the assumption that screenshot-framebuffer coordinates alone map directly to the ADB input tap space on this emulator.
+- **Next correction:** Resolve the exact GOT IT text and clickable ancestor bounds from Android UIAutomator XML, tap the center of the returned accessibility bounds, preserve the XML and screenshot, and fail closed if the node is absent. No guessed coordinate fallback.
+- **Status:** In progress. Run #420 is not an Android runtime pass.
+
+
+## AND-005 accessibility-bounds correction implementation report
+- **Change:** Smoke script now captures the current screenshot and framebuffer dimensions, dumps UIAutomator hierarchy, parses the `GOT IT` node and nearest clickable ancestor bounds, validates coordinates against the framebuffer, and records XML/tap evidence. It refuses to guess if the node cannot be resolved.
+- **Evidence:** Run #420 artifact 16995300409 showed screenshot-based (1200,410) taps did not dismiss the overlay despite matching the visible label; exact root cause of input-coordinate mismatch remains unconfirmed.
+- **Validation:** Parser logic tested against a representative UIAutomator XML fixture, producing the expected bounds center (1190,407). Actual emulator UIAutomator behavior and Android smoke remain pending.
