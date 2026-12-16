@@ -67,6 +67,8 @@ func _run() -> void:
 	_check(_named_mesh(visuals, "ReaperChestSigil"), "Reaper chest sigil should be present.")
 	_check(_named_mesh(visuals, "ReaperScytheBlade"), "Reaper scythe blade should be present.")
 	_check(_custom_mesh(visuals, "ReaperScytheBlade"), "Reaper scythe blade should use a curved crescent mesh.")
+	_check(_named_mesh(visuals, "ReaperScytheSocket"), "Reaper scythe should have an armored blade socket.")
+	_check(_named_mesh(visuals, "ReaperScytheRune"), "Reaper scythe socket should carry a glowing rune.")
 	_check(visuals.find_child("SharkTailFin", true, false) == null, "Switching opponents should remove the previous Shark model.")
 	var reaper_blade := visuals.find_child("ReaperScytheBlade", true, false) as Node3D
 	var reaper_blade_rest := reaper_blade.rotation_degrees

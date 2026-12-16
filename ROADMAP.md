@@ -330,3 +330,8 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Integration:** Existing hidden dealer card continues to load `res://assets/art/card_back.svg`; card dimensions, rank visibility and reveal animation remain unchanged.
 - **Verification:** Game-flow assertion checks the imported card-back texture dimensions; full CI import/tests/game-flow and Android/Windows exports must pass. Review rendered card screenshot before calling the artwork final.
 - **Limitations:** This upgrades the back only. Illustrated numeric faces, additional backs, complete environment textures and character texture maps remain open.
+
+
+## ART-001 regression correction — Run #310
+- Run #310 (49713162066), commit ac343970643e37b2766b52ad5e712591495cbe21: Godot import and all suites through opponent system tests passed. The dedicated opponent visual test failed only because Reaper child count fell below 27 after removing the duplicate stretched-sphere blade placeholder.
+- The mesh itself imported and the other opponent assertions passed. Correction: add an armored socket and glowing rune at the Reaper scythe blade/shaft junction; assert both named details explicitly while preserving the hierarchy completeness check. Do not lower the existing child-count threshold.

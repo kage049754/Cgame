@@ -209,3 +209,9 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Added an original 512×768 House sigil card-back SVG with layered dark-fantasy border work, a crimson/gold central emblem and corner ornaments. The existing hidden-card rendering path is preserved.
 - Added a game-flow regression assertion for the imported texture dimensions. Run #310 (ART-001 commit ac343970643e37b2766b52ad5e712591495cbe21) and Run #311 (AND-002 commit adece3c12c0809e9325b70936027e6e0b64edb6c) are in progress; inspect their actual results before accepting ART-001 or AND-002.
 - ART-002 remains In progress pending CI import/game-flow/export and visual screenshot review. Numeric card illustration and complete character/environment textures remain open.
+
+
+## ART-001 regression correction — Run #310
+- Run #310 (49713162066), source commit ac343970643e37b2766b52ad5e712591495cbe21: import passed; blackjack, Trump Card, class, progression, build, save/recovery, encounter, route, safe-area, accessibility and opponent system tests passed.
+- Dedicated opponent visual test failed at the Reaper hierarchy count (expected at least 27 children). The custom crescent mesh replaced the old stretched-sphere placeholder and the duplicate old named blade was removed, reducing the hierarchy by one. No mesh import/triangulation error was logged.
+- Root-cause fix: add a distinct armored scythe socket and luminous rune as meaningful model details; add explicit assertions for both; keep the hierarchy threshold unchanged. Rebuild from the corrected commit.

@@ -160,7 +160,7 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Required checks:** Godot import; all automated suites; opponent visual tests; full game-flow; Android ARM64/x86_64 APK structural/signature checks; Windows export/runtime; inspect logs and exact commit artifacts. Android emulator installation and rendered visual review remain separate open gates.
 - **Risk / rollback:** Incorrect polygon winding/triangulation can make meshes invisible or malformed. Keep the helper isolated, assert mesh surface/bounds in tests, and revert the custom mesh replacements if import/runtime tests fail.
 - **Evidence:** Commit SHA, run ID, opponent test output, full suite/game-flow output, export/runtime artifact IDs and Windows runtime evidence.
-- **Status / coordinator review:** In progress; implementation is committed only after review. Run #309's Android failure is classified as emulator system_server watchdog failure before package installation, not a game failure.
+- **Status / coordinator review:** In progress. Run #310 (49713162066) imported the custom meshes and passed all suites through opponent system tests, but the dedicated opponent visual test failed because removing the duplicate blade placeholder reduced Reaper child count below 27. Fix adds an armored scythe socket and glowing rune with explicit assertions; hierarchy threshold remains unchanged. Run #309 Android failure remains classified as emulator system_server watchdog failure before package installation.
 
 
 ## Active task contract — AND-002: Alternate Android emulator image/profile

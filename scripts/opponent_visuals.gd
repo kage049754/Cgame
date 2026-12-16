@@ -326,4 +326,6 @@ func _build_reaper() -> void:
 	_add_named_mesh("ReaperChestSigil", _torus(0.12, 0.18), Vector3(0, 1.70, 0.56), Vector3(1.0, 1.0, 0.3), glow)
 	_add_named_mesh("ReaperChestCore", _sphere(0.075), Vector3(0, 1.70, 0.58), Vector3.ONE, glow)
 	_add_named_mesh("ReaperScytheBladeTip", _cone(0.16, 0.55), Vector3(1.52, 2.40, 0.0), Vector3(1.1, 0.65, 0.55), steel, Vector3(0, 0, -65))
+	_add_named_mesh("ReaperScytheSocket", _sphere(0.11), Vector3(1.10, 2.43, 0.08), Vector3(1.0, 1.0, 0.62), bone)
+	_add_named_mesh("ReaperScytheRune", _sphere(0.045), Vector3(1.10, 2.43, 0.15), Vector3.ONE, glow)
 
