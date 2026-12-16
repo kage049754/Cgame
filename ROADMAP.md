@@ -484,3 +484,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Android smoke log: scene-ready marker at attempt 4, Godot activity resumed, no active ANR dialog, PID alive, and smoke gate passed. The app reached the actual game menu.
 - **Remaining evidence-quality issue:** the captured screenshot still showed Android's first-boot `ImmersiveModeConfirmation` "Viewing full screen / GOT IT" overlay. This is not an ANR and did not invalidate the runtime pass, but it obscures the final screenshot.
 - The next AND-005 subtask detects that exact visible system window, taps its confirmation button using display dimensions, verifies the overlay is gone, rechecks resumed activity/no ANR, and only then captures the final screenshot. The strict ANR gate remains unchanged.
+
+
+## CI-002 — bounded Android SDK installation
+- Runs #412 (49782537413) and #413 (49782882343) both remained in `Install Android build dependencies` for more than 15 minutes with no job logs available while running. Run #408 completed the same dependency setup quickly; no package-specific failure has yet been observed.
+- Branch `ci-android-sdk-reliability` adds bounded apt update/install, bounded SDK license acceptance, verbose pinned SDK/NDK/CMake installation, explicit UTC start/end markers, and a 26-minute step budget. Required package versions are unchanged.
+- The Android SDK list remains platform-tools, API 34, build-tools 34.0.0, command-line tools latest, CMake 3.10.2.4988404, and NDK 23.2.8568313. The debug keystore creation is also bounded.
+- The branch must be validated on a cold runner; a timeout is an explicit failure with command output, not a pass.
