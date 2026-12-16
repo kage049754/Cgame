@@ -293,3 +293,11 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 ## ART-005 task checkpoint
 - Selected next independent visual task while Android scene-ready smoke is being rebuilt: replace generic Unicode center pips with original vector suit icons. Existing card-face parchment frame and House sigil back remain intact.
 - Run #344 has passed the ART-004 stage/scene/game-flow tests and Android/Windows exports; runtime jobs are queued. AND-003 corrected Android smoke marker and strict window checks are committed but its workflow is still queued at Run #359.
+
+
+## ART-005 implementation commits
+- Four original 64×64 transparent suit SVGs added: spade b714c6341403cbd3521142ca2c7ed2a517056ba8; heart 325e4cc2674e81b895858bec608757cef14527e6; diamond 11fa0638e2b91de2601e1d694f077e75e1783aea; club 3c2382e142a0ab79df9754d21c72fb314608418b.
+- Added card-art regression tests 48519730554ed762178e9c8b45f250608abc7f59.
+- Main card renderer integration commit daa2c8b6b85077d09251ab73a7c4a5d4adc134af: TextureRect vector icons now render numeric pips, court suit marks and Ace marks. Corner glyphs, pip coordinates and 48×70 logical card size remain unchanged.
+- CI invocation commit 73621ad44ed0611e786a374e06c99b4dc40ea88c.
+- Verification pending. Android scene-ready marker/smoke fix and ART-004 stage changes are also awaiting the latest CI run.
