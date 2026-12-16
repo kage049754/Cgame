@@ -306,3 +306,11 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 ## ART-005 renderer integration test enhancement
 - Added live card-layout checks to tests/test_card_art.gd: eight-of-spades renders eight textured pip cells; King-of-hearts uses the heart icon under its court portrait; Ace-of-diamonds uses the diamond center icon.
 - Regression test commit: 77c89bebf82bd62a38533e8b1ffda1b53de7540c. This supplements the four mapping/import/dimension checks; CI verification pending.
+
+
+## AND-004 — API34 software-renderer / resource retry (Run #334 diagnosis)
+- Run #334 workflow 49715036362, source 2ea10932c16996337eae69edb71723a932503816: main tests/exports and Windows runtime passed; Android old smoke also reported PASS, but artifact 16961338443 was inspected and invalidates that PASS.
+- Android API34/Pixel2 emulator booted after 639.7s. APK install succeeded. `am start -W` returned `Status: timeout`, `LaunchState: UNKNOWN (-1)`, WaitTime 33359ms. PID 3224 survived, but app log stopped at GraphicsEnvironment and contained no Godot engine/main-scene marker.
+- Screenshot shows "System UI isn't responding" overlay. Activity dump timed out after 10s. Emulator logs include `Failed to find ColorBuffer: 89`, `Failed to bind to texture: invalid color buffer`, system_server monitor contention, and ANRs in Google Play services/media provider/system UI. No app-scoped fatal exception; game scene readiness remains unverified.
+- Emulator version 37.3.10.0; current workflow uses deprecated `-gpu swiftshader_indirect` and only 2048MB/2 cores. Project uses Godot GL Compatibility.
+- AND-004 tries API34 Pixel6 with 4096MB/4 cores and `-gpu software`, keeping AND-003 strict scene-ready/window checks. This is the next bounded materially different configuration, not a relaxed assertion.
