@@ -155,6 +155,15 @@ func _shutdown_before_exit() -> void:
 	await get_tree().process_frame
 	get_tree().quit()
 
+func _set_centered_panel_layout(panel: Control, panel_size: Vector2, center_offset: Vector2) -> void:
+	if panel == null:
+		return
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.offset_left = center_offset.x - panel_size.x * 0.5
+	panel.offset_top = center_offset.y - panel_size.y * 0.5
+	panel.offset_right = center_offset.x + panel_size.x * 0.5
+	panel.offset_bottom = center_offset.y + panel_size.y * 0.5
+
 func _apply_responsive_layout() -> void:
 	if menu_panel == null or game_panel == null or upgrade_panel == null or route_panel == null or run_summary_panel == null:
 		return
@@ -175,16 +184,13 @@ func _apply_responsive_layout() -> void:
 	var safe_center_offset := Vector2((safe_left - safe_right) * 0.5, (safe_top - safe_bottom) * 0.5)
 	var menu_width := minf(600.0, maxf(200.0, usable_width - 24.0))
 	var menu_height := minf(600.0, maxf(280.0, usable_height - 24.0))
-	menu_panel.size = Vector2(menu_width, menu_height)
-	menu_panel.position = safe_center_offset - Vector2(menu_width * 0.5, menu_height * 0.5)
+	_set_centered_panel_layout(menu_panel, Vector2(menu_width, menu_height), safe_center_offset)
 	if audio_settings_panel != null:
 		var settings_size := Vector2(minf(520.0, maxf(240.0, usable_width - 24.0)), minf(560.0, maxf(300.0, usable_height - 24.0)))
-		audio_settings_panel.size = settings_size
-		audio_settings_panel.position = safe_center_offset - settings_size * 0.5
+		_set_centered_panel_layout(audio_settings_panel, settings_size, safe_center_offset)
 	if accessibility_settings_panel != null:
 		var accessibility_size := Vector2(minf(520.0, maxf(240.0, usable_width - 24.0)), minf(560.0, maxf(300.0, usable_height - 24.0)))
-		accessibility_settings_panel.size = accessibility_size
-		accessibility_settings_panel.position = safe_center_offset - accessibility_size * 0.5
+		_set_centered_panel_layout(accessibility_settings_panel, accessibility_size, safe_center_offset)
 	if class_selector != null:
 		class_selector.custom_minimum_size = Vector2(maxf(200.0, menu_width - 48.0), 46.0)
 	var horizontal_margin := minf(28.0, viewport_size.x * 0.04)
@@ -195,12 +201,11 @@ func _apply_responsive_layout() -> void:
 	game_panel.offset_bottom = -(safe_bottom + vertical_margin)
 	var reward_width := minf(620.0, maxf(240.0, viewport_size.x - 24.0))
 	var reward_height := minf(440.0, maxf(280.0, viewport_size.y - 24.0))
-	upgrade_panel.size = Vector2(minf(reward_width, usable_width - 16.0), minf(reward_height, usable_height - 16.0))
-	upgrade_panel.position = safe_center_offset - upgrade_panel.size * 0.5
-	route_panel.size = Vector2(minf(reward_width, usable_width - 16.0), minf(reward_height, usable_height - 16.0))
-	route_panel.position = safe_center_offset - route_panel.size * 0.5
-	run_summary_panel.size = Vector2(minf(reward_width, usable_width - 16.0), minf(reward_height, usable_height - 16.0))
-	run_summary_panel.position = safe_center_offset - run_summary_panel.size * 0.5
+	var reward_size := Vector2(minf(reward_width, usable_width - 16.0), minf(reward_height, usable_height - 16.0))
+	_set_centered_panel_layout(upgrade_panel, reward_size, safe_center_offset)
+	_set_centered_panel_layout(route_panel, reward_size, safe_center_offset)
+	_set_centered_panel_layout(run_summary_panel, reward_size, safe_center_offset)
+	print("BLACKJACK_REQUIEM_UI_BOUNDS menu=%s audio=%s accessibility=%s game=%s upgrade=%s route=%s summary=%s" % [menu_panel.get_global_rect(), audio_settings_panel.get_global_rect() if audio_settings_panel != null else Rect2(), accessibility_settings_panel.get_global_rect() if accessibility_settings_panel != null else Rect2(), game_panel.get_global_rect(), upgrade_panel.get_global_rect(), route_panel.get_global_rect(), run_summary_panel.get_global_rect()])
 	for button in route_buttons:
 		button.custom_minimum_size = Vector2(maxf(200.0, reward_width - 60.0), 76.0)
 	for button in upgrade_buttons:
