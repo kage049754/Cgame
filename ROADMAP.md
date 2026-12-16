@@ -400,3 +400,11 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Android ARM64 and x86_64 exports + structural checks passed; Windows x64 export passed. Artifact ZIPs and inner APK ZIPs passed integrity checks and contain the expected ABI-specific Godot and C++ native libraries.
 - Artifacts: ARM64 APK 16961859160, SHA-256 4ec9d7a7de335137724f67c3a84cae91c17378da482a49371ceedb7bb7cee67b; x86_64 APK 16962216786, SHA-256 2380440385e812a1ec5f7a4d8c38420a5c99e8f84c122de6b16b3219f3b3312d; Windows ZIP 16962186873 (BlackjackRequiem.exe 97,895,584 bytes).
 - Windows runtime and API34 Android emulator jobs are queued. ART-004 remains In progress until Windows runtime and actual rendered visual evidence are inspected.
+
+
+## ART-005 — Original vector suit icons for card faces
+- **In progress:** Replace generic Unicode-only center pips with original vector suit icons for spade, heart, diamond and club. Use the same icon language for numeric pips, court-card center marks and Ace center marks.
+- **Design:** Transparent 64×64 SVG glyphs with suit-specific silhouettes, dark/crimson enamel fills and restrained gold edging; keep corner rank/suit labels for quick reading.
+- **Integration:** Load each icon through a single suit-to-resource mapping helper; preserve existing card sizing, pip layout, rank text, reveal animation and tooltip behavior.
+- **Verification:** Add a card-art test for mapping, import and 64×64 texture dimensions; run full import/tests/game-flow and Android/Windows exports. Review rendered screenshot when available.
+- **Limitations:** This upgrades pip/icon artwork; full illustrated numeric faces, richer court portraits, and complete table/environment texture atlases remain open.
