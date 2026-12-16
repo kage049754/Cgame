@@ -91,3 +91,15 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Trade-offs:** Procedural stage details are lightweight and license-free but do not replace fully authored arena environments, UV texture maps or final cinematic staging.
 - **Verification:** Pending opponent visual/scene tests and platform builds.
 - **Revisit:** Android screenshot review, performance evidence and future imported character/arena assets.
+
+
+## ART-004 — Boss-specific stage rings, emissive materials and accent lights
+- **ID / date / status:** ART-004 / 16 December 2026 / Implemented; CI pending.
+- **Context:** Dedicated boss scenes had no distinct stage language. A small stage layer should separate each encounter visually without adding a heavy environment.
+- **Decision:** Use two low-segment TorusMesh rings, emissive StandardMaterial3D accents, one local OmniLight3D, and a few simple original marker meshes per boss. Keep BossStage as a sibling of OpponentModel so character animation does not move the floor stage.
+- **Palette:** Dealer gold/crimson with suit sigils; Shark teal/sea-glass with bubbles; Reaper blood red/iron with grave-shards.
+- **Performance constraint:** One OmniLight3D per active boss and no real-time shadows. Godot 4.4 docs note a maximum of eight OmniLights per mesh resource under Mobile/Compatibility renderers; this design uses one.
+- **API references checked 16 Dec 2026:** https://docs.godotengine.org/en/4.4/classes/class_torusmesh.html; https://docs.godotengine.org/en/4.4/classes/class_omnilight3d.html; https://docs.godotengine.org/en/4.4/classes/class_basematerial3d.html.
+- **Implementation:** scripts/opponent_visuals.gd; regression coverage in tests/test_opponent_visuals.gd.
+- **Verification:** Pending CI import/visual tests/game-flow/exports and runtime screenshots.
+- **Revisit:** If Android fill-rate or light contribution causes visible overexposure or frame-time regression, reduce ring segments/light range/energy or switch to emissive-only stage lighting.
