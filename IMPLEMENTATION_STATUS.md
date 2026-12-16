@@ -175,3 +175,14 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Run #308 (49661381579): main import/tests/game-flow and Android/Windows exports passed; Windows headless runtime passed. Android emulator job 152962536438 is still running at the emulator install/launch/evidence step.
 - Run #307 (49659424790): main validation/export and Windows headless runtime passed; Android emulator job 152955635042 is still running at the emulator install/launch/evidence step.
 - Current source HEAD is 83efa590228998f10f864b752e3317347e3c53db. Both Android runtime jobs must be inspected independently; the first successful screenshot and PID-scoped app log will verify the smoke-script correction, while repeated emulator infrastructure failures must remain distinct from game failures.
+
+
+## Run #309 — Android smoke correction build (16 December 2026)
+- Source HEAD: 5a95d6ba9427319edd43bf35f2f1d0187a4bad8a (`Fix Android emulator screenshot capture and explicit app launch`).
+- Main job 153129187991: success. Godot import; all blackjack, Trump Card, class, progression, build, save/recovery, encounter, Dungeon route, safe-area, accessibility, opponent, opponent visual, and game-flow suites passed. Android ARM64/x86_64 APK and Windows x64 exports passed.
+- Windows job 153130608156: success. Exported executable loaded the main scene and exited cleanly; ExitCode=0, DurationSeconds=2.28. Runtime evidence artifact 16959622428.
+- Android ARM64 artifact 16960015216: outer archive and APK ZIP integrity passed; ARM64 `libgodot_android.so` and `libc++_shared.so` present; APK SHA-256 a73b09a570b1e2cf4a18ad67ed62cf1c5a2bfcd4829c875fbb2a6d1cd4520c93.
+- Android emulator x86_64 artifact 16959815537: outer archive and APK ZIP integrity passed; x86_64 `libgodot_android.so` and `libc++_shared.so` present; APK SHA-256 3c704de6963c3c5fe5336a58bc601a2053f68aa9b3bf71ea59ccdb5dbc7b007b.
+- Windows x64 artifact 16959875541: ZIP integrity passed; SHA-256 0e7ec3b50e8e9acb9c38e6a1565878e857feaa9760de1cb213d7d675b7aa981f.
+- Android emulator job 153130608101 remains in the install/launch/evidence step. Run #307 established successful game process/activity launch but screenshot capture failed due `/sdcard` permission; Run #308 failed from emulator system-service ANRs before confirming the game PID. Commit 5a95d6b fixes the screenshot path and launch method; inspect Run #309 evidence before marking AND-001 complete.
+- Next: inspect Run #309 screenshot and PID-scoped logs; if the emulator again becomes unstable, retain the exact evidence and use a materially different safe emulator profile rather than repeating unchanged attempts. Physical Android and interactive Windows gameplay remain open.
