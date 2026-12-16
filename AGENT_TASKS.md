@@ -346,3 +346,45 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 ## AND-005 screenshot-cleanup implementation review
 - Source review caught escaped `\${dimensions...}` parameter expansions in the display-size parser. Corrected them before the validation build; this was caught during review, not an observed runtime failure.
 - The script now derives width/height from `wm size`, taps only when a visible `ImmersiveModeConfirmation` window is detected, verifies that exact overlay disappears, and repeats the resumed/no-ANR checks before capture.
+
+
+## CI-002 — bound and diagnose Android SDK dependency installation
+- **Objective / player value:** Prevent Android build jobs from hanging indefinitely during host-package or SDK/NDK installation, and preserve actionable logs when dependency downloads stall.
+- **Scope:** Add bounded timeouts and network retry settings to apt operations; run sdkmanager with verbose progress and a bounded timeout; give the dependency-install step a clear step-level timeout; preserve required SDK, build-tools, NDK and CMake versions.
+- **Out of scope:** Removing required Android SDK/NDK packages, skipping dependency installation, weakening export/runtime gates, or replacing Android builds with mocks.
+- **Dependencies:** Current Android build matrix and exact export requirements.
+- **Affected files:** `.github/workflows/godot-ci.yml`, `AGENT_TASKS.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`.
+- **Acceptance:** Android SDK installation either completes within a defined budget or fails with captured command output and an explicit timeout; all required packages/versions remain installed; export and runtime gates remain unchanged.
+- **Required verification:** CI workflow parse; Android ARM64/x86_64 exports; emulator runtime; Windows runtime; inspect full install-step logs and artifacts.
+- **Risk / rollback:** Low/medium. Revert timeout settings if the validated cold install legitimately exceeds the budget; do not remove required packages.
+- **Owner / workstream:** Coordinator / Android + QA.
+- **Status:** In progress on `ci-android-sdk-reliability`; based on repeated 15+ minute stalls in Runs #412 and #413 at the dependency-install step, with logs unavailable while those jobs remain in progress.
+
+
+## CI-002 implementation report
+- **Branch:** `ci-android-sdk-reliability`; base main `91b297edb26448ee1059bc0a803db93d49672705`.
+- **Files:** `.github/workflows/godot-ci.yml`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, `AGENT_TASKS.md`.
+- **Change:** The existing apt update/install, SDK-license, pinned sdkmanager package installation and debug-keystore creation commands now have bounded timeouts and progress diagnostics; exact package versions are unchanged.
+- **Verification:** Workflow source reviewed; CI has not run yet on this branch. PR validation is required.
+
+
+## CI-002 — Run #414 bounded SDK install validation (16 December 2026)
+- **Run / commit:** #414 / 49784474787 / initial branch commit `dff95298`; job 153375852832.
+- **Observed:** Main job completed successfully. Its bounded apt/SDK install completed from 11:20:37Z to 11:21:20Z; all 13 automated suites, dedicated opponent visual/scene/card-art tests, game-flow, Android ARM64/x86_64 exports and Windows export passed. Windows runtime job 153377801282 passed.
+- **Android runtime:** Emulator job 153377801300 reached the game scene, resumed activity and no-ANR checks, but failed on the same incorrect immersive confirmation tap as Run #412 (tap 540,912). This is not a dependency-install failure; the new PR #5 branch corrects the tap coordinate separately.
+- **Timeout review:** The install step has a 25-minute timeout but its enclosing job was still 20 minutes, shorter than the aggregate command budgets. Follow-up commit `16804e5960a97cd067c5923abe9378b34bfb1f7e` raises the enclosing job cap to 30 minutes, preserving bounded per-command and step timeouts.
+- **Status:** SDK installation, automated tests, exports and Windows runtime passed on the first branch commit. Full CI-002 acceptance remains In progress until the updated workflow is validated and Android runtime passes with the independent AND-005 correction.
+
+
+## CI-002 timeout-budget correction
+- Source review found the enclosing job timeout (20 minutes) was shorter than the declared 25-minute dependency-install step and the sum of command budgets.
+- Commit `16804e5960a97cd067c5923abe9378b34bfb1f7e` increases the enclosing job timeout to 30 minutes. Per-command limits and the 25-minute step limit remain bounded; required SDK packages are unchanged.
+- Validation is pending on the updated branch.
+
+
+## CI-002 — Run #425 updated timeout validation (16 December 2026)
+- **Run / commit:** #425 / 49787164343 / `ed825e9b873d40be8853c53a14803d2fa2fbe77a`.
+- **Dependency setup:** Completed from 11:35:59Z to 11:36:39Z (40 seconds) with bounded apt/SDK commands and the corrected 30-minute enclosing job cap; no timeout was triggered.
+- **Validation:** All 13 suites, dedicated opponent visual/scene/card-art tests, full game-flow, Android ARM64 and x86_64 APK export/signature/ZIP checks, Windows export and Windows runtime passed.
+- **Android runtime:** Failed at the existing immersive tutorial dismissal using the old `wm size`-derived 540,912 coordinate. The failure is the known AND-005 overlay issue; the UIAutomator-bounds correction is on PR #5 and has not yet been validated.
+- **Status:** CI-002 dependency budget and build/export portions are verified on Run #425. Full task remains In progress until the corrected Android emulator runtime succeeds and the workflow change is merged. Physical Android remains a separate gate.

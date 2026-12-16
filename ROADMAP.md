@@ -484,3 +484,26 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Android smoke log: scene-ready marker at attempt 4, Godot activity resumed, no active ANR dialog, PID alive, and smoke gate passed. The app reached the actual game menu.
 - **Remaining evidence-quality issue:** the captured screenshot still showed Android's first-boot `ImmersiveModeConfirmation` "Viewing full screen / GOT IT" overlay. This is not an ANR and did not invalidate the runtime pass, but it obscures the final screenshot.
 - The next AND-005 subtask detects that exact visible system window, taps its confirmation button using display dimensions, verifies the overlay is gone, rechecks resumed activity/no ANR, and only then captures the final screenshot. The strict ANR gate remains unchanged.
+
+
+## CI-002 — bounded Android SDK installation
+- Runs #412 (49782537413) and #413 (49782882343) both remained in `Install Android build dependencies` for more than 15 minutes with no job logs available while running. Run #408 completed the same dependency setup quickly; no package-specific failure has yet been observed.
+- Branch `ci-android-sdk-reliability` adds bounded apt update/install, bounded SDK license acceptance, verbose pinned SDK/NDK/CMake installation, explicit UTC start/end markers, and a 25-minute step budget. Required package versions are unchanged.
+- The Android SDK list remains platform-tools, API 34, build-tools 34.0.0, command-line tools latest, CMake 3.10.2.4988404, and NDK 23.2.8568313. The debug keystore creation is also bounded.
+- The branch must be validated on a cold runner; a timeout is an explicit failure with command output, not a pass.
+
+
+## CI-002 — Run #414 bounded SDK install validation (16 December 2026)
+- **Run / commit:** #414 / 49784474787 / initial branch commit `dff95298`; job 153375852832.
+- **Observed:** Main job completed successfully. Its bounded apt/SDK install completed from 11:20:37Z to 11:21:20Z; all 13 automated suites, dedicated opponent visual/scene/card-art tests, game-flow, Android ARM64/x86_64 exports and Windows export passed. Windows runtime job 153377801282 passed.
+- **Android runtime:** Emulator job 153377801300 reached the game scene, resumed activity and no-ANR checks, but failed on the same incorrect immersive confirmation tap as Run #412 (tap 540,912). This is not a dependency-install failure; the new PR #5 branch corrects the tap coordinate separately.
+- **Timeout review:** The install step has a 25-minute timeout but its enclosing job was still 20 minutes, shorter than the aggregate command budgets. Follow-up commit `16804e5960a97cd067c5923abe9378b34bfb1f7e` raises the enclosing job cap to 30 minutes, preserving bounded per-command and step timeouts.
+- **Status:** SDK installation, automated tests, exports and Windows runtime passed on the first branch commit. Full CI-002 acceptance remains In progress until the updated workflow is validated and Android runtime passes with the independent AND-005 correction.
+
+
+## CI-002 — Run #425 updated timeout validation (16 December 2026)
+- **Run / commit:** #425 / 49787164343 / `ed825e9b873d40be8853c53a14803d2fa2fbe77a`.
+- **Dependency setup:** Completed from 11:35:59Z to 11:36:39Z (40 seconds) with bounded apt/SDK commands and the corrected 30-minute enclosing job cap; no timeout was triggered.
+- **Validation:** All 13 suites, dedicated opponent visual/scene/card-art tests, full game-flow, Android ARM64 and x86_64 APK export/signature/ZIP checks, Windows export and Windows runtime passed.
+- **Android runtime:** Failed at the existing immersive tutorial dismissal using the old `wm size`-derived 540,912 coordinate. The failure is the known AND-005 overlay issue; the UIAutomator-bounds correction is on PR #5 and has not yet been validated.
+- **Status:** CI-002 dependency budget and build/export portions are verified on Run #425. Full task remains In progress until the corrected Android emulator runtime succeeds and the workflow change is merged. Physical Android remains a separate gate.

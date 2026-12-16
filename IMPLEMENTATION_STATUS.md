@@ -403,3 +403,27 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 ## AND-005 screenshot-cleanup source review (16 December 2026)
 - Source review of commit `caf50ca158c97b703d31e7d14fa83ff7e70d64e3` caught an escaped Bash parameter-expansion token in the new display-size parsing. Corrected it before accepting the CI result; the dimension variables now expand normally.
 - CI now includes `bash -n scripts/ci/android_emulator_smoke.sh`. The next runtime build must prove the targeted immersive overlay dismissal works and the final screenshot is clean.
+
+
+## CI-002 — Android dependency installation reliability branch
+- **Branch:** `ci-android-sdk-reliability`; base main `91b297edb26448ee1059bc0a803db93d49672705`.
+- **Observed blocker:** Runs #412 (49782537413) and #413 (49782882343) stayed in `Install Android build dependencies` for more than 15 minutes; job logs are not published until completion. Run #408 had completed the same setup.
+- **Change:** The branch bounds apt update/install to 5 minutes each, license acceptance to 2 minutes, verbose pinned SDK/NDK/CMake installation to 14 minutes, and debug keystore generation to 2 minutes; the step itself is limited to 25 minutes and records UTC start/end markers.
+- **Scope preserved:** platform-tools, API 34, build-tools 34.0.0, command-line tools latest, CMake 3.10.2.4988404, and NDK 23.2.8568313 remain required; no tests, exports, or runtime gates are skipped.
+- **Status:** Source implementation committed on branch; CI validation pending.
+
+
+## CI-002 — Run #414 bounded SDK install validation (16 December 2026)
+- **Run / commit:** #414 / 49784474787 / initial branch commit `dff95298`; job 153375852832.
+- **Observed:** Main job completed successfully. Its bounded apt/SDK install completed from 11:20:37Z to 11:21:20Z; all 13 automated suites, dedicated opponent visual/scene/card-art tests, game-flow, Android ARM64/x86_64 exports and Windows export passed. Windows runtime job 153377801282 passed.
+- **Android runtime:** Emulator job 153377801300 reached the game scene, resumed activity and no-ANR checks, but failed on the same incorrect immersive confirmation tap as Run #412 (tap 540,912). This is not a dependency-install failure; the new PR #5 branch corrects the tap coordinate separately.
+- **Timeout review:** The install step has a 25-minute timeout but its enclosing job was still 20 minutes, shorter than the aggregate command budgets. Follow-up commit `16804e5960a97cd067c5923abe9378b34bfb1f7e` raises the enclosing job cap to 30 minutes, preserving bounded per-command and step timeouts.
+- **Status:** SDK installation, automated tests, exports and Windows runtime passed on the first branch commit. Full CI-002 acceptance remains In progress until the updated workflow is validated and Android runtime passes with the independent AND-005 correction.
+
+
+## CI-002 — Run #425 updated timeout validation (16 December 2026)
+- **Run / commit:** #425 / 49787164343 / `ed825e9b873d40be8853c53a14803d2fa2fbe77a`.
+- **Dependency setup:** Completed from 11:35:59Z to 11:36:39Z (40 seconds) with bounded apt/SDK commands and the corrected 30-minute enclosing job cap; no timeout was triggered.
+- **Validation:** All 13 suites, dedicated opponent visual/scene/card-art tests, full game-flow, Android ARM64 and x86_64 APK export/signature/ZIP checks, Windows export and Windows runtime passed.
+- **Android runtime:** Failed at the existing immersive tutorial dismissal using the old `wm size`-derived 540,912 coordinate. The failure is the known AND-005 overlay issue; the UIAutomator-bounds correction is on PR #5 and has not yet been validated.
+- **Status:** CI-002 dependency budget and build/export portions are verified on Run #425. Full task remains In progress until the corrected Android emulator runtime succeeds and the workflow change is merged. Physical Android remains a separate gate.
