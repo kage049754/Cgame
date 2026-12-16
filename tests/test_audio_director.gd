@@ -34,31 +34,62 @@ func _test_all_original_wav_resources() -> void:
 	var previous_buffers: Array[PackedByteArray] = []
 	for effect in EFFECTS:
 		var path: String = "res://assets/audio/sfx/" + str(effect) + ".wav"
-		_check(ResourceLoader.exists(path), "Original audio resource exists: " + effect)
-		if not ResourceLoader.exists(path):
+		_check(FileAccess.file_exists(path), "Original WAV source exists: " + effect)
+		if not FileAccess.file_exists(path):
 			continue
-		var stream := load(path) as AudioStreamWAV
-		_check(stream != null, "Resource imports as AudioStreamWAV: " + effect)
-		if stream == null:
+		var file := FileAccess.open(path, FileAccess.READ)
+		_check(file != null, "Original WAV source can be opened: " + effect)
+		if file == null:
 			continue
-		_check(stream.format == AudioStreamWAV.FORMAT_16_BITS, "Effect uses 16-bit PCM: " + effect)
-		_check(stream.mix_rate == 22050, "Effect uses the 22050 Hz project sample rate: " + effect)
-		_check(not stream.stereo, "Effect is mono to keep mobile memory and decode costs low: " + effect)
-		_check(stream.data.size() >= 4096, "Effect contains a non-trivial PCM sample: " + effect)
+		var wav_bytes := file.get_buffer(file.get_length())
+		file.close()
+		_check(wav_bytes.size() >= 44, "WAV source contains a complete header and samples: " + effect)
+		if wav_bytes.size() < 44:
+			continue
+		_check(wav_bytes.slice(0, 4).get_string_from_ascii() == "RIFF", "Source uses RIFF WAV container: " + effect)
+		_check(wav_bytes.slice(8, 12).get_string_from_ascii() == "WAVE", "Source identifies WAVE format: " + effect)
+		_check(wav_bytes.decode_u16(22) == 1, "Source is mono: " + effect)
+		_check(wav_bytes.decode_u32(24) == 22050, "Source uses 22050 Hz sample rate: " + effect)
+		_check(wav_bytes.decode_u16(34) == 16, "Source contains original 16-bit PCM: " + effect)
+		var data_offset := -1
+		var data_size := 0
+		var chunk_offset := 12
+		while chunk_offset + 8 <= wav_bytes.size():
+			var chunk_id := wav_bytes.slice(chunk_offset, chunk_offset + 4).get_string_from_ascii()
+			var chunk_size := int(wav_bytes.decode_u32(chunk_offset + 4))
+			if chunk_id == "data":
+				data_offset = chunk_offset + 8
+				data_size = chunk_size
+				break
+			chunk_offset += 8 + chunk_size + (chunk_size % 2)
+		_check(data_offset >= 0 and data_offset + data_size <= wav_bytes.size(), "WAV data chunk is valid: " + effect)
+		if data_offset < 0 or data_offset + data_size > wav_bytes.size():
+			continue
+		var pcm := wav_bytes.slice(data_offset, data_offset + data_size)
+		_check(pcm.size() >= 4096 and pcm.size() % 2 == 0, "Original PCM sample is non-trivial and aligned: " + effect)
+		if pcm.size() < 2:
+			continue
 		var peak_sample := 0
 		var sum_squares := 0.0
-		for offset in range(0, stream.data.size(), 2):
-			var sample := stream.data.decode_s16(offset)
+		for offset in range(0, pcm.size(), 2):
+			var sample := pcm.decode_s16(offset)
 			peak_sample = maxi(peak_sample, absi(sample))
 			sum_squares += float(sample) * float(sample)
 		var peak_level := float(peak_sample) / 32767.0
-		var rms_level := sqrt(sum_squares / float(stream.data.size() / 2)) / 32767.0
-		_check(peak_level >= 0.68 and peak_level <= 0.72, "Effect peak should be normalized near -3 dBFS with headroom: " + effect)
-		_check(rms_level >= 0.005 and rms_level <= 0.45, "Effect RMS should be audible without excessive sustained energy: " + effect)
-		_check(stream.get_length() >= 0.08 and stream.get_length() <= 1.5, "Effect duration stays within the designed cue range: " + effect)
+		var rms_level := sqrt(sum_squares / float(pcm.size() / 2)) / 32767.0
+		_check(peak_level >= 0.68 and peak_level <= 0.72, "Original PCM peak is normalized near -3 dBFS with headroom: " + effect)
+		_check(rms_level >= 0.005 and rms_level <= 0.45, "Original PCM RMS is audible without excessive sustained energy: " + effect)
+		var source_duration := float(data_size) / 2.0 / 22050.0
+		_check(source_duration >= 0.08 and source_duration <= 1.5, "Original WAV duration stays within the designed cue range: " + effect)
 		for prior in previous_buffers:
-			_check(stream.data != prior, "Each gameplay cue has a distinct rendered waveform: " + effect)
-		previous_buffers.append(stream.data)
+			_check(pcm != prior, "Each gameplay cue has a distinct original PCM waveform: " + effect)
+		previous_buffers.append(pcm)
+		var stream := load(path) as AudioStreamWAV
+		_check(stream != null, "Resource imports as AudioStreamWAV: " + effect)
+		if stream != null:
+			_check(stream.mix_rate == 22050, "Imported stream uses the 22050 Hz project sample rate: " + effect)
+			_check(not stream.stereo, "Imported stream is mono: " + effect)
+			_check(stream.get_length() >= 0.08 and stream.get_length() <= 1.5, "Imported stream duration is valid: " + effect)
 
 func _test_audio_director_dispatch_and_shutdown() -> void:
 	_begin_suite()
