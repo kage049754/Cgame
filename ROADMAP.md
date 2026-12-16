@@ -435,3 +435,9 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Run #344 Windows runtime job 153150521015 passed: ExitCode=0, DurationSeconds=2.3, stderr empty, Godot loaded main scene/scripts and exited cleanly. Evidence artifact 16962296876.
 - Run #359 (49716556103), source 67affac50c9aead95a6dad3a6daed11a21b93876, passed its main import/rules/system/opponent/scene/game-flow suites and Android ARM64/x86_64 + Windows exports. Windows and Android emulator runtime jobs remain queued.
 - Run #372 (49717950173) is the first workflow using API34 Pixel6/4096MB/4 cores/-gpu software and includes the latest card-art code plus strict AND-003 scene-ready checks.
+
+
+## ART-005 regression correction — test compatibility
+- Runs #371 (49717557840) and #372 (49717950173) both failed in the existing game-flow suite, not the new art test: the legacy pip assertion still counted Unicode Label glyphs and reported zero pips after the renderer correctly switched to TextureRect icons.
+- Root cause fixed in commit a48973aeb75e71850a3d7a1c2a56ac2166731c66: game-flow test now counts non-null TextureRect textures, preserving the exact 2–10 pip-count assertion. This updates the test to observe the new real rendering contract; it does not weaken expected counts.
+- Rebuild and all downstream tests/platform exports are pending on the corrected commit.
