@@ -386,3 +386,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Fix:** Emit an explicit `BLACKJACK_REQUIEM_SCENE_READY` marker at the end of the real main-scene `_ready()`. Smoke test waits for that marker, verifies the top activity window is not a splash/ANR dialog, rejects "Application Not Responding" windows, checks app PID survives, then captures screenshot and app-scoped logs.
 - **Acceptance:** The screenshot must show the actual BLACKJACK REQUIEM menu, not the splash screen or Android ANR dialog. A running PID alone is not sufficient.
 - **Verification:** Rebuild from corrected HEAD and inspect screenshot + app logcat. Run #313's API 34 install succeeded but game startup is NOT verified.
+
+
+## AND-003 implementation checkpoint
+- Added print("BLACKJACK_REQUIEM_SCENE_READY") at the end of the actual main scene _ready(), after responsive layout and menu creation.
+- Android smoke now waits up to 180 seconds for that exact app-scoped marker; a live PID is not accepted. It then checks the resumed Godot activity, captures dumpsys window windows, rejects splash/ANR windows and app-scoped fatal/ANR logs, waits 3 seconds for rendering, then captures the screenshot.
+- Failure trap now saves activity/window state and PID-scoped app logcat alongside global logcat and failure screenshot.
+- Implementation commits: main scene marker 07e716a8364119b264db015021d8282d644af678; smoke acceptance e166b49c1bb4c4ffecffe7d5cc9c56c78407ce62. Corrected build/runtime verification pending.
