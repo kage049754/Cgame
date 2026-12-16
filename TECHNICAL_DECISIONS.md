@@ -120,3 +120,14 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Smoke behavior:** wait up to 180 seconds for marker in app-scoped logcat; verify resumed Godot activity; dump window state; reject splash and ANR dialogs; reject app-scoped fatal/ANR logs; wait for a render frame; capture screenshot and PID.
 - **Failure evidence:** capture app-scoped logcat, activity dump and window dump even if marker never appears.
 - **Verification:** Pending corrected Run. Run #313's old smoke PASS was invalidated after screenshot inspection revealed a system ANR dialog.
+
+
+## ART-005 — Original vector suit glyphs
+- **ID / date / status:** ART-005 / 16 December 2026 / In progress.
+- **Context:** Numeric cards currently render suit symbols as generic font glyphs in a grid; court/Ace center marks also use font glyphs. This can vary by platform/font and lacks a consistent custom art style.
+- **Constraints:** 48×70 logical card panels, 4-column pip grid, readable rank corners, Android/Windows font/render parity, no external font or asset dependency.
+- **Options:** Keep system Unicode glyphs (rejected for art consistency); raster sprite atlas (deferred until texture packing is needed); four original 64×64 SVG icons rendered as TextureRects (selected).
+- **Decision:** Create original transparent vector suits with dark/crimson fills and gold outlines; use one mapping helper for pip/court/Ace marks. Preserve text suit glyphs in the card corners as a fallback/readability aid.
+- **Trade-offs:** SVG icons are scalable and license-free but require import validation and may add several TextureRect nodes per card; existing card size and pip count remain unchanged.
+- **Verification:** Pending card-art test, game-flow, exports and rendered screenshot.
+- **Revisit:** If card readability at small phone scale is poor, simplify icon detail or use a packed atlas.
