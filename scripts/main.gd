@@ -161,7 +161,10 @@ func _apply_responsive_layout() -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
 		return
-	var safe_insets := SafeAreaLayout.calculate_insets(viewport_size, DisplayServer.screen_get_size(), DisplayServer.get_display_safe_area())
+	var physical_screen_size := DisplayServer.screen_get_size()
+	var display_safe_rect := DisplayServer.get_display_safe_area()
+	var safe_insets := SafeAreaLayout.calculate_insets(viewport_size, physical_screen_size, display_safe_rect)
+	print("BLACKJACK_REQUIEM_LAYOUT viewport=%s physical_screen=%s safe_rect=%s insets=%s" % [viewport_size, physical_screen_size, display_safe_rect, safe_insets])
 	var safe_left := safe_insets.x
 	var safe_top := safe_insets.y
 	var safe_right := safe_insets.z
