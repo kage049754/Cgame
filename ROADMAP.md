@@ -56,7 +56,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [~] Health/status pulses, opponent recoil, impact flash, player-damage camera shake, class/reward cues, boss intro, and subtle opponent idle motion are integrated. Full attack/stand/heal/ability animation choreography and production character rigs remain open.
 - [~] Boss introduction and run-summary reveal transitions are integrated; reduced-motion mode bypasses them. Fully staged victory/defeat cinematics and multi-shot boss transitions remain outstanding.
 - [x] Basic synthesized gameplay tones (temporary baseline only; not final sound design).
-- [~] Expanded procedural sound-effect cues cover cards, selection, wins/losses, shields, healing, rewards, routes, bosses, and run results; final designed/recorded sound library remains outstanding.
+- [~] Twelve original, deterministic mono PCM WAV cues replace runtime-generated SFX tones; all cue resources, source metadata, cache dispatch, SFX routing, graceful shutdown, and game-flow integration passed Run #467. Final authored/recorded sound design and physical speaker/mix review remain outstanding.
 - [~] Generated original procedural music now switches between menu, Survival, Dungeon, boss, victory, and defeat loops with fade transitions (Run #196 verified); final designed compositions and adaptive arrangement remain outstanding.
 - [~] Generated low-drone ambience loop is integrated; state-aware ambience transitions and final mix remain outstanding.
 - [x] Audio settings screen provides separate persisted music/effects/ambience volume sliders and enable/disable controls (Run #186).
@@ -536,3 +536,15 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Status: In progress. The deterministic generator, WAV resource loader/cache, dedicated regression test, and CI generation/validation step are implemented. Twelve 22,050 Hz mono 16-bit PCM effects are generated from original procedural synthesis with normalized headroom.
 - Current verification: Not yet accepted. Runs #454 and #456 failed during Ubuntu APT mirror synchronization (package index size mismatch). Run #457 passed dependency installation and SDK license acceptance but exited 141 because strict pipefail treated the expected yes SIGPIPE as failure. The workflow now retries transient APT index sync and scopes pipefail off only for the yes | sdkmanager --licenses pipeline, restoring strict mode immediately afterward.
 - Next gate: Run #458 / 49853713704 on commit 83b37557023ff119d05f20e679daaae69e75a76e. Inspect WAV generation, Godot import/audio tests, game flow, Android/Windows exports and both runtime jobs. Do not mark the sound library complete until its cue integration is verified in runtime; physical mix review remains separately open.
+
+
+## Latest verification checkpoint — AUD-001 / Run #467 (17 December 2026)
+- [x] Run #467 / 49869396276 passed on source commit `29957d87be8eabd7a1e2096b56de002f2df2798b`; all three jobs passed.
+- [x] Godot 4.4.1 import, all 15 automated suites, audio director tests, opponent visual/scene/card-art tests, and full scene/mode-flow smoke passed.
+- [x] Twelve original generated WAV effects passed source PCM peak/RMS/duration/distinctness checks, imported stream checks, cache dispatch, SFX bus and graceful shutdown tests.
+- [x] Android ARM64 APK artifact 17033543181 and x86_64 emulator APK artifact 17034580056 passed archive ZIP integrity, v1/v2/v3 signature, package and ABI checks; both downloaded artifacts were independently inspected.
+- [x] Android emulator runtime artifact 17033506631 confirms install, launch, scene-ready, overlay dismissal, no ANR and process alive after screenshot.
+- [x] Windows x64 artifact 17034645051 passed PE32+ inspection; Windows runtime artifact 17034535581 confirms clean headless startup/shutdown and exit 0.
+- [ ] Physical Android speaker/mix and device usability/performance validation.
+- [ ] Interactive Windows gameplay and long-session performance validation.
+- [ ] Final authored/recorded SFX, music and ambience remain presentation improvements.

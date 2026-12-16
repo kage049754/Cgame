@@ -474,3 +474,12 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Previously verified baseline: Run #445 / 49843506165, source ae6d5f72315e84e459c208461f6e6680e6cd7e58; Android emulator and Windows headless runtime evidence remain valid for that older source only. It does not validate AUD-001.
 - Next action: Inspect Run #458 job steps/logs; if successful, inspect test outputs and artifact IDs, download/inspect Android APKs and runtime evidence, and verify Windows runtime. If it fails, fix the first causal failure and rebuild. Do not mark AUD-001 complete until acceptance evidence is inspected.
 - Open release checks: Physical Android speaker/mix and performance review; physical-device usability; interactive Windows gameplay; additional aspect ratios; sustained performance; music and ambience remain unimplemented/unfinished.
+
+
+## Current verified checkpoint — 17 December 2026, Run #467
+- **Branch / source:** `main` / `29957d87be8eabd7a1e2096b56de002f2df2798b`.
+- **Workflow:** Run #467 / 49869396276 — completed success. Main job 153675223113, Android emulator job 153679249415, Windows runtime job 153679249276 all passed.
+- **AUD-001:** Verified for CI and emulator integration. Twelve generated original WAV cues, source-level PCM validation, Godot import, all 15 suites, full game-flow, Android ARM64/x86_64 export and signature/ABI/ZIP checks, Android emulator install/launch/scene-ready/no-ANR/PID check, Windows export and headless runtime all passed. Artifact IDs and hashes are recorded in `AGENT_TASKS.md`.
+- **Important distinction:** No physical Android speaker/mix test or interactive Windows gameplay was performed. Procedural music and ambience remain unfinished presentation systems; final recorded SFX polish remains open.
+- **Current next task:** ART-006 imported production opponent models. Read its complete contract and inspect the current model generator/assets/scenes/tests before implementation. Preserve current verified build evidence; do not treat the run as proof of physical-device or interactive desktop behavior.
+- **Pending release work:** Physical Android usability/performance; interactive Windows gameplay; alternate aspect ratios; sustained frame-time/memory profiling; accessibility and asset-quality review; final music/ambience and cinematic model/animation production.
