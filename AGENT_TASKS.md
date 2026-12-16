@@ -346,3 +346,25 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 ## AND-005 screenshot-cleanup implementation review
 - Source review caught escaped `\${dimensions...}` parameter expansions in the display-size parser. Corrected them before the validation build; this was caught during review, not an observed runtime failure.
 - The script now derives width/height from `wm size`, taps only when a visible `ImmersiveModeConfirmation` window is detected, verifies that exact overlay disappears, and repeats the resumed/no-ANR checks before capture.
+
+
+## ART-001 subtask — card-deal motion polish
+- **Objective / player value:** Make each newly dealt card visibly arrive with a brief controlled tilt and settle, while preserving the existing stagger, scale/fade entrance, and dealer-hole-card flip.
+- **Scope:** Add a deterministic alternating rotation to newly dealt face/back cards; tween rotation back to zero; keep reveal transitions and reduced-motion settings free of the extra tilt; add live game-flow assertions.
+- **Out of scope:** New card art, deck prop, physics-based card travel, sound redesign, and a full dealing cinematic.
+- **Dependencies:** Existing card visual renderer and reduced-motion setting.
+- **Affected files:** `scripts/main.gd`, `tests/test_game_flow.gd`, `AGENT_TASKS.md`.
+- **Acceptance:** Newly added cards begin with a visible non-zero tilt and settle to neutral; reveal flips keep the face aligned; reduced-motion cards remain neutral and unanimated; unchanged card controls/tweens remain stable; removal still cancels active tweens.
+- **Required verification:** Godot import; full game-flow test; Android/Windows exports and Windows runtime. Android emulator remains the separate AND-005 gate.
+- **Risk / rollback:** Low. Revert the rotation property/tween if container layout, reduced-motion, or reveal behavior regresses.
+- **Owner / workstream:** Coordinator / Visuals + QA.
+- **Status:** In progress on `card-deal-animation-polish`; CI/PR deferred until active main/visual workflows finish.
+
+
+## ART-001 subtask — card-deal motion polish implementation report
+- **Branch:** `card-deal-animation-polish`; base `cc5c342a18d940e7315d88e3c2ec8c3690a2c8e3`.
+- **Files:** `scripts/main.gd`, `tests/test_game_flow.gd`, this task board, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`.
+- **Change:** Newly dealt cards alternate a small ±7-degree tilt and tween to neutral while retaining existing scale/fade and stagger. Dealer-hole reveal remains a horizontal flip without tilt.
+- **Coverage:** Test checks the visible initial tilt, final upright/full-size/opaque state, reduced-motion neutral state, and cancellation when a card is removed.
+- **Verification:** Source reviewed; Godot import and CI not yet run. PR validation is required before merge.
+- **Remaining:** Deck-to-hand travel, hit/stand/result transitions, audio synchronization and full visual quality review.

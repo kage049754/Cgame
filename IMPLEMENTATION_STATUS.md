@@ -403,3 +403,11 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 ## AND-005 screenshot-cleanup source review (16 December 2026)
 - Source review of commit `caf50ca158c97b703d31e7d14fa83ff7e70d64e3` caught an escaped Bash parameter-expansion token in the new display-size parsing. Corrected it before accepting the CI result; the dimension variables now expand normally.
 - CI now includes `bash -n scripts/ci/android_emulator_smoke.sh`. The next runtime build must prove the targeted immersive overlay dismissal works and the final screenshot is clean.
+
+
+## ART-001 — card-deal animation branch checkpoint (16 December 2026)
+- **Branch:** `card-deal-animation-polish`; base `main` HEAD `cc5c342a18d940e7315d88e3c2ec8c3690a2c8e3`.
+- **Files changed:** `scripts/main.gd` adds alternating ±7-degree initial tilt to newly dealt cards and tweens them upright alongside the existing scale/fade entrance; `tests/test_game_flow.gd` checks the tilt, settled upright/full-size/opaque state, reduced-motion suppression and tween cancellation.
+- **Behavior preserved:** Existing stagger, face/back layout, horizontal dealer-hole reveal, unchanged-card identity and reduced-motion behavior.
+- **Status:** Implementation on branch; no Godot/CI verification yet. Deck-to-hand travel, hit/stand/result animations and full presentation review remain outstanding.
+- **Next:** Wait for the current main and opponent-pivot workflows to finish, then open PR and run the complete regression matrix.

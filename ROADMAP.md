@@ -484,3 +484,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Android smoke log: scene-ready marker at attempt 4, Godot activity resumed, no active ANR dialog, PID alive, and smoke gate passed. The app reached the actual game menu.
 - **Remaining evidence-quality issue:** the captured screenshot still showed Android's first-boot `ImmersiveModeConfirmation` "Viewing full screen / GOT IT" overlay. This is not an ANR and did not invalidate the runtime pass, but it obscures the final screenshot.
 - The next AND-005 subtask detects that exact visible system window, taps its confirmation button using display dimensions, verifies the overlay is gone, rechecks resumed activity/no ANR, and only then captures the final screenshot. The strict ANR gate remains unchanged.
+
+
+## ART-001 — card-deal animation polish (branch validation pending)
+- The current renderer already provides staggered scale/fade entrance and a horizontal dealer-hole reveal. Branch `card-deal-animation-polish` adds a deterministic alternating tilt for newly dealt cards and settles them upright with the entrance tween.
+- Reduced-motion behavior remains neutral: no scale/fade/tilt entrance. Reveal transitions remain horizontal flips without the extra tilt. Removing a card still cancels its active tween.
+- Game-flow regression assertions cover initial tilt, full-size/opacity/upright settle, reduced-motion suppression and tween cleanup.
+- **Status:** Source implementation complete on branch; CI/PR validation pending. This does not complete the full dealing animation requirement: deck-to-hand travel, hit/stand/result motion and broader visual polish remain open.
