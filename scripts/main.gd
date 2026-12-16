@@ -12,7 +12,9 @@ const ActiveRunStore = preload("res://scripts/active_run_store.gd")
 const DungeonRouteSystem = preload("res://scripts/dungeon_route_system.gd")
 const SafeAreaLayout = preload("res://scripts/safe_area_layout.gd")
 const AccessibilityStore = preload("res://scripts/accessibility_settings.gd")
-const OpponentVisualsScript = preload("res://scripts/opponent_visuals.gd")
+const DealerOpponentScene = preload("res://scenes/opponents/dealer.tscn")
+const SharkOpponentScene = preload("res://scenes/opponents/shark.tscn")
+const ReaperOpponentScene = preload("res://scenes/opponents/reaper.tscn")
 
 var deck: Array = []
 var player_hand: Array = []
@@ -268,7 +270,7 @@ func _build_3d_table() -> void:
 	fill.omni_range = 9.0
 	add_child(fill)
 
-	opponent_visuals = OpponentVisualsScript.new()
+	opponent_visuals = DealerOpponentScene.instantiate() as Node3D
 	opponent_visuals.position = Vector3(0, -0.82, -3.35)
 	opponent_visuals.scale = Vector3(0.56, 0.56, 0.56)
 	add_child(opponent_visuals)
@@ -1083,6 +1085,25 @@ func _start_game(selected_mode: String) -> void:
 func _get_encounter_for_index(selected_mode: String, index: int) -> Dictionary:
 	return EncounterDirectorScript.get_encounter(selected_mode, index)
 
+func _set_opponent_scene(opponent_name: String) -> void:
+	if opponent_visuals != null and str(opponent_visuals.get("current_opponent_name")) == opponent_name:
+		return
+	var selected_scene: PackedScene = DealerOpponentScene
+	match opponent_name:
+		"THE SHARK":
+			selected_scene = SharkOpponentScene
+		"THE REAPER":
+			selected_scene = ReaperOpponentScene
+	var previous := opponent_visuals
+	var previous_transform := previous.transform if previous != null else Transform3D(Basis.from_scale(Vector3(0.56, 0.56, 0.56)), Vector3(0, -0.82, -3.35))
+	var parent := previous.get_parent() if previous != null else self
+	var replacement := selected_scene.instantiate() as Node3D
+	replacement.transform = previous_transform
+	parent.add_child(replacement)
+	if previous != null:
+		previous.queue_free()
+	opponent_visuals = replacement
+
 func _start_encounter() -> void:
 	class_ability_used = false
 	rogue_passive_used = false
@@ -1095,9 +1116,8 @@ func _start_encounter() -> void:
 	enemy_health = int(encounter.get("health", 1)) + next_encounter_health_bonus
 	enemy_max_health = enemy_health
 	next_encounter_health_bonus = 0
-	if opponent_visuals != null:
-		opponent_visuals.call("show_opponent", str(encounter.get("name", "THE DEALER")))
 	var opponent_name := str(encounter.get("name", "THE DEALER"))
+	_set_opponent_scene(opponent_name)
 	if opponent_name == "THE REAPER":
 		audio.call("set_music_state", "boss")
 		audio.boss_intro()
