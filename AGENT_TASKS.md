@@ -148,3 +148,16 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - Run #309 (49710368230), exact source commit 5a95d6b: all automated suites/game-flow, Android ARM64/x86_64 exports, Windows export and Windows headless runtime passed. Android job 153130608101 remains in `Install, launch, and capture runtime evidence` at this checkpoint.
 - Run #309 artifacts: ARM64 APK 16960015216 (internal APK SHA-256 a73b09a570b1e2cf4a18ad67ed62cf1c5a2bfcd4829c875fbb2a6d1cd4520c93); x86_64 emulator APK 16959815537 (internal APK SHA-256 3c704de6963c3c5fe5336a58bc601a2053f68aa9b3bf71ea59ccdb5dbc7b007b); Windows package 16959875541 (ZIP SHA-256 0e7ec3b50e8e9acb9c38e6a1565878e857feaa9760de1cb213d7d675b7aa981f); Windows runtime evidence 16959622428 (ExitCode=0, 2.28 seconds).
 - AND-001 remains In progress until Run #309 screenshot, activity, PID-survival and app-logcat evidence are inspected. Physical Android and interactive Windows validation remain open.
+
+
+## Active task contract — ART-001: Signature opponent mesh upgrade
+- **Objective / player value:** Improve the three boss silhouettes with original custom 3D geometry that reads clearly at table scale and remains lightweight for Android.
+- **Scope:** Add a reusable closed-polygon extrusion helper; replace Dealer's flat mask and add a shoulder mantle; replace Shark's cone-like dorsal/pectoral/tail fin proxies with custom silhouette meshes; replace Reaper's stretched-sphere scythe blade with a curved crescent mesh. Preserve named nodes, encounter switching, materials, idle motion and attack tweens.
+- **Out of scope:** Claiming imported/sculpted final production models, UV texture sets, skeletal rigs, blend shapes, full cinematic scenes, or recorded audio. These remain separate roadmap tasks.
+- **Dependencies:** Existing OpponentVisuals script, Godot 4.4.1, current opponent visual and game-flow test harness.
+- **Files / ownership:** Visuals lane owns `scripts/opponent_visuals.gd` and `tests/test_opponent_visuals.gd`; coordinator owns this contract and the roadmap/status/technical decision/provenance updates.
+- **Acceptance criteria:** All three opponents retain their named combat props; custom meshes triangulate to one non-empty ArrayMesh surface with non-degenerate bounds; opponent visual tests and full game-flow pass; Android and Windows exports succeed; Windows runtime smoke passes; no added external asset or license dependency.
+- **Required checks:** Godot import; all automated suites; opponent visual tests; full game-flow; Android ARM64/x86_64 APK structural/signature checks; Windows export/runtime; inspect logs and exact commit artifacts. Android emulator installation and rendered visual review remain separate open gates.
+- **Risk / rollback:** Incorrect polygon winding/triangulation can make meshes invisible or malformed. Keep the helper isolated, assert mesh surface/bounds in tests, and revert the custom mesh replacements if import/runtime tests fail.
+- **Evidence:** Commit SHA, run ID, opponent test output, full suite/game-flow output, export/runtime artifact IDs and Windows runtime evidence.
+- **Status / coordinator review:** In progress; implementation is committed only after review. Run #309's Android failure is classified as emulator system_server watchdog failure before package installation, not a game failure.

@@ -309,3 +309,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Run #309 artifacts independently inspected: ARM64 APK ZIP and inner APK ZIP valid, native ARM64 Godot/C++ libraries present; x86_64 APK ZIP and inner APK ZIP valid, native x86_64 Godot/C++ libraries present; Windows ZIP valid and runtime evidence inspected.
 - [ ] Run #309 Android emulator job 153130608101 is still running in the install/launch/evidence step. Do not mark emulator smoke verified until screenshot, top-resumed activity, surviving PID and PID-scoped logcat are inspected.
 - [ ] Physical Android gameplay and interactive Windows gameplay remain open; neither is substituted by CI evidence.
+
+
+## ART-001 — Custom opponent silhouette mesh pass (16 December 2026)
+- **In progress:** Replace the most visibly primitive signature parts with original, closed, triangulated low-poly meshes generated in Godot: Dealer angular mask and shoulder mantle; Shark dorsal/pectoral/forked tail fins; Reaper curved crescent scythe blade.
+- **Integration:** Meshes are built once when an encounter opponent is shown, retain named nodes for combat animation, and use the existing encounter materials and attack tween.
+- **Verification required:** Godot import, dedicated opponent-visual tests (including ArrayMesh surface/bounds assertions), full game-flow, Android ARM64/x86_64 and Windows exports, Windows runtime, then visual screenshot review. Android emulator remains separately blocked by runner system_server watchdog failure in Run #309.
+- **Not a final production claim:** These are original procedural low-poly assets and a quality step beyond primitive prototypes. Imported/sculpted high-poly models, retopology, UV texture maps, skeleton rigs, blend shapes, fully authored boss scenes and target-device visual/performance review remain open.

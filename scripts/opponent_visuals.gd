@@ -141,6 +141,71 @@ func _add_box(size: Vector3, position: Vector3, material: Material, rotation_deg
 	mesh.size = size
 	return _add_mesh(mesh, position, Vector3.ONE, material, rotation_degrees)
 
+
+func _extruded_polygon(points: PackedVector2Array, depth: float) -> ArrayMesh:
+	var mesh_builder := SurfaceTool.new()
+	mesh_builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var triangles := Geometry2D.triangulate_polygon(points)
+	if triangles.is_empty():
+		push_error("Opponent polygon mesh could not be triangulated.")
+		return ArrayMesh.new()
+	var half_depth := depth * 0.5
+	for triangle_index in range(0, triangles.size(), 3):
+		var a := points[triangles[triangle_index]]
+		var b := points[triangles[triangle_index + 1]]
+		var c := points[triangles[triangle_index + 2]]
+		# Godot front faces use clockwise winding; reverse the triangulator's CCW front.
+		_add_flat_triangle(mesh_builder, Vector3(a.x, a.y, half_depth), Vector3(c.x, c.y, half_depth), Vector3(b.x, b.y, half_depth))
+		_add_flat_triangle(mesh_builder, Vector3(a.x, a.y, -half_depth), Vector3(b.x, b.y, -half_depth), Vector3(c.x, c.y, -half_depth))
+	for edge_index in range(points.size()):
+		var next_index := (edge_index + 1) % points.size()
+		var start := points[edge_index]
+		var finish := points[next_index]
+		var front_start := Vector3(start.x, start.y, half_depth)
+		var front_finish := Vector3(finish.x, finish.y, half_depth)
+		var back_start := Vector3(start.x, start.y, -half_depth)
+		var back_finish := Vector3(finish.x, finish.y, -half_depth)
+		_add_flat_triangle(mesh_builder, front_start, back_start, back_finish)
+		_add_flat_triangle(mesh_builder, front_start, back_finish, front_finish)
+	mesh_builder.generate_normals()
+	return mesh_builder.commit()
+
+func _add_flat_triangle(builder: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
+	builder.set_smooth_group(-1)
+	builder.add_vertex(a)
+	builder.add_vertex(b)
+	builder.add_vertex(c)
+
+func _shark_dorsal_fin_mesh() -> ArrayMesh:
+	return _extruded_polygon(PackedVector2Array([
+		Vector2(-0.42, -0.50), Vector2(-0.22, -0.18), Vector2(-0.10, 0.20),
+		Vector2(0.16, 0.52), Vector2(0.25, 0.47), Vector2(0.22, 0.15),
+		Vector2(0.43, -0.50)
+	]), 0.10)
+
+func _shark_pectoral_fin_mesh() -> ArrayMesh:
+	return _extruded_polygon(PackedVector2Array([
+		Vector2(-0.50, 0.30), Vector2(0.48, 0.12), Vector2(0.30, -0.14),
+		Vector2(-0.38, -0.50)
+	]), 0.075)
+
+func _shark_tail_fin_mesh() -> ArrayMesh:
+	return _extruded_polygon(PackedVector2Array([
+		Vector2(-0.10, -0.50), Vector2(-0.48, -0.05), Vector2(-0.44, 0.34),
+		Vector2(-0.16, 0.17), Vector2(0.0, 0.02), Vector2(0.16, 0.17),
+		Vector2(0.44, 0.34), Vector2(0.48, -0.05), Vector2(0.10, -0.50)
+	]), 0.09)
+
+func _reaper_scythe_blade_mesh() -> ArrayMesh:
+	return _extruded_polygon(PackedVector2Array([
+		Vector2(-0.18, -0.22), Vector2(0.12, -0.16), Vector2(0.42, -0.04),
+		Vector2(0.70, 0.16), Vector2(0.94, 0.43), Vector2(1.08, 0.76),
+		Vector2(1.04, 1.02), Vector2(0.88, 0.86), Vector2(0.72, 0.62),
+		Vector2(0.51, 0.43), Vector2(0.26, 0.29), Vector2(0.02, 0.22),
+		Vector2(-0.22, 0.15), Vector2(-0.34, 0.00)
+	]), 0.085)
+
+
 func _build_dealer() -> void:
 	var robe := _material(Color(0.055, 0.045, 0.065), 0.18)
 	var hood := _material(Color(0.12, 0.075, 0.08), 0.08)
@@ -150,9 +215,17 @@ func _build_dealer() -> void:
 	_add_mesh(_capsule(0.55, 1.65), Vector3(0, 0.92, 0), Vector3(1, 1, 0.78), robe)
 	_add_mesh(_sphere(0.55), Vector3(0, 1.72, 0), Vector3(1.05, 0.82, 0.82), hood)
 	_add_mesh(_sphere(0.43), Vector3(0, 2.0, 0.08), Vector3(0.95, 1.15, 0.85), robe)
-	var face := BoxMesh.new()
-	face.size = Vector3(0.56, 0.34, 0.09)
-	_add_mesh(face, Vector3(0, 1.98, 0.43), Vector3.ONE, mask)
+	_add_named_mesh("DealerMaskPlate", _extruded_polygon(PackedVector2Array([
+		Vector2(-0.30, -0.15), Vector2(-0.24, 0.13), Vector2(-0.12, 0.20),
+		Vector2(0.12, 0.20), Vector2(0.24, 0.13), Vector2(0.30, -0.15),
+		Vector2(0.0, -0.22)
+	]), 0.075), Vector3(0, 1.98, 0.43), Vector3.ONE, mask)
+	_add_named_mesh("DealerMantle", _extruded_polygon(PackedVector2Array([
+		Vector2(-0.70, 0.10), Vector2(-0.52, 0.34), Vector2(-0.22, 0.22),
+		Vector2(0.0, 0.08), Vector2(0.22, 0.22), Vector2(0.52, 0.34),
+		Vector2(0.70, 0.10), Vector2(0.54, -0.34), Vector2(0.0, -0.18),
+		Vector2(-0.54, -0.34)
+	]), 0.065), Vector3(0, 1.55, -0.18), Vector3.ONE, hood)
 	_add_mesh(_sphere(0.055), Vector3(-0.15, 2.02, 0.50), Vector3.ONE, glow)
 	_add_mesh(_sphere(0.055), Vector3(0.15, 2.02, 0.50), Vector3.ONE, glow)
 	var tie := BoxMesh.new()
@@ -196,12 +269,7 @@ func _build_shark() -> void:
 	_add_mesh(snout, Vector3(0, 1.88, 0.58), Vector3(1, 0.72, 1.0), belly, Vector3(90, 0, 0))
 	_add_mesh(_sphere(0.07), Vector3(-0.25, 2.08, 0.43), Vector3.ONE, eye)
 	_add_mesh(_sphere(0.07), Vector3(0.25, 2.08, 0.43), Vector3.ONE, eye)
-	var dorsal := CylinderMesh.new()
-	dorsal.top_radius = 0.0
-	dorsal.bottom_radius = 0.42
-	dorsal.height = 0.92
-	dorsal.radial_segments = 8
-	_add_mesh(dorsal, Vector3(0, 2.72, -0.12), Vector3(0.78, 1, 0.42), fin, Vector3(0, 0, 8))
+	_add_named_mesh("SharkDorsalFin", _shark_dorsal_fin_mesh(), Vector3(0, 2.72, -0.12), Vector3(0.78, 0.92, 0.42), fin, Vector3(0, 0, 8))
 	_add_mesh(_capsule(0.16, 1.0), Vector3(-0.72, 1.16, 0), Vector3.ONE, skin, Vector3(0, 0, -26))
 	_add_mesh(_capsule(0.16, 1.0), Vector3(0.72, 1.16, 0), Vector3.ONE, skin, Vector3(0, 0, 26))
 	_add_mesh(_cylinder(0.62, 0.12), Vector3(0, 0.08, 0), Vector3.ONE, fin)
@@ -222,11 +290,9 @@ func _build_shark() -> void:
 	for index in range(4):
 		var lower_tooth := _cone(0.032, 0.085)
 		_add_named_mesh("SharkLowerTooth%d" % index, lower_tooth, Vector3(-0.15 + float(index) * 0.10, 1.61, 0.89), Vector3.ONE, belly)
-	var pectoral_left := _cone(0.34, 0.86)
-	_add_named_mesh("SharkPectoralFinLeft", pectoral_left, Vector3(-0.73, 0.94, 0.0), Vector3(0.85, 0.42, 0.68), fin, Vector3(0, 0, -58))
-	var pectoral_right := _cone(0.34, 0.86)
-	_add_named_mesh("SharkPectoralFinRight", pectoral_right, Vector3(0.73, 0.94, 0.0), Vector3(0.85, 0.42, 0.68), fin, Vector3(0, 0, 58))
-	_add_named_mesh("SharkTailFin", _cone(0.38, 0.92), Vector3(0, 0.56, -0.68), Vector3(0.95, 0.72, 0.54), fin, Vector3(0, 0, 180))
+	_add_named_mesh("SharkPectoralFinLeft", _shark_pectoral_fin_mesh(), Vector3(-0.73, 0.94, 0.0), Vector3(0.85, 0.42, 0.68), fin, Vector3(0, 0, -58))
+	_add_named_mesh("SharkPectoralFinRight", _shark_pectoral_fin_mesh(), Vector3(0.73, 0.94, 0.0), Vector3(0.85, 0.42, 0.68), fin, Vector3(0, 0, 58))
+	_add_named_mesh("SharkTailFin", _shark_tail_fin_mesh(), Vector3(0, 0.56, -0.68), Vector3(0.95, 0.72, 0.54), fin, Vector3(0, 0, 180))
 	_add_named_mesh("SharkDebtMedallion", _sphere(0.17), Vector3(0, 1.36, 0.55), Vector3(1.0, 1.0, 0.28), eye)
 	_add_named_mesh("SharkNeckRing", _torus(0.42, 0.48), Vector3(0, 1.80, 0.0), Vector3(1.0, 0.75, 0.85), gold)
 
@@ -244,11 +310,7 @@ func _build_reaper() -> void:
 	_add_mesh(_capsule(0.13, 0.9), Vector3(-0.62, 1.35, 0), Vector3.ONE, cloak, Vector3(0, 0, -28))
 	_add_mesh(_capsule(0.13, 0.9), Vector3(0.62, 1.35, 0), Vector3.ONE, cloak, Vector3(0, 0, 28))
 	_add_mesh(_cylinder(0.045, 2.2), Vector3(0.95, 1.58, 0), Vector3.ONE, steel, Vector3(0, 0, -18))
-	var blade := SphereMesh.new()
-	blade.radius = 0.45
-	blade.height = 0.25
-	blade.radial_segments = 12
-	_add_mesh(blade, Vector3(1.22, 2.55, 0), Vector3(1.0, 0.42, 0.32), steel, Vector3(0, 0, -35))
+	_add_named_mesh("ReaperScytheBlade", _reaper_scythe_blade_mesh(), Vector3(1.22, 2.48, 0.05), Vector3(0.72, 0.72, 0.50), steel, Vector3(0, 0, -34))
 	_add_mesh(_cylinder(0.62, 0.12), Vector3(0, 0.08, 0), Vector3.ONE, steel)
 	_add_box(Vector3(0.38, 0.13, 0.08), Vector3(0, 1.82, 0.64), bone)
 	for index in range(5):
@@ -264,4 +326,4 @@ func _build_reaper() -> void:
 	_add_named_mesh("ReaperChestSigil", _torus(0.12, 0.18), Vector3(0, 1.70, 0.56), Vector3(1.0, 1.0, 0.3), glow)
 	_add_named_mesh("ReaperChestCore", _sphere(0.075), Vector3(0, 1.70, 0.58), Vector3.ONE, glow)
 	_add_named_mesh("ReaperScytheBladeTip", _cone(0.16, 0.55), Vector3(1.52, 2.40, 0.0), Vector3(1.1, 0.65, 0.55), steel, Vector3(0, 0, -65))
-	_add_named_mesh("ReaperScytheBlade", _sphere(0.36), Vector3(1.40, 2.62, 0.0), Vector3(1.7, 0.24, 0.5), steel, Vector3(0, 0, -30))
+

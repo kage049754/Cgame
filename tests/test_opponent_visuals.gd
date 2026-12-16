@@ -22,6 +22,8 @@ func _run() -> void:
 	_check(_named_mesh(visuals, "DealerHatCrown"), "Dealer top hat crown should be present.")
 	_check(_named_mesh(visuals, "DealerHouseMedallion"), "Dealer house medallion should be present.")
 	_check(_named_mesh(visuals, "DealerHeldCard"), "Dealer held card prop should be present.")
+	_check(_custom_mesh(visuals, "DealerMaskPlate"), "Dealer mask should use a closed custom low-poly mesh.")
+	_check(_custom_mesh(visuals, "DealerMantle"), "Dealer shoulder mantle should use a closed custom low-poly mesh.")
 	_check(float(visuals.get("idle_clock")) > 0.0, "Opponent idle motion should advance while the model is active.")
 	var dealer_card := visuals.find_child("DealerHeldCard", true, false) as Node3D
 	var dealer_card_rest := dealer_card.rotation_degrees
@@ -39,6 +41,10 @@ func _run() -> void:
 	var shark_root := visuals.get_node_or_null("OpponentModel") as Node3D
 	_check(shark_root != null and shark_root.get_child_count() >= 30, "Shark should build a complete detailed model hierarchy.")
 	_check(_named_mesh(visuals, "SharkTailFin"), "Shark tail fin should be present.")
+	_check(_custom_mesh(visuals, "SharkDorsalFin"), "Shark dorsal fin should use a custom extruded silhouette.")
+	_check(_custom_mesh(visuals, "SharkPectoralFinLeft"), "Shark pectoral fins should use custom extruded silhouettes.")
+	_check(_custom_mesh(visuals, "SharkPectoralFinRight"), "Both shark pectoral fins should be custom meshes.")
+	_check(_custom_mesh(visuals, "SharkTailFin"), "Shark tail should use a custom forked fin mesh.")
 	_check(_named_mesh(visuals, "SharkJawShadow"), "Shark jaw detail should be present.")
 	_check(_named_mesh(visuals, "SharkDebtMedallion"), "Shark debt medallion should be present.")
 	_check(visuals.find_child("DealerHatCrown", true, false) == null, "Switching opponents should remove the previous Dealer model.")
@@ -60,6 +66,7 @@ func _run() -> void:
 	_check(_named_mesh(visuals, "ReaperBoneCrownCenter"), "Reaper bone crown should be present.")
 	_check(_named_mesh(visuals, "ReaperChestSigil"), "Reaper chest sigil should be present.")
 	_check(_named_mesh(visuals, "ReaperScytheBlade"), "Reaper scythe blade should be present.")
+	_check(_custom_mesh(visuals, "ReaperScytheBlade"), "Reaper scythe blade should use a curved crescent mesh.")
 	_check(visuals.find_child("SharkTailFin", true, false) == null, "Switching opponents should remove the previous Shark model.")
 	var reaper_blade := visuals.find_child("ReaperScytheBlade", true, false) as Node3D
 	var reaper_blade_rest := reaper_blade.rotation_degrees
@@ -82,6 +89,14 @@ func _run() -> void:
 func _named_mesh(parent: Node, node_name: String) -> bool:
 	var part := parent.find_child(node_name, true, false) as MeshInstance3D
 	return part != null and part.mesh != null and part.material_override != null
+
+
+func _custom_mesh(parent: Node, node_name: String) -> bool:
+	var part := parent.find_child(node_name, true, false) as MeshInstance3D
+	if part == null or not (part.mesh is ArrayMesh):
+		return false
+	var mesh := part.mesh as ArrayMesh
+	return mesh.get_surface_count() == 1 and mesh.get_aabb().size.length() > 0.01
 
 func _check(condition: bool, message: String) -> void:
 	if not condition:

@@ -45,3 +45,16 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Decision:** Build all twelve cue profiles once in AudioDirector._ready(), cache the resulting AudioStreamWAV objects, reuse the exact cached resource for each cue, safely build-and-cache a missing entry, and clear the cache only after active playback references have been released during graceful shutdown.
 - **Verification:** Run #300 (49627862669): all automated suites and game-flow passed; tests assert twelve distinct non-empty cached streams, resource identity reuse, and cache clearing. Android ARM64/x86_64 and Windows exports passed; Windows headless runtime passed. This remains procedural synthesized audio, not final recorded/licensed SFX.
 - **Revisit triggers:** memory profiling on physical Android devices, changes to cue count or sample generation, introduction of imported recorded audio.
+
+
+## ART-001 — Lightweight custom opponent silhouette meshes
+- **ID / date / status:** ART-001 / 16 December 2026 / In progress pending CI verification.
+- **Context:** Dealer, Shark and Reaper had distinct named details and attack motion, but several signature shapes were still represented by boxes, cones or stretched spheres. This reads as a prototype rather than a production-ready boss presentation.
+- **Constraints:** Godot 4.4.1, GL Compatibility renderer, Android + Windows, low CPU/memory overhead, preserve existing animation node names and avoid paid or unclear-provenance assets.
+- **Options considered:** Import third-party models (rejected for provenance/licensing and integration overhead); add high-poly meshes generated at runtime (rejected for mobile CPU cost); use original custom triangulated low-poly meshes for key silhouette pieces (selected as an incremental improvement, not the final production model).
+- **Decision:** Build closed polygon extrusions with Geometry2D.triangulate_polygon and SurfaceTool; use them for the Dealer mask/mantle, Shark fins and Reaper crescent scythe blade. Generate normals once at opponent construction, not per frame.
+- **Evidence / sources:** Godot 4.4 Geometry2D API: https://docs.godotengine.org/en/4.4/classes/class_geometry2d.html; SurfaceTool API: https://docs.godotengine.org/en/4.4/classes/class_surfacetool.html; procedural geometry guidance: https://docs.godotengine.org/en/4.4/tutorials/3d/procedural_geometry/index.html (checked 16 December 2026).
+- **Trade-offs / risks:** Polygon triangulation can fail for invalid contours; tests assert non-empty single-surface ArrayMeshes and non-degenerate bounds. Flat-shaded low-poly surfaces are lightweight but do not replace sculpting, retopology, UV texturing, rigging or final boss-scene lighting.
+- **Implementation:** `scripts/opponent_visuals.gd`; regression coverage in `tests/test_opponent_visuals.gd`.
+- **Verification:** Pending corrected commit CI.
+- **Revisit triggers:** Import/mesh assertion failure, visual clipping at table camera distance, Android frame-time regression, or availability of original rigged character assets with verified provenance.

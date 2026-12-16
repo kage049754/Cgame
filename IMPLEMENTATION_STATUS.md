@@ -186,3 +186,11 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Windows x64 artifact 16959875541: ZIP integrity passed; SHA-256 0e7ec3b50e8e9acb9c38e6a1565878e857feaa9760de1cb213d7d675b7aa981f.
 - Android emulator job 153130608101 remains in the install/launch/evidence step. Run #307 established successful game process/activity launch but screenshot capture failed due `/sdcard` permission; Run #308 failed from emulator system-service ANRs before confirming the game PID. Commit 5a95d6b fixes the screenshot path and launch method; inspect Run #309 evidence before marking AND-001 complete.
 - Next: inspect Run #309 screenshot and PID-scoped logs; if the emulator again becomes unstable, retain the exact evidence and use a materially different safe emulator profile rather than repeating unchanged attempts. Physical Android and interactive Windows gameplay remain open.
+
+
+## ART-001 implementation checkpoint — Run #309 diagnosis / next commit
+- Exact pre-change source HEAD: 93c673b93390bad399d43cf217b30a74904f464b.
+- Run #309 (49710368230), Android job 153130608101 failed before the game APK could be installed. APK push completed, then Android's package service died: `Failure calling service package: Broken pipe (32)`; package service subsequently reported not found. The captured failure screenshot is black. Logcat records Android system_server watchdog killing the system process after a 69-second main-thread block, followed by dependent system-service failures. This is emulator image/runner instability, not evidence of a BLACKJACK REQUIEM crash.
+- Run #309 main tests/import/game-flow and Android/Windows exports passed; Windows headless runtime exited 0. AND-001 remains open because installation and rendered gameplay were not reached.
+- ART-001 is now the active visual workstream: custom closed ArrayMesh silhouettes for Dealer mask/mantle, Shark fins and Reaper scythe blade. Tests must validate the meshes and preserve attack-animation node names.
+- Remaining visual production work: sculpted/imported models, UV materials/textures, skeleton rigs, full boss staging, numeric card illustration, alternate backs, environment dressing and cinematic animation. Audio production work: replace procedural-only effects/music/ambience with original or properly licensed designed content.
