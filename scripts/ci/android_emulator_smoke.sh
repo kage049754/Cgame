@@ -39,6 +39,15 @@ capture_runtime_failure() {
 }
 trap capture_runtime_failure EXIT
 
+immersive_confirmation_visible() {
+  awk '
+    /Window #[0-9]+ .*ImmersiveModeConfirmation/ { in_immersive = 1; next }
+    /Window #[0-9]+/ { in_immersive = 0 }
+    in_immersive && /Surface: shown=true/ { found = 1 }
+    END { exit(found ? 0 : 1) }
+  ' "$EVIDENCE_DIR/window-state.txt"
+}
+
 test -s "$APK_PATH"
 adb wait-for-device
 
@@ -130,6 +139,56 @@ if grep -E "mTopFullscreenOpaqueWindowState=.*Splash Screen" "$EVIDENCE_DIR/acti
 fi
 if ! grep -E "topResumedActivity=.*$PACKAGE/com.godot.game.GodotApp|mResumedActivity:.*$PACKAGE/com.godot.game.GodotApp" "$EVIDENCE_DIR/activities.txt"; then
   echo "Godot activity is not the resumed activity after scene readiness." >&2
+  exit 1
+fi
+
+: > "$EVIDENCE_DIR/immersive-overlay-dismissal.txt"
+if immersive_confirmation_visible; then
+  echo "IMMERSIVE_CONFIRMATION=visible" | tee -a "$EVIDENCE_DIR/immersive-overlay-dismissal.txt"
+  size_output="$(adb -s "$DEVICE_ID" shell wm size | tr -d '\r')"
+  size_line="$(grep -E '^(Override|Physical) size:' <<< "$size_output" | tail -n 1 || true)"
+  dimensions="$(sed -E 's/.*size: ([0-9]+)x([0-9]+).*/\1 \2/' <<< "$size_line")"
+  screen_width="\${dimensions%% *}"
+  screen_height="\${dimensions##* }"
+  if [[ ! "$screen_width" =~ ^[0-9]+$ || ! "$screen_height" =~ ^[0-9]+$ ]]; then
+    echo "Could not determine Android display dimensions to dismiss the visible immersive-mode confirmation." >&2
+    exit 1
+  fi
+  tap_x=$((screen_width / 2))
+  tap_y=$((screen_height * 38 / 100))
+  dismissed=false
+  for attempt in 1 2 3; do
+    echo "Dismissing visible Android immersive-mode confirmation (attempt $attempt/3) at $tap_x,$tap_y."
+    adb -s "$DEVICE_ID" shell input tap "$tap_x" "$tap_y"
+    sleep 1
+    adb -s "$DEVICE_ID" shell dumpsys window windows > "$EVIDENCE_DIR/window-state.txt"
+    if ! immersive_confirmation_visible; then
+      dismissed=true
+      break
+    fi
+  done
+  if [[ "$dismissed" != true ]]; then
+    echo "Android immersive-mode confirmation remained visible after three targeted dismiss attempts." >&2
+    exit 1
+  fi
+  echo "IMMERSIVE_CONFIRMATION=dismissed" | tee -a "$EVIDENCE_DIR/immersive-overlay-dismissal.txt"
+else
+  echo "IMMERSIVE_CONFIRMATION=not-present" | tee -a "$EVIDENCE_DIR/immersive-overlay-dismissal.txt"
+fi
+
+# Recheck the strict runtime gates after any system-overlay dismissal, before capturing the final menu image.
+adb -s "$DEVICE_ID" shell dumpsys window windows > "$EVIDENCE_DIR/window-state.txt"
+adb -s "$DEVICE_ID" shell dumpsys activity activities > "$EVIDENCE_DIR/activities.txt"
+if grep -Eiq "Application Not Responding|ANR dialog|Process system isn't responding" "$EVIDENCE_DIR/window-state.txt"; then
+  echo "Android emulator has an active system/application ANR dialog after overlay dismissal." >&2
+  exit 1
+fi
+if immersive_confirmation_visible; then
+  echo "Android immersive-mode confirmation is still visible; refusing to save an obscured screenshot." >&2
+  exit 1
+fi
+if ! grep -E "topResumedActivity=.*$PACKAGE/com.godot.game.GodotApp|mResumedActivity:.*$PACKAGE/com.godot.game.GodotApp" "$EVIDENCE_DIR/activities.txt"; then
+  echo "Godot activity stopped being resumed while dismissing the system overlay." >&2
   exit 1
 fi
 

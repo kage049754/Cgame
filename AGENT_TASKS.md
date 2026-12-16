@@ -334,3 +334,10 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Risk / rollback:** Low. If detection or tap verification is ambiguous, do not tap; fail the clean-screenshot gate and preserve evidence. Keep strict ANR detection intact.
 - **Owner / workstream:** Coordinator / Android + QA.
 - **Status:** In progress; contract committed before implementation.
+
+
+## AND-005 — Run #408 KVM runtime result and screenshot-cleanup correction
+- **Verified:** Run #408 / 49780847410, commit `cc5c342a18d940e7315d88e3c2ec8c3690a2c8e3`; all jobs passed. KVM usable (version 12); scene-ready at attempt 4; resumed Godot activity; no ANR; PID 2293 alive; emulator smoke PASS.
+- **Artifact:** Android runtime evidence 16993020385. The screenshot displays the live game menu and 3D table but is obscured by the Android `ImmersiveModeConfirmation` tutorial. This is not an ANR; the runtime gate passed, but the screenshot is not clean.
+- **Correction under AND-005 subtask:** Detect only a visible `ImmersiveModeConfirmation` window, tap its GOT IT area using the device's reported display size, verify it disappears, recheck no ANR/resumed activity, and capture the final screenshot. Add `bash -n` validation to CI.
+- **Do not** dismiss or ignore any ANR dialog; do not weaken scene-ready, resumed, PID, fatal-log, ANR, or screenshot checks.

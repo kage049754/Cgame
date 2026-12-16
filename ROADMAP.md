@@ -477,3 +477,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Workflow logs show the emulator launched with `-accel off` because the job unconditionally set `ANDROID_I_WANT_MY_TCG=yes`. Emulator diagnostics show software CPU emulation with llvmpipe/SwiftShader and approximately 882 ms average app frame time. This is the leading cause of system-service starvation.
 - The workflow now enables `/dev/kvm` if available, records an acceleration check, lets Android Emulator Runner select hardware acceleration automatically, and uses TCG opt-in only when KVM is unavailable. GPU remains in compatibility software mode; the AVD core count is explicit. No ANR or scene-readiness assertion was relaxed.
 - Next: inspect the next run's KVM diagnostics, app/system logs, runtime evidence and screenshot. AND-005 remains In progress until the clean runtime acceptance passes; physical-device verification is still separate.
+
+
+## AND-005 — clean Android runtime screenshot after KVM acceleration (16 December 2026)
+- Run #408 (49780847410), commit `cc5c342a18d940e7315d88e3c2ec8c3690a2c8e3`, completed all three jobs successfully. KVM preflight recorded `KVM_AVAILABLE=true` and `KVM (version 12) is installed and usable`.
+- Android smoke log: scene-ready marker at attempt 4, Godot activity resumed, no active ANR dialog, PID alive, and smoke gate passed. The app reached the actual game menu.
+- **Remaining evidence-quality issue:** the captured screenshot still showed Android's first-boot `ImmersiveModeConfirmation` "Viewing full screen / GOT IT" overlay. This is not an ANR and did not invalidate the runtime pass, but it obscures the final screenshot.
+- The next AND-005 subtask detects that exact visible system window, taps its confirmation button using display dimensions, verifies the overlay is gone, rechecks resumed activity/no ANR, and only then captures the final screenshot. The strict ANR gate remains unchanged.
