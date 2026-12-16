@@ -284,6 +284,19 @@ func _build_boss_stage(opponent_name: String) -> void:
 			for index in range(sigil_positions.size()):
 				_add_stage_mesh(stage_root, "DealerStageSigil%d" % index, sigil_mesh, sigil_positions[index], Vector3.ONE, sigil_material, Vector3(90, 0, float(index) * 90.0))
 
+func _add_attachment_pivot(pivot_name: String) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.name = pivot_name
+	model_root.add_child(pivot)
+	return pivot
+
+func _attach_to_pivot(part: Node3D, pivot: Node3D) -> void:
+	if part == null or pivot == null:
+		return
+	# Preserve the authored model-space transform while establishing a stable
+	# parent node for future skeletal or procedural animation tracks.
+	part.reparent(pivot, true)
+
 func _add_imported_core(model_key: String, node_name: String) -> MeshInstance3D:
 	var model_path := "res://assets/models/opponents/%s.obj" % model_key
 	var imported_mesh := load(model_path) as Mesh
@@ -337,10 +350,13 @@ func _build_dealer() -> void:
 	_add_named_mesh("DealerHouseMedallion", _sphere(0.16), Vector3(0, 1.42, 0.55), Vector3(1.0, 1.0, 0.38), gold)
 	_add_named_mesh("DealerLeftLapel", BoxMesh.new(), Vector3(-0.18, 1.46, 0.45), Vector3(0.46, 0.57, 0.08), gold, Vector3(0, 0, -22))
 	_add_named_mesh("DealerRightLapel", BoxMesh.new(), Vector3(0.18, 1.46, 0.45), Vector3(0.46, 0.57, 0.08), gold, Vector3(0, 0, 22))
+	var card_pivot := _add_attachment_pivot("DealerCardPivot")
 	var card_prop := BoxMesh.new()
 	card_prop.size = Vector3(0.28, 0.44, 0.035)
-	_add_named_mesh("DealerHeldCard", card_prop, Vector3(0.75, 1.16, 0.40), Vector3.ONE, mask, Vector3(0, 0, -18))
-	_add_named_mesh("DealerHeldCardSeal", _sphere(0.055), Vector3(0.75, 1.16, 0.426), Vector3(1.0, 1.0, 0.2), glow)
+	var held_card := _add_named_mesh("DealerHeldCard", card_prop, Vector3(0.75, 1.16, 0.40), Vector3.ONE, mask, Vector3(0, 0, -18))
+	var card_seal := _add_named_mesh("DealerHeldCardSeal", _sphere(0.055), Vector3(0.75, 1.16, 0.426), Vector3(1.0, 1.0, 0.2), glow)
+	_attach_to_pivot(held_card, card_pivot)
+	_attach_to_pivot(card_seal, card_pivot)
 
 func _build_shark() -> void:
 	var skin := _material(Color(0.18, 0.31, 0.37), 0.12, 0.42)
@@ -362,14 +378,18 @@ func _build_shark() -> void:
 		var tooth := _cone(0.045, 0.12)
 		_add_mesh(tooth, Vector3(-0.15 + float(index) * 0.10, 1.70, 0.89), Vector3.ONE, belly, Vector3(0, 0, 180))
 
+	var jaw_pivot := _add_attachment_pivot("SharkJawPivot")
 	var jaw_shadow := BoxMesh.new()
 	jaw_shadow.size = Vector3(0.56, 0.11, 0.065)
-	_add_named_mesh("SharkJawShadow", jaw_shadow, Vector3(0, 1.67, 0.88), Vector3.ONE, fin)
+	var jaw_shadow_mesh := _add_named_mesh("SharkJawShadow", jaw_shadow, Vector3(0, 1.67, 0.88), Vector3.ONE, fin)
 	var lower_jaw := _capsule(0.12, 0.56)
-	_add_named_mesh("SharkLowerJaw", lower_jaw, Vector3(0, 1.54, 0.79), Vector3(1.0, 0.38, 0.55), belly)
+	var lower_jaw_mesh := _add_named_mesh("SharkLowerJaw", lower_jaw, Vector3(0, 1.54, 0.79), Vector3(1.0, 0.38, 0.55), belly)
+	_attach_to_pivot(jaw_shadow_mesh, jaw_pivot)
+	_attach_to_pivot(lower_jaw_mesh, jaw_pivot)
 	for index in range(4):
 		var lower_tooth := _cone(0.032, 0.085)
-		_add_named_mesh("SharkLowerTooth%d" % index, lower_tooth, Vector3(-0.15 + float(index) * 0.10, 1.61, 0.89), Vector3.ONE, belly)
+		var lower_tooth_mesh := _add_named_mesh("SharkLowerTooth%d" % index, lower_tooth, Vector3(-0.15 + float(index) * 0.10, 1.61, 0.89), Vector3.ONE, belly)
+		_attach_to_pivot(lower_tooth_mesh, jaw_pivot)
 	_add_named_mesh("SharkPectoralFinLeft", _shark_pectoral_fin_mesh(), Vector3(-0.73, 0.94, 0.0), Vector3(0.85, 0.42, 0.68), fin, Vector3(0, 0, -58))
 	_add_named_mesh("SharkPectoralFinRight", _shark_pectoral_fin_mesh(), Vector3(0.73, 0.94, 0.0), Vector3(0.85, 0.42, 0.68), fin, Vector3(0, 0, 58))
 	_add_named_mesh("SharkTailFin", _shark_tail_fin_mesh(), Vector3(0, 0.56, -0.68), Vector3(0.95, 0.72, 0.54), fin, Vector3(0, 0, 180))
@@ -383,7 +403,9 @@ func _build_reaper() -> void:
 	var glow := _material(Color(0.95, 0.08, 0.10), 0.1, 0.2)
 	var steel := _material(Color(0.46, 0.51, 0.58), 0.82, 0.25)
 	_add_imported_core("reaper", "ReaperImportedCore")
-	_add_named_mesh("ReaperScytheBlade", _reaper_scythe_blade_mesh(), Vector3(1.22, 2.48, 0.05), Vector3(0.72, 0.72, 0.50), steel, Vector3(0, 0, -34))
+	var scythe_pivot := _add_attachment_pivot("ReaperScythePivot")
+	var scythe_blade := _add_named_mesh("ReaperScytheBlade", _reaper_scythe_blade_mesh(), Vector3(1.22, 2.48, 0.05), Vector3(0.72, 0.72, 0.50), steel, Vector3(0, 0, -34))
+	_attach_to_pivot(scythe_blade, scythe_pivot)
 	_add_mesh(_cylinder(0.62, 0.12), Vector3(0, 0.08, 0), Vector3.ONE, steel)
 	_add_box(Vector3(0.38, 0.13, 0.08), Vector3(0, 1.82, 0.64), bone)
 	for index in range(5):
@@ -398,7 +420,10 @@ func _build_reaper() -> void:
 	_add_named_mesh("ReaperShoulderSpikeRight", _cone(0.15, 0.56), Vector3(0.67, 1.73, 0.03), Vector3(1.0, 0.78, 0.75), bone, Vector3(0, 0, 55))
 	_add_named_mesh("ReaperChestSigil", _torus(0.12, 0.18), Vector3(0, 1.70, 0.56), Vector3(1.0, 1.0, 0.3), glow)
 	_add_named_mesh("ReaperChestCore", _sphere(0.075), Vector3(0, 1.70, 0.58), Vector3.ONE, glow)
-	_add_named_mesh("ReaperScytheBladeTip", _cone(0.16, 0.55), Vector3(1.52, 2.40, 0.0), Vector3(1.1, 0.65, 0.55), steel, Vector3(0, 0, -65))
-	_add_named_mesh("ReaperScytheSocket", _sphere(0.11), Vector3(1.10, 2.43, 0.08), Vector3(1.0, 1.0, 0.62), bone)
-	_add_named_mesh("ReaperScytheRune", _sphere(0.045), Vector3(1.10, 2.43, 0.15), Vector3.ONE, glow)
+	var scythe_tip := _add_named_mesh("ReaperScytheBladeTip", _cone(0.16, 0.55), Vector3(1.52, 2.40, 0.0), Vector3(1.1, 0.65, 0.55), steel, Vector3(0, 0, -65))
+	var scythe_socket := _add_named_mesh("ReaperScytheSocket", _sphere(0.11), Vector3(1.10, 2.43, 0.08), Vector3(1.0, 1.0, 0.62), bone)
+	var scythe_rune := _add_named_mesh("ReaperScytheRune", _sphere(0.045), Vector3(1.10, 2.43, 0.15), Vector3.ONE, glow)
+	_attach_to_pivot(scythe_tip, scythe_pivot)
+	_attach_to_pivot(scythe_socket, scythe_pivot)
+	_attach_to_pivot(scythe_rune, scythe_pivot)
 
