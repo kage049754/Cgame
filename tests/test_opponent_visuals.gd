@@ -18,7 +18,8 @@ func _run() -> void:
 		await process_frame
 	var dealer_root := visuals.get_node_or_null("OpponentModel") as Node3D
 	_check(dealer_root != null, "Dealer should be built under a dedicated opponent model root.")
-	_check(dealer_root != null and dealer_root.get_child_count() >= 22, "Dealer should include its base silhouette and detailed costume props.")
+	_check(dealer_root != null and dealer_root.get_child_count() >= 20, "Dealer should include its imported core and detailed costume props.")
+	_check_imported_core(visuals, "DealerImportedCore", 3, 2.0, "Dealer")
 	_check(_named_mesh(visuals, "DealerHatCrown"), "Dealer top hat crown should be present.")
 	_check(_named_mesh(visuals, "DealerHouseMedallion"), "Dealer house medallion should be present.")
 	_check(_named_mesh(visuals, "DealerHeldCard"), "Dealer held card prop should be present.")
@@ -40,7 +41,8 @@ func _run() -> void:
 	visuals.call("show_opponent", "THE SHARK")
 	await process_frame
 	var shark_root := visuals.get_node_or_null("OpponentModel") as Node3D
-	_check(shark_root != null and shark_root.get_child_count() >= 30, "Shark should build a complete detailed model hierarchy.")
+	_check(shark_root != null and shark_root.get_child_count() >= 27, "Shark should build a complete detailed model hierarchy.")
+	_check_imported_core(visuals, "SharkImportedCore", 3, 2.0, "Shark")
 	_check(_named_mesh(visuals, "SharkTailFin"), "Shark tail fin should be present.")
 	_check(_custom_mesh(visuals, "SharkDorsalFin"), "Shark dorsal fin should use a custom extruded silhouette.")
 	_check(_custom_mesh(visuals, "SharkPectoralFinLeft"), "Shark pectoral fins should use custom extruded silhouettes.")
@@ -65,7 +67,8 @@ func _run() -> void:
 	visuals.call("show_opponent", "THE REAPER")
 	await process_frame
 	var reaper_root := visuals.get_node_or_null("OpponentModel") as Node3D
-	_check(reaper_root != null and reaper_root.get_child_count() >= 27, "Reaper should build a complete detailed model hierarchy.")
+	_check(reaper_root != null and reaper_root.get_child_count() >= 21, "Reaper should build a complete detailed model hierarchy.")
+	_check_imported_core(visuals, "ReaperImportedCore", 3, 2.5, "Reaper")
 	_check(_named_mesh(visuals, "ReaperBoneCrownCenter"), "Reaper bone crown should be present.")
 	_check(_named_mesh(visuals, "ReaperChestSigil"), "Reaper chest sigil should be present.")
 	_check(_named_mesh(visuals, "ReaperScytheBlade"), "Reaper scythe blade should be present.")
@@ -92,6 +95,14 @@ func _run() -> void:
 		print("OPPONENT VISUAL TESTS: PASS (3 opponent models)")
 	host.queue_free()
 	quit(1 if failures > 0 else 0)
+
+func _check_imported_core(parent: Node, node_name: String, minimum_surfaces: int, minimum_extent: float, label: String) -> void:
+	var instance := parent.find_child(node_name, true, false) as MeshInstance3D
+	_check(instance != null and instance.mesh != null, "%s must load its original imported OBJ core mesh." % label)
+	if instance == null or instance.mesh == null:
+		return
+	_check(instance.mesh.get_surface_count() >= minimum_surfaces, "%s imported core should retain separate material surfaces." % label)
+	_check(instance.mesh.get_aabb().size.length() >= minimum_extent, "%s imported core should have a non-trivial 3D silhouette." % label)
 
 func _check_stage(parent: Node, detail_name: String, expected_light_color: Color) -> void:
 	var stage := parent.get_node_or_null("BossStage") as Node3D
