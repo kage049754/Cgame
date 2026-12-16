@@ -497,3 +497,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Source review found the original Reaper core OBJ still contained `ScytheShaft` and `BladeSocket` groups while only the procedural blade/tip/rune were under the new pivot. This would leave the shaft stationary during attacks.
 - The branch now splits those original OBJ groups into `reaper_scythe.obj`, removes them from the body core, imports the attachment as `ReaperScytheAssembly`, and reparents it with blade/tip/rune under `ReaperScythePivot`. The duplicate procedural socket is removed.
 - Visual tests assert the imported attachment mesh has both steel/bone surfaces, valid bounds, and correct pivot parentage. CI validation pending.
+
+
+## ART-006 — Run #419 pivot hierarchy regression and correction (16 December 2026)
+- **Run / job:** #419 / 49785348217 / job 153378857284; failed on commit `fe97ac8b0a914f1b69c3cb7af6c6abb3f675db6b`.
+- **First causal failure:** Dedicated opponent visual suite rejected Shark and Reaper because their root model `get_child_count()` fell below old fixed thresholds (27 and 21). The new jaw/tail/scythe pivots intentionally reparent several former direct children, so direct-child counts are no longer a valid measure of model completeness.
+- **Correction:** Removed only the two obsolete root child-count assertions. The suite still validates imported core mesh/material surfaces/bounds; Shark jaw and tail pivot ownership; all four lower teeth; custom dorsal/pectoral/tail fins; stage and accessory details; Reaper scythe pivot and imported shaft/attachment mesh; named crown/chest details; attack motion and rest-pose recovery. No semantic visual assertion was removed.
+- **Status:** Fix committed on `art006-animation-pivots`; PR #2 validation must rerun against the corrected branch head. No merge or verification claim.

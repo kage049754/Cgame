@@ -431,3 +431,10 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 ## ART-006 Reaper scythe test review correction
 - Source review after the OBJ split found one remaining assertion referencing the removed procedural `reaper_socket_component`. The imported assembly variable was present, but the parentage assertion had not been replaced.
 - Corrected the assertion to require the imported `ReaperScytheAssembly` mesh, at least two material surfaces, valid bounds, and shared pivot parentage for shaft/socket/blade/tip/rune. No assertion was weakened.
+
+
+## ART-006 — Run #419 pivot hierarchy regression and correction (16 December 2026)
+- **Run / job:** #419 / 49785348217 / job 153378857284; failed on commit `fe97ac8b0a914f1b69c3cb7af6c6abb3f675db6b`.
+- **First causal failure:** Dedicated opponent visual suite rejected Shark and Reaper because their root model `get_child_count()` fell below old fixed thresholds (27 and 21). The new jaw/tail/scythe pivots intentionally reparent several former direct children, so direct-child counts are no longer a valid measure of model completeness.
+- **Correction:** Removed only the two obsolete root child-count assertions. The suite still validates imported core mesh/material surfaces/bounds; Shark jaw and tail pivot ownership; all four lower teeth; custom dorsal/pectoral/tail fins; stage and accessory details; Reaper scythe pivot and imported shaft/attachment mesh; named crown/chest details; attack motion and rest-pose recovery. No semantic visual assertion was removed.
+- **Status:** Fix committed on `art006-animation-pivots`; PR #2 validation must rerun against the corrected branch head. No merge or verification claim.

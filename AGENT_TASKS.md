@@ -412,3 +412,16 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Risk / rollback:** Low. Revert semantic assertions if they fail to represent the intended scene hierarchy; never delete individual detail checks.
 - **Owner / workstream:** Coordinator / QA + Visuals.
 - **Status:** In progress on `art006-animation-pivots`; latest failing evidence is Run #419 / job 153378857284.
+
+
+## ART-006 — Run #419 pivot hierarchy regression and correction (16 December 2026)
+- **Run / job:** #419 / 49785348217 / job 153378857284; failed on commit `fe97ac8b0a914f1b69c3cb7af6c6abb3f675db6b`.
+- **First causal failure:** Dedicated opponent visual suite rejected Shark and Reaper because their root model `get_child_count()` fell below old fixed thresholds (27 and 21). The new jaw/tail/scythe pivots intentionally reparent several former direct children, so direct-child counts are no longer a valid measure of model completeness.
+- **Correction:** Removed only the two obsolete root child-count assertions. The suite still validates imported core mesh/material surfaces/bounds; Shark jaw and tail pivot ownership; all four lower teeth; custom dorsal/pectoral/tail fins; stage and accessory details; Reaper scythe pivot and imported shaft/attachment mesh; named crown/chest details; attack motion and rest-pose recovery. No semantic visual assertion was removed.
+- **Status:** Fix committed on `art006-animation-pivots`; PR #2 validation must rerun against the corrected branch head. No merge or verification claim.
+
+
+## ART-006 QA correction implementation report
+- **Files changed:** `tests/test_opponent_visuals.gd`, task board and status documents.
+- **Change:** Replaced direct-child count assumptions invalidated by pivot grouping with the already-present semantic imported-core, pivot-parent, component, mesh, stage, and attack/rest assertions.
+- **Verification:** Run #419 exposed the stale thresholds. Corrected commit is pending CI; full regression and exports remain required.
