@@ -278,3 +278,13 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Main scene emits BLACKJACK_REQUIEM_SCENE_READY only after _ready has built the 3D table, audio node, UI, responsive layout and visible main menu: commit 07e716a8364119b264db015021d8282d644af678.
 - Android smoke waits up to 180 seconds for that marker, verifies the resumed Godot activity, checks window dump for ANR/splash state, rejects app-scoped fatal/ANR logs, then captures screenshot and app PID evidence: commit e166b49c1bb4c4ffecffe7d5cc9c56c78407ce62.
 - The failure handler now saves PID-scoped app log, window state and activities even on failure. Build/runtime verification pending; no Android pass is claimed until screenshot visibly shows the game menu.
+
+
+## Run #344 — ART-004 automated test/export evidence
+- Workflow: https://github.com/kage049754/Cgame/actions/runs/49715847516
+- Source commit: 2992177e977ea37a8d371b7a799dbf4f0cdb984f.
+- Passed: Godot import; blackjack rules; Trump Card effects; classes; progression; build; save/recovery; encounter director; Dungeon routes; safe-area; accessibility; opponent system; opponent visuals; dedicated opponent scenes; full scene/mode-flow.
+- Passed exports: Android ARM64 APK, Android emulator x86_64 APK and Windows x64 executable. Artifact ZIPs and inner APKs passed ZIP integrity. ABI libraries present.
+- Artifact IDs and hashes: ARM64 16961859160 / 4ec9d7a7de335137724f67c3a84cae91c17378da482a49371ceedb7bb7cee67b; x86_64 16962216786 / 2380440385e812a1ec5f7a4d8c38420a5c99e8f84c122de6b16b3219f3b3312d; Windows 16962186873 / executable 97,895,584 bytes.
+- Windows runtime job 153150521015 and Android API34 emulator job 153150520904 are queued; no runtime result yet. The earlier Run #313 Android screenshot was an ANR dialog, so no Android runtime pass is claimed.
+- ART-004 stage geometry/tests pass automated verification; screenshot review and platform runtime remain open.
