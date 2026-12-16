@@ -335,3 +335,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 ## ART-001 regression correction — Run #310
 - Run #310 (49713162066), commit ac343970643e37b2766b52ad5e712591495cbe21: Godot import and all suites through opponent system tests passed. The dedicated opponent visual test failed only because Reaper child count fell below 27 after removing the duplicate stretched-sphere blade placeholder.
 - The mesh itself imported and the other opponent assertions passed. Correction: add an armored socket and glowing rune at the Reaper scythe blade/shaft junction; assert both named details explicitly while preserving the hierarchy completeness check. Do not lower the existing child-count threshold.
+
+
+## ART-003 — Dedicated boss scene integration
+- **In progress:** Dealer, Shark and Reaper now have separate reusable Godot PackedScenes. Main game instantiates Dealer on the table and swaps to Shark/Reaper on encounter transitions while preserving world transform and scale.
+- **Implementation:** scenes/opponents/dealer.tscn, shark.tscn, reaper.tscn; shared controller uses an exported initial identity and builds the correct model on scene readiness. CI has a dedicated scene-instantiation test and main-scene integration assertion.
+- **Verification:** Run #314 will test scene imports, identity/model/signature mesh, full game-flow, exports and Windows runtime. Run #313 verified the preceding mesh/card-back work and all exports; its Android API 34 emulator job is still pending.
+- **Limitations:** Geometry remains original procedural low-poly meshes. Imported sculpted/rigged GLB models, UV maps, skeleton animation, boss-specific stage/lighting scenes and target-device visual review remain open.
