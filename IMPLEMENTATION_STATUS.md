@@ -239,3 +239,13 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Cancelling a boss intro now restores the camera to `default_gameplay_camera_fov`. Game-flow regression asserts the new Reaper scene has the original Dealer home transform and the camera returns to 43 degrees.
 - Commits: c6a7cd06d7307bb3b617cffa681bda4ba3ee0a76 (kill outgoing tweens/clean temporary light), ade7e348b6fc5bf2b8a2f2260286d0da9cde74e2 (controller attack stop), 2c22528b6bb3cc9e6a24c7dab84a445a4ff433cd (initial regression), 8c52b58a633fbe35c95e9e990f2c25499ec326a4 (neutral transform/FOV), 2ea10932c16996337eae69edb71723a932503816 (assertions).
 - Latest corrected source must pass the full scene/game-flow log warning gate before ART-003 is accepted.
+
+
+## Run #334 — corrected boss scene transition verification
+- Workflow: https://github.com/kage049754/Cgame/actions/runs/49715036362
+- Source commit: 2ea10932c16996337eae69edb71723a932503816 (before documentation-only checkpoints).
+- Verified: Godot import; blackjack, Trump Card, class, progression, build, save/recovery, encounter, Dungeon route, safe-area, accessibility, opponent system, opponent visual, opponent scene, and full scene/mode-flow suites. The warning scan passed after the tween-lifetime fix.
+- Verified exports: Android ARM64 and x86_64 APKs, Windows x64 executable. All artifact ZIPs and inner APK ZIPs passed integrity checks; expected Godot/C++ native libraries present.
+- Artifacts: ARM64 16960284044 (SHA-256 d0470996198448d519de55eac14ca2d475fbc8f939f75e2ec78455f5fafb32c7); x86_64 16961630643 (SHA-256 9f571bbf3d7deea602bb21df946855cd50516390258326a1f4ed0d46241b80a6); Windows 16960683498 (BlackjackRequiem.exe 97,891,680 bytes); Windows runtime evidence 16962265144 (ExitCode=0, DurationSeconds=2.37, stderr empty, PASS marker).
+- Android API 34 emulator job 153145864756 is at SDK package preinstall; Run #313 API34 job 153141306477 remains at emulator install/launch. Runtime installation, actual rendered screenshot and PID-scoped logcat are not yet verified.
+- ART-003 automated scene integration and Windows runtime criteria pass; full acceptance remains In progress until Android runtime evidence and visual review are inspected. Physical Android and interactive Windows play remain open.

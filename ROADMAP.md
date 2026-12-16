@@ -340,7 +340,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 ## ART-003 — Dedicated boss scene integration
 - **In progress:** Dealer, Shark and Reaper now have separate reusable Godot PackedScenes. Main game instantiates Dealer on the table and swaps to Shark/Reaper on encounter transitions while preserving world transform and scale.
 - **Implementation:** scenes/opponents/dealer.tscn, shark.tscn, reaper.tscn; shared controller uses an exported initial identity and builds the correct model on scene readiness. CI has a dedicated scene-instantiation test and main-scene integration assertion.
-- **Verification:** Run #314 will test scene imports, identity/model/signature mesh, full game-flow, exports and Windows runtime. Run #313 verified the preceding mesh/card-back work and all exports; its Android API 34 emulator job is still pending.
+- **Verification:** Run #334 verified scene imports, identity/model/signature mesh, full game-flow, exports and Windows runtime. Run #313 verified the preceding mesh/card-back work and all exports; its Android API 34 emulator job is still pending.
 - **Limitations:** Geometry remains original procedural low-poly meshes. Imported sculpted/rigged GLB models, UV maps, skeleton animation, boss-specific stage/lighting scenes and target-device visual review remain open.
 
 
@@ -354,3 +354,11 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - The first tween cleanup also needs to avoid carrying a partially animated transform into the replacement scene. Main now stores the neutral table transform at initial setup and applies it to every replacement scene.
 - Cancelling a boss intro restores the camera to its configured base FOV; regression coverage checks both the neutral transform and FOV after an immediate scene swap.
 - Corrective commits: base transform/camera reset 8c52b58a633fbe35c95e9e990f2c25499ec326a4; game-flow assertions 2ea10932c16996337eae69edb71723a932503816. Rebuild from the latest HEAD.
+
+
+## ART-003 / ART-001 / ART-002 — Run #334 checkpoint
+- Run #334 (49715036362), corrected scene transition source commit 2ea10932c16996337eae69edb71723a932503816: Godot import, all gameplay/system suites, opponent visual tests, dedicated opponent scene tests and full game-flow passed with warning gate clean.
+- Android ARM64/x86_64 exports and structural verification passed; Windows export and Windows headless runtime passed. Windows runtime: ExitCode=0, 2.37s.
+- Artifact IDs: ARM64 APK 16960284044; x86_64 APK 16961630643; Windows ZIP 16960683498; Windows runtime evidence 16962265144. APK SHA-256: ARM64 d0470996198448d519de55eac14ca2d475fbc8f939f75e2ec78455f5fafb32c7; x86_64 9f571bbf3d7deea602bb21df946855cd50516390258326a1f4ed0d46241b80a6.
+- Run #334 Android API 34 emulator job 153145864756 is at SDK package preinstall. Run #313's separate API 34 emulator job 153141306477 is still at emulator install/launch. Neither has produced screenshot/PID/logcat evidence yet.
+- ART-003 scene modularization and automated regression checks are passing; final Android runtime, rendered screenshot review and physical-device/interactive desktop checks remain open. Imported sculpted/rigged models, UV textures, skeleton animation and unique boss staging remain open.
