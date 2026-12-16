@@ -301,3 +301,8 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Main card renderer integration commit daa2c8b6b85077d09251ab73a7c4a5d4adc134af: TextureRect vector icons now render numeric pips, court suit marks and Ace marks. Corner glyphs, pip coordinates and 48×70 logical card size remain unchanged.
 - CI invocation commit 73621ad44ed0611e786a374e06c99b4dc40ea88c.
 - Verification pending. Android scene-ready marker/smoke fix and ART-004 stage changes are also awaiting the latest CI run.
+
+
+## ART-005 renderer integration test enhancement
+- Added live card-layout checks to tests/test_card_art.gd: eight-of-spades renders eight textured pip cells; King-of-hearts uses the heart icon under its court portrait; Ace-of-diamonds uses the diamond center icon.
+- Regression test commit: 77c89bebf82bd62a38533e8b1ffda1b53de7540c. This supplements the four mapping/import/dimension checks; CI verification pending.
