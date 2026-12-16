@@ -29,6 +29,8 @@ func _run() -> void:
 	var player_score := game.get("player_score_label") as Label
 	_check(menu != null and menu.visible, "Main menu should be visible on first launch.")
 	_check(panel != null and not panel.visible, "Game panel should be hidden on first launch.")
+	var initial_opponent_scene := game.get("opponent_visuals") as Node3D
+	_check(initial_opponent_scene != null and str(initial_opponent_scene.get("current_opponent_name")) == "THE DEALER", "Main scene should instantiate the dedicated Dealer opponent scene on first launch.")
 	var table_dressing := game.find_child("TableDressing", true, false) as Node3D
 	_check(table_dressing != null, "The 3D table should include its integrated dressing scene.")
 	if table_dressing != null:
