@@ -380,3 +380,11 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - Source review found the enclosing job timeout (20 minutes) was shorter than the declared 25-minute dependency-install step and the sum of command budgets.
 - Commit `16804e5960a97cd067c5923abe9378b34bfb1f7e` increases the enclosing job timeout to 30 minutes. Per-command limits and the 25-minute step limit remain bounded; required SDK packages are unchanged.
 - Validation is pending on the updated branch.
+
+
+## CI-002 — Run #425 updated timeout validation (16 December 2026)
+- **Run / commit:** #425 / 49787164343 / `ed825e9b873d40be8853c53a14803d2fa2fbe77a`.
+- **Dependency setup:** Completed from 11:35:59Z to 11:36:39Z (40 seconds) with bounded apt/SDK commands and the corrected 30-minute enclosing job cap; no timeout was triggered.
+- **Validation:** All 13 suites, dedicated opponent visual/scene/card-art tests, full game-flow, Android ARM64 and x86_64 APK export/signature/ZIP checks, Windows export and Windows runtime passed.
+- **Android runtime:** Failed at the existing immersive tutorial dismissal using the old `wm size`-derived 540,912 coordinate. The failure is the known AND-005 overlay issue; the UIAutomator-bounds correction is on PR #5 and has not yet been validated.
+- **Status:** CI-002 dependency budget and build/export portions are verified on Run #425. Full task remains In progress until the corrected Android emulator runtime succeeds and the workflow change is merged. Physical Android remains a separate gate.
