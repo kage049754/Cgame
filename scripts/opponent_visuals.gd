@@ -30,6 +30,7 @@ func show_opponent(opponent_name: String) -> void:
 			_build_reaper()
 		_:
 			_build_dealer()
+	_build_boss_stage(opponent_name)
 
 func stop_animations() -> void:
 	if attack_tween != null and attack_tween.is_running():
@@ -216,6 +217,72 @@ func _reaper_scythe_blade_mesh() -> ArrayMesh:
 		Vector2(-0.22, 0.15), Vector2(-0.34, 0.00)
 	]), 0.085)
 
+
+func _stage_material(color: Color, metallic: float = 0.72) -> StandardMaterial3D:
+	var material := _material(color, metallic, 0.30)
+	material.emission_enabled = true
+	material.emission = color
+	material.emission_energy_multiplier = 0.55
+	return material
+
+func _add_stage_mesh(parent: Node3D, node_name: String, mesh: Mesh, position: Vector3, scale: Vector3, material: Material, rotation_degrees: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	part.name = node_name
+	part.mesh = mesh
+	part.position = position
+	part.scale = scale
+	part.rotation_degrees = rotation_degrees
+	part.material_override = material
+	parent.add_child(part)
+	return part
+
+func _build_boss_stage(opponent_name: String) -> void:
+	var stage_root := Node3D.new()
+	stage_root.name = "BossStage"
+	add_child(stage_root)
+	var accent := Color(0.92, 0.56, 0.20)
+	var secondary := Color(0.40, 0.075, 0.12)
+	match opponent_name:
+		"THE SHARK":
+			accent = Color(0.16, 0.76, 0.82)
+			secondary = Color(0.035, 0.24, 0.31)
+		"THE REAPER":
+			accent = Color(0.82, 0.12, 0.24)
+			secondary = Color(0.25, 0.025, 0.09)
+	var outer_material := _stage_material(accent)
+	var inner_material := _stage_material(secondary, 0.58)
+	_add_stage_mesh(stage_root, "BossStageOuterRing", _torus(1.06, 1.14), Vector3(0, 0.075, 0), Vector3.ONE, outer_material)
+	_add_stage_mesh(stage_root, "BossStageInnerRing", _torus(0.82, 0.88), Vector3(0, 0.085, 0), Vector3.ONE, inner_material)
+	var stage_light := OmniLight3D.new()
+	stage_light.name = "BossStageLight"
+	stage_light.light_color = accent
+	stage_light.light_energy = 0.62
+	stage_light.omni_range = 2.25
+	stage_light.shadow_enabled = false
+	stage_light.position = Vector3(0, 1.35, 0.12)
+	stage_root.add_child(stage_light)
+	match opponent_name:
+		"THE SHARK":
+			var bubble_material := _stage_material(Color(0.36, 0.88, 0.91), 0.25)
+			var bubble_positions := [Vector3(-0.92, 0.16, -0.12), Vector3(0.92, 0.16, 0.12), Vector3(-0.12, 0.18, 0.92), Vector3(0.12, 0.18, -0.92)]
+			for index in range(bubble_positions.size()):
+				_add_stage_mesh(stage_root, "SharkStageBubble%d" % index, _sphere(0.065 if index % 2 == 0 else 0.045), bubble_positions[index], Vector3.ONE, bubble_material)
+		"THE REAPER":
+			var shard_material := _stage_material(Color(0.94, 0.20, 0.28), 0.82)
+			var shard_mesh := _extruded_polygon(PackedVector2Array([
+				Vector2(0.0, -0.25), Vector2(0.10, 0.04), Vector2(0.0, 0.30), Vector2(-0.10, 0.04)
+			]), 0.035)
+			var shard_positions := [Vector3(-0.98, 0.14, 0.0), Vector3(0.98, 0.14, 0.0), Vector3(0.0, 0.14, -0.98), Vector3(0.0, 0.14, 0.98)]
+			for index in range(shard_positions.size()):
+				_add_stage_mesh(stage_root, "ReaperStageShard%d" % index, shard_mesh, shard_positions[index], Vector3.ONE, shard_material, Vector3(90, 0, float(index) * 90.0))
+		_:
+			var sigil_material := _stage_material(Color(0.96, 0.73, 0.34), 0.78)
+			var sigil_mesh := _extruded_polygon(PackedVector2Array([
+				Vector2(0.0, -0.24), Vector2(0.15, 0.0), Vector2(0.0, 0.24), Vector2(-0.15, 0.0)
+			]), 0.035)
+			var sigil_positions := [Vector3(-0.98, 0.14, 0.0), Vector3(0.98, 0.14, 0.0), Vector3(0.0, 0.14, -0.98), Vector3(0.0, 0.14, 0.98)]
+			for index in range(sigil_positions.size()):
+				_add_stage_mesh(stage_root, "DealerStageSigil%d" % index, sigil_mesh, sigil_positions[index], Vector3.ONE, sigil_material, Vector3(90, 0, float(index) * 90.0))
 
 func _build_dealer() -> void:
 	var robe := _material(Color(0.055, 0.045, 0.065), 0.18)
