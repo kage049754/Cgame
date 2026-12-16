@@ -441,3 +441,11 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Runs #371 (49717557840) and #372 (49717950173) both failed in the existing game-flow suite, not the new art test: the legacy pip assertion still counted Unicode Label glyphs and reported zero pips after the renderer correctly switched to TextureRect icons.
 - Root cause fixed in commit a48973aeb75e71850a3d7a1c2a56ac2166731c66: game-flow test now counts non-null TextureRect textures, preserving the exact 2–10 pip-count assertion. This updates the test to observe the new real rendering contract; it does not weaken expected counts.
 - Rebuild and all downstream tests/platform exports are pending on the corrected commit.
+
+
+## Android cold-start lifecycle correction — AND-005
+- Runs #373 (49719864762) and #374 (49720010500): all automated suites, game-flow, Android ARM64/x86_64 APK exports and Windows export passed. Both Windows headless runtime jobs passed. Both Android emulator runtime jobs failed.
+- Run #373 failed during emulator boot handoff with ADB `Failure calling service input: Broken pipe (32)`; this is an emulator host/service failure before app install.
+- Run #374 installed the x86_64 APK. App-scoped log shows Godot activity initialization followed by activity recreation; the same process then attempted to initialize Godot a second time, logged duplicate singleton/utility registration errors and terminated with SIGILL before the main-scene-ready marker. This is an actual app startup failure, not merely a missing screenshot.
+- The Android presets requested portrait while the project viewport and blackjack table are 1280×720 landscape. AND-005 aligns both Android presets to landscape and changes the smoke script to start the activity asynchronously rather than blocking on Android's activity-idle wait. All strict readiness assertions remain enabled.
+- Rebuild from the correction and inspect the next app-scoped log. If Godot still re-enters, investigate the first activity recreation trigger rather than weakening the test.
