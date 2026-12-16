@@ -291,12 +291,12 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Run #307 (49659424790), commit df7658d59a352127b9c8a2ac95ca02d7f45cf5c3: all automated test suites/game-flow passed; Android ARM64/x86_64 and Windows exports and CI structural checks passed; Windows headless runtime passed.
 - [x] Independently inspected Run #307 Android emulator APK artifact 16935696767: outer ZIP and internal APK ZIP integrity passed; x86_64 `libgodot_android.so` and `libc++_shared.so` present; SHA-256 `8e71ab6b144e5c9a766218842a5b123ec59ed8b51370f3d798a09387e3e23071`.
 - [x] Independently inspected Run #307 Windows x64 artifact 16935971220: ZIP integrity passed; contains `BlackjackRequiem.exe` (97,860,416 bytes); SHA-256 `4e3be80ef12d76e4d4879a32a9e2918a6a857419ae2e92a96a59d9f597663b53`.
-- [ ] Run #307 Android emulator job 152955635042 is still running the emulator install/launch/screenshot step. No Run #307 screenshot or app-scoped logcat artifact has been inspected yet. Do not mark AND-001 verified until that job finishes and its uploaded evidence is inspected.
+- [x] Run #307 Android emulator job 152955635042 completed: APK installed, game PID 3767 survived, Godot activity was top-resumed, and PID-scoped logcat had no fatal app error. The job failed only at screenshot capture because `/sdcard` was permission-denied. The PID-scoped fatal-check correction is verified; AND-001 remains open for screenshot/runtime evidence.
 - [ ] Physical Android gameplay and interactive Windows gameplay remain separate open release checks.
 
 ## Run #308 documentation-checkpoint build — 16 December 2026
 - Documentation-only commit 83efa590228998f10f864b752e3317347e3c53db records the Run #306 false-positive diagnosis and the PID-scoped smoke-test correction. No gameplay or build source changed in this commit.
-- Run #308 (49661381579): main import/tests/game-flow and Android/Windows exports passed; Windows headless runtime passed. Android emulator job 152962536438 is still running at the emulator install/launch/evidence step.
+- Run #308 (49661381579): main import/tests/game-flow and Android/Windows exports passed; Windows headless runtime passed. Android emulator job 152962536438 completed with failure after severe emulator system-service ANRs and Monkey abort; no game PID was confirmed.
 - Run #307 (49659424790): main validation/export and Windows headless runtime passed; Android emulator job 152955635042 is still running at the emulator install/launch/evidence step.
 - Current source HEAD is 83efa590228998f10f864b752e3317347e3c53db. Both Android runtime jobs must be inspected independently; the first successful screenshot and PID-scoped app log will verify the smoke-script correction, while repeated emulator infrastructure failures must remain distinct from game failures.
 
