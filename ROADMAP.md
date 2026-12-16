@@ -503,3 +503,21 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Artifact:** 16995300409. Reviewed `immersive-overlay-before-dismiss.png`, screenshot metadata, dismissal record and window dump; `ImmersiveModeConfirmation` remained shown. This disproves the assumption that screenshot-framebuffer coordinates alone map directly to the ADB input tap space on this emulator.
 - **Next correction:** Resolve the exact GOT IT text and clickable ancestor bounds from Android UIAutomator XML, tap the center of the returned accessibility bounds, preserve the XML and screenshot, and fail closed if the node is absent. No guessed coordinate fallback.
 - **Status:** In progress. Run #420 is not an Android runtime pass.
+
+
+## AND-005 — Run #430 UIAutomator overlay dismissal verified (16 December 2026)
+- **Run / source:** #430 / 49788988948; PR #5 source commit `b226e52d265cabf57d6a5dde73147ffc11117be0`; merged to main as `e8c0a686f93a4e65dcf9f22c72513ea876d1fe94`.
+- **Runtime:** KVM usable; APK installed; `BLACKJACK_REQUIEM_SCENE_READY` observed at attempt 6; Godot activity resumed; no active ANR dialog; app PID 2283 survived screenshot capture.
+- **Overlay proof:** Artifact 16995497193 contains the pre-dismiss screenshot, UIAutomator XML, tap record and final screenshot. UIAutomator found the clickable `GOT IT` button at bounds `[1427,464][1658,590]`; the script tapped its center (1542,527), recorded `IMMERSIVE_CONFIRMATION=dismissed`, rechecked activity/no-ANR, and logged `ANDROID EMULATOR SMOKE: PASS`.
+- **Screenshot review:** The final screenshot is unobscured by the Android tutorial. It exposes a separate landscape layout defect: the menu panel is clipped toward the left/top instead of centered in the usable 2400x1080 display. This is tracked independently as AND-008; the overlay-dismissal code does not claim to fix responsive layout.
+- **PR:** #5 merged by squash as `e8c0a686f93a4e65dcf9f22c72513ea876d1fe94`.
+- **Status:** The immersive tutorial dismissal subtask is Verified by runtime and artifact inspection. Physical Android device testing remains open.
+
+
+## AND-008 — Landscape safe-area orientation mismatch (16 December 2026)
+- Run #430's clean screenshot revealed the menu panel clipped at the left/top on a 2400x1080 landscape emulator.
+- Android window diagnostics report ROTATION_90 and app bounds `[128,0]-[2274,1080]`, while the physical panel dimensions are 1080x2400. The safe rectangle is in rotated landscape coordinates, but the existing helper used the portrait physical dimensions when scaling/clamping it.
+- Regression task contract created in `AGENT_TASKS.md`. The helper now normalizes the screen dimensions when the safe rectangle exceeds the physical portrait bounds but fits the swapped landscape bounds. A regression case covers viewport 1200x540, physical screen 1080x2400 and safe rect (128,0,2146,1080); expected scaled insets are left 64, right 63, top/bottom 0.
+- `scripts/main.gd` now logs viewport, physical screen, safe rectangle and calculated insets for direct Android runtime evidence.
+- **Source commits:** `2fad58aaa7f07ea6daae4542bf2856952a9beed0`, `3c9bb92e4fc563a5c03d05ce57fbb33d429b674b`, `7b3d74dd9770b62f486731f4b4185fb3e2e3b873`.
+- **Validation:** Run #437 / 49838909226 on `7b3d74dd9770b62f486731f4b4185fb3e2e3b873` is in progress. No test/build/runtime pass is claimed for AND-008 yet.

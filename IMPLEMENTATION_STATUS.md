@@ -429,3 +429,25 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Artifact:** 16995300409. Reviewed `immersive-overlay-before-dismiss.png`, screenshot metadata, dismissal record and window dump; `ImmersiveModeConfirmation` remained shown. This disproves the assumption that screenshot-framebuffer coordinates alone map directly to the ADB input tap space on this emulator.
 - **Next correction:** Resolve the exact GOT IT text and clickable ancestor bounds from Android UIAutomator XML, tap the center of the returned accessibility bounds, preserve the XML and screenshot, and fail closed if the node is absent. No guessed coordinate fallback.
 - **Status:** In progress. Run #420 is not an Android runtime pass.
+
+
+## AND-005 — Run #430 UIAutomator overlay dismissal verified (16 December 2026)
+- **Run / source:** #430 / 49788988948; PR #5 source commit `b226e52d265cabf57d6a5dde73147ffc11117be0`; merged to main as `e8c0a686f93a4e65dcf9f22c72513ea876d1fe94`.
+- **Runtime:** KVM usable; APK installed; `BLACKJACK_REQUIEM_SCENE_READY` observed at attempt 6; Godot activity resumed; no active ANR dialog; app PID 2283 survived screenshot capture.
+- **Overlay proof:** Artifact 16995497193 contains the pre-dismiss screenshot, UIAutomator XML, tap record and final screenshot. UIAutomator found the clickable `GOT IT` button at bounds `[1427,464][1658,590]`; the script tapped its center (1542,527), recorded `IMMERSIVE_CONFIRMATION=dismissed`, rechecked activity/no-ANR, and logged `ANDROID EMULATOR SMOKE: PASS`.
+- **Screenshot review:** The final screenshot is unobscured by the Android tutorial. It exposes a separate landscape layout defect: the menu panel is clipped toward the left/top instead of centered in the usable 2400x1080 display. This is tracked independently as AND-008; the overlay-dismissal code does not claim to fix responsive layout.
+- **PR:** #5 merged by squash as `e8c0a686f93a4e65dcf9f22c72513ea876d1fe94`.
+- **Status:** The immersive tutorial dismissal subtask is Verified by runtime and artifact inspection. Physical Android device testing remains open.
+
+
+## Current checkpoint — 16 December 2026, 23:xx +08:00
+- **Main HEAD before this checkpoint:** `7b3d74dd9770b62f486731f4b4185fb3e2e3b873` (safe-area normalization + regression test + runtime geometry diagnostics).
+- **Verified Android overlay subtask:** Run #430 / 49788988948 on PR #5 commit `b226e52d265cabf57d6a5dde73147ffc11117be0`; all three jobs passed. Android job 153393140348 installed and launched the APK, observed scene-ready attempt 6, resumed activity, no ANR, PID 2283 alive, UIAutomator found/tapped GOT IT bounds [1427,464][1658,590], confirmed overlay dismissed, and passed smoke. Artifact 16995497193 inspected, including final screenshot.
+- **Run #430 validation:** 13 automated suites, Trump Card 7, class 6, progression 5, build 6, save 8, encounter 4, Dungeon route 3, safe-area 5, opponent 3, dedicated opponent visuals, opponent scenes, card art, full game-flow all passed. Android ARM64 and x86_64 APK exports passed signature/ZIP checks. Windows x64 export and headless runtime passed.
+- **Windows runtime evidence:** artifact 16995486874; actual job log says Windows runtime smoke PASS.
+- **Android artifacts:** ARM64 APK 16995961591; x86_64 APK 16995776057; runtime evidence 16995497193. Windows package 16994907829.
+- **Remaining screenshot issue:** The clean screenshot revealed a separate landscape safe-area/menu placement defect; task AND-008 is in progress.
+- **Current validation:** Run #437 / 49838909226, job 153566833463, testing AND-008 source commit. It was still initializing at last inspection; inspect completion and logs before accepting anything.
+- **Physical Android testing:** Not performed; requires user's physical device.
+- **Interactive Windows gameplay:** Not performed; Windows CI evidence is headless startup/shutdown only.
+- **Next action:** Inspect Run #437. If any test fails, diagnose from logs and fix without weakening assertions. If all pass, inspect Android runtime layout diagnostics and final screenshot. Continue with production 3D model/animation and complete art/audio roadmap afterward.

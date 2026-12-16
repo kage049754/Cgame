@@ -418,3 +418,18 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Risk / rollback:** Medium. Keep orientation normalization isolated in the pure helper and add regression tests before changing UI positioning. Revert normalization if portrait/landscape cases regress; never remove inset handling.
 - **Owner / workstream:** Coordinator / Android + QA.
 - **Status:** In progress; contract created before implementation.
+
+
+## AND-005 — Run #430 UIAutomator overlay dismissal verified (16 December 2026)
+- **Run / source:** #430 / 49788988948; PR #5 source commit `b226e52d265cabf57d6a5dde73147ffc11117be0`; merged to main as `e8c0a686f93a4e65dcf9f22c72513ea876d1fe94`.
+- **Runtime:** KVM usable; APK installed; `BLACKJACK_REQUIEM_SCENE_READY` observed at attempt 6; Godot activity resumed; no active ANR dialog; app PID 2283 survived screenshot capture.
+- **Overlay proof:** Artifact 16995497193 contains the pre-dismiss screenshot, UIAutomator XML, tap record and final screenshot. UIAutomator found the clickable `GOT IT` button at bounds `[1427,464][1658,590]`; the script tapped its center (1542,527), recorded `IMMERSIVE_CONFIRMATION=dismissed`, rechecked activity/no-ANR, and logged `ANDROID EMULATOR SMOKE: PASS`.
+- **Screenshot review:** The final screenshot is unobscured by the Android tutorial. It exposes a separate landscape layout defect: the menu panel is clipped toward the left/top instead of centered in the usable 2400x1080 display. This is tracked independently as AND-008; the overlay-dismissal code does not claim to fix responsive layout.
+- **PR:** #5 merged by squash as `e8c0a686f93a4e65dcf9f22c72513ea876d1fe94`.
+- **Status:** The immersive tutorial dismissal subtask is Verified by runtime and artifact inspection. Physical Android device testing remains open.
+
+
+## AND-008 implementation report
+- **Source files:** `scripts/safe_area_layout.gd`, `tests/test_safe_area_layout.gd`, `scripts/main.gd`.
+- **Change:** Normalize portrait physical dimensions to the rotated landscape coordinate space only when the safe rectangle exceeds the original bounds and fits the swapped dimensions. Preserve existing clamp and scale behavior otherwise. Added a regression test for the actual 1080x2400 physical / 2400x1080 safe-rect mismatch and runtime geometry diagnostics.
+- **Validation:** Run #437 / 49838909226 / job 153566833463 was in progress at checkpoint. Do not mark complete until test logs and Android screenshot confirm the corrected menu placement.
