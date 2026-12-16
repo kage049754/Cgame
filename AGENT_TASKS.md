@@ -321,3 +321,16 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Implementation:** The Android workflow now checks and enables `/dev/kvm` when present, records `emulator -accel-check`, uses the action's automatic hardware-acceleration detection, and only sets the TCG opt-in when KVM is unavailable. GPU remains software-backed; the two-core AVD profile is now explicit. All install/scene-ready/resume/fatal-log/ANR/PID/screenshot assertions remain unchanged.
 - **Acceptance for next run:** Verify `runtime-evidence/kvm-availability.txt` and `kvm-accel-check.txt`; confirm actual launch uses KVM when available; app emits scene-ready once; no system/app ANR; Godot remains resumed; PID survives; capture a clean menu screenshot; inspect logs and artifacts. If KVM is unavailable, record TCG fallback and retain the failure as an infrastructure blocker rather than weakening tests.
 - **Status:** In progress; next workflow must verify the new KVM/TCG selection.
+
+
+## AND-005 subtask — dismiss Android immersive-mode tutorial before clean screenshot
+- **Objective / player value:** Preserve the strict Android runtime smoke gate while ensuring the saved screenshot is a clean capture of the running game, not the first-boot Android immersive-mode tutorial.
+- **Scope:** Detect the visible `ImmersiveModeConfirmation` system window after the app has passed ANR/resumed checks; derive the display center/confirmation-button location from `wm size`; tap only when that exact system window is visibly shown; verify the overlay is gone; recheck resumed activity/no ANR; then capture the game screenshot.
+- **Out of scope:** Dismissing any ANR dialog, tapping game controls, weakening the ANR gate, modifying the game to disable fullscreen, or changing the required scene-ready marker.
+- **Dependencies:** AND-007 KVM-enabled emulator run; current clean runtime acceptance.
+- **Affected files:** `scripts/ci/android_emulator_smoke.sh`, `AGENT_TASKS.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`.
+- **Acceptance:** Run #408 KVM evidence remains valid; next run records whether the immersive confirmation was present; if present it is dismissed only via its visible system window; final screenshot contains no tutorial overlay; activity remains resumed, app PID survives, no app/system ANR, and Godot scene-ready marker remains observed.
+- **Required verification:** Bash syntax/import tests; full game-flow/export; Windows runtime; Android emulator install/launch and clean screenshot artifact; inspect screenshot and window-state evidence.
+- **Risk / rollback:** Low. If detection or tap verification is ambiguous, do not tap; fail the clean-screenshot gate and preserve evidence. Keep strict ANR detection intact.
+- **Owner / workstream:** Coordinator / Android + QA.
+- **Status:** In progress; contract committed before implementation.
