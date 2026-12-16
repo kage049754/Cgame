@@ -187,3 +187,16 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Risk / rollback:** Unsupported SVG primitives could fail import. Use basic paths, shapes, gradients and patterns; retain the previous SVG in Git history for immediate rollback.
 - **Evidence required:** Commit SHA, workflow/run IDs, test output, exported artifacts and rendered card screenshot.
 - **Status / coordinator review:** In progress; visual approval remains pending screenshot review.
+
+
+## Active task contract — ART-003: Dedicated boss scene integration
+- **Objective / player value:** Make Dealer, Shark and Reaper explicit, independently loadable Godot scenes so encounter presentation is modular and can grow into fully authored boss staging.
+- **Scope:** Create three PackedScenes using the shared OpponentVisuals controller; add an exported initial opponent identity; instantiate Dealer on the main table; swap to Shark/Reaper scenes on encounter changes while preserving transform; test each scene's identity, generated model root and signature mesh; add workflow coverage.
+- **Out of scope:** Claiming the scenes contain imported sculpted/rigged production models; high-poly sculpting, UV texture sets, skeletal animation and final cinematic staging remain separate tasks.
+- **Dependencies:** ART-001 custom mesh helper and named model details; existing main scene encounter lifecycle.
+- **Affected files / ownership:** Visuals lane owns scenes/opponents/*.tscn, scripts/opponent_visuals.gd, scripts/main.gd, tests/test_opponent_scenes.gd, tests/test_game_flow.gd and CI test invocation.
+- **Acceptance criteria:** Main scene loads Dealer scene; encounter changes select the correct dedicated PackedScene; transform/scale remains stable; each scene builds its correct opponent model and signature custom mesh; attack animation tests remain green; all game-flow and platform builds pass.
+- **Required checks:** Godot import, opponent visual + opponent scene tests, game-flow integration, full suites, Android ARM64/x86_64 + Windows exports, artifact integrity, Windows runtime and Android emulator runtime evidence.
+- **Risk / rollback:** Scene swaps may queue-free a model during a running tween or change world transform. Preserve transform before adding the replacement, let the old node free after swap, and keep the existing controller/test suite; revert only scene swapping if combat or transform regressions occur.
+- **Evidence required:** Commit SHA, workflow/run IDs, dedicated scene test output, full game-flow output, Android/Windows artifact metadata, Windows runtime evidence and Android screenshot/app logs.
+- **Status / coordinator review:** In progress; scene files and integration are committed. Run #314 must verify imports, scene tests and game-flow before acceptance. Models remain procedural meshes, not final imported rigged assets.
