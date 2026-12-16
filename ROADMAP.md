@@ -362,3 +362,11 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Artifact IDs: ARM64 APK 16960284044; x86_64 APK 16961630643; Windows ZIP 16960683498; Windows runtime evidence 16962265144. APK SHA-256: ARM64 d0470996198448d519de55eac14ca2d475fbc8f939f75e2ec78455f5fafb32c7; x86_64 9f571bbf3d7deea602bb21df946855cd50516390258326a1f4ed0d46241b80a6.
 - Run #334 Android API 34 emulator job 153145864756 is at SDK package preinstall. Run #313's separate API 34 emulator job 153141306477 is still at emulator install/launch. Neither has produced screenshot/PID/logcat evidence yet.
 - ART-003 scene modularization and automated regression checks are passing; final Android runtime, rendered screenshot review and physical-device/interactive desktop checks remain open. Imported sculpted/rigged models, UV textures, skeleton animation and unique boss staging remain open.
+
+
+## ART-004 — Opponent-specific stage rings and lighting
+- **In progress:** Give Dealer, Shark and Reaper distinct integrated table-stage presentation: layered emissive rings, original suit/rune/bubble/shard details and a boss-colored local light.
+- **Design:** Dealer = aged gold/crimson House seal; Shark = deep teal/sea-glass rings with bubbles; Reaper = blood-crimson/iron rings with floating grave-shard marks.
+- **Integration:** Build stage under a separate BossStage root alongside the opponent model so boss idle/attack motion remains independent. Stage is recreated cleanly on opponent changes.
+- **Verification:** Add per-opponent tests for stage root, TorusMesh rings, unique named detail, material emission and exact light accent; run full tests/game-flow, exports and platform runtime checks.
+- **Limitations:** This adds original procedural stage dressing and lighting, not a fully authored 3D environment, imported texture atlas or cinematic boss arena.
