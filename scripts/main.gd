@@ -1789,6 +1789,8 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 		var should_animate: bool = index >= previous_signatures.size() or previous_signatures[index] != signature
 		var is_reveal_transition := index < previous_signatures.size() and str(previous_signatures[index]).ends_with("|true") and not hidden
 		var is_red := suit == "♥" or suit == "♦"
+		var suit_texture_path := _suit_texture_path(suit)
+		var suit_texture := load(suit_texture_path) as Texture2D if not suit_texture_path.is_empty() else null
 		var card_panel := PanelContainer.new()
 		card_panel.custom_minimum_size = Vector2(48, 70)
 		card_panel.pivot_offset = Vector2(24, 35)
@@ -1843,11 +1845,11 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 				court_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 				court_portrait.custom_minimum_size = Vector2(28, 28)
 				court_stack.add_child(court_portrait)
-				var court_suit := Label.new()
-				court_suit.text = suit
-				court_suit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				court_suit.add_theme_font_size_override("font_size", 11)
-				court_suit.add_theme_color_override("font_color", Color(0.62, 0.12, 0.16) if is_red else Color(0.10, 0.09, 0.09))
+				var court_suit := TextureRect.new()
+				court_suit.texture = suit_texture
+				court_suit.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				court_suit.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				court_suit.custom_minimum_size = Vector2(12, 12)
 				court_stack.add_child(court_suit)
 				suit_center.add_child(court_stack)
 			elif rank.is_valid_int() and int(rank) >= 2 and int(rank) <= 10:
@@ -1859,22 +1861,21 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 				var pip_positions := _numeric_pip_positions(int(rank))
 				for pip_row in range(5):
 					for pip_column in range(4):
-						var pip := Label.new()
-						pip.text = suit if pip_positions.has(Vector2i(pip_column, pip_row)) else ""
-						pip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-						pip.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+						var pip := TextureRect.new()
+						pip.texture = suit_texture if pip_positions.has(Vector2i(pip_column, pip_row)) else null
+						pip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+						pip.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 						pip.custom_minimum_size = Vector2(10, 10)
-						pip.add_theme_font_size_override("font_size", 10)
-						pip.add_theme_color_override("font_color", Color(0.62, 0.12, 0.16) if is_red else Color(0.10, 0.09, 0.09))
+						pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 						pip_grid.add_child(pip)
 				suit_center.add_child(pip_grid)
 			else:
-				var suit_glyph := Label.new()
-				suit_glyph.text = suit
-				suit_glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				suit_glyph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-				suit_glyph.add_theme_font_size_override("font_size", 27)
-				suit_glyph.add_theme_color_override("font_color", Color(0.62, 0.12, 0.16) if is_red else Color(0.10, 0.09, 0.09))
+				var suit_glyph := TextureRect.new()
+				suit_glyph.texture = suit_texture
+				suit_glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				suit_glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				suit_glyph.custom_minimum_size = Vector2(27, 27)
+				suit_glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				suit_center.add_child(suit_glyph)
 			face_layout.add_child(suit_center)
 			var corner_bottom := Label.new()
@@ -1930,6 +1931,18 @@ func _release_card_visuals(container: HFlowContainer) -> void:
 	for child in container.get_children():
 		_release_card_visual(child as Control)
 	card_visual_signatures.erase(container.get_instance_id())
+
+func _suit_texture_path(suit: String) -> String:
+	match suit:
+		"♠":
+			return "res://assets/art/suit_spade.svg"
+		"♥":
+			return "res://assets/art/suit_heart.svg"
+		"♦":
+			return "res://assets/art/suit_diamond.svg"
+		"♣":
+			return "res://assets/art/suit_club.svg"
+	return ""
 
 func _numeric_pip_positions(rank: int) -> Array[Vector2i]:
 	match rank:
