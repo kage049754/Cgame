@@ -15,6 +15,7 @@ const SFX_BUS := "SFX"
 const MUSIC_BUS := "Music"
 const AMBIENCE_BUS := "Ambience"
 const SFX_RESOURCE_ROOT := "res://assets/audio/sfx/"
+const SAMPLE_RATE := 22050
 
 var music_volume := 0.48
 var sfx_volume := 0.78
