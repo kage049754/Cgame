@@ -80,3 +80,14 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Implementation:** scenes/opponents/*.tscn, scripts/main.gd, scripts/opponent_visuals.gd, tests/test_opponent_scenes.gd.
 - **Verification:** Pending Run #314 import/scene/game-flow/export checks. Run #313 verified preceding custom meshes/card-back and all platform exports.
 - **Revisit:** Imported rigged character assets become available; scene-specific lighting, animations or staged environments are introduced.
+
+
+## ART-004 — Lightweight opponent-specific stage dressing
+- **ID / date / status:** ART-004 / 16 December 2026 / In progress.
+- **Context:** Separate boss PackedScenes and signature low-poly meshes are now integrated, but opponents still share the same generic presentation plane. Godhood requires distinct staging and integrated lighting.
+- **Constraints:** Godot 4.4.1, Android + Windows, existing 2D card/table readability, low draw-call/geometry overhead, no paid or unclear-provenance assets.
+- **Options:** Full 3D arenas (deferred due cost and scene complexity); static boss-specific stage rings/details and one local accent light (selected as a low-cost step); particle-heavy effects (deferred until device performance is measured).
+- **Decision:** Build a separate BossStage Node3D with two low-segment TorusMesh rings, a boss-specific emissive material palette and one OmniLight3D. Add only a few original low-poly markers per opponent. Keep BossStage separate from OpponentModel so attacks and idle bob do not deform the stage.
+- **Trade-offs:** Procedural stage details are lightweight and license-free but do not replace fully authored arena environments, UV texture maps or final cinematic staging.
+- **Verification:** Pending opponent visual/scene tests and platform builds.
+- **Revisit:** Android screenshot review, performance evidence and future imported character/arena assets.
