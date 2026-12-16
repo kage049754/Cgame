@@ -161,3 +161,16 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Risk / rollback:** Incorrect polygon winding/triangulation can make meshes invisible or malformed. Keep the helper isolated, assert mesh surface/bounds in tests, and revert the custom mesh replacements if import/runtime tests fail.
 - **Evidence:** Commit SHA, run ID, opponent test output, full suite/game-flow output, export/runtime artifact IDs and Windows runtime evidence.
 - **Status / coordinator review:** In progress; implementation is committed only after review. Run #309's Android failure is classified as emulator system_server watchdog failure before package installation, not a game failure.
+
+
+## Active task contract — AND-002: Alternate Android emulator image/profile
+- **Objective / player value:** Determine whether Android install/launch verification succeeds on a stable, materially different emulator image after API 35 system_server watchdog failures prevented package installation.
+- **Scope:** Change only the CI emulator lane from API 35 Google APIs x86_64 / Pixel 6 / 4096 MB / 4 cores to API 34 Google APIs x86_64 / Pixel 2 / 2048 MB / 2 cores; preinstall matching API 34 system image and platform. Preserve APK identity, explicit Godot activity launch, PID-scoped fatal checks, screenshot and evidence upload.
+- **Out of scope:** Weakening smoke assertions, ignoring missing package services, accepting black screenshots, changing game APK identity or claiming physical-device validation.
+- **Dependencies:** Successful x86_64 Android APK export; installed emulator host libraries and SDK tools.
+- **Affected files / ownership:** Android lane owns `.github/workflows/godot-ci.yml`; coordinator owns task and status/decision docs.
+- **Acceptance criteria:** Emulator API 34 boots with package service available; APK installs; Godot activity starts; process remains alive; screenshot is a valid non-black PNG showing the actual game menu; PID-scoped app log contains no fatal app error; evidence is uploaded.
+- **Required checks:** Workflow main job, SDK package install logs, emulator boot, package service, install output, launch output, process/activity evidence, screenshot pixel review, app logcat, APK artifacts. Physical device test remains separate.
+- **Risk / rollback:** API 34 may reveal target-SDK compatibility differences or may not resolve host instability. Revert only the emulator image/profile change if it introduces a new failure; retain the original API 35 evidence.
+- **Evidence required:** Exact commit/run/job IDs, SDK image installation output, emulator boot and package-service logs, screenshot, process/activity/logcat, APK artifact metadata.
+- **Status / coordinator review:** In progress; Run #309 confirms the API 35 emulator system_server watchdog killed Android before the game APK installation. API 34 is a bounded, materially different diagnostic attempt.

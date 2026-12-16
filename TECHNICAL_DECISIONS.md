@@ -58,3 +58,14 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Implementation:** `scripts/opponent_visuals.gd`; regression coverage in `tests/test_opponent_visuals.gd`.
 - **Verification:** Pending corrected commit CI.
 - **Revisit triggers:** Import/mesh assertion failure, visual clipping at table camera distance, Android frame-time regression, or availability of original rigged character assets with verified provenance.
+
+
+## AND-002 — Use API 34 emulator after API 35 system_server watchdog failures
+- **ID / date / status:** AND-002 / 16 December 2026 / In progress.
+- **Context:** Run #309's API 35 Google APIs x86_64 Pixel 6 emulator booted, but Android system_server's Watchdog killed the system process after a 69-second main-thread block. The package service disappeared before the APK could be installed. The failure screenshot was black; the game never launched.
+- **Constraints:** Preserve strict install/launch/process/screenshot/app-log acceptance checks, use free GitHub-hosted runners, keep the exported APK/package unchanged.
+- **Options:** Repeat API 35 unchanged (rejected as low-information); change to API 34 Google APIs x86_64 and Pixel 2 with 2 GB/2 cores (selected as a materially different diagnostic); remove emulator runtime checks (rejected).
+- **Decision under test:** Preinstall API 34 platform/system image and run android-emulator-runner with API 34, Pixel 2, 2048 MB and 2 cores. Keep all application acceptance assertions unchanged.
+- **Evidence:** Run #309 artifact 16960191577: `install.txt` says package service broken pipe; `package-service.txt` says service not found; screenshot is black; logcat contains `Watchdog KILLING SYSTEM PROCESS` after 69-second system_server main-thread blockage. No game PID exists.
+- **Trade-offs:** API 34 is a different Android image and may behave differently from API 35. A smaller virtual device lowers emulator resource pressure but is not a physical-device substitute.
+- **Revisit:** API 34 boot/install result, Android app launch compatibility, and future runner image changes.

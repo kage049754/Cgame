@@ -316,3 +316,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Integration:** Meshes are built once when an encounter opponent is shown, retain named nodes for combat animation, and use the existing encounter materials and attack tween.
 - **Verification required:** Godot import, dedicated opponent-visual tests (including ArrayMesh surface/bounds assertions), full game-flow, Android ARM64/x86_64 and Windows exports, Windows runtime, then visual screenshot review. Android emulator remains separately blocked by runner system_server watchdog failure in Run #309.
 - **Not a final production claim:** These are original procedural low-poly assets and a quality step beyond primitive prototypes. Imported/sculpted high-poly models, retopology, UV texture maps, skeleton rigs, blend shapes, fully authored boss scenes and target-device visual/performance review remain open.
+
+
+## AND-002 — Alternate Android emulator image/profile
+- **In progress:** Run #309's API 35 Google APIs image booted, but its package manager service died before APK installation. The evidence shows Android system_server Watchdog killed the system process after a 69-second main-thread block; the package service disappeared and the failure screenshot was black.
+- **Change under test:** Use API 34 Google APIs x86_64 with a Pixel 2 profile and a bounded 2 GB / 2-core virtual device. Keep the same APK, explicit app launch, PID-scoped fatal checks, screenshot capture and runtime acceptance criteria.
+- **Reason:** A materially different Android system image and smaller AVD profile are preferable to repeating the same unstable API 35/Pixel 6 configuration. This is a compatibility diagnostic, not a reduction in game-runtime acceptance criteria.
+- **Verification:** First run from this commit: emulator boot, package service stable, APK installation, Godot activity launch, surviving PID, clean app-scoped log, screenshot showing the actual menu. Physical Android remains separate.

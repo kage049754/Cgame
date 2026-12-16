@@ -194,3 +194,11 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Run #309 main tests/import/game-flow and Android/Windows exports passed; Windows headless runtime exited 0. AND-001 remains open because installation and rendered gameplay were not reached.
 - ART-001 is now the active visual workstream: custom closed ArrayMesh silhouettes for Dealer mask/mantle, Shark fins and Reaper scythe blade. Tests must validate the meshes and preserve attack-animation node names.
 - Remaining visual production work: sculpted/imported models, UV materials/textures, skeleton rigs, full boss staging, numeric card illustration, alternate backs, environment dressing and cinematic animation. Audio production work: replace procedural-only effects/music/ambience with original or properly licensed designed content.
+
+
+## AND-001 / AND-002 — Run #309 failure diagnosis and alternate image
+- Run #309 (49710368230), commit 5a95d6ba9427319edd43bf35f2f1d0187a4bad8a: main test/import/game-flow and Android/Windows exports passed; Windows runtime passed. Android job 153130608101 failed before APK installation.
+- Inspected artifact 16960191577. APK push to the emulator completed, then `adb install` failed with `Failure calling service package: Broken pipe (32)`; package service was subsequently absent and the captured screenshot was entirely black. Global logcat shows `Watchdog KILLING SYSTEM PROCESS` after the system_server main thread was blocked for 69 seconds; Bluetooth and other dependent system services then failed. No game process was launched. Classify as Android emulator system-image/runner failure, not an app crash.
+- AND-001 remains In progress. Commit ac343970643e37b2766b52ad5e712591495cbe21 begins ART-001 custom mesh work; Run #310 is queued at this checkpoint.
+- AND-002 changes the emulator test to API 34 Google APIs x86_64, Pixel 2 profile, 2048 MB and 2 cores. The same install/launch/process/screenshot/logcat acceptance criteria remain unchanged. This is a materially different platform configuration after repeated API 35 system_server watchdog failures.
+- Next: inspect Run #310's source/build results, then the AND-002 run's emulator boot and app evidence. Keep physical-device and interactive Windows gameplay unverified until separately tested.

@@ -209,7 +209,7 @@ jobs:
           for attempt in 1 2 3; do
             log="runtime-evidence/sdkmanager-android-packages-attempt-${attempt}.log"
             set +e
-            "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "build-tools;37.0.0" platform-tools "platforms;android-35" emulator "system-images;android-35;google_apis;x86_64" --channel=0 --verbose > "$log" 2>&1
+            "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "build-tools;37.0.0" platform-tools "platforms;android-34" emulator "system-images;android-34;google_apis;x86_64" --channel=0 --verbose > "$log" 2>&1
             install_status=$?
             set -e
             cat "$log"
@@ -260,12 +260,12 @@ jobs:
       - name: Install, launch, and capture runtime evidence
         uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
-          api-level: 35
+          api-level: 34
           target: google_apis
           arch: x86_64
-          profile: pixel_6
+          profile: pixel_2
           emulator-boot-timeout: 900
-          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -memory 4096 -cores 4
+          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -memory 2048 -cores 2
           # Avoid post-boot settings-service mutations; the emulator image can
           # restart system services under CI memory pressure.
           disable-animations: false
