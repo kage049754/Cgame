@@ -314,3 +314,9 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Screenshot shows "System UI isn't responding" overlay. Activity dump timed out after 10s. Emulator logs include `Failed to find ColorBuffer: 89`, `Failed to bind to texture: invalid color buffer`, system_server monitor contention, and ANRs in Google Play services/media provider/system UI. No app-scoped fatal exception; game scene readiness remains unverified.
 - Emulator version 37.3.10.0; current workflow uses deprecated `-gpu swiftshader_indirect` and only 2048MB/2 cores. Project uses Godot GL Compatibility.
 - AND-004 tries API34 Pixel6 with 4096MB/4 cores and `-gpu software`, keeping AND-003 strict scene-ready/window checks. This is the next bounded materially different configuration, not a relaxed assertion.
+
+
+## AND-004 configuration commit
+- Workflow change: e8be1cf167c0bd07a23ed69f9cb94689e36b8700.
+- API34 AVD now uses Pixel6 profile, 4096MB RAM, 4 cores and -gpu software (emulator 37.3.10.0 software-renderer path). Previous API34 Pixel2/2048MB/2-core swiftshader_indirect run showed system UI ANR and invalid color-buffer binding.
+- Strict AND-003 scene-ready marker/window/screenshot acceptance is unchanged. Corrected CI result pending.
