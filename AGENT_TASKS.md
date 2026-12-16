@@ -358,4 +358,11 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Required verification:** Source cross-check and compare against roadmap/status; no build required because no executable code changes.
 - **Risk / rollback:** Low; revert wording if any baseline claim is unsupported.
 - **Owner / workstream:** Coordinator / QA + all presentation lanes.
-- **Status:** In progress; contract committed before documentation update.
+- **Status:** Implemented on `docs-presentation-baseline`; source/roadmap cross-check completed, PR validation pending.
+
+
+## DOC-001 implementation report
+- **Branch:** `docs-presentation-baseline`; base main `91b297edb26448ee1059bc0a803db93d49672705`.
+- **Files changed:** `GODHOOD_MODE.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, `AGENT_TASKS.md`.
+- **Change:** Corrected stale presentation baselines. Static imported opponent cores, card art, first-pass card/reveal and attack motions, 12 procedural SFX cues, state-specific procedural music, and low-drone ambience are marked partial rather than missing or complete. Final rigging/UVs/illustration/cinematics/recorded audio remain open.
+- **Verification:** Source and existing Run #408 evidence cross-checked. No executable code changed; no build required for this docs-only task. PR review is pending.

@@ -484,3 +484,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Android smoke log: scene-ready marker at attempt 4, Godot activity resumed, no active ANR dialog, PID alive, and smoke gate passed. The app reached the actual game menu.
 - **Remaining evidence-quality issue:** the captured screenshot still showed Android's first-boot `ImmersiveModeConfirmation` "Viewing full screen / GOT IT" overlay. This is not an ANR and did not invalidate the runtime pass, but it obscures the final screenshot.
 - The next AND-005 subtask detects that exact visible system window, taps its confirmation button using display dimensions, verifies the overlay is gone, rechecks resumed activity/no ANR, and only then captures the final screenshot. The strict ANR gate remains unchanged.
+
+
+## DOC-001 — presentation baseline reconciliation (16 December 2026)
+- Updated the mandatory Godhood presentation table to reflect verified repository state rather than stale "not implemented" labels.
+- Imported Dealer/Shark/Reaper OBJ cores, card SVG/court/class art, first-pass card/reveal animations, opponent attack/recoil effects, and procedural music/ambience/SFX are all marked **Partial**, not final.
+- Remaining production requirements stay explicit: rigged/skinned characters, UV textures, numeric-card/environment art, full deck-to-hand and combat/result choreography, staged victory/defeat cinematics, and designed/recorded adaptive music/ambience/SFX.
+- Evidence cross-check: Run #408 (49780847410) passed Godot import, all 13 automated suites, opponent visual/scene tests, card art, full game flow, Android/Windows exports, Android emulator runtime and Windows headless runtime. It does not prove final art/audio quality or physical-device/human presentation review.

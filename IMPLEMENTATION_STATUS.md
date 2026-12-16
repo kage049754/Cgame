@@ -403,3 +403,9 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 ## AND-005 screenshot-cleanup source review (16 December 2026)
 - Source review of commit `caf50ca158c97b703d31e7d14fa83ff7e70d64e3` caught an escaped Bash parameter-expansion token in the new display-size parsing. Corrected it before accepting the CI result; the dimension variables now expand normally.
 - CI now includes `bash -n scripts/ci/android_emulator_smoke.sh`. The next runtime build must prove the targeted immersive overlay dismissal works and the final screenshot is clean.
+
+
+## DOC-001 — presentation baseline reconciled with source evidence
+- The mandatory Godhood table now records partial implementation for imported static opponent cores, original card assets, first-pass card/reveal and opponent attack motion, procedural SFX, state-specific procedural music, and low-drone ambience.
+- Final production-quality requirements remain open; no final rigging, UV textures, full deck/combat/result animation, staged victory/defeat cinematics, or designed/recorded audio is claimed.
+- Source audit used `scripts/opponent_visuals.gd`, `scripts/main.gd`, `scripts/audio_director.gd`, asset inventory and Roadmap. Run #408 verified import/tests/game flow/exports and Android/Windows runtime, not human presentation quality.

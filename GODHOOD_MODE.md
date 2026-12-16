@@ -148,15 +148,15 @@ The finished game must deliver the complete visual and audio experience below. T
 
 | Requirement | Current baseline | Completion target |
 | --- | --- | --- |
-| 3D opponent/boss models and scenes | Not implemented | Original, distinct 3D Dealer, Shark, and Reaper models/scenes with integrated lighting, staging, and encounter presentation. |
-| Card graphics and custom artwork | Still needed | Original, legible card faces/backs and cohesive table, class, opponent, and environment artwork; no placeholder art as final content. |
-| Card dealing animations | Not implemented | Smooth deal, draw, flip/reveal, hit, stand, and result animations with responsive timing. |
-| Damage and attack animations | Not implemented | Readable opponent/player attack, hit reaction, damage, shield, healing, and ability feedback. |
-| Victory and defeat cinematic effects | Not implemented | Distinct, polished victory/defeat sequences and boss encounter transitions that remain performant on Android. |
-| Basic sound effects | Implemented using synthesized tones | Replace/augment placeholder tones with integrated, designed effects that match card, UI, combat, and result actions. |
-| Background music | Not implemented | Original or properly licensed adaptive music for menu, table, Survival, Dungeon, boss, victory, and defeat states. |
-| Ambient audio | Not implemented | Contextual dark-fantasy room/table ambience with appropriate transitions and volume controls. |
-| Full sound-effect library | Not implemented | Complete, consistent sound set for cards, buttons, abilities, attacks, impacts, shields, rewards, bosses, transitions, wins, and losses. |
+| 3D opponent/boss models and scenes | Partial: original static OBJ/MTL cores for Dealer, Shark, and Reaper are integrated; procedural accessories remain; models are not rigged/skinned or final. | Original, distinct 3D Dealer, Shark, and Reaper models/scenes with integrated lighting, staging, and encounter presentation. |
+| Card graphics and custom artwork | Partial: parchment card face, dark-fantasy back, court portraits, class icons, and rank-accurate pips are integrated; original numeric-card illustrations, varied backs, and full environment art remain missing. | Original, legible card faces/backs and cohesive table, class, opponent, and environment artwork; no placeholder art as final content. |
+| Card dealing animations | Partial: staggered scale/fade entrances and a 2D horizontal dealer-hole reveal are integrated; deck-to-hand travel, hit/stand/result choreography, and full 3D flips remain open. | Smooth deal, draw, flip/reveal, hit, stand, and result animations with responsive timing. |
+| Damage and attack animations | Partial: opponent attack tweens, recoil, impact flash, damage camera shake, status pulses, and boss intro cues exist; complete player-hit/ability/heal choreography and production rigs remain open. | Readable opponent/player attack, hit reaction, damage, shield, healing, and ability feedback. |
+| Victory and defeat cinematic effects | Partial: boss-intro and run-summary reveal transitions exist; dedicated staged victory/defeat cinematics and multi-shot boss sequences remain open. | Distinct, polished victory/defeat sequences and boss encounter transitions that remain performant on Android. |
+| Basic sound effects | Partial: twelve cached original procedural cue profiles cover core actions; they are not final designed/recorded samples. | Replace/augment placeholder tones with integrated, designed effects that match card, UI, combat, and result actions. |
+| Background music | Partial: original procedural state loops for menu, Survival, Dungeon, boss, victory, and defeat with fade transitions; final adaptive compositions remain open. | Original or properly licensed adaptive music for menu, table, Survival, Dungeon, boss, victory, and defeat states. |
+| Ambient audio | Partial: an original low-drone loop and independent ambience controls are integrated; contextual state variation and final mix remain open. | Contextual dark-fantasy room/table ambience with appropriate transitions and volume controls. |
+| Full sound-effect library | Partial: twelve procedural cues are integrated and cached; a complete cohesive designed/recorded library remains open. | Complete, consistent sound set for cards, buttons, abilities, attacks, impacts, shields, rewards, bosses, transitions, wins, and losses. |
 
 Implementation rules:
 - Do not mark any item complete because a file, model, animation player, audio player, placeholder asset, or export setting merely exists. It must be integrated into the real gameplay flow and verified in-engine.
