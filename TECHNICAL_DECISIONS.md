@@ -164,3 +164,10 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **GPU:** `-gpu software`, replacing deprecated `swiftshader_indirect`.
 - **Assertions unchanged:** scene-ready marker within 180s, resumed Godot activity, no splash/ANR window, PID alive, app-scoped clean log and screenshot visual review.
 - **Verification:** Pending next workflow run.
+
+
+## ART-005 — game-flow test adapts to vector icon renderer
+- **Date:** 16 December 2026.
+- **Failure evidence:** Runs #371/#372 showed nine false failures because test_game_flow.gd searched for Label suit glyphs, while the new production renderer uses TextureRect suit textures.
+- **Fix:** Commit a48973aeb75e71850a3d7a1c2a56ac2166731c66 counts only TextureRect children with non-null textures; exact rank-to-pip-count assertion remains unchanged.
+- **Verification:** Corrected CI is pending; no completion claim until test/game-flow and exports pass.
