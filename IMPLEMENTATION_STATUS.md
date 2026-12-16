@@ -327,3 +327,10 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Run #359 (49716556103), source 67affac50c9aead95a6dad3a6daed11a21b93876, main job passed all then-current tests and Android/Windows exports. Windows runtime job 153154866885 and Android emulator job 153154866983 are queued.
 - Run #372 (49717950173), workflow commit e8be1cf167c0bd07a23ed69f9cb94689e36b8700, is queued with API34 Pixel6, 4096MB/4 cores and -gpu software. It includes the latest vector suit icon assets/card renderer and strict AND-003 scene-ready marker/window/screenshot validation.
 - Android runtime remains unverified. Run #313/#334 API34 Pixel2 results showed system UI ANR, app launch timeout, invalid color-buffer binding and no scene-ready marker. The old smoke PASS was invalidated by screenshot inspection.
+
+
+## ART-005 test failure and correction
+- Runs #371 and #372 failed at `tests/test_game_flow.gd`: nine checks expected pip Label text but the new renderer uses TextureRect icons. Runtime logs showed icons importing and loading correctly; the assertion reported zero because it inspected the old node type.
+- Corrected in a48973aeb75e71850a3d7a1c2a56ac2166731c66: count non-null TextureRect textures while preserving exact numeric rank counts 2 through 10.
+- New run triggered by this commit; game-flow/card-art tests, exports and Windows runtime require fresh evidence.
+- Run #359 main build/export passed at source 67affac50c9aead95a6dad3a6daed11a21b93876; Windows runtime passed; Android emulator job 153154866983 still running at last poll. It predates the card-renderer test correction.
