@@ -181,3 +181,13 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Trade-offs:** Landscape better matches the blackjack table and viewport; portrait phone play is not the intended presentation. Non-blocking launch does not itself prove readiness; the explicit Godot scene marker remains the gate.
 - **Verification:** Pending corrected emulator run and screenshot inspection.
 - **Revisit:** If the activity still recreates or Godot fails to initialize once, inspect full system/app lifecycle logs and manifest config-change handling; do not weaken the smoke test.
+## AND-006 — AOSP Android emulator image and failure evidence capture
+- **ID / date / status:** AND-006 / 16 December 2026 / Implemented; CI verification pending.
+- **Context:** Run #375 (49731124465) installed the x86_64 APK, launched PID 3239, initialized Godot once, resumed the Godot activity, and emitted BLACKJACK_REQUIEM_SCENE_READY at smoke attempt 38. The job failed because the emulator had an active ANR dialog for com.android.systemui; global logcat also showed ANRs in other system components. The app-scoped log did not establish a game crash.
+- **Diagnostics defect:** The smoke script registered its failure collector on ERR only, so explicit acceptance exit 1 branches bypassed evidence capture.
+- **Decision:** Register the failure collector on EXIT, preserve the original exit status, and capture final app/global logcat, activity/window state and screenshot for all non-zero exits. Switch the API 34 emulator system image from Google APIs x86_64 to AOSP default x86_64 to reduce background services during software-rendered app startup.
+- **Constraints:** Do not weaken the scene-ready, resumed-activity, app-fatal, ANR-dialog, process-alive or screenshot gates. AOSP image experiment is CI emulator-only and does not substitute for physical Android validation.
+- **Implementation:** scripts/ci/android_emulator_smoke.sh; .github/workflows/godot-ci.yml.
+- **Commits:** 2c5c2d1771d429b9c4b9a25fe1096f19461b9de9 (EXIT evidence trap); fcc75df48429ad350ee4fc7e5c5fb4dd215db100 (AOSP default image).
+- **Verification:** Pending resulting workflow jobs and runtime evidence.
+- **Revisit:** If AOSP emulator still produces system ANRs, compare emulator host resource contention and consider a materially different runner/emulator strategy; retain strict acceptance and preserve failure artifacts.
