@@ -320,3 +320,10 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Workflow change: e8be1cf167c0bd07a23ed69f9cb94689e36b8700.
 - API34 AVD now uses Pixel6 profile, 4096MB RAM, 4 cores and -gpu software (emulator 37.3.10.0 software-renderer path). Previous API34 Pixel2/2048MB/2-core swiftshader_indirect run showed system UI ANR and invalid color-buffer binding.
 - Strict AND-003 scene-ready marker/window/screenshot acceptance is unchanged. Corrected CI result pending.
+
+
+## Latest runtime/build checkpoint
+- Run #344 Windows runtime job 153150521015 completed success. Downloaded and inspected evidence artifact 16962296876: ExitCode=0, DurationSeconds=2.3, stderr empty, explicit PASS marker; exported executable loaded main scene and scripts.
+- Run #359 (49716556103), source 67affac50c9aead95a6dad3a6daed11a21b93876, main job passed all then-current tests and Android/Windows exports. Windows runtime job 153154866885 and Android emulator job 153154866983 are queued.
+- Run #372 (49717950173), workflow commit e8be1cf167c0bd07a23ed69f9cb94689e36b8700, is queued with API34 Pixel6, 4096MB/4 cores and -gpu software. It includes the latest vector suit icon assets/card renderer and strict AND-003 scene-ready marker/window/screenshot validation.
+- Android runtime remains unverified. Run #313/#334 API34 Pixel2 results showed system UI ANR, app launch timeout, invalid color-buffer binding and no scene-ready marker. The old smoke PASS was invalidated by screenshot inspection.
