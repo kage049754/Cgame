@@ -494,3 +494,12 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Visual evidence:** The screenshot is 2400x1080. The confirmation occupies the upper-center of the screen; GOT IT is near the center at roughly 50% width and 38% height. Window dump confirms `ImmersiveModeConfirmation` is visible.
 - **Correction on branch `and005-immersive-overlay-coordinates`:** Capture a pre-dismiss screenshot, parse its actual PNG width/height with `file`, and derive the tap coordinate from the current rotated framebuffer. Preserve exact window detection and all post-tap no-ANR/resumed/PID checks. Record screenshot dimensions and tap coordinates.
 - **Do not claim AND-005 complete until a new run dismisses the overlay, captures a clean menu screenshot, and the screenshot itself is inspected.**
+
+
+## AND-005 — Run #420 screenshot-coordinate attempt and next correction (16 December 2026)
+- **Run / commit:** #420 / 49786025449 / initial rotation-aware commit `ad211b7c4ff8fdb20e151790e4f9cbc59c260b36`.
+- **Main job:** Bash syntax, Godot import, all 13 suites, dedicated opponent visual/scene/card-art tests, game-flow, Android ARM64/x86_64 exports and Windows export passed. Windows runtime passed.
+- **Android runtime:** APK installed; scene-ready and resumed activity observed; no ANR. Pre-dismiss screenshot is 2400x1080. The script calculated and recorded tap (1200,410), matching the visible GOT IT text in the screenshot, but the system overlay remained visible after three attempts.
+- **Artifact:** 16995300409. Reviewed `immersive-overlay-before-dismiss.png`, screenshot metadata, dismissal record and window dump; `ImmersiveModeConfirmation` remained shown. This disproves the assumption that screenshot-framebuffer coordinates alone map directly to the ADB input tap space on this emulator.
+- **Next correction:** Resolve the exact GOT IT text and clickable ancestor bounds from Android UIAutomator XML, tap the center of the returned accessibility bounds, preserve the XML and screenshot, and fail closed if the node is absent. No guessed coordinate fallback.
+- **Status:** In progress. Run #420 is not an Android runtime pass.
