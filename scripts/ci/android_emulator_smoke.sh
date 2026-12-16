@@ -64,7 +64,8 @@ adb -s "$DEVICE_ID" shell service check package > "$EVIDENCE_DIR/package-service
 echo "Installing $APK_PATH on $DEVICE_ID"
 adb -s "$DEVICE_ID" install --no-streaming -r "$APK_PATH" 2>&1 | tee "$EVIDENCE_DIR/install.txt"
 adb -s "$DEVICE_ID" shell am force-stop "$PACKAGE"
-adb -s "$DEVICE_ID" shell am start -W -n "$PACKAGE/com.godot.game.GodotApp" 2>&1 | tee "$EVIDENCE_DIR/launch.txt"
+# Start asynchronously: Godot initialization can exceed am start -W's wait window on software-rendered CI emulators.
+adb -s "$DEVICE_ID" shell am start -n "$PACKAGE/com.godot.game.GodotApp" 2>&1 | tee "$EVIDENCE_DIR/launch.txt"
 
 APP_PID=""
 for attempt in $(seq 1 60); do
