@@ -484,3 +484,13 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Android smoke log: scene-ready marker at attempt 4, Godot activity resumed, no active ANR dialog, PID alive, and smoke gate passed. The app reached the actual game menu.
 - **Remaining evidence-quality issue:** the captured screenshot still showed Android's first-boot `ImmersiveModeConfirmation` "Viewing full screen / GOT IT" overlay. This is not an ANR and did not invalidate the runtime pass, but it obscures the final screenshot.
 - The next AND-005 subtask detects that exact visible system window, taps its confirmation button using display dimensions, verifies the overlay is gone, rechecks resumed activity/no ANR, and only then captures the final screenshot. The strict ANR gate remains unchanged.
+
+
+## AND-005 — Run #412 immersive tutorial dismissal failure (16 December 2026)
+- **Run / commit:** #412 / 49782537413 / `91b297edb26448ee1059bc0a803db93d49672705`.
+- **Main validation:** import, all 13 suites, opponent visual/scene/card-art tests, game-flow, Android ARM64/x86_64 exports and Windows export passed; Windows runtime job passed.
+- **Android runtime:** APK installed; KVM available; scene-ready marker observed at attempt 4; Godot activity resumed; no ANR was present. The strict smoke test failed only because the first-boot immersive confirmation remained visible after three taps.
+- **First causal defect:** The script used `wm size` and selected the physical panel dimensions 1080x2400, but Android was rotated to a 2400x1080 landscape framebuffer. It tapped (540,912), far outside the visible GOT IT control. Artifact 16992759582 contains the failure screenshot, app/system logs, window state and evidence.
+- **Visual evidence:** The screenshot is 2400x1080. The confirmation occupies the upper-center of the screen; GOT IT is near the center at roughly 50% width and 38% height. Window dump confirms `ImmersiveModeConfirmation` is visible.
+- **Correction on branch `and005-immersive-overlay-coordinates`:** Capture a pre-dismiss screenshot, parse its actual PNG width/height with `file`, and derive the tap coordinate from the current rotated framebuffer. Preserve exact window detection and all post-tap no-ANR/resumed/PID checks. Record screenshot dimensions and tap coordinates.
+- **Do not claim AND-005 complete until a new run dismisses the overlay, captures a clean menu screenshot, and the screenshot itself is inspected.**

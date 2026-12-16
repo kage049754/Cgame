@@ -359,3 +359,20 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Risk / rollback:** Medium. A wrong coordinate can leave the tutorial visible or tap game content. Tap only after exact window detection, use screenshot-derived orientation, preserve pre-tap screenshot and refuse to pass if the overlay remains.
 - **Owner / workstream:** Coordinator / Android + QA.
 - **Status:** In progress on `and005-immersive-overlay-coordinates`, based on main `91b297edb26448ee1059bc0a803db93d49672705`.
+
+
+## AND-005 — Run #412 immersive tutorial dismissal failure (16 December 2026)
+- **Run / commit:** #412 / 49782537413 / `91b297edb26448ee1059bc0a803db93d49672705`.
+- **Main validation:** import, all 13 suites, opponent visual/scene/card-art tests, game-flow, Android ARM64/x86_64 exports and Windows export passed; Windows runtime job passed.
+- **Android runtime:** APK installed; KVM available; scene-ready marker observed at attempt 4; Godot activity resumed; no ANR was present. The strict smoke test failed only because the first-boot immersive confirmation remained visible after three taps.
+- **First causal defect:** The script used `wm size` and selected the physical panel dimensions 1080x2400, but Android was rotated to a 2400x1080 landscape framebuffer. It tapped (540,912), far outside the visible GOT IT control. Artifact 16992759582 contains the failure screenshot, app/system logs, window state and evidence.
+- **Visual evidence:** The screenshot is 2400x1080. The confirmation occupies the upper-center of the screen; GOT IT is near the center at roughly 50% width and 38% height. Window dump confirms `ImmersiveModeConfirmation` is visible.
+- **Correction on branch `and005-immersive-overlay-coordinates`:** Capture a pre-dismiss screenshot, parse its actual PNG width/height with `file`, and derive the tap coordinate from the current rotated framebuffer. Preserve exact window detection and all post-tap no-ANR/resumed/PID checks. Record screenshot dimensions and tap coordinates.
+- **Do not claim AND-005 complete until a new run dismisses the overlay, captures a clean menu screenshot, and the screenshot itself is inspected.**
+
+
+## AND-005 rotation-aware immersive overlay correction — implementation report
+- **Branch:** `and005-immersive-overlay-coordinates`.
+- **Change:** Save pre-dismiss screenshot; parse actual PNG framebuffer dimensions; derive and record tap coordinates in the current orientation; retain strict visible-window and post-tap checks.
+- **Root cause:** `wm size` physical dimensions did not reflect the 90-degree landscape rotation, producing an incorrect tap.
+- **Status:** In progress. Run #412 failed the overlay dismissal; branch correction requires Bash syntax, full CI, Android runtime and screenshot review.
