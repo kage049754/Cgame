@@ -171,3 +171,13 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Failure evidence:** Runs #371/#372 showed nine false failures because test_game_flow.gd searched for Label suit glyphs, while the new production renderer uses TextureRect suit textures.
 - **Fix:** Commit a48973aeb75e71850a3d7a1c2a56ac2166731c66 counts only TextureRect children with non-null textures; exact rank-to-pip-count assertion remains unchanged.
 - **Verification:** Corrected CI is pending; no completion claim until test/game-flow and exports pass.
+
+
+## AND-005 — Android orientation and cold-start launch lifecycle
+- **ID / date / status:** AND-005 / 16 December 2026 / In progress.
+- **Evidence:** Run #374 (49720010500), Android job 153165028737, installed the x86_64 APK. `am start -W` timed out; Godot activity was destroyed/recreated within the same app process. The second native initialization logged duplicate Time, utility-function, InputMap and ProjectSettings singleton errors, then SIGILL. No main-scene-ready marker was emitted. Run #373 separately failed at the emulator ADB input service before install.
+- **Observed mismatch:** The game viewport is 1280×720 (landscape), but both Android export presets requested portrait.
+- **Decision under test:** Request landscape in both Android presets and start the activity asynchronously (`am start -n`) so the smoke script does not block on Android's activity-idle wait during software-rendered startup. Keep all runtime assertions unchanged.
+- **Trade-offs:** Landscape better matches the blackjack table and viewport; portrait phone play is not the intended presentation. Non-blocking launch does not itself prove readiness; the explicit Godot scene marker remains the gate.
+- **Verification:** Pending corrected emulator run and screenshot inspection.
+- **Revisit:** If the activity still recreates or Godot fails to initialize once, inspect full system/app lifecycle logs and manifest config-change handling; do not weaken the smoke test.
