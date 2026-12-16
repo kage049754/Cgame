@@ -429,3 +429,9 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Workflow commit e8be1cf167c0bd07a23ed69f9cb94689e36b8700 changes the API34 AVD from Pixel2/2048MB/2 cores with deprecated swiftshader_indirect to Pixel6/4096MB/4 cores with -gpu software.
 - AND-003's scene-ready marker, 180-second wait, resumed-window check, ANR rejection and screenshot capture remain unchanged.
 - The next corrected run must show BLACKJACK_REQUIEM_SCENE_READY and a real menu screenshot; no weaker fallback.
+
+
+## Platform checkpoint — Run #344 Windows runtime and Run #359 main build
+- Run #344 Windows runtime job 153150521015 passed: ExitCode=0, DurationSeconds=2.3, stderr empty, Godot loaded main scene/scripts and exited cleanly. Evidence artifact 16962296876.
+- Run #359 (49716556103), source 67affac50c9aead95a6dad3a6daed11a21b93876, passed its main import/rules/system/opponent/scene/game-flow suites and Android ARM64/x86_64 + Windows exports. Windows and Android emulator runtime jobs remain queued.
+- Run #372 (49717950173) is the first workflow using API34 Pixel6/4096MB/4 cores/-gpu software and includes the latest card-art code plus strict AND-003 scene-ready checks.
