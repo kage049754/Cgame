@@ -374,3 +374,16 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **First causal failure:** `tests/test_opponent_visuals.gd:107` referenced undefined identifier `reaper_blade` after the test moved to the new pivot node.
 - **Fix:** Replace it with `reaper_scythe_pivot` and retain the rest-pose assertion against the parent pivot. This is a test-source typo; no acceptance criterion was removed.
 - **Next:** Rebuild PR #2 and inspect the complete visual and game-flow test results before merge.
+
+
+## ART-006 subtask — separate Reaper scythe shaft into the animated pivot
+- **Objective / player value:** Ensure the Reaper's entire scythe (shaft, socket, blade and rune) swings as one coherent weapon rather than leaving the imported shaft static in the body core.
+- **Scope:** Split the existing OBJ `ScytheShaft` and `BladeSocket` groups out of `reaper.obj` into an original `reaper_scythe.obj` attachment mesh; load it as a separate MeshInstance3D; parent it under `ReaperScythePivot`; remove duplicate static geometry from the core and redundant procedural socket; update tests and asset credits.
+- **Out of scope:** Skeletal rigging, new scythe design, new materials, animation clips, or changes to Dealer/Shark geometry.
+- **Dependencies:** ART-006 imported Reaper OBJ core and named pivot branch.
+- **Affected files:** `assets/models/opponents/reaper.obj`, new `assets/models/opponents/reaper_scythe.obj`, `scripts/opponent_visuals.gd`, `tests/test_opponent_visuals.gd`, `ASSET_CREDITS.md`, `AGENT_TASKS.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`.
+- **Acceptance:** The Reaper core no longer contains static scythe-shaft/socket groups; the separate imported scythe assembly loads with its steel/bone surfaces and valid bounds; shaft/socket/blade/tip/rune all descend from the same pivot; Reaper attack animates and restores the complete weapon without altering its rest pose.
+- **Required verification:** Godot import; dedicated opponent visual suite; full game-flow; Android ARM64/x86_64 and Windows exports; Windows runtime; inspect imported attachment mesh and CI logs.
+- **Risk / rollback:** Medium. Preserve source material names and face indices when splitting OBJ groups; rollback by restoring original OBJ and pivot-child list if import or transforms regress.
+- **Owner / workstream:** Coordinator / Visuals + QA.
+- **Status:** In progress; contract committed before implementation.
