@@ -263,3 +263,12 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Reaper stage: two crimson/iron emissive rings, grave-shard markers and blood-red local light.
 - Stage root is a sibling of OpponentModel; model idle/attack motion remains independent. Opponent changes rebuild the stage through the same clean child lifecycle.
 - Pending Run #339 (or first run from the latest source commit): import, opponent visual tests, scene tests, full game-flow, Android/Windows exports and runtime checks. Android API34 jobs 153141306477 and 153145864756 remain active on earlier source commits; inspect their actual results separately.
+
+
+## AND-003 — Android scene-ready smoke test correction (Run #313)
+- Run #313 workflow 49713603630 completed with all main tests/exports and Windows runtime passing. Android emulator API34 booted (boot complete), package manager became ready, and APK install succeeded.
+- Android launch command returned `Status: timeout` / `LaunchState: UNKNOWN (-1)` after 22.2 seconds. The app process PID 3201 remained alive and the Godot activity was visible in ActivityManager, but the app-scoped log only reached `GodotActivity: Creating new Godot fragment instance.` It did not contain a Godot engine startup or main-scene-ready marker.
+- Inspected runtime artifact 16962056221. Screenshot `blackjack-requiem.png` (1920×1080) shows Android's system dialog "Process system isn't responding", not the game. Global logcat records repeated system_server / system UI / phone / Bluetooth ANRs and Bluetooth SIGABRT. No app-scoped fatal exception was found, but the game scene did not reach readiness.
+- **Reclassify the smoke test:** The workflow's prior PASS was a false positive because it accepted PID survival and any PNG. Android runtime remains unverified.
+- AND-003 adds an explicit main-scene ready log marker, waits for it, checks the focused/top window for splash/ANR state, rejects system ANR dialogs, and captures evidence only after the actual scene is ready. A valid PID or screenshot file alone can no longer pass.
+- Run #334 API34 emulator job 153145864756 remains in progress on an earlier source commit; inspect its evidence independently.
