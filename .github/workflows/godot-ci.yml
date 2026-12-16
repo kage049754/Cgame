@@ -33,8 +33,20 @@ jobs:
 
 
       - name: Install Android build dependencies
+        shell: bash
         run: |
-          apt-get update
+          set -Eeuo pipefail
+          for attempt in 1 2 3; do
+            if apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "APT package index update failed after three attempts." >&2
+              exit 1
+            fi
+            rm -rf /var/lib/apt/lists/*
+            sleep $((attempt * 10))
+          done
           apt-get install -y --no-install-recommends openjdk-17-jdk-headless unzip curl file python3
           yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
           sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "build-tools;34.0.0" "platforms;android-34" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
