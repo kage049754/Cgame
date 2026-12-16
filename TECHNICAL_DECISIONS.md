@@ -156,3 +156,11 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Decision under test:** API34 Google APIs x86_64, Pixel6 profile, 4096MB RAM, 4 cores, `-gpu software`. Preserve strict scene-ready marker and no-ANR/screenshot checks.
 - **Trade-offs:** More memory/cores may improve system UI responsiveness; software renderer prioritizes compatibility over speed. This remains CI emulator evidence, not physical-device validation.
 - **Revisit:** Corrected API34 result. If it still fails, stop repetitive emulator retries and treat Android runtime as blocked pending physical device test or a different host runner.
+
+
+## AND-004 configuration implementation
+- **Commit:** e8be1cf167c0bd07a23ed69f9cb94689e36b8700.
+- **AVD:** API34 Google APIs x86_64, Pixel6 profile, 4096MB RAM, 4 cores.
+- **GPU:** `-gpu software`, replacing deprecated `swiftshader_indirect`.
+- **Assertions unchanged:** scene-ready marker within 180s, resumed Godot activity, no splash/ANR window, PID alive, app-scoped clean log and screenshot visual review.
+- **Verification:** Pending next workflow run.
