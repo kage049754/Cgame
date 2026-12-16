@@ -31,6 +31,11 @@ func show_opponent(opponent_name: String) -> void:
 		_:
 			_build_dealer()
 
+func stop_animations() -> void:
+	if attack_tween != null and attack_tween.is_running():
+		attack_tween.kill()
+	attack_tween = null
+
 func _process(delta: float) -> void:
 	if model_root == null or not is_instance_valid(model_root):
 		return
