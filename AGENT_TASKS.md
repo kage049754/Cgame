@@ -128,11 +128,11 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Verification:** All automated suites and game-flow passed; tests assert twelve distinct non-empty cached streams, playback identity reuse, and cache cleanup. Android ARM64/x86_64 and Windows exports passed. Windows headless runtime passed. Final recorded/licensed SFX, adaptive music, and ambience remain separate open requirements.
 
 ## QA-002 completion evidence — Android smoke false-positive correction
-- **Status:** Fix implemented; verification pending on Run #307.
+- **Status:** Verified on Run #307.
 - **Objective:** Ensure Android emulator smoke test distinguishes BLACKJACK REQUIEM crashes from unrelated Android system-service crashes.
 - **Evidence / root cause:** Run #306 (49631171566), job 152854348753. The global log scan matched `FATAL EXCEPTION` from `com.android.phone`, `com.android.systemui`, and `com.google.android.bluetooth` after Android `system_server` died/restarted. The game package installed successfully; PID 3751 survived; `activities.txt` shows the game activity as top-resumed. These system errors were not evidence of a game crash.
 - **Fix:** `scripts/ci/android_emulator_smoke.sh` now captures full emulator logcat separately and captures `app-logcat.txt` using `adb logcat --pid="$APP_PID"`; fatal-error matching is restricted to the game process log.
-- **Verification:** Run #307 (49659424790) main tests/builds and Windows runtime passed. Android emulator job 152955635042 was still running when this record was updated; inspect screenshot and PID-scoped logs before marking Verified.
+- **Verification:** Run #307 (49659424790), job 152955635042, installed the APK, launched the Godot activity, recorded PID 3767, and showed the activity top-resumed. PID-scoped `app-logcat.txt` contained no fatal game error. The job failed only at screenshot capture because `/sdcard` was permission-denied. This verifies the PID-scoped fatal-check correction; the full Android smoke task AND-001 remains open.
 
 ## AND-001 live CI checkpoint — Run #307 / #308
 - Source HEAD: 83efa590228998f10f864b752e3317347e3c53db (documentation-only update; smoke script unchanged from df7658d).
