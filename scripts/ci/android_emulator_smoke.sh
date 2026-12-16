@@ -145,22 +145,58 @@ fi
 : > "$EVIDENCE_DIR/immersive-overlay-dismissal.txt"
 if immersive_confirmation_visible; then
   echo "IMMERSIVE_CONFIRMATION=visible" | tee -a "$EVIDENCE_DIR/immersive-overlay-dismissal.txt"
-  # wm size can report the panel's unrotated physical dimensions (1080x2400)
-  # while the landscape emulator framebuffer is 2400x1080. Measure the actual
-  # current-orientation framebuffer so tap coordinates match Android input space.
+  # Save the visible overlay and resolve the GOT IT control from Android's
+  # accessibility hierarchy. This avoids guessing input coordinates across
+  # rotated physical/logical display coordinate spaces.
   adb -s "$DEVICE_ID" exec-out screencap -p > "$EVIDENCE_DIR/immersive-overlay-before-dismiss.png"
   screenshot_info="$(file "$EVIDENCE_DIR/immersive-overlay-before-dismiss.png")"
-  printf '%s\n' "$screenshot_info" > "$EVIDENCE_DIR/immersive-overlay-before-dismiss-info.txt"
-  dimensions="$(sed -nE 's/.*PNG image data, ([0-9]+) x ([0-9]+).*/\1 \2/p' <<< "$screenshot_info")"
+  printf '%s\\n' "$screenshot_info" > "$EVIDENCE_DIR/immersive-overlay-before-dismiss-info.txt"
+  dimensions="$(sed -nE 's/.*PNG image data, ([0-9]+) x ([0-9]+).*/\\1 \\2/p' <<< "$screenshot_info")"
   screen_width="${dimensions%% *}"
   screen_height="${dimensions##* }"
   if [[ ! "$screen_width" =~ ^[0-9]+$ || ! "$screen_height" =~ ^[0-9]+$ || ! -s "$EVIDENCE_DIR/immersive-overlay-before-dismiss.png" ]]; then
-    echo "Could not determine current-orientation Android screenshot dimensions to dismiss the visible immersive-mode confirmation." >&2
+    echo "Could not determine current-orientation Android screenshot dimensions." >&2
     exit 1
   fi
-  tap_x=$((screen_width / 2))
-  tap_y=$((screen_height * 38 / 100))
-  printf 'FRAMEBUFFER_WIDTH=%s\nFRAMEBUFFER_HEIGHT=%s\nTAP_X=%s\nTAP_Y=%s\n' "$screen_width" "$screen_height" "$tap_x" "$tap_y" >> "$EVIDENCE_DIR/immersive-overlay-dismissal.txt"
+  timeout --kill-after=5s 30s adb -s "$DEVICE_ID" shell uiautomator dump --compressed /sdcard/immersive-overlay-window.xml > "$EVIDENCE_DIR/uiautomator-dump.txt" 2>&1
+  adb -s "$DEVICE_ID" shell cat /sdcard/immersive-overlay-window.xml > "$EVIDENCE_DIR/uiautomator-window.xml"
+  test -s "$EVIDENCE_DIR/uiautomator-window.xml"
+  tap_coordinates="$(python3 - "$EVIDENCE_DIR/uiautomator-window.xml" "$screen_width" "$screen_height" <<'PY'
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+path, width_text, height_text = sys.argv[1:]
+width, height = int(width_text), int(height_text)
+root = ET.parse(path).getroot()
+parents = {child: parent for parent in root.iter() for child in parent}
+for node in root.iter("node"):
+    if node.attrib.get("text") != "GOT IT":
+        continue
+    target = node
+    ancestor = parents.get(node)
+    while ancestor is not None:
+        if ancestor.attrib.get("clickable") == "true":
+            target = ancestor
+            break
+        ancestor = parents.get(ancestor)
+    match = re.fullmatch(r"\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]", target.attrib.get("bounds", ""))
+    if not match:
+        continue
+    left, top, right, bottom = map(int, match.groups())
+    x, y = (left + right) // 2, (top + bottom) // 2
+    if 0 <= x < width and 0 <= y < height:
+        print(x, y)
+        raise SystemExit(0)
+raise SystemExit("Could not locate GOT IT accessibility bounds in the Android UI hierarchy.")
+PY
+)"
+  read -r tap_x tap_y <<< "$tap_coordinates"
+  if [[ ! "$tap_x" =~ ^[0-9]+$ || ! "$tap_y" =~ ^[0-9]+$ ]]; then
+    echo "UIAutomator did not return valid GOT IT tap coordinates." >&2
+    exit 1
+  fi
+  printf 'FRAMEBUFFER_WIDTH=%s\\nFRAMEBUFFER_HEIGHT=%s\\nTAP_X=%s\\nTAP_Y=%s\\n' "$screen_width" "$screen_height" "$tap_x" "$tap_y" >> "$EVIDENCE_DIR/immersive-overlay-dismissal.txt"
   dismissed=false
   for attempt in 1 2 3; do
     echo "Dismissing visible Android immersive-mode confirmation (attempt $attempt/3) at $tap_x,$tap_y."
