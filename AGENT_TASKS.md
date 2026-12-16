@@ -136,8 +136,8 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 
 ## AND-001 live CI checkpoint — Run #307 / #308
 - Source HEAD: 83efa590228998f10f864b752e3317347e3c53db (documentation-only update; smoke script unchanged from df7658d).
-- Run #307 (49659424790): main tests/exports and Windows runtime passed; Android job 152955635042 still running at install/launch/evidence step.
-- Run #308 (49661381579): main tests/exports and Windows runtime passed; Android job 152962536438 still running at install/launch/evidence step.
+- Run #307 (49659424790): main tests/exports and Windows runtime passed; Android job 152955635042 completed after installing and launching the game, with PID 3767 alive and Godot activity top-resumed. PID-scoped log was clean; screenshot failed due `/sdcard` permission denial.
+- Run #308 (49661381579): main tests/exports and Windows runtime passed; Android job 152962536438 failed after emulator system-service ANRs and Monkey abort; no game PID was confirmed.
 - Next: inspect both Android jobs independently. QA-002 is Verified from Run #307's clean PID-scoped log. AND-001 remains In progress until a run yields inspected screenshot + PID-scoped logcat + surviving process/activity evidence; investigate any divergence between runs.
 
 
