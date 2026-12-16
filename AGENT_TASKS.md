@@ -346,3 +346,16 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 ## AND-005 screenshot-cleanup implementation review
 - Source review caught escaped `\${dimensions...}` parameter expansions in the display-size parser. Corrected them before the validation build; this was caught during review, not an observed runtime failure.
 - The script now derives width/height from `wm size`, taps only when a visible `ImmersiveModeConfirmation` window is detected, verifies that exact overlay disappears, and repeats the resumed/no-ANR checks before capture.
+
+
+## CI-002 — bound and diagnose Android SDK dependency installation
+- **Objective / player value:** Prevent Android build jobs from hanging indefinitely during host-package or SDK/NDK installation, and preserve actionable logs when dependency downloads stall.
+- **Scope:** Add bounded timeouts and network retry settings to apt operations; run sdkmanager with verbose progress and a bounded timeout; give the dependency-install step a clear step-level timeout; preserve required SDK, build-tools, NDK and CMake versions.
+- **Out of scope:** Removing required Android SDK/NDK packages, skipping dependency installation, weakening export/runtime gates, or replacing Android builds with mocks.
+- **Dependencies:** Current Android build matrix and exact export requirements.
+- **Affected files:** `.github/workflows/godot-ci.yml`, `AGENT_TASKS.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`.
+- **Acceptance:** Android SDK installation either completes within a defined budget or fails with captured command output and an explicit timeout; all required packages/versions remain installed; export and runtime gates remain unchanged.
+- **Required verification:** CI workflow parse; Android ARM64/x86_64 exports; emulator runtime; Windows runtime; inspect full install-step logs and artifacts.
+- **Risk / rollback:** Low/medium. Revert timeout settings if the validated cold install legitimately exceeds the budget; do not remove required packages.
+- **Owner / workstream:** Coordinator / Android + QA.
+- **Status:** In progress on `ci-android-sdk-reliability`; based on repeated 15+ minute stalls in Runs #412 and #413 at the dependency-install step, with logs unavailable while those jobs remain in progress.
