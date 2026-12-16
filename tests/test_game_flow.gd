@@ -31,6 +31,7 @@ func _run() -> void:
 	_check(panel != null and not panel.visible, "Game panel should be hidden on first launch.")
 	var initial_opponent_scene := game.get("opponent_visuals") as Node3D
 	_check(initial_opponent_scene != null and str(initial_opponent_scene.get("current_opponent_name")) == "THE DEALER", "Main scene should instantiate the dedicated Dealer opponent scene on first launch.")
+	var opponent_home_transform_for_test := initial_opponent_scene.transform if initial_opponent_scene != null else Transform3D.IDENTITY
 	game.call("_set_opponent_scene", "THE SHARK")
 	await process_frame
 	var shark_scene_for_transition := game.get("opponent_visuals") as Node3D
@@ -48,6 +49,10 @@ func _run() -> void:
 	_check(outgoing_hit_tween == null or not outgoing_hit_tween.is_running(), "Scene swap should stop the outgoing hit-reaction tween.")
 	await process_frame
 	_check(game.find_child("TemporaryBossIntroLight", true, false) == null, "Scene swap should clean up the temporary boss intro light.")
+	var reaper_scene_after_swap := game.get("opponent_visuals") as Node3D
+	_check(reaper_scene_after_swap != null and reaper_scene_after_swap.transform.is_equal_approx(opponent_home_transform_for_test), "Scene swap should restore the boss's neutral table transform.")
+	var camera_after_scene_swap := game.get("gameplay_camera") as Camera3D
+	_check(camera_after_scene_swap != null and is_equal_approx(camera_after_scene_swap.fov, 43.0), "Scene swap should restore the camera field of view after cancelling the boss intro.")
 	game.call("_set_opponent_scene", "THE DEALER")
 	await process_frame
 	var table_dressing := game.find_child("TableDressing", true, false) as Node3D
