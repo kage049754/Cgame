@@ -366,3 +366,17 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Files:** `.github/workflows/godot-ci.yml`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, `AGENT_TASKS.md`.
 - **Change:** The existing apt update/install, SDK-license, pinned sdkmanager package installation and debug-keystore creation commands now have bounded timeouts and progress diagnostics; exact package versions are unchanged.
 - **Verification:** Workflow source reviewed; CI has not run yet on this branch. PR validation is required.
+
+
+## CI-002 — Run #414 bounded SDK install validation (16 December 2026)
+- **Run / commit:** #414 / 49784474787 / initial branch commit `dff95298`; job 153375852832.
+- **Observed:** Main job completed successfully. Its bounded apt/SDK install completed from 11:20:37Z to 11:21:20Z; all 13 automated suites, dedicated opponent visual/scene/card-art tests, game-flow, Android ARM64/x86_64 exports and Windows export passed. Windows runtime job 153377801282 passed.
+- **Android runtime:** Emulator job 153377801300 reached the game scene, resumed activity and no-ANR checks, but failed on the same incorrect immersive confirmation tap as Run #412 (tap 540,912). This is not a dependency-install failure; the new PR #5 branch corrects the tap coordinate separately.
+- **Timeout review:** The install step has a 25-minute timeout but its enclosing job was still 20 minutes, shorter than the aggregate command budgets. Follow-up commit `16804e5960a97cd067c5923abe9378b34bfb1f7e` raises the enclosing job cap to 30 minutes, preserving bounded per-command and step timeouts.
+- **Status:** SDK installation, automated tests, exports and Windows runtime passed on the first branch commit. Full CI-002 acceptance remains In progress until the updated workflow is validated and Android runtime passes with the independent AND-005 correction.
+
+
+## CI-002 timeout-budget correction
+- Source review found the enclosing job timeout (20 minutes) was shorter than the declared 25-minute dependency-install step and the sum of command budgets.
+- Commit `16804e5960a97cd067c5923abe9378b34bfb1f7e` increases the enclosing job timeout to 30 minutes. Per-command limits and the 25-minute step limit remain bounded; required SDK packages are unchanged.
+- Validation is pending on the updated branch.

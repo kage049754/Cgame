@@ -411,3 +411,11 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Change:** The branch bounds apt update/install to 5 minutes each, license acceptance to 2 minutes, verbose pinned SDK/NDK/CMake installation to 14 minutes, and debug keystore generation to 2 minutes; the step itself is limited to 25 minutes and records UTC start/end markers.
 - **Scope preserved:** platform-tools, API 34, build-tools 34.0.0, command-line tools latest, CMake 3.10.2.4988404, and NDK 23.2.8568313 remain required; no tests, exports, or runtime gates are skipped.
 - **Status:** Source implementation committed on branch; CI validation pending.
+
+
+## CI-002 — Run #414 bounded SDK install validation (16 December 2026)
+- **Run / commit:** #414 / 49784474787 / initial branch commit `dff95298`; job 153375852832.
+- **Observed:** Main job completed successfully. Its bounded apt/SDK install completed from 11:20:37Z to 11:21:20Z; all 13 automated suites, dedicated opponent visual/scene/card-art tests, game-flow, Android ARM64/x86_64 exports and Windows export passed. Windows runtime job 153377801282 passed.
+- **Android runtime:** Emulator job 153377801300 reached the game scene, resumed activity and no-ANR checks, but failed on the same incorrect immersive confirmation tap as Run #412 (tap 540,912). This is not a dependency-install failure; the new PR #5 branch corrects the tap coordinate separately.
+- **Timeout review:** The install step has a 25-minute timeout but its enclosing job was still 20 minutes, shorter than the aggregate command budgets. Follow-up commit `16804e5960a97cd067c5923abe9378b34bfb1f7e` raises the enclosing job cap to 30 minutes, preserving bounded per-command and step timeouts.
+- **Status:** SDK installation, automated tests, exports and Windows runtime passed on the first branch commit. Full CI-002 acceptance remains In progress until the updated workflow is validated and Android runtime passes with the independent AND-005 correction.
