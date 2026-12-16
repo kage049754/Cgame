@@ -499,3 +499,21 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Root-cause regression:** Run #470 failed because tests assumed opponent meshes were direct children. The corrected descendant-mesh assertions passed Run #475; no behavior test was weakened.
 - **PR #7 / ART-006 UV stage:** Branch `art-006-opponent-uvs`, latest commit `369b869121f6922b247fb1f1f59317ee78023a93`, Run #479 / 49882036012 is still running. Its UV-generation CI step and subsequent import/tests/exports/runtime are not yet verified.
 - **Status:** Imported low-poly OBJ cores and named attack pivots are integrated and CI/runtime checked. UV preparation is pending PR validation. Production GLB rigs, texture atlases, animation clips, opponent visual screenshot, physical-device performance, and interactive Windows checks remain open.
+
+| ART-007 | Visuals | Add original suit-specific illustrated face details behind numeric card pips | In progress | PR #8; branch art-007-suit-illustrated-card-faces; assets/art/card_face_*.svg; scripts/main.gd; tests/test_card_art.gd | Four unique suit motifs; exact 2–10 pip counts; court portrait and hidden-back separation; Godot import, card-art/game-flow tests, Android/Windows exports and runtime; screenshot review required |
+
+| AND-010 | Android / QA | Prevent CI emulator portrait-to-landscape activity recreation during Godot startup | In progress | PR #9; branch and-010-landscape-emulator-startup; scripts/ci/android_emulator_smoke.sh | Lock display 0 to ROTATION_90 before app launch; verify lock/readback/display; scene-ready, resumed activity, surviving PID, no native crash/ANR and screenshot; all platform gates pass |
+
+
+## AND-010 — Android emulator landscape startup stabilization
+- Root cause: PR #7 Run #481 / 49885059878, Android runtime artifact 17041436631. Emulator launched portrait; Android relaunched GodotApp during native startup for landscape. A second GodotFragment re-registered Time and utility functions, then libgodot_android.so crashed with SIGILL. Main tests/exports and Windows runtime passed; Android runtime failed. Run #479 had passed with the same UV feature source.
+- Contract: Lock display 0 to user rotation 1 before installing/launching; verify lock readback and actual ROTATION_90; capture evidence; retain scene-ready, resumed-activity, PID, ANR and screenshot gates. Do not mutate Settings provider values or suppress crash checks. Physical Android remains open.
+- Implementation: PR #9, branch and-010-landscape-emulator-startup, latest head 5b42f75e7dc1f3765c4db5e53fbc67a04efad5ce. Corrected Run #484 / 49887939865 is active; Run #483 / 49887372229 was superseded/cancelled after the rotation-state diagnostic was changed to use the full WindowManager dump.
+- Prior evidence: shell syntax passed on both PR #9 commits (Run #483 and #484); full export/runtime validation is pending.
+
+## ART-007 — Suit-specific illustrated numeric card faces
+- Contract and implementation are on PR #8, branch art-007-suit-illustrated-card-faces, head 2b47193127e7fb01bfbe9188ee7d9861d498e575. Four original vector parchment watermarks are mapped per suit behind the numeric pip grid. The test suite checks each suit, ranks 2–10, court portrait retention, Ace icon and hidden House back.
+- Run #482 / 49886233183 is still in progress at Android build-dependency installation; no import/test/export/runtime pass is claimed yet. Screenshot review of the card variants is still required; current Android smoke screenshot shows the menu, not cards.
+
+## ART-006 — PR #7 UV verification status
+- PR #7 / branch art-006-opponent-uvs, synchronized head 4a0a0aced94a17f64e665f490a6c0d23be87f161. Run #479 passed all jobs including Android emulator and Windows runtime. Run #481 passed the main Godot import/15 test suites/game-flow/Android and Windows exports and Windows runtime; Android emulator runtime failed with the orientation lifecycle crash documented above. Do not mark ART-006 complete; await AND-010 and rerun PR #7 on a synchronized head.
