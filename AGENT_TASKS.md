@@ -138,7 +138,7 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - Source HEAD: 83efa590228998f10f864b752e3317347e3c53db (documentation-only update; smoke script unchanged from df7658d).
 - Run #307 (49659424790): main tests/exports and Windows runtime passed; Android job 152955635042 still running at install/launch/evidence step.
 - Run #308 (49661381579): main tests/exports and Windows runtime passed; Android job 152962536438 still running at install/launch/evidence step.
-- Next: inspect both Android jobs independently. Do not mark AND-001 or QA-002 Verified until at least one run yields inspected screenshot + PID-scoped logcat + surviving process/activity evidence; investigate any divergence between runs.
+- Next: inspect both Android jobs independently. QA-002 is Verified from Run #307's clean PID-scoped log. AND-001 remains In progress until a run yields inspected screenshot + PID-scoped logcat + surviving process/activity evidence; investigate any divergence between runs.
 
 
 ## AND-001 verification checkpoint — Run #307–#309
