@@ -8,6 +8,12 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Prevent documentation/source commits from piling up competing Android emulators.
+# The newest commit on a branch is the only one that should consume the runtime runner.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate-and-export:
     name: Import, rules, game flow, Android and Windows exports
