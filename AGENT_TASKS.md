@@ -305,3 +305,11 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Source review:** OBJ files contain 784/974/800 vertices and 1,408/1,736/1,424 triangle faces; positive face indices are within each vertex table. This is source-level structural validation only.
 - **CI:** Run #400 (49778548148) was queued on the provenance commit when inspected. It must be inspected after completion; earlier Runs #391–#399 were superseded/cancelled as newer commits arrived. No Godot import/test/export/runtime pass is claimed for this ART-006 slice.
 - **Remaining:** Validate Godot OBJ import and material groups; inspect imported bounds and actual rendered screenshot; verify Android ARM64/x86_64 and Windows exports/runtime; profile mobile cost; add real attachment/pivot structure, UV texture strategy and rigged animation-ready models. Keep ART-006 In progress.
+
+
+## ART-006 — Run #403 regression and fix
+- **Failing workflow:** Run #403 (49778961676), source commit 45c97ac65446fa136624b9bf9c3b7548101dfbf3.
+- **Passed before failure:** Godot project import; all unit/system suites through opponent visual tests; dedicated opponent visual suite confirmed Dealer/Shark/Reaper imported cores load with material surfaces and expected bounds.
+- **First causal failure:** `tests/test_game_flow.gd` still asserted the old direct child counts (Dealer >=22, Shark >=30, Reaper >=27). Consolidating the body into an imported OBJ mesh changes hierarchy counts. The game-flow log reported only the Shark and Reaper child-count checks.
+- **Fix:** Commit af70e05923c1939b560b53d1d5abfd407bd94c6f replaces raw child-count assumptions with semantic checks for each imported core (mesh surfaces and bounds) plus its named signature props. The dedicated opponent visual suite retains the detailed mouth/fin/gill/crown/scythe/stage/attack checks; no acceptance requirement was removed.
+- **Next workflow:** Run #404 from the corrected commit. Inspect game-flow, all exports, Windows runtime and Android emulator evidence. Do not mark ART-006 verified yet.
