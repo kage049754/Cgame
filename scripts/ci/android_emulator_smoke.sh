@@ -10,7 +10,10 @@ mkdir -p "$EVIDENCE_DIR"
 
 capture_runtime_failure() {
   local exit_code=$?
-  trap - ERR
+  trap - EXIT
+  if (( exit_code == 0 )); then
+    return 0
+  fi
   set +e
   printf 'ANDROID_SMOKE_EXIT_CODE=%s\nDEVICE_ID=%s\n' "$exit_code" "$DEVICE_ID" > "$EVIDENCE_DIR/failure.txt"
   adb devices -l > "$EVIDENCE_DIR/adb-devices.txt" 2>&1
@@ -30,9 +33,11 @@ capture_runtime_failure() {
   if [[ ! -s "$EVIDENCE_DIR/failure-screen.png" ]]; then
     echo "Failure screenshot was empty." >> "$EVIDENCE_DIR/screencap-result.txt"
   fi
-  exit "$exit_code"
+  # EXIT traps also run for explicit "exit 1" acceptance failures. Preserve
+  # the original status while ensuring the diagnostic collector cannot mask it.
+  return 0
 }
-trap capture_runtime_failure ERR
+trap capture_runtime_failure EXIT
 
 test -s "$APK_PATH"
 adb wait-for-device
@@ -134,4 +139,4 @@ file "$EVIDENCE_DIR/blackjack-requiem.png" | tee "$EVIDENCE_DIR/screenshot-file.
 adb -s "$DEVICE_ID" shell pidof "$PACKAGE" | tr -d '\r' > "$EVIDENCE_DIR/app-pid-after-screenshot.txt"
 test -s "$EVIDENCE_DIR/app-pid-after-screenshot.txt"
 echo "ANDROID EMULATOR SMOKE: PASS (Godot main-scene readiness marker observed, resumed activity verified, no active ANR dialog, app PID alive, screenshot captured)"
-trap - ERR
+trap - EXIT
