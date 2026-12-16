@@ -158,7 +158,7 @@ func _run() -> void:
 	game.call("_render_card_visuals", reduced_motion_visuals, [_card("5", 5, "♠")], false)
 	await process_frame
 	var reduced_motion_card := reduced_motion_visuals.get_child(0) as Control if reduced_motion_visuals.get_child_count() > 0 else null
-	_check(reduced_motion_card != null and reduced_motion_card.scale.is_equal_approx(Vector2.ONE) and reduced_motion_card.modulate.is_equal_approx(Color.WHITE), "Reduced motion should render newly dealt cards without entrance animation.")
+	_check(reduced_motion_card != null and reduced_motion_card.scale.is_equal_approx(Vector2.ONE) and reduced_motion_card.modulate.is_equal_approx(Color.WHITE) and is_zero_approx(reduced_motion_card.rotation_degrees), "Reduced motion should render newly dealt cards without scale, fade, or tilt animation.")
 	reduced_motion_visuals.queue_free()
 	game.call("_set_accessibility_toggle", false, "reduced_motion")
 	if dealer_visuals != null and dealer_visuals.get_child_count() == 2:
@@ -216,10 +216,19 @@ func _run() -> void:
 		game.call("_render_card_visuals", player_visuals, extended_hand, false)
 		var newly_dealt_card := player_visuals.get_child(player_visuals.get_child_count() - 1) as Control
 		_check(newly_dealt_card != null and newly_dealt_card.scale.x < 1.0, "A newly added card should begin its deal animation.")
+		_check(newly_dealt_card != null and absf(newly_dealt_card.rotation_degrees) >= 6.9, "A newly dealt card should begin with a visible alternating tilt.")
 		var new_card_tween := newly_dealt_card.get_meta("deal_tween", null) as Tween if newly_dealt_card != null else null
 		game.set("player_hand", opening_hand)
 		game.call("_update_ui")
 		_check(new_card_tween == null or not new_card_tween.is_running(), "Removing a card should cancel its pending entrance tween before freeing its control.")
+		var settle_visuals := HFlowContainer.new()
+		game.add_child(settle_visuals)
+		game.call("_render_card_visuals", settle_visuals, [_card("3", 3, "♣")], false)
+		var settling_card := settle_visuals.get_child(0) as Control if settle_visuals.get_child_count() > 0 else null
+		await create_timer(0.32).timeout
+		_check(settling_card != null and is_zero_approx(settling_card.rotation_degrees) and settling_card.scale.is_equal_approx(Vector2.ONE) and settling_card.modulate.is_equal_approx(Color.WHITE), "Dealt card should settle upright at full size and opacity.")
+		game.call("_release_card_visuals", settle_visuals)
+		settle_visuals.queue_free()
 	_check_fresh_run_health(game, "A new run should reset to full health before opening-hand resolution.")
 	var dungeon_reaper: Dictionary = game.call("_get_encounter_for_index", "dungeon", 2)
 	_check(int(dungeon_reaper.get("health", 0)) == 22, "Dungeon Run should preserve the authored Reaper boss health.")
