@@ -154,7 +154,7 @@ The finished game must deliver the complete visual and audio experience below. T
 | Damage and attack animations | Not implemented | Readable opponent/player attack, hit reaction, damage, shield, healing, and ability feedback. |
 | Victory and defeat cinematic effects | Not implemented | Distinct, polished victory/defeat sequences and boss encounter transitions that remain performant on Android. |
 | Basic sound effects | Implemented using synthesized tones | Replace/augment placeholder tones with integrated, designed effects that match card, UI, combat, and result actions. |
-| Background music | Not implemented | Original or properly licensed adaptive music for menu, table, Survival, Dungeon, boss, victory, and defeat states. |
+| Background music | Partially implemented — six original generated arrangements with state crossfades; final human mastering, richer adaptive stems and physical mix review remain open. | Original or properly licensed adaptive music for menu, table, Survival, Dungeon, boss, victory, and defeat states. |
 | Ambient audio | Not implemented | Contextual dark-fantasy room/table ambience with appropriate transitions and volume controls. |
 | Full sound-effect library | Not implemented | Complete, consistent sound set for cards, buttons, abilities, attacks, impacts, shields, rewards, bosses, transitions, wins, and losses. |
 
