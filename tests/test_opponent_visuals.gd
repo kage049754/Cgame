@@ -154,15 +154,54 @@ func _run() -> void:
 	_check(visuals.find_child("SharkStageBubble0", true, false) == null, "Switching to Reaper should remove the Shark stage bubbles.")
 	_check(visuals.find_child("SharkTailFin", true, false) == null, "Switching opponents should remove the previous Shark model.")
 	var reaper_blade := visuals.find_child("ReaperScytheBlade", true, false) as Node3D
-	var reaper_blade_rest := reaper_blade.rotation_degrees
-	var reaper_body_rest_z := reaper_root.position.z
+	var reaper_body_pivot := visuals.find_child("ReaperBodyPivot", true, false) as Node3D
+	var reaper_head_pivot := visuals.find_child("ReaperHeadPivot", true, false) as Node3D
+	var reaper_arm_pivot := visuals.find_child("ReaperScytheArmPivot", true, false) as Node3D
+	var reaper_scythe_pivot := visuals.find_child("ReaperScythePivot", true, false) as Node3D
+	var reaper_animation_player := visuals.find_child("ReaperAnimationPlayer", true, false) as AnimationPlayer
+	_check(reaper_body_pivot != null and reaper_head_pivot != null and reaper_arm_pivot != null and reaper_scythe_pivot != null and reaper_animation_player != null, "Reaper should expose body, head, scythe-arm and scythe pivots with a dedicated AnimationPlayer.")
+	_check(reaper_body_pivot != null and reaper_body_pivot.get_node_or_null("ReaperHeadPivot") == reaper_head_pivot, "Reaper head pivot should be parented beneath the articulated body.")
+	_check(reaper_body_pivot != null and reaper_body_pivot.get_node_or_null("ReaperScytheArmPivot") == reaper_arm_pivot, "Reaper scythe arm pivot should be parented beneath the articulated body.")
+	_check(reaper_arm_pivot != null and reaper_arm_pivot.get_node_or_null("ReaperScythePivot") == reaper_scythe_pivot, "Reaper scythe pivot should be parented beneath its articulated arm.")
+	_check_attachment(visuals, "ReaperScythePivot", ["ReaperScytheBlade", "ReaperScytheBladeTip", "ReaperScytheSocket", "ReaperScytheRune"], "Reaper scythe")
+	if reaper_animation_player != null:
+		for animation_name in ["idle", "attack", "hit", "defeat"]:
+			_check(reaper_animation_player.has_animation(animation_name), "Reaper animation should exist: %s" % animation_name)
+			if not reaper_animation_player.has_animation(animation_name):
+				continue
+			var animation := reaper_animation_player.get_animation(animation_name)
+			_check(animation.length > 0.0 and animation.get_track_count() > 0, "Reaper animation should contain timed tracks: %s" % animation_name)
+			var expected_loop := Animation.LOOP_LINEAR if animation_name == "idle" else Animation.LOOP_NONE
+			_check(animation.loop_mode == expected_loop, "Reaper animation loop mode should be correct: %s" % animation_name)
+			var animation_root := reaper_animation_player.get_node_or_null(reaper_animation_player.root_node)
+			for track_index in range(animation.get_track_count()):
+				var track_path := String(animation.track_get_path(track_index))
+				var target_path := track_path.split(":")[0]
+				_check(animation_root != null and animation_root.get_node_or_null(NodePath(target_path)) != null, "Reaper animation track target should resolve: %s" % track_path)
+	_check(reaper_animation_player != null and reaper_animation_player.current_animation == "idle", "Reaper idle animation should start automatically.")
+	var reaper_blade_rest := reaper_blade.rotation_degrees if reaper_blade != null else Vector3.ZERO
+	var reaper_body_rest_z := reaper_body_pivot.position.z if reaper_body_pivot != null else 0.0
+	visuals.call("play_attack")
+	await create_timer(0.12).timeout
+	_check(reaper_arm_pivot != null and not reaper_arm_pivot.rotation_degrees.is_equal_approx(Vector3.ZERO), "Reaper attack should swing its articulated scythe arm.")
+	_check(reaper_body_pivot != null and reaper_body_pivot.position.z > reaper_body_rest_z + 0.10, "Reaper body should lunge while swinging the scythe.")
+	await create_timer(0.78).timeout
+	_check(reaper_arm_pivot != null and reaper_arm_pivot.rotation_degrees.is_equal_approx(Vector3.ZERO), "Reaper scythe arm should return to its rest pose after attacking.")
+	_check(reaper_body_pivot != null and is_equal_approx(reaper_body_pivot.position.z, reaper_body_rest_z), "Reaper body should return to its rest depth after attacking.")
+	_check(reaper_animation_player != null and reaper_animation_player.current_animation == "idle", "Reaper attack should transition back to idle.")
+	if reaper_animation_player != null and reaper_body_pivot != null:
+		var body_rest_rotation := reaper_body_pivot.rotation_degrees
+		visuals.call("play_hit")
+		await create_timer(0.12).timeout
+		_check(not reaper_body_pivot.rotation_degrees.is_equal_approx(body_rest_rotation), "Reaper hit reaction should recoil the articulated body.")
+		await create_timer(0.52).timeout
+		_check(reaper_animation_player.current_animation == "idle", "Reaper hit reaction should transition back to idle.")
+		visuals.call("play_defeat")
+		await create_timer(0.84).timeout
+		_check(reaper_animation_player.current_animation == "defeat", "Reaper defeat animation should remain on its terminal clip.")
+		_check(bool(visuals.get("reaper_defeated")), "Reaper defeat state should be retained.")
 	visuals.call("play_attack")
 	await create_timer(0.07).timeout
-	_check(reaper_blade != null and not reaper_blade.rotation_degrees.is_equal_approx(reaper_blade_rest), "Reaper attack should swing the scythe blade through an attack arc.")
-	_check(reaper_root != null and reaper_root.position.z > reaper_body_rest_z + 0.10, "Reaper body should lunge while swinging the scythe.")
-	await create_timer(0.36).timeout
-	_check(reaper_blade != null and reaper_blade.rotation_degrees.is_equal_approx(reaper_blade_rest), "Reaper scythe should return to its rest pose after swinging.")
-	_check(reaper_root != null and is_equal_approx(reaper_root.position.z, reaper_body_rest_z), "Reaper body should return to its rest depth after swinging.")
 
 	if failures > 0:
 		push_error("%d opponent visual test(s) failed." % failures)

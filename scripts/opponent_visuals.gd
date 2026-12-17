@@ -8,6 +8,7 @@ var attack_tween: Tween
 var opponent_animation_player: AnimationPlayer
 var dealer_defeated := false
 var shark_defeated := false
+var reaper_defeated := false
 @export var initial_opponent_name := ""
 
 func _ready() -> void:
@@ -19,6 +20,7 @@ func show_opponent(opponent_name: String) -> void:
 	opponent_animation_player = null
 	dealer_defeated = false
 	shark_defeated = false
+	reaper_defeated = false
 	current_opponent_name = opponent_name
 	initial_opponent_name = opponent_name
 	for child in get_children().duplicate():
@@ -34,6 +36,7 @@ func show_opponent(opponent_name: String) -> void:
 			_create_shark_animation_player()
 		"THE REAPER":
 			_build_reaper()
+			_create_reaper_animation_player()
 		_:
 			_build_dealer()
 			_create_dealer_animation_player()
@@ -59,6 +62,9 @@ func play_attack() -> void:
 		return
 	if current_opponent_name == "THE SHARK" and opponent_animation_player != null:
 		_play_shark_animation("bite")
+		return
+	if current_opponent_name == "THE REAPER" and opponent_animation_player != null:
+		_play_reaper_animation("attack")
 		return
 	if model_root == null or not is_instance_valid(model_root):
 		return
@@ -104,6 +110,8 @@ func play_idle() -> void:
 		opponent_animation_player.play("idle")
 	elif current_opponent_name == "THE SHARK" and opponent_animation_player != null and not shark_defeated:
 		opponent_animation_player.play("idle")
+	elif current_opponent_name == "THE REAPER" and opponent_animation_player != null and not reaper_defeated:
+		opponent_animation_player.play("idle")
 
 
 func play_hit() -> void:
@@ -113,6 +121,9 @@ func play_hit() -> void:
 	elif current_opponent_name == "THE SHARK" and opponent_animation_player != null:
 		shark_defeated = false
 		_play_shark_animation("hit")
+	elif current_opponent_name == "THE REAPER" and opponent_animation_player != null:
+		reaper_defeated = false
+		_play_reaper_animation("hit")
 
 
 func play_defeat() -> void:
@@ -122,6 +133,9 @@ func play_defeat() -> void:
 	elif current_opponent_name == "THE SHARK" and opponent_animation_player != null:
 		shark_defeated = true
 		_play_shark_animation("defeat")
+	elif current_opponent_name == "THE REAPER" and opponent_animation_player != null:
+		reaper_defeated = true
+		_play_reaper_animation("defeat")
 
 
 func _play_dealer_animation(animation_name: StringName) -> void:
@@ -749,6 +763,143 @@ func _build_shark() -> void:
 	_add_named_mesh("SharkDebtMedallion", _sphere(0.17), Vector3(0, 1.36, 0.55), Vector3(1.0, 1.0, 0.28), eye)
 	_add_named_mesh("SharkNeckRing", _torus(0.42, 0.48), Vector3(0, 1.80, 0.0), Vector3(1.0, 0.75, 0.85), gold)
 
+
+func _build_reaper_rig_pivots() -> void:
+	var body_pivot := _add_attachment_pivot("ReaperBodyPivot")
+	body_pivot.position = Vector3(0.0, 1.25, 0.0)
+	for child in model_root.get_children().duplicate():
+		if child == body_pivot:
+			continue
+		_attach_to_pivot(child, body_pivot)
+
+	var head_pivot := Node3D.new()
+	head_pivot.name = "ReaperHeadPivot"
+	head_pivot.position = Vector3(0.0, 2.55, 0.0)
+	body_pivot.add_child(head_pivot)
+	for part_name in ["ReaperBoneCrownCenter", "ReaperBoneCrownLeft", "ReaperBoneCrownRight"]:
+		_move_named_part_to_pivot(part_name, head_pivot)
+
+	var scythe_arm_pivot := Node3D.new()
+	scythe_arm_pivot.name = "ReaperScytheArmPivot"
+	scythe_arm_pivot.position = Vector3(0.62, 1.42, 0.0)
+	body_pivot.add_child(scythe_arm_pivot)
+	var scythe_pivot := model_root.find_child("ReaperScythePivot", true, false) as Node3D
+	if scythe_pivot != null:
+		_attach_to_pivot(scythe_pivot, scythe_arm_pivot)
+
+
+func _create_reaper_animation_player() -> void:
+	opponent_animation_player = AnimationPlayer.new()
+	opponent_animation_player.name = "ReaperAnimationPlayer"
+	opponent_animation_player.root_node = NodePath("..")
+	model_root.add_child(opponent_animation_player)
+	var library := AnimationLibrary.new()
+	library.add_animation("idle", _create_reaper_idle_animation())
+	library.add_animation("attack", _create_reaper_attack_animation())
+	library.add_animation("hit", _create_reaper_hit_animation())
+	library.add_animation("defeat", _create_reaper_defeat_animation())
+	opponent_animation_player.add_animation_library("", library)
+	opponent_animation_player.animation_finished.connect(_on_reaper_animation_finished)
+	opponent_animation_player.play("idle")
+
+
+func _create_reaper_idle_animation() -> Animation:
+	var animation := Animation.new()
+	animation.length = 2.6
+	animation.loop_mode = Animation.LOOP_LINEAR
+	_add_reaper_value_track(animation, "ReaperBodyPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.65, Vector3(0.0, 1.2, 0.0)], [1.3, Vector3.ZERO], [1.95, Vector3(0.0, -1.2, 0.0)], [2.6, Vector3.ZERO]
+	])
+	_add_reaper_value_track(animation, "ReaperBodyPivot/ReaperHeadPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.65, Vector3(-1.5, 0.0, 0.0)], [1.3, Vector3.ZERO], [1.95, Vector3(1.5, 0.0, 0.0)], [2.6, Vector3.ZERO]
+	])
+	_add_reaper_value_track(animation, "ReaperBodyPivot/ReaperScytheArmPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [1.3, Vector3(0.0, 0.0, -2.0)], [2.6, Vector3.ZERO]
+	])
+	_add_reaper_value_track(animation, "ReaperBodyPivot/ReaperScytheArmPivot/ReaperScythePivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [1.3, Vector3(0.0, 1.5, 0.0)], [2.6, Vector3.ZERO]
+	])
+	return animation
+
+
+func _create_reaper_attack_animation() -> Animation:
+	var animation := Animation.new()
+	animation.length = 0.72
+	animation.loop_mode = Animation.LOOP_NONE
+	_add_reaper_value_track(animation, "ReaperBodyPivot:position:z", [
+		[0.0, 0.0], [0.16, -0.12], [0.36, 0.38], [0.72, 0.0]
+	])
+	_add_reaper_value_track(animation, "ReaperBodyPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.16, Vector3(0.0, 0.0, -5.0)], [0.36, Vector3(3.0, 0.0, 8.0)], [0.72, Vector3.ZERO]
+	])
+	_add_reaper_value_track(animation, "ReaperBodyPivot/ReaperScytheArmPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.16, Vector3(0.0, 0.0, 18.0)], [0.36, Vector3(0.0, 0.0, -58.0)], [0.52, Vector3(0.0, 0.0, -34.0)], [0.72, Vector3.ZERO]
+	])
+	_add_reaper_value_track(animation, "ReaperBodyPivot/ReaperScytheArmPivot/ReaperScythePivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.16, Vector3(0.0, 0.0, 12.0)], [0.36, Vector3(0.0, 0.0, -28.0)], [0.72, Vector3.ZERO]
+	])
+	return animation
+
+
+func _create_reaper_hit_animation() -> Animation:
+	var animation := Animation.new()
+	animation.length = 0.46
+	animation.loop_mode = Animation.LOOP_NONE
+	_add_reaper_value_track(animation, "ReaperBodyPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.09, Vector3(8.0, 0.0, -9.0)], [0.24, Vector3(-2.0, 0.0, 3.0)], [0.46, Vector3.ZERO]
+	])
+	_add_reaper_value_track(animation, "ReaperBodyPivot/ReaperHeadPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.09, Vector3(12.0, 0.0, 0.0)], [0.24, Vector3(-4.0, 0.0, 0.0)], [0.46, Vector3.ZERO]
+	])
+	_add_reaper_value_track(animation, "ReaperBodyPivot/ReaperScytheArmPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.09, Vector3(0.0, 0.0, 16.0)], [0.46, Vector3.ZERO]
+	])
+	return animation
+
+
+func _create_reaper_defeat_animation() -> Animation:
+	var animation := Animation.new()
+	animation.length = 1.05
+	animation.loop_mode = Animation.LOOP_NONE
+	_add_reaper_value_track(animation, "ReaperBodyPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.28, Vector3(0.0, 0.0, -14.0)], [0.78, Vector3(0.0, 0.0, -54.0)], [1.05, Vector3(0.0, 0.0, -54.0)]
+	])
+	_add_reaper_value_track(animation, "ReaperBodyPivot:position:y", [
+		[0.0, 1.25], [0.78, 0.92], [1.05, 0.92]
+	])
+	_add_reaper_value_track(animation, "ReaperBodyPivot/ReaperHeadPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.78, Vector3(28.0, 0.0, 0.0)], [1.05, Vector3(28.0, 0.0, 0.0)]
+	])
+	_add_reaper_value_track(animation, "ReaperBodyPivot/ReaperScytheArmPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.78, Vector3(0.0, 0.0, 62.0)], [1.05, Vector3(0.0, 0.0, 62.0)]
+	])
+	return animation
+
+
+func _add_reaper_value_track(animation: Animation, track_path: String, keyframes: Array) -> void:
+	var track_index := animation.add_track(Animation.TYPE_VALUE)
+	animation.track_set_path(track_index, NodePath(track_path))
+	animation.track_set_interpolation_type(track_index, Animation.INTERPOLATION_LINEAR)
+	for keyframe in keyframes:
+		animation.track_insert_key(track_index, float(keyframe[0]), keyframe[1])
+
+
+func _play_reaper_animation(animation_name: StringName) -> void:
+	if opponent_animation_player == null or not is_instance_valid(opponent_animation_player):
+		return
+	if not opponent_animation_player.has_animation(animation_name):
+		push_warning("Reaper animation is missing: %s" % animation_name)
+		return
+	opponent_animation_player.play(animation_name)
+
+
+func _on_reaper_animation_finished(animation_name: StringName) -> void:
+	if current_opponent_name != "THE REAPER" or reaper_defeated:
+		return
+	if animation_name == "attack" or animation_name == "hit":
+		play_idle()
+
+
 func _build_reaper() -> void:
 	var cloak := _material(Color(0.045, 0.035, 0.075), 0.2, 0.48)
 	var hood := _material(Color(0.10, 0.07, 0.13), 0.1, 0.4)
@@ -779,4 +930,5 @@ func _build_reaper() -> void:
 	_attach_to_pivot(scythe_tip, scythe_pivot)
 	_attach_to_pivot(scythe_socket, scythe_pivot)
 	_attach_to_pivot(scythe_rune, scythe_pivot)
+	_build_reaper_rig_pivots()
 
