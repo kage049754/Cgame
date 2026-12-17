@@ -381,10 +381,11 @@ func _add_reaper_imported_core(scythe_pivot: Node3D) -> Node3D:
 		surface_instance.name = "ReaperImportedSurface_%s" % surface_name
 		surface_instance.mesh = surface_mesh
 		surface_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		model_root.add_child(surface_instance)
 		if surface_name == "ScytheShaft" or surface_name == "BladeSocket":
 			_attach_to_pivot(surface_instance, scythe_pivot)
 		else:
-			core_root.add_child(surface_instance)
+			_attach_to_pivot(surface_instance, core_root)
 	return core_root
 
 
