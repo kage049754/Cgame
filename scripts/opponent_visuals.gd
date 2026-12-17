@@ -19,7 +19,7 @@ const OPPONENT_SURFACE_PROFILES := {
 	"reaper": {
 		"obsidian": {"base_color": Color(0.045, 0.035, 0.075), "accent_color": Color(0.24, 0.16, 0.36), "metallic": 0.20, "roughness": 0.60, "detail_strength": 0.085, "grain_scale": 1.0, "edge_tint": 0.13, "rim_strength": 0.075, "emission_strength": 0.0},
 		"violet": {"base_color": Color(0.12, 0.065, 0.22), "accent_color": Color(0.48, 0.24, 0.70), "metallic": 0.34, "roughness": 0.40, "detail_strength": 0.085, "grain_scale": 1.1, "edge_tint": 0.17, "rim_strength": 0.10, "emission_strength": 0.015},
-		"bone": {"base_color": Color(0.70, 0.64, 0.50), "accent_color": Color(0.96, 0.86, 0.66), "metallic": 0.08, "roughness": 0.54, "detail_strength": 0.065, "grain_scale": 0.8, "edge_tint": 0.10, "rim_strength": 0.055, "emission_strength": 0.0},
+		"bone": {"base_color": Color(0.42, 0.34, 0.24), "accent_color": Color(0.64, 0.52, 0.36), "metallic": 0.08, "roughness": 0.68, "detail_strength": 0.07, "grain_scale": 0.8, "edge_tint": 0.05, "rim_strength": 0.025, "emission_strength": 0.0},
 		"ember": {"base_color": Color(0.43, 0.035, 0.085), "accent_color": Color(1.0, 0.20, 0.24), "metallic": 0.22, "roughness": 0.27, "detail_strength": 0.035, "grain_scale": 1.0, "edge_tint": 0.20, "rim_strength": 0.11, "emission_strength": 0.065},
 		"steel": {"base_color": Color(0.22, 0.29, 0.38), "accent_color": Color(0.68, 0.78, 0.88), "metallic": 0.86, "roughness": 0.22, "detail_strength": 0.04, "grain_scale": 0.8, "edge_tint": 0.18, "rim_strength": 0.12, "emission_strength": 0.0}
 	}

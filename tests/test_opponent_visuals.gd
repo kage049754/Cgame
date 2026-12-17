@@ -154,7 +154,7 @@ func _run() -> void:
 	_check_imported_core(visuals, "ReaperImportedCore", 3, 2.5, "Reaper")
 	_check_surface_palette(visuals, "ReaperImportedBodyMesh", "obsidian", Color(0.045, 0.035, 0.075), "Reaper")
 	_check_surface_palette(visuals, "ReaperImportedBodyMesh", "violet", Color(0.12, 0.065, 0.22), "Reaper")
-	_check_surface_palette(visuals, "ReaperImportedBodyMesh", "bone", Color(0.70, 0.64, 0.50), "Reaper")
+	_check_surface_palette(visuals, "ReaperImportedBodyMesh", "bone", Color(0.42, 0.34, 0.24), "Reaper")
 	_check_surface_palette(visuals, "ReaperImportedBodyMesh", "ember", Color(0.43, 0.035, 0.085), "Reaper")
 	_check_imported_surface_instance(visuals, "ReaperImportedSurface_ScytheShaft", "Reaper scythe shaft")
 	_check_imported_surface_instance(visuals, "ReaperImportedSurface_BladeSocket", "Reaper blade socket")
