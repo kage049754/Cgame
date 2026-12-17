@@ -566,7 +566,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Root cause:** User-rotation lock alone did not force the display to follow the selected user rotation while fixed-to-user-rotation was disabled. The command readback alone was insufficient proof of actual display state.
 - **Implementation:** The smoke harness now enables `cmd window fixed-to-user-rotation -d 0 enabled`, then locks display 0 to user rotation 1. It requires fixed mode enabled, USER_ROTATION_LOCKED, and ROTATION_90 in `dumpsys window` before app launch and confirms the state again immediately after launch.
 - **Source evidence:** AOSP WindowManagerShellCommand exposes `fixed-to-user-rotation` and reports enabled/disabled state (https://android.googlesource.com/platform/frameworks/base/+/dbd1a942bf315274570b99932565a3a4e84f0fcb/services/core/java/com/android/server/wm/WindowManagerShellCommand.java, lines 509–569). AOSP DisplayRotation explains how user rotation lock and rotation settings interact (https://android.googlesource.com/platform/frameworks/base/+/f9a77b961ffcae7db4bfc261101cabf82cd22228/services/core/java/com/android/server/wm/DisplayRotation.java). Checked 17 December 2026.
-- **Status:** Implemented on main; CI revalidation pending. Do not mark AND-011 complete until the exact updated commit passes Android emulator runtime.
+- **Status:** Verified on Run #509 / `50020968729`: normal and preview Android runtime both passed; package paths stable after settle, landscape lock persisted, no relaunch/fatal/ANR patterns. Physical-device validation remains open. Do not mark AND-011 complete until the exact updated commit passes Android emulator runtime.
 
 
 ## AND-011 verification outcome — 17 December 2026
@@ -586,14 +586,15 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 ## ART-008 / CI-IMPORT-001 checkpoint — 17 December 2026
 - [x] Diagnosed Run #504 / 50010466918: Godot asset import scan was aborted because CI used `--editor --quit`; the audio test then could not load all 12 generated WAV resources. No tests were weakened.
 - [x] Corrected the import command on PR #8 branch: commit `56f5453b202693e8cfb0c582a530ffd7eaa7f9d9` now uses `godot --headless --path . --import`, which waits for resource imports to finish.
-- [ ] Fresh CI validation on the corrected commit, including all tests, Android exports, preview APK, Android normal + card-art preview emulator smoke, and Windows export/runtime.
-- [ ] Inspect the actual 52-card + House-back preview screenshot for layout, card-face contrast, suit-specific artwork, and pip readability. Do not merge PR #8 until this review passes.
-- [ ] Physical Android readability and interactive Windows gameplay remain separate open checks.
+- [x] Run #509 (`50020968729`) passed the corrected import, all 15 suites, game-flow, Android exports, preview APK, Android normal + card-art preview emulator smoke, Windows export/runtime.
+- [x] Android runtime artifact `17099274691` inspected: 52 faces + House back visible, readable pips and suit motifs, no clipping/overlap; exact normal and preview readiness markers observed; package paths and PIDs stable; landscape lock persisted; no fatal/ANR/relaunch patterns.
+- [x] PR #8 merged as `0044e241375203ee7ffc60c2e58da40f641416c7`.
+- [ ] Physical Android readability/performance and interactive Windows gameplay remain separate open checks.
 
 ## CI-PREVIEW-ARGS-001 checkpoint — 17 December 2026
 - Godot 4.4.1 source review found that Android `command_line/extra_args` tokens are forwarded without an automatic `--` separator, while the preview code reads `OS.get_cmdline_user_args()`.
 - The dedicated preview preset now includes the explicit separator in commit `a92be7a564e0bc10d4bf77e9eebc040ba69da050`. Normal app presets remain unchanged.
-- Fresh Android preview launch and screenshot validation remain pending. Do not merge ART-007 until the screenshot is inspected.
+- Verified on Run #509 / `50020968729`: the Android preview emitted `BLACKJACK_REQUIEM_CARD_ART_PREVIEW_READY` on attempt 5 and the actual 2400×1080 gallery screenshot was inspected. PR #8 merged as `0044e241375203ee7ffc60c2e58da40f641416c7`.
 
 
 ## ART-007 / ART-008 verification — 17 December 2026

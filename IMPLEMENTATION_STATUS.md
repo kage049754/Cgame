@@ -510,7 +510,7 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Root cause:** User-rotation lock alone did not force the display to follow the selected user rotation while fixed-to-user-rotation was disabled. The command readback alone was insufficient proof of actual display state.
 - **Implementation:** The smoke harness now enables `cmd window fixed-to-user-rotation -d 0 enabled`, then locks display 0 to user rotation 1. It requires fixed mode enabled, USER_ROTATION_LOCKED, and ROTATION_90 in `dumpsys window` before app launch and confirms the state again immediately after launch.
 - **Source evidence:** AOSP WindowManagerShellCommand exposes `fixed-to-user-rotation` and reports enabled/disabled state (https://android.googlesource.com/platform/frameworks/base/+/dbd1a942bf315274570b99932565a3a4e84f0fcb/services/core/java/com/android/server/wm/WindowManagerShellCommand.java, lines 509–569). AOSP DisplayRotation explains how user rotation lock and rotation settings interact (https://android.googlesource.com/platform/frameworks/base/+/f9a77b961ffcae7db4bfc261101cabf82cd22228/services/core/java/com/android/server/wm/DisplayRotation.java). Checked 17 December 2026.
-- **Status:** Implemented on main; CI revalidation pending. Do not mark AND-011 complete until the exact updated commit passes Android emulator runtime.
+- **Status:** Verified on Run #509 / `50020968729`; the Android normal and preview emulator smokes both passed with stable package paths, landscape lock, stable PIDs, and no Activity relaunch/fatal/ANR patterns. Physical-device validation remains open. Do not mark AND-011 complete until the exact updated commit passes Android emulator runtime.
 
 
 ## AND-011 verification outcome — 17 December 2026
@@ -527,16 +527,8 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Status:** Implemented on main; CI revalidation pending.
 
 
-## Active checkpoint — ART-008 import-race correction (17 December 2026)
-- **Main branch HEAD:** `93b3d9a2f340c97a3fe3bfd39723e21e77ed151f`; latest main Run #501 / 50000801990 passed all 15 suites, Android emulator main-scene startup, and Windows headless runtime. AND-012 is verified on this run: package path remained stable across the five-second settle window; no app-specific Activity relaunch was found; scene-ready was observed; PID survived screenshot; no fatal/ANR patterns were found. Evidence artifact 17091082761 was downloaded and inspected (2400×1080 class-selection/menu screenshot).
-- **Active PR:** #8, branch `art-007-suit-illustrated-card-faces`, head before correction `22a0444ddb252eb48c48bb02256cf317e610a89d`; PR remains open and unmerged.
-- **Failed workflow:** Run #504 / 50010466918, job 154158563425. Import command `--editor --quit` ended with `Scan thread aborted...`; audio tests then failed to load all 12 generated WAVs (25 checks). Downstream tests, exports, and runtime jobs were skipped. This is a root-cause import race; tests were not changed.
-- **Fix:** Commit `56f5453b202693e8cfb0c582a530ffd7eaa7f9d9` changes the workflow to `godot --headless --path . --import`, the Godot 4.4.1 documented wait-for-imports command. Fresh CI validation has not yet been observed.
-- **Next action:** Inspect the new workflow attached to the corrected commit. If the import and audio suite pass, continue through all test/export/runtime jobs; download the card-art preview runtime evidence and inspect the screenshot before merging. If it fails, inspect the first causal log and fix that cause without weakening tests.
-- **Remaining release gates:** Physical Android play/readability/performance; interactive Windows gameplay; opponent rigs/animation and encounter screenshots; final music/ambience and authored SFX; long-session performance/accessibility and release packaging.
-
 ## Verified checkpoint — ART-007 / ART-008 / CI-IMPORT-001 / CI-PREVIEW-ARGS-001 (17 December 2026)
-- **Current main HEAD:** `0044e241375203ee7ffc60c2e58da40f641416c7`; PR #8 merged. Tested PR head `32c8ecc685799801ed87b4c943fbc034f8d932a6` is the second parent and has the same source tree.
+- **Verified source merge commit:** `0044e241375203ee7ffc60c2e58da40f641416c7`; PR #8 merged. The subsequent main-branch commits are documentation-only and preserve this tested source tree. Tested PR head `32c8ecc685799801ed87b4c943fbc034f8d932a6` is the second parent and has the same source tree.
 - **Run #509:** `50020968729`, completed success. Jobs: main import/tests/exports `154194151441`; Android emulator `154199931846`; Windows runtime `154199931916`.
 - **Import/tests:** Godot `--import` completed with no `Scan thread aborted`; no missing WAV loaders. All 15 automated suites and game-flow passed. Audio director passed with all 12 WAV resources. Opponent system/visual/scene and card-art suites passed.
 - **Exports:** Android ARM64 debug APK artifact `17100167551`; Android x86_64 APK `17099819029`; Android card-art preview APK `17099504792`; Windows x64 artifact `17100378509`. ZIP digests match GitHub artifact metadata. All APKs passed v1/v2/v3 signatures, package ID `org.kage049754.blackjackrequiem`, and expected ABI library checks. Windows output is a PE32+ x64 executable.
