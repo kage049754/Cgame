@@ -524,7 +524,7 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Root cause:** A delayed Android PackageManager asset-path configuration update (`CONFIG_ASSETS_PATHS`) triggered Activity recreation during first launch after a fresh install. Godot's native singleton runtime was not safe to initialize twice in that process.
 - **Implementation:** After install, the smoke script records and verifies the package APK path and package metadata, waits a bounded five-second settle interval, verifies the package path is stable, and checks full logcat for an app-specific `wm_relaunch_resume_activity` event after scene readiness. It does not retry a crashed app or suppress the failure.
 - **Source evidence:** Android AOSP ActivityInfo identifies CONFIG_ASSETS_PATHS as an internal configuration change (https://android.googlesource.com/platform/frameworks/base/+/c644d2b9685d/core/java/android/content/pm/ActivityInfo.java). Android's activity manifest documentation explains that configuration changes can recreate activities unless handled, while AOSP marks this particular asset-path bit as internal-only (https://developer.android.com/guide/topics/manifest/activity-element). Checked 17 December 2026.
-- **Status:** Implemented on main; CI revalidation pending.
+- **Status:** Verified on Run #509 / `50020968729`: normal and preview Android emulator smokes passed. Package paths stayed stable after the five-second settle interval, landscape lock persisted, both app PIDs survived screenshot capture, and no app Activity relaunch/fatal/ANR patterns were found. Physical-device validation remains open.
 
 
 ## Verified checkpoint — ART-007 / ART-008 / CI-IMPORT-001 / CI-PREVIEW-ARGS-001 (17 December 2026)
