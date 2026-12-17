@@ -537,3 +537,14 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Card-art review:** 52 suit/rank variants and House back all visible; suit motifs, pips and court portraits readable; no clipping/overlap. This completes the suit-specific art pass and preview harness only; unique full-card illustrations and physical-device readability remain open.
 - **Merged change:** PR #8 `ART-007: Add suit-specific illustrated numeric card faces` merged as `0044e241375203ee7ffc60c2e58da40f641416c7`.
 - **Next eligible task:** Create a bounded contract for production 3D opponent model rigging/animation (Dealer, Shark, Reaper), inspect current OBJ groups/UVs/scenes and choose a free/local GLB workflow. Keep physical Android and interactive Windows validation open.
+
+
+## Verified checkpoint — ART-009 / Run #516 (17 December 2026)
+- **Main merge commit:** `7266786f634ca51d42a8cf26712364baf7ff0659` (PR #10 squash-merged).
+- **Run:** #516 / `50028783641`, success. Main job `154220817323`; Android emulator `154223645684`; Windows runtime `154223645692`.
+- **Main job:** Godot import, all automated suites including Dealer animation tests, game-flow, Android ARM64/x86_64/Dealer-preview exports, APK signature/package/ABI checks and Windows export passed.
+- **Android runtime:** Normal app, card-art preview and Dealer preview installed/launched; readiness markers observed, resumed activity and PID survived screenshot, no active ANR. Evidence `17104303101`.
+- **Dealer visual review:** APK `17103354095`; 2400×1080 screenshot inspected. Dealer and raised-card attack pose visible and landscape-safe. Character remains low-poly prototype geometry, not final production art or physical-device proof.
+- **Windows runtime:** Job `154223645692` passed headless main-scene startup and graceful shutdown, exit code 0; evidence `17104700274`. Interactive desktop gameplay remains untested.
+- **Open:** Physical Android install/gameplay/performance; interactive Windows gameplay; production-quality character models; full combat/result choreography; complete card/environment art; final authored music/SFX/ambience; broader accessibility/performance.
+- **Next task:** ART-010 Shark articulated animation rig. Contract added to `AGENT_TASKS.md` before implementation. Checkpoint HEAD `7266786f634ca51d42a8cf26712364baf7ff0659`.
