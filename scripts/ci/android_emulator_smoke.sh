@@ -116,6 +116,25 @@ adb devices -l > "$EVIDENCE_DIR/adb-devices.txt"
 adb -s "$DEVICE_ID" shell service check package > "$EVIDENCE_DIR/package-service.txt"
 echo "Installing $APK_PATH on $DEVICE_ID"
 adb -s "$DEVICE_ID" install --no-streaming -r "$APK_PATH" 2>&1 | tee "$EVIDENCE_DIR/install.txt"
+# A fresh install can trigger a delayed CONFIG_ASSETS_PATHS Activity relaunch while
+# Android finalizes package resources. Godot's native singleton engine cannot be
+# initialized twice in the same process, so let PackageManager finish before launch.
+adb -s "$DEVICE_ID" shell pm path "$PACKAGE" | tr -d '\r' > "$EVIDENCE_DIR/package-path-after-install.txt"
+if ! grep -q '^package:' "$EVIDENCE_DIR/package-path-after-install.txt"; then
+  echo "Installed APK package path was not available from PackageManager." >&2
+  cat "$EVIDENCE_DIR/package-path-after-install.txt" >&2
+  exit 1
+fi
+adb -s "$DEVICE_ID" shell dumpsys package "$PACKAGE" > "$EVIDENCE_DIR/package-state-after-install.txt"
+sleep 5
+adb -s "$DEVICE_ID" shell pm path "$PACKAGE" | tr -d '\r' > "$EVIDENCE_DIR/package-path-before-launch.txt"
+if ! cmp -s "$EVIDENCE_DIR/package-path-after-install.txt" "$EVIDENCE_DIR/package-path-before-launch.txt"; then
+  echo "Installed APK package paths changed during the bounded settle window." >&2
+  diff -u "$EVIDENCE_DIR/package-path-after-install.txt" "$EVIDENCE_DIR/package-path-before-launch.txt" >&2 || true
+  exit 1
+fi
+adb -s "$DEVICE_ID" shell dumpsys package "$PACKAGE" > "$EVIDENCE_DIR/package-state-before-launch.txt"
+printf 'PACKAGE_INSTALL_SETTLE_SECONDS=5\nPACKAGE_PATH_STABLE=true\n' > "$EVIDENCE_DIR/package-install-settle.txt"
 adb -s "$DEVICE_ID" shell am force-stop "$PACKAGE"
 # Start asynchronously: Godot initialization can exceed am start -W's wait window on software-rendered CI emulators.
 adb -s "$DEVICE_ID" shell am start -n "$PACKAGE/com.godot.game.GodotApp" 2>&1 | tee "$EVIDENCE_DIR/launch.txt"
@@ -167,6 +186,10 @@ fi
 sleep 3
 adb -s "$DEVICE_ID" logcat -b all -d -v time > "$EVIDENCE_DIR/logcat-full.txt"
 adb -s "$DEVICE_ID" logcat -b all -d -v threadtime --pid="$APP_PID" > "$EVIDENCE_DIR/app-logcat.txt"
+if grep -E "wm_relaunch_resume_activity.*$PACKAGE/com.godot.game.GodotApp" "$EVIDENCE_DIR/logcat-full.txt"; then
+  echo "Android recreated the Godot Activity during native startup (package asset-path/configuration relaunch)." >&2
+  exit 1
+fi
 adb -s "$DEVICE_ID" shell dumpsys activity activities > "$EVIDENCE_DIR/activities.txt"
 adb -s "$DEVICE_ID" shell dumpsys window windows > "$EVIDENCE_DIR/window-state.txt"
 

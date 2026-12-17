@@ -536,7 +536,7 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Acceptance criteria:** (1) fixed-to-user-rotation readback is enabled; (2) user-rotation readback is lock 1; (3) dumpsys confirms fixed-to-user-rotation true, USER_ROTATION_LOCKED, and ROTATION_90 before app launch; (4) the same state persists through app launch; (5) main and synchronized ART-006/ART-007 workflows pass Android install, scene-ready, resumed activity, no ANR/fatal, surviving PID, and screenshot; (6) all existing tests, exports, and Windows runtime remain passing.
 - **Risk / rollback:** Medium. WindowManager fixed-to-user-rotation is a CI-emulator-only setting and may differ across Android API images. Keep it in the smoke harness, record the exact shell state, and revert only the new fixed-rotation command if an API incompatibility is demonstrated; do not remove the existing landscape assertion.
 - **Evidence required:** Exact commit/run/job/artifact IDs, lock and fixed-rotation readbacks, WindowManager state dump, Android runtime screenshot/log, and all workflow conclusions.
-- **Status / coordinator review:** Implemented in scripts/ci/android_emulator_smoke.sh on main; CI revalidation pending.
+- **Status / coordinator review:** Verified on main Run #49997479456; fixed rotation remained enabled and ROTATION_90 persisted before and after launch. A separate package-install Activity relaunch was then found on PR #7 and is tracked by AND-012.
 
 
 ## AND-011 — Fixed-to-user landscape rotation regression correction (17 December 2026)
@@ -557,4 +557,18 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Acceptance criteria:** (1) Package install path and package metadata are readable before launch; (2) smoke waits a bounded settling interval after installation; (3) no Activity relaunch for the game package occurs during native startup; (4) Godot scene-ready marker, resumed activity, no ANR/fatal, surviving PID, and landscape screenshot all pass; (5) main, ART-006, and ART-007 workflows pass on their latest synchronized commits; (6) all automated suites, exports, and Windows runtime remain passing.
 - **Risk / rollback:** Low-to-medium. The wait adds CI startup time only. Keep a strict upper bound and diagnostics; if asset-path relaunch persists, inspect package manager event timing rather than adding retries or suppressing crash detection.
 - **Evidence required:** Exact commit/run/job/artifact IDs, package install/settle diagnostics, full logcat relaunch check, Android runtime screenshot and process evidence, and all workflow conclusions.
-- **Status / coordinator review:** Contract prepared; implementation not started.
+- **Status / coordinator review:** Implemented in scripts/ci/android_emulator_smoke.sh on main; fresh CI validation pending.
+
+
+## AND-011 verification outcome — 17 December 2026
+- **Status:** Verified on main commit 3298aa95922658ab9825abda7bd0c069d1d19c32, Run #49997479456. All 13 reported test suites, game-flow, Android ARM64/x86_64 exports and signature/package checks, Windows export, Android emulator smoke, and Windows headless runtime passed.
+- **Android runtime evidence:** Job 154117237334 / artifact 17090850162. Prelaunch state: `mFixedToUserRotation=true`, `mUserRotationMode=USER_ROTATION_LOCKED`, `mCurrentRotation=ROTATION_90`; same state persisted after launch. Godot scene-ready on attempt 4; PID 2342 survived screenshot capture; no app fatal/ANR; screenshot 2400×1080 inspected and showed the rendered class-selection menu. Windows job 154117237420 passed.
+- **Scope limit:** This verifies the CI emulator only. It does not prove physical-device orientation/lifecycle behavior.
+
+
+## AND-012 — Package-install asset-path lifecycle correction (17 December 2026)
+- **Observed failure:** ART-006 Run #49997620985 / job 154117588432 / artifact 17089413857. Landscape was stable before and after launch, but logcat recorded `wm_relaunch_resume_activity` for `org.kage049754.blackjackrequiem/com.godot.game.GodotApp` with config mask `80000000` immediately during first launch. GodotActivity was destroyed and a second GodotFragment initialized in the same process; duplicate singleton registrations then caused SIGILL. This is separate from the fixed-rotation issue.
+- **Root cause:** A delayed Android PackageManager asset-path configuration update (`CONFIG_ASSETS_PATHS`) triggered Activity recreation during first launch after a fresh install. Godot's native singleton runtime was not safe to initialize twice in that process.
+- **Implementation:** After install, the smoke script records and verifies the package APK path and package metadata, waits a bounded five-second settle interval, verifies the package path is stable, and checks full logcat for an app-specific `wm_relaunch_resume_activity` event after scene readiness. It does not retry a crashed app or suppress the failure.
+- **Source evidence:** Android AOSP ActivityInfo identifies CONFIG_ASSETS_PATHS as an internal configuration change (https://android.googlesource.com/platform/frameworks/base/+/c644d2b9685d/core/java/android/content/pm/ActivityInfo.java). Android's activity manifest documentation explains that configuration changes can recreate activities unless handled, while AOSP marks this particular asset-path bit as internal-only (https://developer.android.com/guide/topics/manifest/activity-element). Checked 17 December 2026.
+- **Status:** Implemented on main; CI revalidation pending.

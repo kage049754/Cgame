@@ -242,3 +242,16 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Implementation:** The smoke harness now enables `cmd window fixed-to-user-rotation -d 0 enabled`, then locks display 0 to user rotation 1. It requires fixed mode enabled, USER_ROTATION_LOCKED, and ROTATION_90 in `dumpsys window` before app launch and confirms the state again immediately after launch.
 - **Source evidence:** AOSP WindowManagerShellCommand exposes `fixed-to-user-rotation` and reports enabled/disabled state (https://android.googlesource.com/platform/frameworks/base/+/dbd1a942bf315274570b99932565a3a4e84f0fcb/services/core/java/com/android/server/wm/WindowManagerShellCommand.java, lines 509–569). AOSP DisplayRotation explains how user rotation lock and rotation settings interact (https://android.googlesource.com/platform/frameworks/base/+/f9a77b961ffcae7db4bfc261101cabf82cd22228/services/core/java/com/android/server/wm/DisplayRotation.java). Checked 17 December 2026.
 - **Status:** Implemented on main; CI revalidation pending. Do not mark AND-011 complete until the exact updated commit passes Android emulator runtime.
+
+
+## AND-011 verification outcome — 17 December 2026
+- **Status:** Verified on main commit 3298aa95922658ab9825abda7bd0c069d1d19c32, Run #49997479456. All 13 reported test suites, game-flow, Android ARM64/x86_64 exports and signature/package checks, Windows export, Android emulator smoke, and Windows headless runtime passed.
+- **Android runtime evidence:** Job 154117237334 / artifact 17090850162. Prelaunch state: `mFixedToUserRotation=true`, `mUserRotationMode=USER_ROTATION_LOCKED`, `mCurrentRotation=ROTATION_90`; same state persisted after launch. Godot scene-ready on attempt 4; PID 2342 survived screenshot capture; no app fatal/ANR; screenshot 2400×1080 inspected and showed the rendered class-selection menu. Windows job 154117237420 passed.
+- **Scope limit:** This verifies the CI emulator only. It does not prove physical-device orientation/lifecycle behavior.
+
+
+## AND-012 — Package-install asset-path relaunch stabilization
+- **Decision:** Keep the app's production manifest unchanged. The failure occurred during a delayed Android package asset-path configuration update after first install, before Godot scene readiness. Wait five seconds after install, verify the APK path is stable, and fail if the game Activity is relaunched during startup.
+- **Evidence:** ART-006 Run #49997620985 / job 154117588432 / artifact 17089413857: fixed landscape state was stable; `wm_relaunch_resume_activity` for the game Activity preceded duplicate Godot singleton initialization and SIGILL.
+- **Sources checked 17 Dec 2026:** AOSP ActivityInfo internal CONFIG_ASSETS_PATHS definition: https://android.googlesource.com/platform/frameworks/base/+/c644d2b9685d/core/java/android/content/pm/ActivityInfo.java ; Android Activity configuration handling: https://developer.android.com/guide/topics/manifest/activity-element .
+- **Revisit:** If the bounded settle interval does not prevent the relaunch, inspect PackageManager event timing and Android API behavior before changing manifest or engine templates. Do not add retry-on-crash behavior.
