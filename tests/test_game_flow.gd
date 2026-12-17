@@ -245,9 +245,9 @@ func _run() -> void:
 		game.add_child(reduced_motion_cards)
 		game.call("_set_accessibility_toggle", true, "reduced_motion")
 		game.call("_render_card_visuals", reduced_motion_cards, [_card("A", 11, "♥")], false)
-		var reduced_motion_card := reduced_motion_cards.get_child(0) as Control
-		_check(reduced_motion_card != null and reduced_motion_card.scale.is_equal_approx(Vector2.ONE) and is_zero_approx(reduced_motion_card.rotation_degrees) and is_equal_approx(reduced_motion_card.modulate.a, 1.0), "Reduced motion should render newly dealt cards directly in their settled pose.")
-		_check(reduced_motion_card == null or not reduced_motion_card.has_meta("deal_tween"), "Reduced motion should not create a card entrance tween.")
+		var reduced_motion_entrance_card := reduced_motion_cards.get_child(0) as Control
+		_check(reduced_motion_entrance_card != null and reduced_motion_entrance_card.scale.is_equal_approx(Vector2.ONE) and is_zero_approx(reduced_motion_entrance_card.rotation_degrees) and is_equal_approx(reduced_motion_entrance_card.modulate.a, 1.0), "Reduced motion should render newly dealt cards directly in their settled pose.")
+		_check(reduced_motion_entrance_card == null or not reduced_motion_entrance_card.has_meta("deal_tween"), "Reduced motion should not create a card entrance tween.")
 		game.call("_set_accessibility_toggle", false, "reduced_motion")
 		game.call("_release_card_visuals", reduced_motion_cards)
 		reduced_motion_cards.queue_free()
