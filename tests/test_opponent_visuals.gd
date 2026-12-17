@@ -361,4 +361,4 @@ func _check(condition: bool, message: String) -> void:
 		failures += 1
 		push_error(message)
 
-# ART-013: keep imported surface format typing explicit for the UV assertion.
+# ART-013: keep UV typing explicit; Reaper palette checks target its imported body MeshInstance3D child.
