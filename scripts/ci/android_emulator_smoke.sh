@@ -320,7 +320,11 @@ test -s "$EVIDENCE_DIR/app-pid-after-screenshot.txt"
   printf 'ANDROID_BUILD_FINGERPRINT=%s\n' "$(adb -s "$DEVICE_ID" shell getprop ro.build.fingerprint | tr -d '\r')"
   printf 'DISPLAY_SIZE=%s\n' "$(adb -s "$DEVICE_ID" shell wm size | tr -d '\r')"
   printf 'DISPLAY_DENSITY=%s\n' "$(adb -s "$DEVICE_ID" shell wm density | tr -d '\r')"
-  printf 'DISPLAY_ROTATION=%s\n' "$(grep -E 'mCurrentRotation=' "$EVIDENCE_DIR/window-state.txt" | tail -1 | tr -d '\r')"
+  rotation="$(grep -E 'mCurrentRotation=' "$EVIDENCE_DIR/display-state-after-launch.txt" | tail -1 | tr -d '\r')"
+  if [[ -z "$rotation" ]]; then
+    rotation="$(grep -E '^CURRENT_ROTATION=' "$EVIDENCE_DIR/orientation-ready.txt" | tail -1 | tr -d '\r' || true)"
+  fi
+  printf 'DISPLAY_ROTATION=%s\n' "$rotation"
   printf 'APP_PID=%s\n' "$(cat "$EVIDENCE_DIR/app-pid-after-screenshot.txt")"
 } > "$EVIDENCE_DIR/runtime-device.txt"
 adb -s "$DEVICE_ID" shell dumpsys meminfo "$PACKAGE" > "$EVIDENCE_DIR/meminfo.txt"
