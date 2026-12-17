@@ -360,3 +360,5 @@ func _check(condition: bool, message: String) -> void:
 	if not condition:
 		failures += 1
 		push_error(message)
+
+# ART-013: keep imported surface format typing explicit for the UV assertion.
