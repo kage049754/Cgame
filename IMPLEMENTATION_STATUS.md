@@ -653,3 +653,9 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Run #580:** `50139805949` was triggered for the fix commit. Main job `154608941800` was in progress at the last inspection, still initializing its container; no test result or artifact exists yet. Android and Windows jobs are not yet available/started.
 - **Next action:** Inspect Run #580 after the main job advances. If game-flow fails, inspect the first causal assertion and correct it. If it passes, inspect Android/Windows jobs, complete logs, artifacts, APK signature/package/ABI/ZIP checks, emulator smoke evidence/screenshots/logcats, and Windows headless runtime. ART-012 remains unverified until all applicable acceptance criteria are evidenced.
 - **No physical-device or interactive Windows validation has been performed.**
+
+## ART-012 infrastructure retry checkpoint — 18 December 2026
+- Run #580 / `50139805949` was cancelled during the Android SDK dependency-install setup, before Godot tests. Its main job `154608941800` log ends immediately after the SDK setup command starts with `The operation was canceled`; dependent Android and Windows jobs `154609663610` and `154609664665` were cancelled. This is infrastructure cancellation, not a test result.
+- A single bounded retry of main job `154608941800` was accepted by GitHub Actions (`rerun_workflow_job` success). The workflow currently reports queued; no retry-attempt jobs/logs are available yet.
+- Tested code remains commit `2151a73a15f538add6bbbbdd0c0fee19aac90ee7`, which fixes the duplicate GDScript local declaration. Latest documentation HEAD is recorded by the following checkpoint commits.
+- Next: inspect the retry attempt once jobs appear; if it cancels again at infrastructure setup, stop retrying and record the runner blocker. If tests proceed, inspect game-flow, Android emulator and Windows jobs/artifacts. ART-012 remains unverified.
