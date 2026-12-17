@@ -613,3 +613,14 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Android artifacts:** Debug APK `17140600943`; emulator x86_64 APK `17140166833`; card-art preview `17140975423`; Dealer preview `17139857281`; Shark preview `17141065240`; Reaper preview `17138403331`. CI verified v1/v2/v3 signatures, package `org.kage049754.blackjackrequiem`, x86_64 `libgodot_android.so` and `libc++_shared.so`, and APK ZIP integrity. Reaper preview archive and internal APK ZIP were independently downloaded and integrity-checked.
 - **Windows artifacts/runtime:** Windows x64 artifact `17140336684` downloaded; ZIP integrity passed and executable identified as PE32+ GUI x86-64. Windows runtime evidence `17141355671` inspected: main scene loaded, graceful audio shutdown path ran, exit code 0, 2.25 seconds.
 - **Status:** ART-011 and ART-011-R1 are Verified for the stated CI/Android emulator/Windows headless acceptance criteria. This does not certify physical Android use, interactive Windows gameplay, human usability, performance on physical devices, or final production-quality character sculpting/weighted skinning; those remain open.
+
+
+## Current execution checkpoint — AUD-002 adaptive soundtrack (18 December 2026)
+- **Active branch:** `aud-002-original-arranged-music`.
+- **Current HEAD:** `dc76bfdae596824da5f5faaf328df692cbb61ef5`.
+- **Base:** `main` at `b135cd0a30e5927aa04e959e022d4d64ae615280`; main Run #557 (`50119697342`) is complete with all three jobs successful.
+- **Task contract:** AUD-002 is recorded in `AGENT_TASKS.md` before implementation.
+- **Implemented but unverified:** six generated original music arrangements; cached AudioStreamWAV loading and explicit loop bounds; two-player state crossfade; audio regression tests; deterministic generation check in CI.
+- **Workflow:** A push workflow is expected for the latest branch commit; exact run/job IDs must be fetched before any status claim.
+- **Known limitations:** Physical Android speaker output, interactive Windows listening, final human mastering, and more advanced adaptive stem mixing are not validated.
+- **Next action:** Fetch workflow runs for HEAD `dc76bfdae596824da5f5faaf328df692cbb61ef5`; inspect all job results and logs; fix first causal failure and rebuild. Do not merge or mark AUD-002 verified before the evidence gates pass.
