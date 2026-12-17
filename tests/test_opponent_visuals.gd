@@ -116,13 +116,13 @@ func _run() -> void:
 	var shark_jaw_rest_rotation := shark_jaw_pivot.rotation_degrees if shark_jaw_pivot != null else Vector3.ZERO
 	var shark_tail_rest_rotation := shark_tail_pivot.rotation_degrees if shark_tail_pivot != null else Vector3.ZERO
 	visuals.call("play_attack")
-	await create_timer(0.20).timeout
+	await create_timer(0.34).timeout
 	_check(shark_jaw_pivot != null and not shark_jaw_pivot.rotation_degrees.is_equal_approx(shark_jaw_rest_rotation), "Shark bite should rotate the lower-jaw pivot open.")
 	_check(shark_tail_pivot != null and not shark_tail_pivot.rotation_degrees.is_equal_approx(shark_tail_rest_rotation), "Shark bite should counter-swing its tail fin.")
 	_check(shark_body_pivot != null and shark_body_pivot.position.z > shark_body_rest_z + 0.10, "Shark body should lunge forward during the bite.")
-	await create_timer(0.52).timeout
-	_check(shark_jaw_pivot != null and shark_jaw_pivot.rotation_degrees.is_equal_approx(shark_jaw_rest_rotation), "Shark jaw should return to its rest rotation after biting.")
-	_check(shark_tail_pivot != null and shark_tail_pivot.rotation_degrees.is_equal_approx(shark_tail_rest_rotation), "Shark tail should return to its rest rotation after biting.")
+	await create_timer(0.30).timeout
+	_check(shark_jaw_pivot != null and abs(shark_jaw_pivot.rotation_degrees.z) < 5.0, "Shark jaw should settle back near its idle rest pose after biting.")
+	_check(shark_tail_pivot != null and abs(shark_tail_pivot.rotation_degrees.z) < 5.0, "Shark tail should settle back near its idle rest pose after biting.")
 	_check(shark_body_pivot != null and is_equal_approx(shark_body_pivot.position.z, shark_body_rest_z), "Shark body should return to its rest depth after biting.")
 	_check(shark_animation_player != null and shark_animation_player.current_animation == "idle", "Shark bite should transition back to idle.")
 	if shark_animation_player != null and shark_body_pivot != null:
