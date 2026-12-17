@@ -3,8 +3,9 @@ set -Eeuo pipefail
 
 PACKAGE="org.kage049754.blackjackrequiem"
 DEVICE_ID="${ANDROID_SERIAL:-emulator-5554}"
-APK_PATH="build/BlackjackRequiem-emulator-x86_64.apk"
-EVIDENCE_DIR="runtime-evidence"
+APK_PATH="${APK_PATH:-build/BlackjackRequiem-emulator-x86_64.apk}"
+EVIDENCE_DIR="${EVIDENCE_DIR:-runtime-evidence}"
+EXPECTED_READY_MARKER="${EXPECTED_READY_MARKER:-BLACKJACK_REQUIEM_SCENE_READY}"
 
 mkdir -p "$EVIDENCE_DIR"
 
@@ -168,18 +169,18 @@ for attempt in $(seq 1 90); do
     exit 1
   fi
   adb -s "$DEVICE_ID" logcat -b all -d -v threadtime --pid="$APP_PID" > "$EVIDENCE_DIR/app-logcat.txt"
-  if grep -q "BLACKJACK_REQUIEM_SCENE_READY" "$EVIDENCE_DIR/app-logcat.txt"; then
+  if grep -q "$EXPECTED_READY_MARKER" "$EVIDENCE_DIR/app-logcat.txt"; then
     scene_ready=true
     printf 'SCENE_READY_ATTEMPT=%s\n' "$attempt" > "$EVIDENCE_DIR/scene-ready.txt"
     break
   fi
   if (( attempt == 1 || attempt % 15 == 0 )); then
-    echo "Waiting for BLACKJACK_REQUIEM_SCENE_READY (attempt $attempt/90)"
+    echo "Waiting for $EXPECTED_READY_MARKER (attempt $attempt/90)"
   fi
   sleep 2
 done
 if [[ "$scene_ready" != true ]]; then
-  echo "Godot main scene did not reach BLACKJACK_REQUIEM_SCENE_READY within 180 seconds." >&2
+  echo "Godot did not reach $EXPECTED_READY_MARKER within 180 seconds." >&2
   exit 1
 fi
 
