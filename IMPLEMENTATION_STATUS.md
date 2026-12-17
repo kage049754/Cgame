@@ -548,3 +548,17 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Windows runtime:** Job `154223645692` passed headless main-scene startup and graceful shutdown, exit code 0; evidence `17104700274`. Interactive desktop gameplay remains untested.
 - **Open:** Physical Android install/gameplay/performance; interactive Windows gameplay; production-quality character models; full combat/result choreography; complete card/environment art; final authored music/SFX/ambience; broader accessibility/performance.
 - **Next task:** ART-010 Shark articulated animation rig. Contract added to `AGENT_TASKS.md` before implementation. Checkpoint HEAD `7266786f634ca51d42a8cf26712364baf7ff0659`.
+
+## Current execution checkpoint — 17 December 2026 (ART-010 + ART-010-R1)
+- **Active development branch:** `art-010-shark-animation-rig`.
+- **Verified source HEAD:** `3de52a9a6b8a7169c5c578191187efff040f7298`.
+- **PR:** #11, draft PR targeting `main` at base `545bd15cba6b2b96d9c445c4769ccb22ca3585b6`; latest checks passed. Merge is not yet performed.
+- **Run #527:** `50048836919`, conclusion success. Main `154289760209`, Android emulator `154293185488`, Windows runtime `154293185498` all passed.
+- **Automated verification:** Godot import; 13 blackjack rules suites; Trump Card 7; class 6; progression 5; build 6; save/recovery 8; encounter director 4; Dungeon route 3; safe-area 6; audio 2; opponent system 3; opponent visuals; opponent scenes; card art; full menu/mode/blackjack/game-flow.
+- **Exports:** Android debug artifact `17116370226`; Android emulator x86_64 `17115760497`; card-art preview `17116620084`; Dealer preview `17116105291`; Shark preview `17115170676`; Windows x64 `17116375345`.
+- **Runtime evidence:** Android evidence `17115715774`; Windows evidence `17114466587`. Normal app, card-art preview, Dealer preview and Shark preview each reached the expected readiness marker, passed resumed-activity/PID/ANR checks, and captured screenshots. All four app logcats were inspected: no Godot ERROR/SCRIPT ERROR, fatal exception, ANR, or Activity relaunch. Shark PID `2976` remained alive after screenshot capture. Rotation remained fixed at landscape/ROTATION_90.
+- **Shark visual review:** The 2400×1080 Shark rig screenshot was inspected. The model's jaw-open bite pose, articulated body/fins and stage presentation are visible and centered. The model remains low-poly prototype geometry; this is not final production art.
+- **Artifact verification:** Shark preview archive downloaded; outer ZIP and APK internal ZIP integrity passed. CI apksigner reported v1/v2/v3 true; aapt confirmed package `org.kage049754.blackjackrequiem`; x86_64 `libgodot_android.so` and `libc++_shared.so` are present.
+- **Corrective runtime defect:** Run #525 exposed pre-tree `look_at()` errors in Dealer and Shark preview cameras. Commit `3de52a9` uses `look_at_from_position()` and makes Android smoke fail on any app-side Godot `ERROR:`. Run #527 verified the fix.
+- **Known limitations:** No physical Android device test; no interactive Windows gameplay/human usability test. Full character sculpt/rig/skin quality, environment art, complete card illustrations, final authored music/SFX/ambience, and complete cinematic choreography remain partial or open.
+- **Next eligible task:** ART-011 — Reaper articulated animation rig, contract to be added after the mandatory Godhood reread gate. PR #11 remains draft and must be made ready/merged only after documentation is reconciled and the coordinator review is complete.
