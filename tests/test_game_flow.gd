@@ -643,7 +643,9 @@ func _run() -> void:
 	if shutdown_sfx_player != null and shutdown_music_player != null and shutdown_transition_player != null and shutdown_ambience_player != null:
 		shutdown_sfx_player.stream = AudioStreamWAV.new()
 		shutdown_sfx_player.play()
-		audio_director.call("set_music_state", "boss")
+		var current_music_state := str(audio_director.get("music_state"))
+		var shutdown_next_state := "boss" if current_music_state != "boss" else "dungeon"
+		audio_director.call("set_music_state", shutdown_next_state)
 		var shutdown_transition := audio_director.get("music_transition_tween") as Tween
 		_check(shutdown_sfx_player.stream != null and shutdown_music_player.stream != null and shutdown_transition_player.stream != null and shutdown_ambience_player.stream != null, "All audio players should hold their generated streams before shutdown cleanup.")
 		_check(shutdown_transition != null and shutdown_transition.is_running(), "Audio state changes should retain a cancellable transition tween.")
