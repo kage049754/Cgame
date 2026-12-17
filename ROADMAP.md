@@ -594,3 +594,12 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Godot 4.4.1 source review found that Android `command_line/extra_args` tokens are forwarded without an automatic `--` separator, while the preview code reads `OS.get_cmdline_user_args()`.
 - The dedicated preview preset now includes the explicit separator in commit `a92be7a564e0bc10d4bf77e9eebc040ba69da050`. Normal app presets remain unchanged.
 - Fresh Android preview launch and screenshot validation remain pending. Do not merge ART-007 until the screenshot is inspected.
+
+
+## ART-007 / ART-008 verification — 17 December 2026
+- **Verified:** PR #8 merged as `0044e241375203ee7ffc60c2e58da40f641416c7`; source head tested in Run #509 / `50020968729`.
+- Four suit-specific card-face illustrations and the House back are integrated. The Android preview harness rendered all 52 variants and the back; screenshot artifact `17099274691` inspected at 2400×1080. Pips and suit motifs readable, no clipping/overlap.
+- CI import race fixed with blocking `godot --headless --path . --import`; preview argument now includes the explicit `--` separator. No tests weakened.
+- Run #509 passed all 15 suites, game-flow, Android ARM64/x86_64/preview APK exports and signature/package/ABI checks, Windows export, Android normal + preview emulator runtime, and Windows headless runtime.
+- **Still partial:** The broader custom-card-art requirement is not complete: the current milestone adds suit-specific motifs/pips and court portraits, not 52 individually illustrated unique faces. Physical-device readability and interactive Windows gameplay remain open.
+- **Next priority:** Production-quality rigged 3D opponent models and animation for Dealer, Shark, and Reaper; existing OBJ UV assets and procedural motion are not the final production rigged models.
