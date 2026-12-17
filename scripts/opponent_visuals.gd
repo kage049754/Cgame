@@ -7,6 +7,7 @@ var current_opponent_name := "THE DEALER"
 var attack_tween: Tween
 var opponent_animation_player: AnimationPlayer
 var dealer_defeated := false
+var shark_defeated := false
 @export var initial_opponent_name := ""
 
 func _ready() -> void:
@@ -17,6 +18,7 @@ func show_opponent(opponent_name: String) -> void:
 	stop_animations()
 	opponent_animation_player = null
 	dealer_defeated = false
+	shark_defeated = false
 	current_opponent_name = opponent_name
 	initial_opponent_name = opponent_name
 	for child in get_children().duplicate():
@@ -29,6 +31,7 @@ func show_opponent(opponent_name: String) -> void:
 	match opponent_name:
 		"THE SHARK":
 			_build_shark()
+			_create_shark_animation_player()
 		"THE REAPER":
 			_build_reaper()
 		_:
@@ -53,6 +56,9 @@ func _process(delta: float) -> void:
 func play_attack() -> void:
 	if current_opponent_name == "THE DEALER" and opponent_animation_player != null:
 		_play_dealer_animation("attack")
+		return
+	if current_opponent_name == "THE SHARK" and opponent_animation_player != null:
+		_play_shark_animation("bite")
 		return
 	if model_root == null or not is_instance_valid(model_root):
 		return
@@ -96,18 +102,26 @@ func play_attack() -> void:
 func play_idle() -> void:
 	if current_opponent_name == "THE DEALER" and opponent_animation_player != null and not dealer_defeated:
 		opponent_animation_player.play("idle")
+	elif current_opponent_name == "THE SHARK" and opponent_animation_player != null and not shark_defeated:
+		opponent_animation_player.play("idle")
 
 
 func play_hit() -> void:
 	if current_opponent_name == "THE DEALER" and opponent_animation_player != null:
 		dealer_defeated = false
 		_play_dealer_animation("hit")
+	elif current_opponent_name == "THE SHARK" and opponent_animation_player != null:
+		shark_defeated = false
+		_play_shark_animation("hit")
 
 
 func play_defeat() -> void:
 	if current_opponent_name == "THE DEALER" and opponent_animation_player != null:
 		dealer_defeated = true
 		_play_dealer_animation("defeat")
+	elif current_opponent_name == "THE SHARK" and opponent_animation_player != null:
+		shark_defeated = true
+		_play_shark_animation("defeat")
 
 
 func _play_dealer_animation(animation_name: StringName) -> void:
@@ -551,6 +565,150 @@ func _add_dealer_value_track(animation: Animation, track_path: String, keyframes
 	for keyframe in keyframes:
 		animation.track_insert_key(track_index, float(keyframe[0]), keyframe[1])
 
+
+
+func _create_shark_animation_player() -> void:
+	var body_pivot := Node3D.new()
+	body_pivot.name = "SharkBodyPivot"
+	model_root.add_child(body_pivot)
+	for child in model_root.get_children().duplicate():
+		if child == body_pivot:
+			continue
+		if child is MeshInstance3D or child.name == "SharkJawPivot":
+			_attach_to_pivot(child, body_pivot)
+
+	var dorsal_pivot := Node3D.new()
+	dorsal_pivot.name = "SharkDorsalFinPivot"
+	dorsal_pivot.position = Vector3(0.0, 2.72, -0.12)
+	body_pivot.add_child(dorsal_pivot)
+	_move_named_part_to_pivot("SharkDorsalFin", dorsal_pivot)
+
+	for fin_data in [
+		["SharkLeftPectoralFinPivot", "SharkPectoralFinLeft", Vector3(-0.73, 0.94, 0.0)],
+		["SharkRightPectoralFinPivot", "SharkPectoralFinRight", Vector3(0.73, 0.94, 0.0)],
+		["SharkTailFinPivot", "SharkTailFin", Vector3(0.0, 0.56, -0.68)]
+	]:
+		var pivot := Node3D.new()
+		pivot.name = fin_data[0]
+		pivot.position = fin_data[2]
+		body_pivot.add_child(pivot)
+		_move_named_part_to_pivot(fin_data[1], pivot)
+
+	opponent_animation_player = AnimationPlayer.new()
+	opponent_animation_player.name = "SharkAnimationPlayer"
+	opponent_animation_player.root_node = NodePath("..")
+	model_root.add_child(opponent_animation_player)
+	var library := AnimationLibrary.new()
+	library.add_animation("idle", _create_shark_idle_animation())
+	library.add_animation("bite", _create_shark_bite_animation())
+	library.add_animation("hit", _create_shark_hit_animation())
+	library.add_animation("defeat", _create_shark_defeat_animation())
+	opponent_animation_player.add_animation_library("", library)
+	opponent_animation_player.animation_finished.connect(_on_shark_animation_finished)
+	opponent_animation_player.play("idle")
+
+
+func _create_shark_idle_animation() -> Animation:
+	var animation := Animation.new()
+	animation.length = 1.8
+	animation.loop_mode = Animation.LOOP_LINEAR
+	_add_shark_value_track(animation, "SharkBodyPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.45, Vector3(0.0, 0.0, 1.6)], [0.9, Vector3.ZERO], [1.35, Vector3(0.0, 0.0, -1.6)], [1.8, Vector3.ZERO]
+	])
+	_add_shark_value_track(animation, "SharkBodyPivot/SharkJawPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.9, Vector3(2.0, 0.0, 0.0)], [1.8, Vector3.ZERO]
+	])
+	_add_shark_value_track(animation, "SharkBodyPivot/SharkTailFinPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.45, Vector3(0.0, 0.0, -7.0)], [0.9, Vector3.ZERO], [1.35, Vector3(0.0, 0.0, 7.0)], [1.8, Vector3.ZERO]
+	])
+	_add_shark_value_track(animation, "SharkBodyPivot/SharkLeftPectoralFinPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.9, Vector3(0.0, 0.0, -2.5)], [1.8, Vector3.ZERO]
+	])
+	_add_shark_value_track(animation, "SharkBodyPivot/SharkRightPectoralFinPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.9, Vector3(0.0, 0.0, 2.5)], [1.8, Vector3.ZERO]
+	])
+	return animation
+
+
+func _create_shark_bite_animation() -> Animation:
+	var animation := Animation.new()
+	animation.length = 0.58
+	animation.loop_mode = Animation.LOOP_NONE
+	_add_shark_value_track(animation, "SharkBodyPivot:position:z", [
+		[0.0, 0.0], [0.14, -0.10], [0.30, 0.42], [0.58, 0.0]
+	])
+	_add_shark_value_track(animation, "SharkBodyPivot/SharkJawPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.14, Vector3(0.0, 0.0, 9.0)], [0.30, Vector3(0.0, 0.0, 38.0)], [0.46, Vector3(0.0, 0.0, 20.0)], [0.58, Vector3.ZERO]
+	])
+	_add_shark_value_track(animation, "SharkBodyPivot/SharkTailFinPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.14, Vector3(0.0, 0.0, -14.0)], [0.30, Vector3(0.0, 0.0, 12.0)], [0.58, Vector3.ZERO]
+	])
+	_add_shark_value_track(animation, "SharkBodyPivot/SharkLeftPectoralFinPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.14, Vector3(0.0, 0.0, -14.0)], [0.30, Vector3(0.0, 0.0, -25.0)], [0.58, Vector3.ZERO]
+	])
+	_add_shark_value_track(animation, "SharkBodyPivot/SharkRightPectoralFinPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.14, Vector3(0.0, 0.0, 14.0)], [0.30, Vector3(0.0, 0.0, 25.0)], [0.58, Vector3.ZERO]
+	])
+	return animation
+
+
+func _create_shark_hit_animation() -> Animation:
+	var animation := Animation.new()
+	animation.length = 0.42
+	animation.loop_mode = Animation.LOOP_NONE
+	_add_shark_value_track(animation, "SharkBodyPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.08, Vector3(7.0, 0.0, -8.0)], [0.22, Vector3(-2.0, 0.0, 3.0)], [0.42, Vector3.ZERO]
+	])
+	_add_shark_value_track(animation, "SharkBodyPivot/SharkJawPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.08, Vector3(0.0, 0.0, -14.0)], [0.42, Vector3.ZERO]
+	])
+	_add_shark_value_track(animation, "SharkBodyPivot/SharkTailFinPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.08, Vector3(0.0, 0.0, 12.0)], [0.42, Vector3.ZERO]
+	])
+	return animation
+
+
+func _create_shark_defeat_animation() -> Animation:
+	var animation := Animation.new()
+	animation.length = 0.88
+	animation.loop_mode = Animation.LOOP_NONE
+	_add_shark_value_track(animation, "SharkBodyPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.25, Vector3(0.0, 0.0, -12.0)], [0.68, Vector3(0.0, 0.0, -48.0)], [0.88, Vector3(0.0, 0.0, -48.0)]
+	])
+	_add_shark_value_track(animation, "SharkBodyPivot:position:y", [
+		[0.0, 0.0], [0.68, -0.38], [0.88, -0.38]
+	])
+	_add_shark_value_track(animation, "SharkBodyPivot/SharkJawPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.68, Vector3(0.0, 0.0, 30.0)], [0.88, Vector3(0.0, 0.0, 30.0)]
+	])
+	_add_shark_value_track(animation, "SharkBodyPivot/SharkTailFinPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.68, Vector3(0.0, 0.0, 25.0)], [0.88, Vector3(0.0, 0.0, 25.0)]
+	])
+	return animation
+
+
+func _add_shark_value_track(animation: Animation, track_path: String, keyframes: Array) -> void:
+	var track_index := animation.add_track(Animation.TYPE_VALUE)
+	animation.track_set_path(track_index, NodePath(track_path))
+	animation.track_set_interpolation_type(track_index, Animation.INTERPOLATION_LINEAR)
+	for keyframe in keyframes:
+		animation.track_insert_key(track_index, float(keyframe[0]), keyframe[1])
+
+
+func _play_shark_animation(animation_name: StringName) -> void:
+	if opponent_animation_player == null or not is_instance_valid(opponent_animation_player):
+		return
+	if not opponent_animation_player.has_animation(animation_name):
+		push_warning("Shark animation is missing: %s" % animation_name)
+		return
+	opponent_animation_player.play(animation_name)
+
+
+func _on_shark_animation_finished(animation_name: StringName) -> void:
+	if current_opponent_name != "THE SHARK" or shark_defeated:
+		return
+	if animation_name == "bite" or animation_name == "hit":
+		play_idle()
 
 
 func _build_shark() -> void:
