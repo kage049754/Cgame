@@ -29,9 +29,20 @@ def parse_meminfo(text: str) -> dict:
 
 def parse_gfxinfo(text: str) -> dict:
     lines = text.splitlines()
-    header_index = next((i for i, line in enumerate(lines) if line.startswith("Flags,IntendedVsync,")), None)
+    header_index = next((i for i, line in enumerate(lines) if line.startswith("Flags,") and "IntendedVsync" in line and "FrameCompleted" in line), None)
     if header_index is None:
-        return {"supported": False, "reason": "framestats CSV header unavailable", "frame_count": 0}
+        total = re.search(r"Total frames rendered:\\s*([0-9,]+)", text)
+        janky = re.search(r"Janky frames:\\s*([0-9,]+)(?:\\s*\\(([0-9.]+)%\\))?", text)
+        if total is not None:
+            return {
+                "supported": False,
+                "reason": "frame timing CSV unavailable; aggregate gfxinfo counters only",
+                "frame_count": 0,
+                "total_frames_rendered": int(total.group(1).replace(",", "")),
+                "janky_frames": int(janky.group(1).replace(",", "")) if janky else None,
+                "janky_percentage": float(janky.group(2)) if janky and janky.group(2) else None,
+            }
+        return {"supported": False, "reason": "gfxinfo frame timing and aggregate counters unavailable", "frame_count": 0}
     rows = csv.DictReader(lines[header_index:])
     durations_ms = []
     for row in rows:
