@@ -86,16 +86,56 @@ func _run() -> void:
 	_check(_named_mesh(visuals, "SharkJawShadow"), "Shark jaw detail should be present.")
 	_check(_named_mesh(visuals, "SharkDebtMedallion"), "Shark debt medallion should be present.")
 	_check(visuals.find_child("DealerHatCrown", true, false) == null, "Switching opponents should remove the previous Dealer model.")
+	var shark_body_pivot := visuals.find_child("SharkBodyPivot", true, false) as Node3D
+	var shark_jaw_pivot := visuals.find_child("SharkJawPivot", true, false) as Node3D
+	var shark_tail_pivot := visuals.find_child("SharkTailFinPivot", true, false) as Node3D
 	var shark_jaw := visuals.find_child("SharkLowerJaw", true, false) as Node3D
-	var shark_jaw_rest := shark_jaw.position
-	var shark_body_rest_z := shark_root.position.z
+	var shark_animation_player := visuals.find_child("SharkAnimationPlayer", true, false) as AnimationPlayer
+	_check(shark_body_pivot != null and shark_jaw_pivot != null and shark_tail_pivot != null and shark_animation_player != null, "Shark should expose body, jaw, tail pivots and a dedicated AnimationPlayer.")
+	_check(shark_body_pivot != null and shark_body_pivot.get_node_or_null("SharkJawPivot") == shark_jaw_pivot, "Shark jaw pivot should be parented beneath its articulated body.")
+	_check_attachment(visuals, "SharkDorsalFinPivot", ["SharkDorsalFin"], "Shark dorsal fin")
+	_check_attachment(visuals, "SharkLeftPectoralFinPivot", ["SharkPectoralFinLeft"], "Shark left pectoral fin")
+	_check_attachment(visuals, "SharkRightPectoralFinPivot", ["SharkPectoralFinRight"], "Shark right pectoral fin")
+	_check_attachment(visuals, "SharkTailFinPivot", ["SharkTailFin"], "Shark tail fin")
+	if shark_animation_player != null:
+		for animation_name in ["idle", "bite", "hit", "defeat"]:
+			_check(shark_animation_player.has_animation(animation_name), "Shark animation should exist: %s" % animation_name)
+			if not shark_animation_player.has_animation(animation_name):
+				continue
+			var animation := shark_animation_player.get_animation(animation_name)
+			_check(animation.length > 0.0 and animation.get_track_count() > 0, "Shark animation should contain timed tracks: %s" % animation_name)
+			var expected_loop := Animation.LOOP_LINEAR if animation_name == "idle" else Animation.LOOP_NONE
+			_check(animation.loop_mode == expected_loop, "Shark animation loop mode should be correct: %s" % animation_name)
+			var animation_root := shark_animation_player.get_node_or_null(shark_animation_player.root_node)
+			for track_index in range(animation.get_track_count()):
+				var track_path := String(animation.track_get_path(track_index))
+				var target_path := track_path.split(":")[0]
+				_check(animation_root != null and animation_root.get_node_or_null(NodePath(target_path)) != null, "Shark animation track target should resolve: %s" % track_path)
+	_check(shark_animation_player != null and shark_animation_player.current_animation == "idle", "Shark idle animation should start automatically.")
+	var shark_body_rest_z := shark_body_pivot.position.z if shark_body_pivot != null else 0.0
+	var shark_jaw_rest_rotation := shark_jaw_pivot.rotation_degrees if shark_jaw_pivot != null else Vector3.ZERO
+	var shark_tail_rest_rotation := shark_tail_pivot.rotation_degrees if shark_tail_pivot != null else Vector3.ZERO
 	visuals.call("play_attack")
-	await create_timer(0.07).timeout
-	_check(shark_jaw != null and not shark_jaw.position.is_equal_approx(shark_jaw_rest), "Shark attack should animate the lower jaw into a bite lunge.")
-	_check(shark_root != null and shark_root.position.z > shark_body_rest_z + 0.10, "Shark body should lunge with its jaw during a bite.")
-	await create_timer(0.35).timeout
-	_check(shark_jaw != null and shark_jaw.position.is_equal_approx(shark_jaw_rest), "Shark jaw should return to its rest pose after biting.")
-	_check(shark_root != null and is_equal_approx(shark_root.position.z, shark_body_rest_z), "Shark body should return to its rest depth after biting.")
+	await create_timer(0.20).timeout
+	_check(shark_jaw_pivot != null and not shark_jaw_pivot.rotation_degrees.is_equal_approx(shark_jaw_rest_rotation), "Shark bite should rotate the lower-jaw pivot open.")
+	_check(shark_tail_pivot != null and not shark_tail_pivot.rotation_degrees.is_equal_approx(shark_tail_rest_rotation), "Shark bite should counter-swing its tail fin.")
+	_check(shark_body_pivot != null and shark_body_pivot.position.z > shark_body_rest_z + 0.10, "Shark body should lunge forward during the bite.")
+	await create_timer(0.52).timeout
+	_check(shark_jaw_pivot != null and shark_jaw_pivot.rotation_degrees.is_equal_approx(shark_jaw_rest_rotation), "Shark jaw should return to its rest rotation after biting.")
+	_check(shark_tail_pivot != null and shark_tail_pivot.rotation_degrees.is_equal_approx(shark_tail_rest_rotation), "Shark tail should return to its rest rotation after biting.")
+	_check(shark_body_pivot != null and is_equal_approx(shark_body_pivot.position.z, shark_body_rest_z), "Shark body should return to its rest depth after biting.")
+	_check(shark_animation_player != null and shark_animation_player.current_animation == "idle", "Shark bite should transition back to idle.")
+	if shark_animation_player != null and shark_body_pivot != null:
+		var body_rest_rotation := shark_body_pivot.rotation_degrees
+		visuals.call("play_hit")
+		await create_timer(0.10).timeout
+		_check(not shark_body_pivot.rotation_degrees.is_equal_approx(body_rest_rotation), "Shark hit reaction should recoil the articulated body.")
+		await create_timer(0.45).timeout
+		_check(shark_animation_player.current_animation == "idle", "Shark hit reaction should transition back to idle.")
+		visuals.call("play_defeat")
+		await create_timer(0.75).timeout
+		_check(shark_animation_player.current_animation == "defeat", "Shark defeat animation should remain on its terminal clip.")
+		_check(bool(visuals.get("shark_defeated")), "Shark defeat state should be retained.");
 
 	visuals.call("show_opponent", "THE REAPER")
 	await process_frame
