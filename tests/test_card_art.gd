@@ -67,6 +67,12 @@ func _run() -> void:
 	var hidden := container.get_child(1) as PanelContainer if container.get_child_count() > 1 else null
 	var back := hidden.get_child(0) as TextureRect if hidden != null and hidden.get_child_count() > 0 else null
 	_check(back != null and back.texture != null and back.texture.resource_path == "res://assets/art/card_back.svg", "Hidden dealer card should retain the House back.")
+	var audio_director := game.get("audio") as Node
+	if audio_director != null and audio_director.has_method("shutdown_audio"):
+		var audio_shutdown_complete: bool = await audio_director.call("shutdown_audio")
+		_check(audio_shutdown_complete, "Card-art test releases all audio playback references before scene teardown.")
+	else:
+		_check(false, "Card-art test requires the main scene audio director for graceful resource cleanup.")
 	game.queue_free()
 	await process_frame
 	if failures > 0:
