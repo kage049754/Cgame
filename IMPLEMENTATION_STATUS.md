@@ -614,13 +614,15 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Windows artifacts/runtime:** Windows x64 artifact `17140336684` downloaded; ZIP integrity passed and executable identified as PE32+ GUI x86-64. Windows runtime evidence `17141355671` inspected: main scene loaded, graceful audio shutdown path ran, exit code 0, 2.25 seconds.
 - **Status:** ART-011 and ART-011-R1 are Verified for the stated CI/Android emulator/Windows headless acceptance criteria. This does not certify physical Android use, interactive Windows gameplay, human usability, performance on physical devices, or final production-quality character sculpting/weighted skinning; those remain open.
 
-
-## Current execution checkpoint — AUD-002 adaptive soundtrack (18 December 2026)
-- **Active branch:** `aud-002-original-arranged-music`.
-- **Current HEAD:** `dc76bfdae596824da5f5faaf328df692cbb61ef5`.
-- **Base:** `main` at `b135cd0a30e5927aa04e959e022d4d64ae615280`; main Run #557 (`50119697342`) is complete with all three jobs successful.
-- **Task contract:** AUD-002 is recorded in `AGENT_TASKS.md` before implementation.
-- **Implemented but unverified:** six generated original music arrangements; cached AudioStreamWAV loading and explicit loop bounds; two-player state crossfade; audio regression tests; deterministic generation check in CI.
-- **Workflow:** A push workflow is expected for the latest branch commit; exact run/job IDs must be fetched before any status claim.
-- **Known limitations:** Physical Android speaker output, interactive Windows listening, final human mastering, and more advanced adaptive stem mixing are not validated.
-- **Next action:** Fetch workflow runs for HEAD `dc76bfdae596824da5f5faaf328df692cbb61ef5`; inspect all job results and logs; fix first causal failure and rebuild. Do not merge or mark AUD-002 verified before the evidence gates pass.
+## Verified milestone — AUD-002 original arranged adaptive soundtrack (18 December 2026)
+- Branch / HEAD: aud-002-original-arranged-music / a4d068d1b414ad1fbc39e7428e028650c32ce453.
+- PR: #15 — Original arranged adaptive soundtrack.
+- Latest workflow: Run #568 / 50130506130; all three jobs succeeded: main validation/export 154576242875, Windows headless runtime 154579528390, Android emulator runtime 154579528608.
+- Implementation: Six deterministic original 12-second, 80-BPM WAV loops; AudioDirector cache and dual-player crossfade; preserved Music bus, volume/mute persistence and graceful shutdown; resource cleanup in card-art test and CI leak/error guard.
+- Tests: Generator compile/run and two-pass SHA-256 reproducibility; all six RIFF/PCM/peak/RMS/duration/distinctness checks; AudioDirector loop/cache/state/crossfade/mute/shutdown tests; all blackjack/Trump Card/class/progression/save/recovery/encounter/route/safe-area/accessibility/opponent/card-art/game-flow suites passed.
+- Android: Debug APK artifact 17150768633, emulator x86_64 APK 17150149665, runtime evidence 17150619321. Package org.kage049754.blackjackrequiem; ARM64 and x86_64 native library checks; v1/v2/v3 signatures; ZIP integrity. Five of five emulator install/launch/readiness/PID/ANR/landscape/screenshot checks passed; app-scoped logs clean. Screenshots inspected at 2400×1080.
+- Windows: x64 artifact 17150139597 ZIP checked and PE32+ x86-64 executable identified. Runtime evidence 17151602556: main scene ready, graceful audio shutdown, exit code 0, 2.15 seconds.
+- Failure history: Run #566 (50127807127) failed on missing ambience sample-rate constant and pre-configuration loop assertion; both fixed. Run #567 (50128549716) exposed a resource leak in card-art test teardown; test now awaits AudioDirector shutdown and CI fails on resource leaks/errors. Run #568 passed.
+- Artifact SHA-256: debug APK archive 664c6b6aaf6eb3ecef3bfdcd74eb5a9a4035bd239f5f344e0a03c96efc6de4c0; emulator APK archive a52901d0eab8b7b95190ee8961e0168f16407f38127ff8639094781204283e86; Windows archive eea23321b6a32141bfcbb5b5b3841c75d994ae7b116b648462ff925a5ed6a983; Android runtime evidence fae4b77a4ce6df2f477e3a9b086cf41b01d78756b6ce0c991e5bef9b57152264; Windows runtime evidence e23d1c959d65c64a7045ffd038728d194e5291463cf1c2ba37ba5b3571d9c930.
+- Status: AUD-002 Verified for its bounded criteria. Background music remains a partial product requirement; generated arrangements are not human-mastered recordings. Physical Android speaker review, interactive Windows audio listening, human mix/mastering and performance/thermal measurements remain open. Ambient audio and full SFX library remain open.
+- Next action: After the mandatory Godhood reread gate, inspect the card interaction/rendering path and select the next eligible visual/gameplay task. Do not equate this audio milestone with full game completion.
