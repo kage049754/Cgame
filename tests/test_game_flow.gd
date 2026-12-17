@@ -254,7 +254,7 @@ func _run() -> void:
 	_check(ability_feedback.has(effects.get_instance_id()), "A shield-granting class ability should pulse the combat status display.")
 	var sound_director := game.get("audio") as Node
 	var sound_player := sound_director.get_node_or_null("SFXPlayer") as AudioStreamPlayer if sound_director != null else null
-	var music_player := sound_director.get_node_or_null("MusicPlayer") as AudioStreamPlayer if sound_director != null else null
+	var music_player := sound_director.get("music_player") as AudioStreamPlayer if sound_director != null else null
 	var ambience_player := sound_director.get_node_or_null("AmbiencePlayer") as AudioStreamPlayer if sound_director != null else null
 	var sfx_bus_index := AudioServer.get_bus_index("SFX")
 	var music_bus_index := AudioServer.get_bus_index("Music")
@@ -287,7 +287,8 @@ func _run() -> void:
 	var previous_music_data := (music_player.stream as AudioStreamWAV).data.duplicate() if music_player != null and music_player.stream is AudioStreamWAV else PackedByteArray()
 	sound_director.call("set_music_state", "boss")
 	await create_timer(0.55).timeout
-	_check(str(sound_director.get("music_state")) == "boss" and music_player != null and music_player.stream is AudioStreamWAV and (music_player.stream as AudioStreamWAV).data != previous_music_data, "Boss state should transition to its distinct procedural music loop.")
+	music_player = sound_director.get("music_player") as AudioStreamPlayer
+	_check(str(sound_director.get("music_state")) == "boss" and music_player != null and music_player.stream is AudioStreamWAV and (music_player.stream as AudioStreamWAV).data != previous_music_data, "Boss state should transition to its distinct authored music arrangement.")
 	var sfx_cache: Dictionary = sound_director.get("sfx_stream_cache") if sound_director != null else {}
 	_check(sfx_cache.size() == 12, "The audio director should build and cache all twelve designed SFX streams once at startup.")
 	var shield_stream := sound_player.stream as AudioStreamWAV if sound_player != null else null
@@ -637,18 +638,18 @@ func _run() -> void:
 	var shutdown_ambience_player := audio_director.get("ambience_player") as AudioStreamPlayer if audio_director != null else null
 	var shutdown_sfx_cache: Dictionary = audio_director.get("sfx_stream_cache") if audio_director != null else {}
 	_check(shutdown_sfx_cache.size() == 12, "All twelve cached SFX streams should remain available until graceful shutdown.")
-	_check(shutdown_sfx_player != null and shutdown_music_player != null and shutdown_ambience_player != null, "Audio director should expose its SFX, music, and ambience players.")
-	if shutdown_sfx_player != null and shutdown_music_player != null and shutdown_ambience_player != null:
+	_check(shutdown_sfx_player != null and shutdown_music_player != null and shutdown_transition_player != null and shutdown_ambience_player != null, "Audio director should expose its SFX, active/transition music, and ambience players.")
+	if shutdown_sfx_player != null and shutdown_music_player != null and shutdown_transition_player != null and shutdown_ambience_player != null:
 		shutdown_sfx_player.stream = AudioStreamWAV.new()
 		shutdown_sfx_player.play()
 		audio_director.call("set_music_state", "boss")
 		var shutdown_transition := audio_director.get("music_transition_tween") as Tween
-		_check(shutdown_sfx_player.stream != null and shutdown_music_player.stream != null and shutdown_ambience_player.stream != null, "All audio players should hold their generated streams before shutdown cleanup.")
+		_check(shutdown_sfx_player.stream != null and shutdown_music_player.stream != null and shutdown_transition_player.stream != null and shutdown_ambience_player.stream != null, "All audio players should hold their generated streams before shutdown cleanup.")
 		_check(shutdown_transition != null and shutdown_transition.is_running(), "Audio state changes should retain a cancellable transition tween.")
 		var shutdown_playbacks_released: bool = await audio_director.call("shutdown_audio")
 		_check(shutdown_playbacks_released, "Audio shutdown should wait until AudioServer releases every active playback reference.")
-		_check(not is_instance_valid(shutdown_sfx_player) and not is_instance_valid(shutdown_music_player) and not is_instance_valid(shutdown_ambience_player), "Graceful audio shutdown should stop, release, and free every player after the audio server processes stopped voices.")
-		_check(audio_director.get("player") == null and audio_director.get("music_player") == null and audio_director.get("ambience_player") == null, "Audio shutdown should clear all player references.")
+		_check(not is_instance_valid(shutdown_sfx_player) and not is_instance_valid(shutdown_music_player) and not is_instance_valid(shutdown_transition_player) and not is_instance_valid(shutdown_ambience_player), "Graceful audio shutdown should stop, release, and free every player after the audio server processes stopped voices.")
+		_check(audio_director.get("player") == null and audio_director.get("music_player") == null and audio_director.get("music_transition_player") == null and audio_director.get("ambience_player") == null, "Audio shutdown should clear all player references.")
 		_check(audio_director.get("music_transition_tween") == null, "Audio shutdown should release the active transition tween.")
 		_check(shutdown_sfx_cache.is_empty(), "Audio shutdown should clear cached SFX streams after playback references are released.")
 		_check(AudioServer.get_bus_index("SFX") == -1 and AudioServer.get_bus_index("Music") == -1 and AudioServer.get_bus_index("Ambience") == -1, "Audio shutdown should remove only the runtime-created SFX, Music, and Ambience buses.")
