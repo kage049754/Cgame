@@ -552,3 +552,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [~] ART-007 adds four original suit-specific illustrated numeric-card face watermarks behind the existing 2–10 pip grids. PR #8 / Run #482 is validating import, all tests, Android/Windows exports and runtime. Four vector SVGs and expanded card-art assertions are committed on the PR branch; rendered card-gallery review and physical-device readability remain open.
 
 - [ ] AND-010: Lock Android CI emulator to landscape before Godot launch and verify orientation state to prevent native startup relaunch crashes. PR #9 / Run #484 is the corrected validation; physical-device orientation behavior remains a separate check.
+
+
+## AND-010 verification update — 17 December 2026
+- [x] CI emulator landscape lock/readback and ROTATION_90-before-launch checks verified in Run #484 / 49887939865.
+- [x] Android emulator install, Godot scene-ready, resumed activity, surviving PID, no app fatal/ANR, and rendered 2400x1080 menu screenshot inspected (artifact 17043505957).
+- [x] All automated suites, Android ARM64/x86_64 exports, Windows export, and Windows headless runtime passed on the PR commit.
+- [ ] Physical Android orientation/lifecycle behavior remains untested; do not infer device validation from CI.

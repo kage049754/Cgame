@@ -517,3 +517,11 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 
 ## ART-006 — PR #7 UV verification status
 - PR #7 / branch art-006-opponent-uvs, synchronized head 4a0a0aced94a17f64e665f490a6c0d23be87f161. Run #479 passed all jobs including Android emulator and Windows runtime. Run #481 passed the main Godot import/15 test suites/game-flow/Android and Windows exports and Windows runtime; Android emulator runtime failed with the orientation lifecycle crash documented above. Do not mark ART-006 complete; await AND-010 and rerun PR #7 on a synchronized head.
+
+
+## AND-010 — Verified CI emulator startup stabilization (17 December 2026)
+- **Status:** Verified for CI emulator startup only; physical Android orientation lifecycle remains open.
+- **Implementation:** PR #9 change integrated from 98899ad4a21ff0b1b37a358e0da5fc1950e615ce into main. The smoke harness locks display 0 to user rotation 1 before installing/launching GodotApp, verifies lock 1, and waits for mCurrentRotation=ROTATION_90 before native startup.
+- **Workflow:** Run #484 / 49887939865 completed successfully. Main job 153741064166 passed Godot 4.4.1 import, all 15 suites, game-flow, Android ARM64/x86_64 exports and verification, and Windows export. Android emulator job 153747235839 passed install, launch, scene-ready marker, resumed activity, no ANR, surviving PID and screenshot. Windows headless runtime job 153747236070 passed.
+- **Runtime artifact:** 17043505957. Inspected orientation lock readback (lock 1), LANDSCAPE_ROTATION_READY_ATTEMPT=1, scene-ready attempt 5, PID 2074 before and after screenshot, app logcat with no fatal/script/ANR errors, and 2400x1080 screenshot. The screenshot confirms the class-selection/menu scene rendered; this is not gameplay or physical-device validation.
+- **Next:** Synchronize ART-006 PR #7 with this fix and rerun Android emulator runtime on its latest UV branch. ART-007 PR #8 has successful tests/exports/runtime but still needs rendered card-face review.

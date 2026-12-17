@@ -73,6 +73,32 @@ if [[ "$package_ready" != true ]]; then
   exit 1
 fi
 
+# The app requests landscape. Freeze the emulator to landscape before the
+# first Godot Activity is created, avoiding an Activity relaunch while the
+# native engine is initializing (which can initialize Godot twice in-process).
+adb -s "$DEVICE_ID" shell cmd window user-rotation -d 0 lock 1 > "$EVIDENCE_DIR/orientation-lock-command.txt"
+adb -s "$DEVICE_ID" shell cmd window user-rotation -d 0 | tr -d '\r' > "$EVIDENCE_DIR/orientation-lock-readback.txt"
+if ! grep -qx "lock 1" "$EVIDENCE_DIR/orientation-lock-readback.txt"; then
+  echo "Android emulator did not retain the requested landscape rotation lock." >&2
+  cat "$EVIDENCE_DIR/orientation-lock-readback.txt" >&2
+  exit 1
+fi
+orientation_ready=false
+for attempt in $(seq 1 30); do
+  adb -s "$DEVICE_ID" shell dumpsys window > "$EVIDENCE_DIR/display-state-before-launch.txt"
+  if grep -q "mCurrentRotation=ROTATION_90" "$EVIDENCE_DIR/display-state-before-launch.txt"; then
+    orientation_ready=true
+    printf 'LANDSCAPE_ROTATION_READY_ATTEMPT=%s\n' "$attempt" > "$EVIDENCE_DIR/orientation-ready.txt"
+    break
+  fi
+  sleep 1
+done
+if [[ "$orientation_ready" != true ]]; then
+  echo "Android emulator display did not reach ROTATION_90 before app launch." >&2
+  grep -E "mCurrentRotation|mRotation" "$EVIDENCE_DIR/display-state-before-launch.txt" >&2 || true
+  exit 1
+fi
+
 adb devices -l > "$EVIDENCE_DIR/adb-devices.txt"
 adb -s "$DEVICE_ID" shell service check package > "$EVIDENCE_DIR/package-service.txt"
 echo "Installing $APK_PATH on $DEVICE_ID"

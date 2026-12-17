@@ -495,3 +495,11 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Failure history:** Run #470 / 49880368041 failed only because two visual tests counted direct children after meshes were nested under pivots. Corrected descendant-mesh assertions passed in Run #475. No test was removed or reduced below the equivalent minimum mesh count.
 - **PR #7:** `https://github.com/kage049754/Cgame/pull/7` adds deterministic UV preparation/validation for the three OBJ sources and is still awaiting its own complete CI on the latest branch head. Do not merge until UV generation, Godot import, tests, exports and runtime jobs pass on the PR tree.
 - **Open acceptance:** No rendered screenshot of an opponent encounter, no UV paint/texture atlas review, no skeletal rigs/animation clips, no physical Android visual/performance test, and no interactive Windows gameplay. Keep ART-006 In progress.
+
+
+## AND-010 — Verified CI emulator startup stabilization (17 December 2026)
+- **Status:** Verified for CI emulator startup only; physical Android orientation lifecycle remains open.
+- **Implementation:** PR #9 change integrated from 98899ad4a21ff0b1b37a358e0da5fc1950e615ce into main. The smoke harness locks display 0 to user rotation 1 before installing/launching GodotApp, verifies lock 1, and waits for mCurrentRotation=ROTATION_90 before native startup.
+- **Workflow:** Run #484 / 49887939865 completed successfully. Main job 153741064166 passed Godot 4.4.1 import, all 15 suites, game-flow, Android ARM64/x86_64 exports and verification, and Windows export. Android emulator job 153747235839 passed install, launch, scene-ready marker, resumed activity, no ANR, surviving PID and screenshot. Windows headless runtime job 153747236070 passed.
+- **Runtime artifact:** 17043505957. Inspected orientation lock readback (lock 1), LANDSCAPE_ROTATION_READY_ATTEMPT=1, scene-ready attempt 5, PID 2074 before and after screenshot, app logcat with no fatal/script/ANR errors, and 2400x1080 screenshot. The screenshot confirms the class-selection/menu scene rendered; this is not gameplay or physical-device validation.
+- **Next:** Synchronize ART-006 PR #7 with this fix and rerun Android emulator runtime on its latest UV branch. ART-007 PR #8 has successful tests/exports/runtime but still needs rendered card-face review.
