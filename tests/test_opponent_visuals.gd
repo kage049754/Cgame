@@ -298,7 +298,7 @@ func _check_imported_surface_material(instance: MeshInstance3D, surface_index: i
 	_check(material.shader != null and material.shader.resource_path == "res://shaders/opponent_surface.gdshader", "%s surface '%s' should use the shared opponent surface shader." % [label, surface_name])
 	_check(typeof(material.get_shader_parameter("base_color")) == TYPE_COLOR, "%s surface '%s' should expose its opponent-specific base color." % [label, surface_name])
 	_check(typeof(material.get_shader_parameter("roughness")) == TYPE_FLOAT, "%s surface '%s' should expose a PBR roughness value." % [label, surface_name])
-	var surface_format := instance.mesh.surface_get_format(surface_index)
+	var surface_format: int = instance.mesh.surface_get_format(surface_index)
 	_check((surface_format & Mesh.ARRAY_FORMAT_TEX_UV) != 0, "%s surface '%s' should retain UV coordinates for procedural material detail." % [label, surface_name])
 
 
