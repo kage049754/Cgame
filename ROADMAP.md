@@ -640,3 +640,9 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 
 ## Next visual milestone
 - Reaper articulated animation rig is the next eligible opponent-animation task after the Shark pipeline verification. Dealer and Shark remain prototype geometry; production character sculpting, weighted skinning and fully staged boss cinematics are still open.
+
+## ART-010 integration — merged to main (17 December 2026)
+- [x] PR #11 `ART-010: Add Shark articulated animation rig` merged by squash as `464503960dc59c5d69aad3fce0f8c86546cb156d`.
+- [x] PR branch Run #529 (`50051618557`) passed main, Android emulator and Windows runtime jobs after documentation reconciliation. Normal, card-art, Dealer and Shark emulator smokes all passed; the 2400×1080 Shark screenshot and app logcats were inspected. The ART-010 source tree was verified in Run #527 and the merged tree is the same tested source.
+- [ ] Main-branch post-merge validation Run #530 (`50053218283`) is still in progress at this checkpoint; inspect all jobs before treating main integration as complete.
+- **Next task:** ART-011 — Reaper articulated animation rig. Existing Reaper OBJ is one imported core mesh plus procedural details and scythe attachment; add explicit body/head/scythe pivots and four named clips without claiming weighted skin deformation.
