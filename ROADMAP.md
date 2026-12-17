@@ -685,3 +685,14 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Android artifacts:** Debug APK `17140600943`; emulator x86_64 APK `17140166833`; card-art preview `17140975423`; Dealer preview `17139857281`; Shark preview `17141065240`; Reaper preview `17138403331`. CI verified v1/v2/v3 signatures, package `org.kage049754.blackjackrequiem`, x86_64 `libgodot_android.so` and `libc++_shared.so`, and APK ZIP integrity. Reaper preview archive and internal APK ZIP were independently downloaded and integrity-checked.
 - **Windows artifacts/runtime:** Windows x64 artifact `17140336684` downloaded; ZIP integrity passed and executable identified as PE32+ GUI x86-64. Windows runtime evidence `17141355671` inspected: main scene loaded, graceful audio shutdown path ran, exit code 0, 2.25 seconds.
 - **Status:** ART-011 and ART-011-R1 are Verified for the stated CI/Android emulator/Windows headless acceptance criteria. This does not certify physical Android use, interactive Windows gameplay, human usability, performance on physical devices, or final production-quality character sculpting/weighted skinning; those remain open.
+
+
+## ART-012 — Suit-specific illustrated court portraits (18 December 2026)
+- [x] Defined task contract before implementation in `AGENT_TASKS.md`.
+- [x] Added twelve original 256×320 SVG portraits: Jack, Queen and King for each suit, with shared frame treatment and distinct suit palettes/emblems.
+- [x] Integrated rank+suit resource mapping into the production card renderer; existing suit corner labels and pip layout remain unchanged.
+- [x] Expanded `tests/test_card_art.gd` to validate all twelve unique paths, import dimensions, and actual rendered portrait/suit nodes while retaining numeric pip, Ace and hidden-back checks.
+- [ ] Inspect import/card-art/game-flow results and all Android/Windows runtime evidence for the exact implementation commit.
+- [ ] Inspect the rendered 2400×1080 card gallery for portrait contrast, clipping and rank/suit distinction; physical-device readability remains open.
+- **Implementation commit:** `a1a0995b626478b5fc551f7897453e02992c72b7`.
+- **Current status:** In progress; automated and platform verification pending.
