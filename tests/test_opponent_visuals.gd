@@ -18,7 +18,7 @@ func _run() -> void:
 		await process_frame
 	var dealer_root := visuals.get_node_or_null("OpponentModel") as Node3D
 	_check(dealer_root != null, "Dealer should be built under a dedicated opponent model root.")
-	_check(dealer_root != null and dealer_root.get_child_count() >= 20, "Dealer should include its imported core and detailed costume props.")
+	_check(dealer_root != null and dealer_root.find_children("*", "MeshInstance3D", true, false).size() >= 20, "Dealer should include its imported core and detailed costume props beneath articulated pivots.")
 	_check_imported_core(visuals, "DealerImportedCore", 3, 2.0, "Dealer")
 	_check_attachment(visuals, "DealerCardPivot", ["DealerHeldCard", "DealerHeldCardSeal"], "Dealer card")
 	_check(_named_mesh(visuals, "DealerHatCrown"), "Dealer top hat crown should be present.")
@@ -30,14 +30,45 @@ func _run() -> void:
 	_check(float(visuals.get("idle_clock")) > 0.0, "Opponent idle motion should advance while the model is active.")
 	var dealer_card := visuals.find_child("DealerHeldCard", true, false) as Node3D
 	var dealer_card_rest := dealer_card.rotation_degrees
-	var dealer_body_rest_z := dealer_root.position.z
+	var dealer_torso := visuals.find_child("DealerTorsoPivot", true, false) as Node3D
+	var dealer_head := visuals.find_child("DealerHeadPivot", true, false) as Node3D
+	var dealer_animation_player := visuals.find_child("DealerAnimationPlayer", true, false) as AnimationPlayer
+	_check(dealer_torso != null and dealer_head != null and dealer_animation_player != null, "Dealer should expose torso/head pivots and an AnimationPlayer.")
+	if dealer_animation_player != null:
+		for animation_name in ["idle", "attack", "hit", "defeat"]:
+			_check(dealer_animation_player.has_animation(animation_name), "Dealer animation should exist: %s" % animation_name)
+			if not dealer_animation_player.has_animation(animation_name):
+				continue
+			var animation := dealer_animation_player.get_animation(animation_name)
+			_check(animation.length > 0.0 and animation.get_track_count() > 0, "Dealer animation should contain timed tracks: %s" % animation_name)
+			var expected_loop := Animation.LOOP_LINEAR if animation_name == "idle" else Animation.LOOP_NONE
+			_check(animation.loop_mode == expected_loop, "Dealer animation loop mode should be correct: %s" % animation_name)
+			var animation_root := dealer_animation_player.get_node_or_null(dealer_animation_player.root_node)
+			for track_index in range(animation.get_track_count()):
+				var track_path := String(animation.track_get_path(track_index))
+				var target_path := track_path.split(":")[0]
+				_check(animation_root != null and animation_root.get_node_or_null(NodePath(target_path)) != null, "Dealer animation track target should resolve: %s" % track_path)
+		_check(dealer_animation_player.current_animation == "idle", "Dealer idle animation should start automatically.")
+	var dealer_torso_rest_z := dealer_torso.position.z if dealer_torso != null else 0.0
 	visuals.call("play_attack")
 	await create_timer(0.07).timeout
 	_check(dealer_card != null and not dealer_card.rotation_degrees.is_equal_approx(dealer_card_rest), "Dealer attack should animate the held card into a forward strike.")
-	_check(dealer_root != null and dealer_root.position.z > dealer_body_rest_z + 0.10, "Dealer body should lunge forward while striking with its card.")
-	await create_timer(0.35).timeout
+	_check(dealer_torso != null and dealer_torso.position.z > dealer_torso_rest_z + 0.10, "Dealer torso should lunge forward while striking with its card.")
+	await create_timer(0.62).timeout
 	_check(dealer_card != null and dealer_card.rotation_degrees.is_equal_approx(dealer_card_rest), "Dealer held card should return to its rest pose after attacking.")
-	_check(dealer_root != null and is_equal_approx(dealer_root.position.z, dealer_body_rest_z), "Dealer body should return to its rest depth after attacking.")
+	_check(dealer_torso != null and is_equal_approx(dealer_torso.position.z, dealer_torso_rest_z), "Dealer torso should return to its rest depth after attacking.")
+	_check(dealer_animation_player != null and dealer_animation_player.current_animation == "idle", "Dealer attack should transition back to idle.")
+	if dealer_head != null and dealer_animation_player != null:
+		var head_rest := dealer_head.rotation_degrees
+		visuals.call("play_hit")
+		await create_timer(0.09).timeout
+		_check(not dealer_head.rotation_degrees.is_equal_approx(head_rest), "Dealer hit reaction should animate the head pivot.")
+		await create_timer(0.42).timeout
+		_check(dealer_animation_player.current_animation == "idle", "Dealer hit reaction should transition back to idle.")
+		visuals.call("play_defeat")
+		await create_timer(0.12).timeout
+		_check(dealer_animation_player.current_animation == "defeat", "Dealer defeat animation should start.")
+		_check(bool(visuals.get("dealer_defeated")), "Dealer defeat state should be retained.")
 
 	visuals.call("show_opponent", "THE SHARK")
 	await process_frame

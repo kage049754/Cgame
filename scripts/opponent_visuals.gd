@@ -5,6 +5,8 @@ var model_root: Node3D
 var idle_clock := 0.0
 var current_opponent_name := "THE DEALER"
 var attack_tween: Tween
+var opponent_animation_player: AnimationPlayer
+var dealer_defeated := false
 @export var initial_opponent_name := ""
 
 func _ready() -> void:
@@ -12,8 +14,9 @@ func _ready() -> void:
 		show_opponent(initial_opponent_name)
 
 func show_opponent(opponent_name: String) -> void:
-	if attack_tween != null and attack_tween.is_running():
-		attack_tween.kill()
+	stop_animations()
+	opponent_animation_player = null
+	dealer_defeated = false
 	current_opponent_name = opponent_name
 	initial_opponent_name = opponent_name
 	for child in get_children().duplicate():
@@ -30,12 +33,15 @@ func show_opponent(opponent_name: String) -> void:
 			_build_reaper()
 		_:
 			_build_dealer()
+			_create_dealer_animation_player()
 	_build_boss_stage(opponent_name)
 
 func stop_animations() -> void:
 	if attack_tween != null and attack_tween.is_running():
 		attack_tween.kill()
 	attack_tween = null
+	if opponent_animation_player != null and is_instance_valid(opponent_animation_player):
+		opponent_animation_player.stop()
 
 func _process(delta: float) -> void:
 	if model_root == null or not is_instance_valid(model_root):
@@ -45,6 +51,9 @@ func _process(delta: float) -> void:
 	model_root.rotation.y = sin(idle_clock * 0.72) * 0.018
 
 func play_attack() -> void:
+	if current_opponent_name == "THE DEALER" and opponent_animation_player != null:
+		_play_dealer_animation("attack")
+		return
 	if model_root == null or not is_instance_valid(model_root):
 		return
 	if attack_tween != null and attack_tween.is_running():
@@ -83,6 +92,39 @@ func play_attack() -> void:
 			attack_tween.parallel().tween_property(held_card, "rotation_degrees", card_rest + Vector3(0.0, 0.0, -34.0), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			attack_tween.tween_property(model_root, "position:z", body_rest_z, 0.20).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 			attack_tween.parallel().tween_property(held_card, "rotation_degrees", card_rest, 0.19).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+func play_idle() -> void:
+	if current_opponent_name == "THE DEALER" and opponent_animation_player != null and not dealer_defeated:
+		opponent_animation_player.play("idle")
+
+
+func play_hit() -> void:
+	if current_opponent_name == "THE DEALER" and opponent_animation_player != null:
+		dealer_defeated = false
+		_play_dealer_animation("hit")
+
+
+func play_defeat() -> void:
+	if current_opponent_name == "THE DEALER" and opponent_animation_player != null:
+		dealer_defeated = true
+		_play_dealer_animation("defeat")
+
+
+func _play_dealer_animation(animation_name: StringName) -> void:
+	if opponent_animation_player == null or not is_instance_valid(opponent_animation_player):
+		return
+	if not opponent_animation_player.has_animation(animation_name):
+		push_warning("Dealer animation is missing: %s" % animation_name)
+		return
+	opponent_animation_player.play(animation_name)
+
+
+func _on_dealer_animation_finished(animation_name: StringName) -> void:
+	if current_opponent_name != "THE DEALER" or dealer_defeated:
+		return
+	if animation_name == "attack" or animation_name == "hit":
+		play_idle()
+
 
 func _material(color: Color, metallic: float = 0.0, roughness: float = 0.72) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -328,16 +370,16 @@ func _build_dealer() -> void:
 		Vector2(0.70, 0.10), Vector2(0.54, -0.34), Vector2(0.0, -0.18),
 		Vector2(-0.54, -0.34)
 	]), 0.065), Vector3(0, 1.55, -0.18), Vector3.ONE, hood)
-	_add_mesh(_sphere(0.055), Vector3(-0.15, 2.02, 0.50), Vector3.ONE, glow)
-	_add_mesh(_sphere(0.055), Vector3(0.15, 2.02, 0.50), Vector3.ONE, glow)
+	_add_named_mesh("DealerEyeLeft", _sphere(0.055), Vector3(-0.15, 2.02, 0.50), Vector3.ONE, glow)
+	_add_named_mesh("DealerEyeRight", _sphere(0.055), Vector3(0.15, 2.02, 0.50), Vector3.ONE, glow)
 	var tie := BoxMesh.new()
 	tie.size = Vector3(0.13, 0.5, 0.08)
-	_add_mesh(tie, Vector3(0, 1.28, 0.44), Vector3.ONE, gold)
-	_add_mesh(_capsule(0.15, 0.92), Vector3(-0.62, 1.18, 0), Vector3.ONE, robe, Vector3(0, 0, -22))
-	_add_mesh(_capsule(0.15, 0.92), Vector3(0.62, 1.18, 0), Vector3.ONE, robe, Vector3(0, 0, 22))
+	_add_named_mesh("DealerTie", tie, Vector3(0, 1.28, 0.44), Vector3.ONE, gold)
+	_add_named_mesh("DealerLeftArm", _capsule(0.15, 0.92), Vector3(-0.62, 1.18, 0), Vector3.ONE, robe, Vector3(0, 0, -22))
+	_add_named_mesh("DealerRightArm", _capsule(0.15, 0.92), Vector3(0.62, 1.18, 0), Vector3.ONE, robe, Vector3(0, 0, 22))
 	_add_mesh(_cylinder(0.58, 0.12), Vector3(0, 0.08, 0), Vector3.ONE, gold)
-	_add_mesh(_sphere(0.22), Vector3(-0.48, 1.52, 0.12), Vector3(1.25, 0.62, 0.92), gold)
-	_add_mesh(_sphere(0.22), Vector3(0.48, 1.52, 0.12), Vector3(1.25, 0.62, 0.92), gold)
+	_add_named_mesh("DealerLeftShoulder", _sphere(0.22), Vector3(-0.48, 1.52, 0.12), Vector3(1.25, 0.62, 0.92), gold)
+	_add_named_mesh("DealerRightShoulder", _sphere(0.22), Vector3(0.48, 1.52, 0.12), Vector3(1.25, 0.62, 0.92), gold)
 	_add_box(Vector3(0.72, 0.055, 0.08), Vector3(0, 1.62, 0.47), gold)
 	_add_box(Vector3(0.20, 0.20, 0.08), Vector3(0, 1.40, 0.47), gold, Vector3(0, 0, 45))
 
@@ -351,12 +393,165 @@ func _build_dealer() -> void:
 	_add_named_mesh("DealerLeftLapel", BoxMesh.new(), Vector3(-0.18, 1.46, 0.45), Vector3(0.46, 0.57, 0.08), gold, Vector3(0, 0, -22))
 	_add_named_mesh("DealerRightLapel", BoxMesh.new(), Vector3(0.18, 1.46, 0.45), Vector3(0.46, 0.57, 0.08), gold, Vector3(0, 0, 22))
 	var card_pivot := _add_attachment_pivot("DealerCardPivot")
+	card_pivot.position = Vector3(0.62, 1.18, 0.0)
 	var card_prop := BoxMesh.new()
 	card_prop.size = Vector3(0.28, 0.44, 0.035)
 	var held_card := _add_named_mesh("DealerHeldCard", card_prop, Vector3(0.75, 1.16, 0.40), Vector3.ONE, mask, Vector3(0, 0, -18))
 	var card_seal := _add_named_mesh("DealerHeldCardSeal", _sphere(0.055), Vector3(0.75, 1.16, 0.426), Vector3(1.0, 1.0, 0.2), glow)
 	_attach_to_pivot(held_card, card_pivot)
 	_attach_to_pivot(card_seal, card_pivot)
+	_build_dealer_rig_pivots()
+
+
+func _build_dealer_rig_pivots() -> void:
+	var torso_pivot := _add_attachment_pivot("DealerTorsoPivot")
+	torso_pivot.position = Vector3(0.0, 1.25, 0.0)
+	for child in model_root.get_children().duplicate():
+		if child is MeshInstance3D:
+			_attach_to_pivot(child, torso_pivot)
+
+	var head_pivot := _add_attachment_pivot("DealerHeadPivot")
+	head_pivot.position = Vector3(0.0, 2.12, 0.02)
+	for part_name in ["DealerMaskPlate", "DealerHatBrim", "DealerHatCrown", "DealerHatBand", "DealerEyeLeft", "DealerEyeRight"]:
+		_move_named_part_to_pivot(part_name, head_pivot)
+	_attach_to_pivot(head_pivot, torso_pivot)
+
+	var left_arm_pivot := _add_attachment_pivot("DealerLeftArmPivot")
+	left_arm_pivot.position = Vector3(-0.62, 1.18, 0.0)
+	_move_named_part_to_pivot("DealerLeftArm", left_arm_pivot)
+	_attach_to_pivot(left_arm_pivot, torso_pivot)
+
+	var right_arm_pivot := _add_attachment_pivot("DealerRightArmPivot")
+	right_arm_pivot.position = Vector3(0.62, 1.18, 0.0)
+	_move_named_part_to_pivot("DealerRightArm", right_arm_pivot)
+	_attach_to_pivot(right_arm_pivot, torso_pivot)
+
+	var card_pivot := model_root.find_child("DealerCardPivot", true, false) as Node3D
+	if card_pivot != null:
+		_attach_to_pivot(card_pivot, right_arm_pivot)
+
+
+func _move_named_part_to_pivot(part_name: String, pivot: Node3D) -> void:
+	var part := model_root.find_child(part_name, true, false) as Node3D
+	if part != null and part != pivot:
+		_attach_to_pivot(part, pivot)
+
+
+func _create_dealer_animation_player() -> void:
+	opponent_animation_player = AnimationPlayer.new()
+	opponent_animation_player.name = "DealerAnimationPlayer"
+	opponent_animation_player.root_node = NodePath("..")
+	model_root.add_child(opponent_animation_player)
+
+	var library := AnimationLibrary.new()
+	library.add_animation("idle", _create_dealer_idle_animation())
+	library.add_animation("attack", _create_dealer_attack_animation())
+	library.add_animation("hit", _create_dealer_hit_animation())
+	library.add_animation("defeat", _create_dealer_defeat_animation())
+	opponent_animation_player.add_animation_library("", library)
+	opponent_animation_player.animation_finished.connect(_on_dealer_animation_finished)
+	opponent_animation_player.play("idle")
+
+
+func _create_dealer_idle_animation() -> Animation:
+	var animation := Animation.new()
+	animation.length = 2.4
+	animation.loop_mode = Animation.LOOP_LINEAR
+	_add_dealer_value_track(animation, "DealerTorsoPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.6, Vector3(0.0, 1.2, 0.0)], [1.2, Vector3.ZERO], [1.8, Vector3(0.0, -1.2, 0.0)], [2.4, Vector3.ZERO]
+	])
+	_add_dealer_value_track(animation, "DealerTorsoPivot/DealerHeadPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.6, Vector3(-1.2, 0.0, 0.0)], [1.2, Vector3.ZERO], [1.8, Vector3(1.2, 0.0, 0.0)], [2.4, Vector3.ZERO]
+	])
+	_add_dealer_value_track(animation, "DealerTorsoPivot/DealerLeftArmPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [1.2, Vector3(0.0, 0.0, -1.5)], [2.4, Vector3.ZERO]
+	])
+	_add_dealer_value_track(animation, "DealerTorsoPivot/DealerRightArmPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [1.2, Vector3(0.0, 0.0, 1.5)], [2.4, Vector3.ZERO]
+	])
+	return animation
+
+
+func _create_dealer_attack_animation() -> Animation:
+	var animation := Animation.new()
+	animation.length = 0.52
+	animation.loop_mode = Animation.LOOP_NONE
+	_add_dealer_value_track(animation, "DealerTorsoPivot:position:z", [
+		[0.0, 0.0], [0.12, 0.24], [0.28, 0.38], [0.52, 0.0]
+	])
+	_add_dealer_value_track(animation, "DealerTorsoPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.12, Vector3(-4.0, 0.0, 0.0)], [0.28, Vector3(8.0, 0.0, 0.0)], [0.52, Vector3.ZERO]
+	])
+	_add_dealer_value_track(animation, "DealerTorsoPivot/DealerLeftArmPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.12, Vector3(0.0, 0.0, -22.0)], [0.28, Vector3(0.0, 0.0, -10.0)], [0.52, Vector3.ZERO]
+	])
+	_add_dealer_value_track(animation, "DealerTorsoPivot/DealerRightArmPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.12, Vector3(0.0, 0.0, 38.0)], [0.28, Vector3(0.0, 0.0, -12.0)], [0.52, Vector3.ZERO]
+	])
+	_add_dealer_value_track(animation, "DealerTorsoPivot/DealerRightArmPivot/DealerCardPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.12, Vector3(0.0, 0.0, -18.0)], [0.28, Vector3(0.0, 0.0, 12.0)], [0.52, Vector3.ZERO]
+	])
+	_add_dealer_value_track(animation, "DealerTorsoPivot/DealerRightArmPivot/DealerCardPivot/DealerHeldCard:rotation_degrees", [
+		[0.0, Vector3(0.0, 0.0, -18.0)], [0.12, Vector3(0.0, 0.0, -52.0)], [0.28, Vector3(0.0, 0.0, 10.0)], [0.52, Vector3(0.0, 0.0, -18.0)]
+	])
+	return animation
+
+
+func _create_dealer_hit_animation() -> Animation:
+	var animation := Animation.new()
+	animation.length = 0.36
+	animation.loop_mode = Animation.LOOP_NONE
+	_add_dealer_value_track(animation, "DealerTorsoPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.08, Vector3(8.0, 0.0, 6.0)], [0.2, Vector3(-2.0, 0.0, -2.0)], [0.36, Vector3.ZERO]
+	])
+	_add_dealer_value_track(animation, "DealerTorsoPivot/DealerHeadPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.08, Vector3(0.0, 0.0, 8.0)], [0.36, Vector3.ZERO]
+	])
+	_add_dealer_value_track(animation, "DealerTorsoPivot/DealerLeftArmPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.08, Vector3(0.0, 0.0, -15.0)], [0.36, Vector3.ZERO]
+	])
+	_add_dealer_value_track(animation, "DealerTorsoPivot/DealerRightArmPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.08, Vector3(0.0, 0.0, 15.0)], [0.36, Vector3.ZERO]
+	])
+	_add_dealer_value_track(animation, "DealerTorsoPivot/DealerRightArmPivot/DealerCardPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.08, Vector3(0.0, 0.0, 22.0)], [0.36, Vector3.ZERO]
+	])
+	return animation
+
+
+func _create_dealer_defeat_animation() -> Animation:
+	var animation := Animation.new()
+	animation.length = 0.95
+	animation.loop_mode = Animation.LOOP_NONE
+	_add_dealer_value_track(animation, "DealerTorsoPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.25, Vector3(0.0, 0.0, -12.0)], [0.7, Vector3(0.0, 0.0, -55.0)], [0.95, Vector3(0.0, 0.0, -55.0)]
+	])
+	_add_dealer_value_track(animation, "DealerTorsoPivot:position:y", [
+		[0.0, 1.25], [0.7, 1.0], [0.95, 1.0]
+	])
+	_add_dealer_value_track(animation, "DealerTorsoPivot/DealerHeadPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.5, Vector3(24.0, 0.0, 0.0)], [0.95, Vector3(24.0, 0.0, 0.0)]
+	])
+	_add_dealer_value_track(animation, "DealerTorsoPivot/DealerLeftArmPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.7, Vector3(0.0, 0.0, -55.0)], [0.95, Vector3(0.0, 0.0, -55.0)]
+	])
+	_add_dealer_value_track(animation, "DealerTorsoPivot/DealerRightArmPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.7, Vector3(0.0, 0.0, 55.0)], [0.95, Vector3(0.0, 0.0, 55.0)]
+	])
+	_add_dealer_value_track(animation, "DealerTorsoPivot/DealerRightArmPivot/DealerCardPivot:rotation_degrees", [
+		[0.0, Vector3.ZERO], [0.45, Vector3(0.0, 0.0, -40.0)], [0.95, Vector3(0.0, 0.0, -90.0)]
+	])
+	return animation
+
+
+func _add_dealer_value_track(animation: Animation, track_path: String, keyframes: Array) -> void:
+	var track_index := animation.add_track(Animation.TYPE_VALUE)
+	animation.track_set_path(track_index, NodePath(track_path))
+	animation.track_set_interpolation_type(track_index, Animation.INTERPOLATION_LINEAR)
+	for keyframe in keyframes:
+		animation.track_insert_key(track_index, float(keyframe[0]), keyframe[1])
+
+
 
 func _build_shark() -> void:
 	var skin := _material(Color(0.18, 0.31, 0.37), 0.12, 0.42)
