@@ -763,3 +763,9 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - Run #580 / `50139805949` was cancelled before Godot tests, during Android SDK setup. Main job `154608941800` ended with `The operation was canceled`; dependent Android/Windows jobs `154609663610` and `154609664665` were cancelled.
 - One bounded retry of main job `154608941800` was accepted by GitHub Actions; run currently reports queued and no retry jobs are available yet.
 - Keep ART-012 Blocked/In progress. Do not merge or claim verification. Next: inspect retry attempt when available; after another infrastructure cancellation, stop repeated retries and record the external blocker.
+
+## ART-012 bounded CI retry outcome — 18 December 2026
+- Run #580 retry job `154609914923` was cancelled at `Initialize containers`; checkout, tests and exports were skipped. Dependent Windows job `154610200268` and Android job `154610200627` were cancelled.
+- This follows two pre-test runner cancellations in Run #571 and the initial plus retry cancellations in Run #580. Bounded retry limit reached; do not issue more identical retries.
+- Corrected code commit `2151a73a15f538add6bbbbdd0c0fee19aac90ee7` fixes the Run #579 duplicate-local parse failure but still needs a successful CI run. ART-012 remains Blocked/In progress, not Verified.
+- Resume action: inspect current GitHub Actions infrastructure and use a materially different supported execution route if available; otherwise wait for runner recovery. Then validate game-flow, Android exports/emulator and Windows runtime before closing ART-012.
