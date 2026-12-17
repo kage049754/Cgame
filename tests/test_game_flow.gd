@@ -669,8 +669,26 @@ func _run() -> void:
 func _has_imported_core(parent: Node, node_name: String) -> bool:
 	if parent == null:
 		return false
-	var instance := parent.find_child(node_name, true, false) as MeshInstance3D
-	return instance != null and instance.mesh != null and instance.mesh.get_surface_count() >= 3 and instance.mesh.get_aabb().size.length() > 2.0
+	var instance := parent.find_child(node_name, true, false) as Node3D
+	if instance == null:
+		return false
+	var meshes: Array[MeshInstance3D] = []
+	if instance is MeshInstance3D:
+		meshes.append(instance as MeshInstance3D)
+	else:
+		for child in instance.find_children("*", "MeshInstance3D", true, false):
+			var mesh_instance := child as MeshInstance3D
+			if mesh_instance != null:
+				meshes.append(mesh_instance)
+	var surface_count := 0
+	var largest_extent := 0.0
+	for mesh_instance in meshes:
+		if mesh_instance.mesh == null:
+			continue
+		surface_count += mesh_instance.mesh.get_surface_count()
+		largest_extent = maxf(largest_extent, mesh_instance.mesh.get_aabb().size.length())
+	return surface_count >= 3 and largest_extent > 2.0
+
 
 func _check(condition: bool, message: String) -> void:
 	if not condition:
