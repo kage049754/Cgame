@@ -30,30 +30,24 @@ CHORDS = {
     "victory": ((55, 59, 62, 65), (50, 53, 57, 60), (52, 55, 59, 62), (48, 52, 55, 59)),
     "defeat":  ((41, 44, 48, 51), (37, 41, 44, 48), (38, 41, 45, 48), (34, 38, 41, 45)),
 }
+MOTIF_INTERVALS = (0, -2, -5, -7, -5, -2, -7, -10)
+MELODY_ROOTS = {
+    "menu": 72,
+    "survival": 69,
+    "dungeon": 67,
+    "boss": 62,
+    "victory": 79,
+    "defeat": 65,
+}
+# Every state retains the same descending motif, transposed for its key/register.
 MELODIES = {
-    "menu": (72, 70, 67, 65, 67, 70, 65, 62),
-    "survival": (69, 72, 76, 74, 72, 69, 67, 64),
-    "dungeon": (67, 70, 74, 72, 70, 67, 65, 62),
-    "boss": (62, 65, 69, 67, 65, 62, 60, 57),
-    "victory": (79, 83, 86, 88, 86, 83, 79, 74),
-    "defeat": (65, 62, 60, 57, 60, 62, 57, 53),
+    state: tuple(root + interval for interval in MOTIF_INTERVALS)
+    for state, root in MELODY_ROOTS.items()
 }
 
 
 def midi_hz(note: int) -> float:
     return 440.0 * (2.0 ** ((note - 69) / 12.0))
-
-
-def _envelope(position: float, attack: float, decay: float, sustain: float, release: float) -> float:
-    if position < 0.0:
-        return 0.0
-    if position < attack:
-        return position / max(attack, 1e-6)
-    if position < attack + decay:
-        return 1.0 - (1.0 - sustain) * ((position - attack) / max(decay, 1e-6))
-    if position < release:
-        return sustain * max(0.0, 1.0 - (position - attack - decay) / max(release - attack - decay, 1e-6))
-    return 0.0
 
 
 def render(state: str) -> bytes:
