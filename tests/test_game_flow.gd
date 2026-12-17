@@ -215,6 +215,21 @@ func _run() -> void:
 		game.call("_render_card_visuals", dealer_visuals, game.get("dealer_hand"), false)
 		var revealed_hole_card := dealer_visuals.get_child(1) as Control
 		_check(revealed_hole_card != null and revealed_hole_card.scale.x <= 0.1 and is_equal_approx(revealed_hole_card.scale.y, 1.0), "Revealing the dealer hole card should begin a horizontal flip before opening to the full face.")
+		var hole_reveal_tween := revealed_hole_card.get_meta("deal_tween", null) as Tween if revealed_hole_card != null else null
+		_check(hole_reveal_tween != null and hole_reveal_tween.is_running(), "The dealer hole-card reveal should own an active horizontal reveal tween.")
+		await create_timer(0.24).timeout
+		_check(revealed_hole_card != null and revealed_hole_card.scale.is_equal_approx(Vector2.ONE) and revealed_hole_card.tooltip_text != "Hidden card", "The dealer hole-card reveal should settle fully face-up after its horizontal flip.")
+		var reduced_motion_reveal_cards := HFlowContainer.new()
+		game.add_child(reduced_motion_reveal_cards)
+		game.call("_render_card_visuals", reduced_motion_reveal_cards, game.get("dealer_hand"), true)
+		game.call("_set_accessibility_toggle", true, "reduced_motion")
+		game.call("_render_card_visuals", reduced_motion_reveal_cards, game.get("dealer_hand"), false)
+		var reduced_motion_revealed_card := reduced_motion_reveal_cards.get_child(1) as Control if reduced_motion_reveal_cards.get_child_count() > 1 else null
+		_check(reduced_motion_revealed_card != null and reduced_motion_revealed_card.scale.is_equal_approx(Vector2.ONE) and reduced_motion_revealed_card.tooltip_text != "Hidden card", "Reduced motion should reveal the dealer hole card immediately without a horizontal flip transition.")
+		_check(reduced_motion_revealed_card == null or not reduced_motion_revealed_card.has_meta("deal_tween"), "Reduced-motion dealer reveal should not create an animation tween.")
+		game.call("_set_accessibility_toggle", false, "reduced_motion")
+		game.call("_release_card_visuals", reduced_motion_reveal_cards)
+		reduced_motion_reveal_cards.queue_free()
 	if player_visuals != null:
 		var opening_hand: Array = (game.get("player_hand") as Array).duplicate(true)
 		var idle_card_before := player_visuals.get_child(0) as Control
