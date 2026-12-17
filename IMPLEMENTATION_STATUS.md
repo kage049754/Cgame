@@ -613,3 +613,13 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Android artifacts:** Debug APK `17140600943`; emulator x86_64 APK `17140166833`; card-art preview `17140975423`; Dealer preview `17139857281`; Shark preview `17141065240`; Reaper preview `17138403331`. CI verified v1/v2/v3 signatures, package `org.kage049754.blackjackrequiem`, x86_64 `libgodot_android.so` and `libc++_shared.so`, and APK ZIP integrity. Reaper preview archive and internal APK ZIP were independently downloaded and integrity-checked.
 - **Windows artifacts/runtime:** Windows x64 artifact `17140336684` downloaded; ZIP integrity passed and executable identified as PE32+ GUI x86-64. Windows runtime evidence `17141355671` inspected: main scene loaded, graceful audio shutdown path ran, exit code 0, 2.25 seconds.
 - **Status:** ART-011 and ART-011-R1 are Verified for the stated CI/Android emulator/Windows headless acceptance criteria. This does not certify physical Android use, interactive Windows gameplay, human usability, performance on physical devices, or final production-quality character sculpting/weighted skinning; those remain open.
+
+
+## ART-012 implementation checkpoint — 18 December 2026
+- **Branch:** `art-011-reaper-animation-rig`.
+- **Implementation HEAD:** `a1a0995b626478b5fc551f7897453e02992c72b7`.
+- **Previous verified source:** Run #556 / `50107127401`, HEAD `afaca6c31835a93eb8686a1c606062f36fe1f357`; main validation, Android emulator and Windows headless jobs passed.
+- **Task:** ART-012 — twelve suit-specific illustrated court portraits.
+- **Implementation:** Added twelve original 256×320 SVGs under `assets/art/courts/`, rank+suit path mapping, renderer integration and tests covering unique mapping/import/render for J/Q/K across all suits. Numeric pip, Ace, hidden-back and corner labels remain unchanged.
+- **Current workflow:** A new validation run is expected from the implementation commit; inspect actual workflow IDs/jobs before claiming test or runtime success.
+- **Next action:** Inspect exact run's card-art test output first. Fix import/parse/render failures from logs, rebuild, then inspect card-art Android preview screenshot and app log, normal startup, Windows runtime, and APK/Windows artifact integrity. Update the task board and roadmap with exact evidence. Physical-device readability, physical Android gameplay, interactive Windows gameplay, and final production-quality 3D models remain open.
