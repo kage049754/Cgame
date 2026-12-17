@@ -232,12 +232,28 @@ func _run() -> void:
 	quit(1 if failures > 0 else 0)
 
 func _check_imported_core(parent: Node, node_name: String, minimum_surfaces: int, minimum_extent: float, label: String) -> void:
-	var instance := parent.find_child(node_name, true, false) as MeshInstance3D
-	_check(instance != null and instance.mesh != null, "%s must load its original imported OBJ core mesh." % label)
-	if instance == null or instance.mesh == null:
+	var instance := parent.find_child(node_name, true, false) as Node3D
+	_check(instance != null, "%s must load its original imported OBJ core mesh." % label)
+	if instance == null:
 		return
-	_check(instance.mesh.get_surface_count() >= minimum_surfaces, "%s imported core should retain separate material surfaces." % label)
-	_check(instance.mesh.get_aabb().size.length() >= minimum_extent, "%s imported core should have a non-trivial 3D silhouette." % label)
+	var surface_instances := instance.find_children("*", "MeshInstance3D", true, false)
+	var surface_count := 0
+	var combined_bounds := AABB()
+	var has_bounds := false
+	var surface_names: PackedStringArray = []
+	for surface_instance in surface_instances:
+		var mesh_instance := surface_instance as MeshInstance3D
+		if mesh_instance == null or mesh_instance.mesh == null:
+			continue
+		surface_count += mesh_instance.mesh.get_surface_count()
+		var surface_bounds := mesh_instance.mesh.get_aabb()
+		combined_bounds = surface_bounds if not has_bounds else combined_bounds.merge(surface_bounds)
+		has_bounds = true
+		for surface_index in range(mesh_instance.mesh.get_surface_count()):
+			surface_names.append(mesh_instance.mesh.surface_get_name(surface_index))
+	print("%s imported OBJ surface names: %s" % [label, surface_names])
+	_check(surface_count >= minimum_surfaces, "%s imported core should retain separate material surfaces." % label)
+	_check(has_bounds and combined_bounds.size.length() >= minimum_extent, "%s imported core should have a non-trivial 3D silhouette." % label)
 
 func _check_attachment(parent: Node, pivot_name: String, part_names: Array[String], label: String) -> void:
 	var pivot := parent.find_child(pivot_name, true, false) as Node3D
