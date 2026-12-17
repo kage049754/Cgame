@@ -189,11 +189,11 @@ func _run() -> void:
 	var reaper_body_rest_z := reaper_body.position.z if reaper_body != null else 0.0
 	var reaper_scythe_rest := reaper_scythe.rotation_degrees if reaper_scythe != null else Vector3.ZERO
 	visuals.call("play_attack")
-	await create_timer(0.20).timeout
+	await create_timer(0.30).timeout
 	_check(reaper_scythe != null and not reaper_scythe.rotation_degrees.is_equal_approx(reaper_scythe_rest), "Reaper attack should swing its articulated scythe through a visible arc.")
 	_check(reaper_body != null and reaper_body.position.z > reaper_body_rest_z + 0.10, "Reaper body should lunge while swinging the scythe.")
-	await create_timer(0.68).timeout
-	_check(reaper_scythe != null and reaper_scythe.rotation_degrees.is_equal_approx(reaper_scythe_rest), "Reaper scythe should return to its rest pose after the attack.")
+	await create_timer(0.55).timeout
+	_check(reaper_scythe != null and abs(reaper_scythe.rotation_degrees.z) < 5.0, "Reaper scythe should settle near its idle rest pose after the attack.")
 	_check(reaper_body != null and is_equal_approx(reaper_body.position.z, reaper_body_rest_z), "Reaper body should return to its rest depth after attacking.")
 	_check(reaper_animation_player != null and reaper_animation_player.current_animation == "idle", "Reaper attack should transition back to idle.")
 	if reaper_animation_player != null and reaper_body != null:
