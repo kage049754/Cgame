@@ -724,3 +724,10 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Owner / workstream:** Coordinator; Visuals + Gameplay UI + QA.
 - **Implementation:** Commit `a1a0995b626478b5fc551f7897453e02992c72b7` adds twelve original SVG portraits, rank+suit mapping, production renderer integration and deterministic import/render regression coverage.
 - **Status:** In progress; CI/runtime and screenshot review pending.
+
+## ART-012 CI-dispatch checkpoint — 18 December 2026
+- **Current branch HEAD:** `e0c9812f5461d32fdc10da1c8d735b4a5b34e310` (contains implementation `a1a0995b626478b5fc551f7897453e02992c72b7` and documentation updates).
+- **PR:** #14, `ART-012: Add suit-specific illustrated court portraits`, open/draft, targeting `main`; PR head `30e15c6eea5c1a658f05b4a4ffe71b4c2c5db9a9`. The PR currently includes the existing ART-011 branch history because ART-011 is not yet merged to main.
+- **CI state:** No workflow run exists for ART-012's current head. Run #558 (`50120873725`) is on the unrelated `android-012-runtime-performance-telemetry` branch at `7d8c1f7cfc9e762136b8b8df9c197d7145d9f21b`; do not attribute it to ART-012. The GitHub repository connector available in this session can inspect/commit PRs but does not expose workflow-dispatch. A separate Composio GitHub connection was initiated to obtain the dispatch capability; it is pending user authorization.
+- **Next action on resume:** Complete the GitHub connection from the link supplied in this conversation, verify the connection is ACTIVE, then dispatch `.github/workflows/godot-ci.yml` on `art-012-suit-court-portraits` and inspect the exact run's main/card-art test logs, Android normal/card-art emulator evidence and screenshots, Windows runtime, and artifacts. Fix root causes and rebuild as required.
+- **Do not claim:** ART-012 tests, imports, exports, screenshot review, Android runtime, or Windows runtime are verified yet. The source and documentation are committed; all runtime acceptance remains pending.
