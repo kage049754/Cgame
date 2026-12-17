@@ -611,4 +611,5 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Evidence / rationale:** Godot 4.4 OS documentation states `get_cmdline_user_args()` returns only arguments after `--`. The Android preset's `command_line/extra_args` are serialized as the provided strings; the Godot 4.4.1 Android host forwards them to native setup without inserting a separator. The current preset supplies only the preview switch, so the runtime check needs an explicit separator.
 - **Risk / rollback:** Low. The change is isolated to a dedicated preview preset. Revert the extra separator if the exact Android runtime proves the argument is already forwarded as a user arg; do not switch production startup behavior.
 - **Owner / workstream:** Coordinator; Android + QA.
-- **Status:** Contract approved by coordinator; implementation not yet started.
+- **Implementation:** Commit `a92be7a564e0bc10d4bf77e9eebc040ba69da050` changes the dedicated preview preset to `-- --blackjack-card-art-preview`. The production Android and emulator presets remain unchanged.
+- **Status:** Implemented; fresh runtime verification pending. Run #506 was built from earlier head `31676250eb7ea2bd64e815eff4d344d6fc7ea124` and cannot verify this correction.

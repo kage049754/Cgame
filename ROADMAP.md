@@ -589,3 +589,8 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Fresh CI validation on the corrected commit, including all tests, Android exports, preview APK, Android normal + card-art preview emulator smoke, and Windows export/runtime.
 - [ ] Inspect the actual 52-card + House-back preview screenshot for layout, card-face contrast, suit-specific artwork, and pip readability. Do not merge PR #8 until this review passes.
 - [ ] Physical Android readability and interactive Windows gameplay remain separate open checks.
+
+## CI-PREVIEW-ARGS-001 checkpoint — 17 December 2026
+- Godot 4.4.1 source review found that Android `command_line/extra_args` tokens are forwarded without an automatic `--` separator, while the preview code reads `OS.get_cmdline_user_args()`.
+- The dedicated preview preset now includes the explicit separator in commit `a92be7a564e0bc10d4bf77e9eebc040ba69da050`. Normal app presets remain unchanged.
+- Fresh Android preview launch and screenshot validation remain pending. Do not merge ART-007 until the screenshot is inspected.
