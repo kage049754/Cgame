@@ -561,7 +561,7 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Artifact verification:** Shark preview archive downloaded; outer ZIP and APK internal ZIP integrity passed. CI apksigner reported v1/v2/v3 true; aapt confirmed package `org.kage049754.blackjackrequiem`; x86_64 `libgodot_android.so` and `libc++_shared.so` are present.
 - **Corrective runtime defect:** Run #525 exposed pre-tree `look_at()` errors in Dealer and Shark preview cameras. Commit `3de52a9` uses `look_at_from_position()` and makes Android smoke fail on any app-side Godot `ERROR:`. Run #527 verified the fix.
 - **Known limitations:** No physical Android device test; no interactive Windows gameplay/human usability test. Full character sculpt/rig/skin quality, environment art, complete card illustrations, final authored music/SFX/ambience, and complete cinematic choreography remain partial or open.
-- **Next eligible task:** ART-011 — Reaper articulated animation rig, contract to be added after the mandatory Godhood reread gate. PR #11 remains draft and must be made ready/merged only after documentation is reconciled and the coordinator review is complete.
+- **Next eligible task:** ART-011 — Reaper articulated animation rig, contract to be added after the mandatory Godhood reread gate. PR #11 has since been merged as `464503960dc59c5d69aad3fce0f8c86546cb156d`; PR #12 is the active Reaper task.
 
 ## Main integration checkpoint — ART-010 merged; ART-011 started (17 December 2026)
 - **Main branch merge HEAD:** `464503960dc59c5d69aad3fce0f8c86546cb156d`, squash merge of PR #11.
@@ -571,3 +571,15 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Main post-merge Run #530:** `50053218283` was in progress at the time this checkpoint was written; do not treat queued/running main validation as complete. Inspect its jobs and logs on resume.
 - **Next active branch:** `art-011-reaper-animation-rig`, based on merge HEAD `464503960dc59c5d69aad3fce0f8c86546cb156d`.
 - **Next task:** ART-011 Reaper articulated animation rig. Contract is recorded in `AGENT_TASKS.md` before implementation. Current Reaper uses one imported OBJ core mesh plus procedural crown/shoulder/chest/scythe details; it has no AnimationPlayer and still uses a Tween for attacks. Physical Android and interactive Windows gameplay remain open.
+
+## Active execution checkpoint — ART-011 Reaper animation rig (17 December 2026)
+- **Active branch:** `art-011-reaper-animation-rig`.
+- **Base/main merge HEAD:** `464503960dc59c5d69aad3fce0f8c86546cb156d` (ART-010 PR #11 squash merge).
+- **Current source HEAD:** `41c036dc5c93b5ec34ad81a1cdafaa306d2ad7c8` (implementation commit `24dc5367b985fb0c418f3140236afc35558e2b39` plus focused test cleanup).
+- **PR #12:** `ART-011: Add Reaper articulated animation rig`, draft, open, mergeable; not merged.
+- **Run #531:** `50054052018`, current source head, in progress at checkpoint. Inspect job results, logs, APK/runtime evidence, and screenshots before marking any criteria verified.
+- **Run #530:** `50053218283`, post-merge main validation for ART-010, pending/queued; do not treat as passed.
+- **Implemented:** Reaper body/head/scythe-arm/scythe pivots, four AnimationPlayer clips, gameplay dispatch, regression tests, dedicated preview mode and Android preview preset; CI exports and runs the Reaper APK after normal/card-art/Dealer/Shark smoke.
+- **Not yet verified:** Godot parse/import, all tests/game-flow, APK signature/package/ABI/ZIP, Android normal/card-art/Dealer/Shark/Reaper install/launch/screenshots/logcats, Windows export/runtime, and actual Reaper screenshot composition.
+- **Next action:** Fetch Run #531 jobs; inspect the main validation job logs and Android emulator job after completion. Fix any first causal failure, rebuild, then download and inspect the Reaper runtime evidence artifact and APK. Keep physical-device and interactive Windows validation open.
+- **Residual quality limitations:** Existing Reaper OBJ is a single imported core mesh. This task adds transform pivots and procedural details only; it does not provide weighted skeletal deformation or final production art. Final boss cinematics, authored audio, full card/environment art and physical-device validation remain open.

@@ -646,3 +646,14 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] PR branch Run #529 (`50051618557`) passed main, Android emulator and Windows runtime jobs after documentation reconciliation. Normal, card-art, Dealer and Shark emulator smokes all passed; the 2400×1080 Shark screenshot and app logcats were inspected. The ART-010 source tree was verified in Run #527 and the merged tree is the same tested source.
 - [ ] Main-branch post-merge validation Run #530 (`50053218283`) is still in progress at this checkpoint; inspect all jobs before treating main integration as complete.
 - **Next task:** ART-011 — Reaper articulated animation rig. Existing Reaper OBJ is one imported core mesh plus procedural details and scythe attachment; add explicit body/head/scythe pivots and four named clips without claiming weighted skin deformation.
+
+## ART-011 — Reaper articulated animation rig (17 December 2026)
+- [x] Defined bounded task contract before implementation in `AGENT_TASKS.md`.
+- [x] Added `ReaperBodyPivot`, `ReaperHeadPivot`, `ReaperScytheArmPivot` and nested `ReaperScythePivot`, preserving existing model-space transforms.
+- [x] Added `ReaperAnimationPlayer` with idle, attack, hit and defeat clips; connected existing public gameplay reactions to Reaper-specific clips.
+- [x] Added deterministic track/loop/NodePath/pose/recovery/terminal-state assertions.
+- [x] Added `--reaper-rig-preview`, Android x86_64 preview preset, APK integrity steps, artifact upload/download, and strict emulator readiness smoke.
+- [ ] Run #531 (`50054052018`) full tests/exports/Windows runtime/Android five-mode emulator smoke; inspect Reaper screenshot and app logcat.
+- [ ] Inspect Reaper preview APK signature/package/ABI/ZIP integrity and Windows runtime artifact.
+- [ ] Merge PR #12 only after all acceptance evidence is inspected; then verify main integration.
+- [~] Reaper source OBJ remains a single imported mesh with procedural detail; new Node3D pivots provide transform animation, not weighted skeletal deformation or final production sculpting. Physical Android and interactive Windows gameplay remain open.
