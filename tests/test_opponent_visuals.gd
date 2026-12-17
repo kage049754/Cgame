@@ -185,6 +185,7 @@ func _run() -> void:
 				var track_path := String(animation.track_get_path(track_index))
 				var target_path := track_path.split(":")[0]
 				_check(animation_root != null and animation_root.get_node_or_null(NodePath(target_path)) != null, "Reaper animation track target should resolve: %s" % track_path)
+				_check(animation.track_get_key_count(track_index) >= 2, "Reaper animation track should contain at least two pose keys: %s" % track_path)
 	_check(reaper_animation_player != null and reaper_animation_player.current_animation == "idle", "Reaper idle animation should start automatically.")
 	if reaper_animation_player != null and reaper_body != null and reaper_head != null and reaper_scythe != null:
 		reaper_animation_player.seek(0.8, true)
@@ -195,7 +196,9 @@ func _run() -> void:
 	var reaper_body_rest_z := reaper_body.position.z if reaper_body != null else 0.0
 	var reaper_scythe_rest := reaper_scythe.rotation_degrees if reaper_scythe != null else Vector3.ZERO
 	visuals.call("play_attack")
-	await create_timer(0.30).timeout
+	await create_timer(0.08).timeout
+	_check(reaper_body != null and reaper_body.position.z < reaper_body_rest_z - 0.02, "Reaper attack should draw back during its anticipation phase.")
+	await create_timer(0.22).timeout
 	_check(reaper_scythe != null and not reaper_scythe.rotation_degrees.is_equal_approx(reaper_scythe_rest), "Reaper attack should swing its articulated scythe through a visible arc.")
 	_check(reaper_body != null and reaper_body.position.z > reaper_body_rest_z + 0.10, "Reaper body should lunge while swinging the scythe.")
 	await create_timer(0.55).timeout
