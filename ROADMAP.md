@@ -581,3 +581,16 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Implementation:** After install, the smoke script records and verifies the package APK path and package metadata, waits a bounded five-second settle interval, verifies the package path is stable, and checks full logcat for an app-specific `wm_relaunch_resume_activity` event after scene readiness. It does not retry a crashed app or suppress the failure.
 - **Source evidence:** Android AOSP ActivityInfo identifies CONFIG_ASSETS_PATHS as an internal configuration change (https://android.googlesource.com/platform/frameworks/base/+/c644d2b9685d/core/java/android/content/pm/ActivityInfo.java). Android's activity manifest documentation explains that configuration changes can recreate activities unless handled, while AOSP marks this particular asset-path bit as internal-only (https://developer.android.com/guide/topics/manifest/activity-element). Checked 17 December 2026.
 - **Status:** Implemented on main; CI revalidation pending.
+
+
+## ART-008 / CI-IMPORT-001 checkpoint — 17 December 2026
+- [x] Diagnosed Run #504 / 50010466918: Godot asset import scan was aborted because CI used `--editor --quit`; the audio test then could not load all 12 generated WAV resources. No tests were weakened.
+- [x] Corrected the import command on PR #8 branch: commit `56f5453b202693e8cfb0c582a530ffd7eaa7f9d9` now uses `godot --headless --path . --import`, which waits for resource imports to finish.
+- [ ] Fresh CI validation on the corrected commit, including all tests, Android exports, preview APK, Android normal + card-art preview emulator smoke, and Windows export/runtime.
+- [ ] Inspect the actual 52-card + House-back preview screenshot for layout, card-face contrast, suit-specific artwork, and pip readability. Do not merge PR #8 until this review passes.
+- [ ] Physical Android readability and interactive Windows gameplay remain separate open checks.
+
+## CI-PREVIEW-ARGS-001 checkpoint — 17 December 2026
+- Godot 4.4.1 source review found that Android `command_line/extra_args` tokens are forwarded without an automatic `--` separator, while the preview code reads `OS.get_cmdline_user_args()`.
+- The dedicated preview preset now includes the explicit separator in commit `a92be7a564e0bc10d4bf77e9eebc040ba69da050`. Normal app presets remain unchanged.
+- Fresh Android preview launch and screenshot validation remain pending. Do not merge ART-007 until the screenshot is inspected.

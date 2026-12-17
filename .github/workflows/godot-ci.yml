@@ -102,7 +102,7 @@ jobs:
         run: godot --version
 
       - name: Import project
-        run: godot --headless --path . --editor --quit
+        run: godot --headless --path . --import
 
       - name: Run blackjack rule tests
         run: godot --headless --path . --script tests/test_blackjack.gd
@@ -147,7 +147,13 @@ jobs:
         run: godot --headless --path . --script tests/test_opponent_scenes.gd
 
       - name: Run card art tests
-        run: godot --headless --path . --script tests/test_card_art.gd
+        run: |
+          set -o pipefail
+          timeout 180s godot --headless --verbose --path . --script tests/test_card_art.gd 2>&1 | tee /tmp/card-art-tests.log
+          grep -q "CARD ART TESTS: PASS" /tmp/card-art-tests.log
+        shell: bash
+
+
 
 
       - name: Run scene and mode-flow smoke tests
@@ -180,6 +186,15 @@ jobs:
           unzip -l build/BlackjackRequiem-emulator-x86_64.apk | grep -q "lib/x86_64/"
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/BlackjackRequiem-emulator-x86_64.apk | grep "package: name='org.kage049754.blackjackrequiem'"
 
+      - name: Export Android card-art preview APK
+        run: |
+          godot --headless --verbose --path . --export-debug "Android Card Art Preview x86_64" build/BlackjackRequiem-card-art-preview.apk
+          test -s build/BlackjackRequiem-card-art-preview.apk
+          unzip -tq build/BlackjackRequiem-card-art-preview.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs build/BlackjackRequiem-card-art-preview.apk
+          unzip -l build/BlackjackRequiem-card-art-preview.apk | grep -q "lib/x86_64/"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/BlackjackRequiem-card-art-preview.apk | grep "package: name='org.kage049754.blackjackrequiem'"
+
       - name: Export Windows desktop build
         run: |
           mkdir -p build/windows
@@ -200,6 +215,14 @@ jobs:
         with:
           name: blackjack-requiem-android-emulator-x86_64
           path: build/BlackjackRequiem-emulator-x86_64.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Android card-art preview APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackjack-requiem-card-art-preview
+          path: build/BlackjackRequiem-card-art-preview.apk
           if-no-files-found: error
           retention-days: 14
 
@@ -227,6 +250,12 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: blackjack-requiem-android-emulator-x86_64
+          path: build
+
+      - name: Download Android card-art preview APK
+        uses: actions/download-artifact@v4
+        with:
+          name: blackjack-requiem-card-art-preview
           path: build
 
       - name: Set up Android SDK command-line tools
@@ -335,7 +364,10 @@ jobs:
           # Avoid post-boot settings-service mutations; the emulator image can
           # restart system services under CI memory pressure.
           disable-animations: false
-          script: bash scripts/ci/android_emulator_smoke.sh
+          script: |
+            bash scripts/ci/android_emulator_smoke.sh
+            APK_PATH=build/BlackjackRequiem-card-art-preview.apk EVIDENCE_DIR=runtime-evidence/card-art-preview EXPECTED_READY_MARKER=BLACKJACK_REQUIEM_CARD_ART_PREVIEW_READY bash scripts/ci/android_emulator_smoke.sh
+
 
       - name: Upload Android emulator runtime evidence
         if: always()

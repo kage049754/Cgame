@@ -70,10 +70,18 @@ Record every third-party asset before integrating it into a release.
 - **Materials:** Separate original MTL material groups provide distinct dark-fantasy palettes for the Dealer, Shark, and Reaper; no external texture maps are referenced.
 - **Limitations:** This is the first static imported-core integration slice, not final production character art. The OBJ models are not skeletal/rigged, do not yet include authored UV texture atlases or animation clips, and still coexist with procedural accessory meshes. In-engine visual inspection, mobile performance measurement, and platform runtime verification remain required.
 
+ 
+## Original suit-specific numeric card-face artwork — ART-007
+- **Assets:** assets/art/card_face_spade.svg, card_face_heart.svg, card_face_diamond.svg, and card_face_club.svg.
+- **Creator / source:** Original vector watermarks authored for BLACKJACK REQUIEM in this repository. Each face shares a parchment, grain, brass border, and corner ornament system with a distinct low-contrast suit illustration.
+- **Third-party source / license:** None. No external images, fonts, textures, or asset packs are embedded.
+- **Integration:** Each face texture is selected by suit and rendered behind the existing 2–10 pip grid. Court portraits, Ace suit marks, and hidden House card back remain separate.
+- **Limitations:** This is original watermark illustration, not a full hand-painted deck. Rendered contrast and physical-device readability require visual review.
+
 
 ## Original opponent mesh UV preparation — ART-006
 - **Assets:** tools/prepare_opponent_uvs.py and UV-authored assets/models/opponents/{dealer,reaper,shark}.obj source meshes.
 - **Creator / source:** Original deterministic project utility. Dealer/Reaper use cylindrical projection around the vertical axis; Shark uses cylindrical projection along its body axis. Seam-crossing face UVs are unwrapped per face corner. The utility regenerates UV coordinates from current vertex positions without changing geometry or material groups.
 - **Third-party source / license:** None. Geometry and multi-material groups remain original project assets; no external textures or asset packs are used.
-- **Integration:** UV coordinates are embedded into editable OBJ source and validated by CI before Godot import. Existing MTL palette groups remain intact.
+- **Integration:** UV coordinates are embedded into editable OBJ source and validated by CI before Godot import. Existing MTL material groups remain intact.
 - **Limitations:** UVs are a base mapping layer, not finished texture atlases or painted materials. Meshes remain static and unrigged; seams, texture density, rendered appearance, and mobile performance require visual review.

@@ -139,8 +139,89 @@ func _ready() -> void:
 	_apply_responsive_layout()
 	_show_menu()
 	print("BLACKJACK_REQUIEM_SCENE_READY")
-	if OS.get_cmdline_user_args().has("--blackjack-runtime-smoke"):
+	var user_args := OS.get_cmdline_user_args()
+	if user_args.has("--blackjack-card-art-preview"):
+		call_deferred("_show_card_art_gallery")
+	elif user_args.has("--blackjack-runtime-smoke"):
 		call_deferred("_run_headless_runtime_smoke")
+
+
+func _show_card_art_gallery() -> void:
+	root_ui.visible = false
+	var gallery_layer := CanvasLayer.new()
+	gallery_layer.layer = 100
+	add_child(gallery_layer)
+	var gallery_root := Control.new()
+	gallery_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	gallery_layer.add_child(gallery_root)
+	var backdrop := ColorRect.new()
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.color = Color(0.018, 0.014, 0.018, 0.97)
+	gallery_root.add_child(backdrop)
+	var margins := MarginContainer.new()
+	margins.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margins.add_theme_constant_override("margin_left", 24)
+	margins.add_theme_constant_override("margin_right", 24)
+	margins.add_theme_constant_override("margin_top", 18)
+	margins.add_theme_constant_override("margin_bottom", 18)
+	gallery_root.add_child(margins)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 7)
+	margins.add_child(column)
+	column.add_child(_label("BLACKJACK REQUIEM — CARD ART REVIEW", 27, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER))
+	column.add_child(_label("ALL 52 FACE VARIANTS  •  NUMERIC PIPS  •  ACE / COURT PORTRAITS  •  HOUSE BACK", 13, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER))
+	var suit_rows := [
+		{"glyph":"♠", "name":"SPADES"},
+		{"glyph":"♥", "name":"HEARTS"},
+		{"glyph":"♦", "name":"DIAMONDS"},
+		{"glyph":"♣", "name":"CLUBS"}
+	]
+	var ranks := ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
+	for suit_data in suit_rows:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		row.custom_minimum_size.y = 94
+		column.add_child(row)
+		var label := _label(str(suit_data["name"]), 15, Color(0.88, 0.73, 0.49), HORIZONTAL_ALIGNMENT_LEFT)
+		label.custom_minimum_size = Vector2(94, 0)
+		label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_child(label)
+		var cards := HFlowContainer.new()
+		cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cards.add_theme_constant_override("h_separation", 7)
+		cards.add_theme_constant_override("v_separation", 0)
+		row.add_child(cards)
+		var hand: Array = []
+		for rank in ranks:
+			hand.append({"rank":rank, "suit":str(suit_data["glyph"])})
+		_render_card_visuals(cards, hand, false)
+		await get_tree().process_frame
+		for card in cards.get_children():
+			var card_control := card as Control
+			card_control.custom_minimum_size = Vector2(60, 88)
+			card_control.pivot_offset = Vector2(30, 44)
+	var back_row := HBoxContainer.new()
+	back_row.add_theme_constant_override("separation", 8)
+	back_row.custom_minimum_size.y = 94
+	column.add_child(back_row)
+	var back_label := _label("HOUSE BACK", 15, Color(0.88, 0.73, 0.49), HORIZONTAL_ALIGNMENT_LEFT)
+	back_label.custom_minimum_size = Vector2(94, 0)
+	back_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	back_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	back_row.add_child(back_label)
+	var back_cards := HFlowContainer.new()
+	back_cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	back_cards.add_theme_constant_override("h_separation", 7)
+	back_row.add_child(back_cards)
+	_render_card_visuals(back_cards, [{"rank":"9","suit":"♣"},{"rank":"K","suit":"♠"}], true)
+	await get_tree().process_frame
+	for card in back_cards.get_children():
+		var card_control := card as Control
+		card_control.custom_minimum_size = Vector2(60, 88)
+		card_control.pivot_offset = Vector2(30, 44)
+	await get_tree().create_timer(0.65).timeout
+	print("BLACKJACK_REQUIEM_CARD_ART_PREVIEW_READY")
 
 func _run_headless_runtime_smoke() -> void:
 	await get_tree().create_timer(1.5).timeout
@@ -1822,7 +1903,7 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 			card_panel.add_child(card_back)
 		else:
 			var face_style := StyleBoxTexture.new()
-			face_style.texture = load("res://assets/art/card_face.svg")
+			face_style.texture = load(_card_face_texture_path(suit))
 			face_style.texture_margin_left = 10.0
 			face_style.texture_margin_right = 10.0
 			face_style.texture_margin_top = 10.0
@@ -1940,6 +2021,18 @@ func _release_card_visuals(container: HFlowContainer) -> void:
 	for child in container.get_children():
 		_release_card_visual(child as Control)
 	card_visual_signatures.erase(container.get_instance_id())
+
+func _card_face_texture_path(suit: String) -> String:
+	match suit:
+		"♠":
+			return "res://assets/art/card_face_spade.svg"
+		"♥":
+			return "res://assets/art/card_face_heart.svg"
+		"♦":
+			return "res://assets/art/card_face_diamond.svg"
+		"♣":
+			return "res://assets/art/card_face_club.svg"
+	return "res://assets/art/card_face.svg"
 
 func _suit_texture_path(suit: String) -> String:
 	match suit:
