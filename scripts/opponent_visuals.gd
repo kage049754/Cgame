@@ -240,17 +240,31 @@ func _extruded_polygon(points: PackedVector2Array, depth: float) -> ArrayMesh:
 	var mesh_builder := SurfaceTool.new()
 	mesh_builder.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var triangles := Geometry2D.triangulate_polygon(points)
-	if triangles.is_empty():
+	if triangles.is_empty() or points.size() < 3:
 		push_error("Opponent polygon mesh could not be triangulated.")
 		return ArrayMesh.new()
+	var min_x := points[0].x
+	var max_x := points[0].x
+	var min_y := points[0].y
+	var max_y := points[0].y
+	for point in points:
+		min_x = minf(min_x, point.x)
+		max_x = maxf(max_x, point.x)
+		min_y = minf(min_y, point.y)
+		max_y = maxf(max_y, point.y)
+	var uv_width := maxf(max_x - min_x, 0.0001)
+	var uv_height := maxf(max_y - min_y, 0.0001)
 	var half_depth := depth * 0.5
 	for triangle_index in range(0, triangles.size(), 3):
 		var a := points[triangles[triangle_index]]
 		var b := points[triangles[triangle_index + 1]]
 		var c := points[triangles[triangle_index + 2]]
+		var uv_a := _polygon_uv(a, min_x, min_y, uv_width, uv_height)
+		var uv_b := _polygon_uv(b, min_x, min_y, uv_width, uv_height)
+		var uv_c := _polygon_uv(c, min_x, min_y, uv_width, uv_height)
 		# Godot front faces use clockwise winding; reverse the triangulator's CCW front.
-		_add_flat_triangle(mesh_builder, Vector3(a.x, a.y, half_depth), Vector3(c.x, c.y, half_depth), Vector3(b.x, b.y, half_depth))
-		_add_flat_triangle(mesh_builder, Vector3(a.x, a.y, -half_depth), Vector3(b.x, b.y, -half_depth), Vector3(c.x, c.y, -half_depth))
+		_add_flat_triangle(mesh_builder, Vector3(a.x, a.y, half_depth), Vector3(c.x, c.y, half_depth), Vector3(b.x, b.y, half_depth), uv_a, uv_c, uv_b)
+		_add_flat_triangle(mesh_builder, Vector3(a.x, a.y, -half_depth), Vector3(b.x, b.y, -half_depth), Vector3(c.x, c.y, -half_depth), uv_a, uv_b, uv_c)
 	for edge_index in range(points.size()):
 		var next_index := (edge_index + 1) % points.size()
 		var start := points[edge_index]
@@ -259,15 +273,29 @@ func _extruded_polygon(points: PackedVector2Array, depth: float) -> ArrayMesh:
 		var front_finish := Vector3(finish.x, finish.y, half_depth)
 		var back_start := Vector3(start.x, start.y, -half_depth)
 		var back_finish := Vector3(finish.x, finish.y, -half_depth)
-		_add_flat_triangle(mesh_builder, front_start, back_start, back_finish)
-		_add_flat_triangle(mesh_builder, front_start, back_finish, front_finish)
+		var side_start_u := float(edge_index) / float(points.size())
+		var side_finish_u := float(edge_index + 1) / float(points.size())
+		var front_start_uv := Vector2(side_start_u, 1.0)
+		var front_finish_uv := Vector2(side_finish_u, 1.0)
+		var back_start_uv := Vector2(side_start_u, 0.0)
+		var back_finish_uv := Vector2(side_finish_u, 0.0)
+		_add_flat_triangle(mesh_builder, front_start, back_start, back_finish, front_start_uv, back_start_uv, back_finish_uv)
+		_add_flat_triangle(mesh_builder, front_start, back_finish, front_finish, front_start_uv, back_finish_uv, front_finish_uv)
 	mesh_builder.generate_normals()
 	return mesh_builder.commit()
 
-func _add_flat_triangle(builder: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
+
+func _polygon_uv(point: Vector2, min_x: float, min_y: float, width: float, height: float) -> Vector2:
+	return Vector2(clampf((point.x - min_x) / width, 0.0, 1.0), clampf((point.y - min_y) / height, 0.0, 1.0))
+
+
+func _add_flat_triangle(builder: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, uv_a: Vector2, uv_b: Vector2, uv_c: Vector2) -> void:
 	builder.set_smooth_group(-1)
+	builder.set_uv(uv_a)
 	builder.add_vertex(a)
+	builder.set_uv(uv_b)
 	builder.add_vertex(b)
+	builder.set_uv(uv_c)
 	builder.add_vertex(c)
 
 func _shark_dorsal_fin_mesh() -> ArrayMesh:
@@ -426,34 +454,40 @@ func _add_imported_core(model_key: String, node_name: String) -> MeshInstance3D:
 	return instance
 
 
+func _get_opponent_surface_material(opponent_key: String, surface_name: String) -> ShaderMaterial:
+	var profiles: Dictionary = OPPONENT_SURFACE_PROFILES.get(opponent_key, {})
+	if profiles.is_empty():
+		push_error("Opponent surface material profile is missing: %s" % opponent_key)
+		return null
+	var normalized_surface_name := surface_name.to_lower()
+	var profile: Dictionary = profiles.get(normalized_surface_name, {})
+	if profile.is_empty():
+		push_error("Opponent surface profile '%s' is missing for %s." % [normalized_surface_name, opponent_key])
+		return null
+	var cache_key := "%s:%s" % [opponent_key, normalized_surface_name]
+	var material := _opponent_surface_material_cache.get(cache_key) as ShaderMaterial
+	if material == null:
+		material = ShaderMaterial.new()
+		material.shader = OPPONENT_SURFACE_SHADER
+		for parameter_name in profile.keys():
+			material.set_shader_parameter(parameter_name, profile[parameter_name])
+		_opponent_surface_material_cache[cache_key] = material
+	return material
+
+
 func _apply_opponent_surface_materials(instance: MeshInstance3D, opponent_key: String) -> void:
 	if instance == null or instance.mesh == null:
 		push_error("Cannot apply opponent surface materials without an imported mesh.")
 		return
-	var profiles: Dictionary = OPPONENT_SURFACE_PROFILES.get(opponent_key, {})
-	if profiles.is_empty():
-		push_error("Opponent surface material profile is missing: %s" % opponent_key)
-		return
 	for surface_index in range(instance.mesh.get_surface_count()):
 		var surface_name := String(instance.mesh.surface_get_name(surface_index)).to_lower()
-		var profile: Dictionary = profiles.get(surface_name, {})
-		if profile.is_empty():
-			push_error("Opponent surface profile '%s' is missing for %s." % [surface_name, opponent_key])
-			continue
-		var cache_key := "%s:%s" % [opponent_key, surface_name]
-		var material := _opponent_surface_material_cache.get(cache_key) as ShaderMaterial
-		if material == null:
-			material = ShaderMaterial.new()
-			material.shader = OPPONENT_SURFACE_SHADER
-			for parameter_name in profile.keys():
-				material.set_shader_parameter(parameter_name, profile[parameter_name])
-			_opponent_surface_material_cache[cache_key] = material
-		instance.set_surface_override_material(surface_index, material)
+		var material := _get_opponent_surface_material(opponent_key, surface_name)
+		if material != null:
+			instance.set_surface_override_material(surface_index, material)
 
 func _build_dealer() -> void:
 	var robe := _material(Color(0.055, 0.045, 0.065), 0.18)
 	var hood := _material(Color(0.12, 0.075, 0.08), 0.08)
-	var mask := _material(Color(0.70, 0.54, 0.31), 0.72, 0.3)
 	var glow := _material(Color(0.9, 0.12, 0.16), 0.15, 0.25)
 	var gold := _material(Color(0.62, 0.36, 0.13), 0.7, 0.32)
 	_add_imported_core("dealer", "DealerImportedCore")
@@ -461,13 +495,13 @@ func _build_dealer() -> void:
 		Vector2(-0.30, -0.15), Vector2(-0.24, 0.13), Vector2(-0.12, 0.20),
 		Vector2(0.12, 0.20), Vector2(0.24, 0.13), Vector2(0.30, -0.15),
 		Vector2(0.0, -0.22)
-	]), 0.075), Vector3(0, 1.98, 0.43), Vector3.ONE, mask)
+	]), 0.075), Vector3(0, 1.98, 0.43), Vector3.ONE, _get_opponent_surface_material("dealer", "gold"))
 	_add_named_mesh("DealerMantle", _extruded_polygon(PackedVector2Array([
 		Vector2(-0.70, 0.10), Vector2(-0.52, 0.34), Vector2(-0.22, 0.22),
 		Vector2(0.0, 0.08), Vector2(0.22, 0.22), Vector2(0.52, 0.34),
 		Vector2(0.70, 0.10), Vector2(0.54, -0.34), Vector2(0.0, -0.18),
 		Vector2(-0.54, -0.34)
-	]), 0.065), Vector3(0, 1.55, -0.18), Vector3.ONE, hood)
+	]), 0.065), Vector3(0, 1.55, -0.18), Vector3.ONE, _get_opponent_surface_material("dealer", "wine"))
 	_add_named_mesh("DealerEyeLeft", _sphere(0.055), Vector3(-0.15, 2.02, 0.50), Vector3.ONE, glow)
 	_add_named_mesh("DealerEyeRight", _sphere(0.055), Vector3(0.15, 2.02, 0.50), Vector3.ONE, glow)
 	var tie := BoxMesh.new()
@@ -802,7 +836,7 @@ func _build_shark() -> void:
 	var eye := _material(Color(0.95, 0.20, 0.08), 0.15, 0.25)
 	var gold := _material(Color(0.62, 0.36, 0.13), 0.7, 0.32)
 	_add_imported_core("shark", "SharkImportedCore")
-	_add_named_mesh("SharkDorsalFin", _shark_dorsal_fin_mesh(), Vector3(0, 2.72, -0.12), Vector3(0.78, 0.92, 0.42), fin, Vector3(0, 0, 8))
+	_add_named_mesh("SharkDorsalFin", _shark_dorsal_fin_mesh(), Vector3(0, 2.72, -0.12), Vector3(0.78, 0.92, 0.42), _get_opponent_surface_material("shark", "fin"), Vector3(0, 0, 8))
 	_add_mesh(_capsule(0.16, 1.0), Vector3(-0.72, 1.16, 0), Vector3.ONE, skin, Vector3(0, 0, -26))
 	_add_mesh(_capsule(0.16, 1.0), Vector3(0.72, 1.16, 0), Vector3.ONE, skin, Vector3(0, 0, 26))
 	_add_mesh(_cylinder(0.62, 0.12), Vector3(0, 0.08, 0), Vector3.ONE, fin)
@@ -827,9 +861,9 @@ func _build_shark() -> void:
 		var lower_tooth := _cone(0.032, 0.085)
 		var lower_tooth_mesh := _add_named_mesh("SharkLowerTooth%d" % index, lower_tooth, Vector3(-0.15 + float(index) * 0.10, 1.61, 0.89), Vector3.ONE, belly)
 		_attach_to_pivot(lower_tooth_mesh, jaw_pivot)
-	_add_named_mesh("SharkPectoralFinLeft", _shark_pectoral_fin_mesh(), Vector3(-0.73, 0.94, 0.0), Vector3(0.85, 0.42, 0.68), fin, Vector3(0, 0, -58))
-	_add_named_mesh("SharkPectoralFinRight", _shark_pectoral_fin_mesh(), Vector3(0.73, 0.94, 0.0), Vector3(0.85, 0.42, 0.68), fin, Vector3(0, 0, 58))
-	_add_named_mesh("SharkTailFin", _shark_tail_fin_mesh(), Vector3(0, 0.56, -0.68), Vector3(0.95, 0.72, 0.54), fin, Vector3(0, 0, 180))
+	_add_named_mesh("SharkPectoralFinLeft", _shark_pectoral_fin_mesh(), Vector3(-0.73, 0.94, 0.0), Vector3(0.85, 0.42, 0.68), _get_opponent_surface_material("shark", "fin"), Vector3(0, 0, -58))
+	_add_named_mesh("SharkPectoralFinRight", _shark_pectoral_fin_mesh(), Vector3(0.73, 0.94, 0.0), Vector3(0.85, 0.42, 0.68), _get_opponent_surface_material("shark", "fin"), Vector3(0, 0, 58))
+	_add_named_mesh("SharkTailFin", _shark_tail_fin_mesh(), Vector3(0, 0.56, -0.68), Vector3(0.95, 0.72, 0.54), _get_opponent_surface_material("shark", "fin"), Vector3(0, 0, 180))
 	_add_named_mesh("SharkDebtMedallion", _sphere(0.17), Vector3(0, 1.36, 0.55), Vector3(1.0, 1.0, 0.28), eye)
 	_add_named_mesh("SharkNeckRing", _torus(0.42, 0.48), Vector3(0, 1.80, 0.0), Vector3(1.0, 0.75, 0.85), gold)
 
@@ -1005,7 +1039,7 @@ func _build_reaper() -> void:
 	_add_reaper_imported_core()
 	_add_reaper_imported_surface("res://assets/models/opponents/reaper_scythe_shaft.obj", "ReaperImportedSurface_ScytheShaft", scythe_pivot)
 	_add_reaper_imported_surface("res://assets/models/opponents/reaper_blade_socket.obj", "ReaperImportedSurface_BladeSocket", scythe_pivot)
-	var scythe_blade := _add_named_mesh("ReaperScytheBlade", _reaper_scythe_blade_mesh(), Vector3(1.22, 2.48, 0.05), Vector3(0.72, 0.72, 0.50), steel, Vector3(0, 0, -34))
+	var scythe_blade := _add_named_mesh("ReaperScytheBlade", _reaper_scythe_blade_mesh(), Vector3(1.22, 2.48, 0.05), Vector3(0.72, 0.72, 0.50), _get_opponent_surface_material("reaper", "steel"), Vector3(0, 0, -34))
 	_attach_to_pivot(scythe_blade, scythe_pivot)
 	_add_mesh(_cylinder(0.62, 0.12), Vector3(0, 0.08, 0), Vector3.ONE, steel)
 	_add_box(Vector3(0.38, 0.13, 0.08), Vector3(0, 1.82, 0.64), bone)
