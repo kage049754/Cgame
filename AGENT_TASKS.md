@@ -776,3 +776,11 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - Review found that the dealer hole-card reveal test asserted only the narrow starting pose. Added regression checks for active reveal tween, full face-up settle, and reduced-motion immediate reveal in commit `24e0e4188900cd93d9d1b7184cdbd1edc5b62999`.
 - Run #584 / `50145052111` is queued for that expanded test. **Do not close ART-012 until Run #584 passes and its exact-run jobs are inspected.**
 - Physical Android and interactive Windows gameplay remain open release checks regardless of CI result.
+
+## ART-012 final status — VERIFIED on Run #585 (18 December 2026)
+- **Tested branch / PR:** `aud-002-original-arranged-music` / PR #15; source PR head `3faf706dec512bb10d3bec43179ed66176fe7cc2`; merge SHA tested by Actions `30d1a4908c7f4c458391f1fe525969180570d0de`.
+- **Run #585 / `50145272568`:** main job `154628137819`, Android emulator job `154631588892`, Windows headless job `154631588972` all passed.
+- The expanded game-flow assertions passed: deal tilt, active tween, unchanged identity/tween, cancellation, settled pose, reveal tween active, dealer reveal full face-up settle, reduced-motion immediate entrance and reveal.
+- Android five-path runtime evidence artifact `17160115096`; Android APK artifacts `17159113209`, `17158953808`, `17157569716`, `17158383961`, `17159078533`, `17157889699`. Windows package `17158408783`, runtime evidence `17158357761`. Integrity/signature/package/ABI checks and emulator screenshot/PID/scene-ready checks recorded in IMPLEMENTATION_STATUS.md.
+- **Status: Verified** for ART-012 scope. It is 2D UI scale/tilt/reveal choreography, not 3D card physics. Physical Android gameplay, interactive Windows gameplay, and human visual/motion review remain open release gates.
+- **Next eligible task after mandatory Godhood reread:** define ART-013 for production-quality opponent presentation after inspecting current imported models, articulated rigs, materials, lighting, staging, animation and scene tests. Keep physical-device and interactive desktop release validation visible.
