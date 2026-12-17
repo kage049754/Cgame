@@ -102,7 +102,7 @@ jobs:
         run: godot --version
 
       - name: Import project
-        run: godot --headless --path . --editor --quit
+        run: godot --headless --path . --import
 
       - name: Run blackjack rule tests
         run: godot --headless --path . --script tests/test_blackjack.gd
