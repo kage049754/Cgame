@@ -179,7 +179,6 @@ func _run() -> void:
 				var target_path := track_path.split(":")[0]
 				_check(animation_root != null and animation_root.get_node_or_null(NodePath(target_path)) != null, "Reaper animation track target should resolve: %s" % track_path)
 	_check(reaper_animation_player != null and reaper_animation_player.current_animation == "idle", "Reaper idle animation should start automatically.")
-	var reaper_blade_rest := reaper_blade.rotation_degrees if reaper_blade != null else Vector3.ZERO
 	var reaper_body_rest_z := reaper_body_pivot.position.z if reaper_body_pivot != null else 0.0
 	visuals.call("play_attack")
 	await create_timer(0.12).timeout
@@ -200,8 +199,6 @@ func _run() -> void:
 		await create_timer(0.84).timeout
 		_check(reaper_animation_player.current_animation == "defeat", "Reaper defeat animation should remain on its terminal clip.")
 		_check(bool(visuals.get("reaper_defeated")), "Reaper defeat state should be retained.")
-	visuals.call("play_attack")
-	await create_timer(0.07).timeout
 
 	if failures > 0:
 		push_error("%d opponent visual test(s) failed." % failures)
