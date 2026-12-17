@@ -361,4 +361,4 @@ func _check(condition: bool, message: String) -> void:
 		failures += 1
 		push_error(message)
 
-# ART-013: keep UV typing explicit; Reaper palette checks target its imported body MeshInstance3D child.
+# ART-013: Reaper bone material is deliberately darker to preserve facial detail under stage lighting.
