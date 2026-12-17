@@ -44,3 +44,7 @@ A release is ready only when every applicable gate is verified or explicitly doc
 - **Outstanding limitations:**
 - **Evidence reviewed by coordinator:**
 - **Decision:** Not ready / Ready with documented limitations / Ready
+
+## Verified subsystem note — AUD-002 (18 December 2026)
+- Original procedural soundtrack generation, AudioDirector integration, regression tests, Android emulator launch smokes and Windows headless shutdown were verified on Run #568 / 50130506130 at a4d068d1b414ad1fbc39e7428e028650c32ce453.
+- This does not close the release audio gate: physical Android speaker/mix review, interactive Windows listening, human mastering, advanced adaptive stems and ambient audio remain open. Overall release decision remains Not ready until all remaining gates are verified.
