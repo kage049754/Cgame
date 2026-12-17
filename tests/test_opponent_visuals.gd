@@ -211,7 +211,7 @@ func _run() -> void:
 		_check(reaper_animation_player.current_animation == "idle", "Reaper hit reaction should transition back to idle.")
 		visuals.call("play_defeat")
 		await create_timer(1.10).timeout
-		_check(reaper_animation_player.current_animation == "defeat", "Reaper defeat should hold its terminal collapse clip.")
+		_check(not reaper_animation_player.is_playing(), "Reaper defeat clip should finish without restarting idle or another animation.")
 		_check(bool(visuals.get("reaper_defeated")), "Reaper defeat state should be retained.")
 		_check(reaper_body.position.y < 1.0 and reaper_body.rotation_degrees.z < -40.0, "Reaper defeat should collapse the body into a terminal fallen pose.")
 
