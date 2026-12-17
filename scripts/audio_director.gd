@@ -199,7 +199,7 @@ func _load_music_resource(state: String) -> AudioStreamWAV:
 		return null
 	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	stream.loop_begin = 0
-	stream.loop_end = stream.data.size() / 2
+	stream.loop_end = int(stream.data.size() / 2)
 	music_stream_cache[state] = stream
 	return stream
 
