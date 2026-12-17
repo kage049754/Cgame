@@ -276,7 +276,7 @@ func _show_dealer_rig_preview() -> void:
 	var preview_camera := Camera3D.new()
 	preview_camera.position = Vector3(0.0, 2.15, 7.2)
 	preview_camera.fov = 40.0
-	preview_camera.look_at(Vector3(0.0, 1.28, 0.0), Vector3.UP)
+	preview_camera.look_at_from_position(preview_camera.position, Vector3(0.0, 1.28, 0.0), Vector3.UP)
 	preview_camera.current = true
 	preview_world.add_child(preview_camera)
 
@@ -368,7 +368,7 @@ func _show_shark_rig_preview() -> void:
 	var preview_camera := Camera3D.new()
 	preview_camera.position = Vector3(0.0, 2.15, 7.2)
 	preview_camera.fov = 40.0
-	preview_camera.look_at(Vector3(0.0, 1.28, 0.0), Vector3.UP)
+	preview_camera.look_at_from_position(preview_camera.position, Vector3(0.0, 1.28, 0.0), Vector3.UP)
 	preview_camera.current = true
 	preview_world.add_child(preview_camera)
 

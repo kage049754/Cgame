@@ -193,7 +193,7 @@ fi
 adb -s "$DEVICE_ID" shell dumpsys activity activities > "$EVIDENCE_DIR/activities.txt"
 adb -s "$DEVICE_ID" shell dumpsys window windows > "$EVIDENCE_DIR/window-state.txt"
 
-if grep -E "FATAL EXCEPTION|Fatal signal|SIGSEGV|SIGABRT|SCRIPT ERROR:|ERROR: Failed to load script|ANR in $PACKAGE|Input dispatching timed out" "$EVIDENCE_DIR/app-logcat.txt"; then
+if grep -E "FATAL EXCEPTION|Fatal signal|SIGSEGV|SIGABRT|SCRIPT ERROR:|ERROR:|ANR in $PACKAGE|Input dispatching timed out" "$EVIDENCE_DIR/app-logcat.txt"; then
   echo "Android runtime log contains a fatal app error or app-scoped ANR." >&2
   exit 1
 fi
