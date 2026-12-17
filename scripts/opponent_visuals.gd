@@ -1,6 +1,31 @@
 class_name OpponentVisuals
 extends Node3D
 
+const OPPONENT_SURFACE_SHADER: Shader = preload("res://shaders/opponent_surface.gdshader")
+const OPPONENT_SURFACE_PROFILES := {
+	"dealer": {
+		"obsidian": {"base_color": Color(0.055, 0.040, 0.075), "accent_color": Color(0.30, 0.16, 0.30), "metallic": 0.20, "roughness": 0.62, "detail_strength": 0.08, "grain_scale": 1.0, "edge_tint": 0.10, "rim_strength": 0.055, "emission_strength": 0.0},
+		"wine": {"base_color": Color(0.22, 0.055, 0.105), "accent_color": Color(0.62, 0.15, 0.25), "metallic": 0.28, "roughness": 0.48, "detail_strength": 0.10, "grain_scale": 1.2, "edge_tint": 0.12, "rim_strength": 0.075, "emission_strength": 0.0},
+		"gold": {"base_color": Color(0.60, 0.36, 0.13), "accent_color": Color(0.96, 0.70, 0.31), "metallic": 0.82, "roughness": 0.27, "detail_strength": 0.045, "grain_scale": 0.85, "edge_tint": 0.16, "rim_strength": 0.075, "emission_strength": 0.0},
+		"ember": {"base_color": Color(0.48, 0.045, 0.065), "accent_color": Color(1.0, 0.28, 0.15), "metallic": 0.30, "roughness": 0.28, "detail_strength": 0.035, "grain_scale": 1.0, "edge_tint": 0.20, "rim_strength": 0.10, "emission_strength": 0.055}
+	},
+	"shark": {
+		"deepsea": {"base_color": Color(0.035, 0.16, 0.21), "accent_color": Color(0.10, 0.47, 0.52), "metallic": 0.16, "roughness": 0.38, "detail_strength": 0.085, "grain_scale": 1.15, "edge_tint": 0.14, "rim_strength": 0.10, "emission_strength": 0.0},
+		"silver": {"base_color": Color(0.46, 0.62, 0.66), "accent_color": Color(0.82, 0.94, 0.90), "metallic": 0.62, "roughness": 0.25, "detail_strength": 0.045, "grain_scale": 0.9, "edge_tint": 0.14, "rim_strength": 0.09, "emission_strength": 0.0},
+		"ember": {"base_color": Color(0.55, 0.075, 0.035), "accent_color": Color(1.0, 0.34, 0.12), "metallic": 0.24, "roughness": 0.28, "detail_strength": 0.035, "grain_scale": 1.0, "edge_tint": 0.20, "rim_strength": 0.11, "emission_strength": 0.06},
+		"fin": {"base_color": Color(0.025, 0.085, 0.12), "accent_color": Color(0.08, 0.31, 0.38), "metallic": 0.18, "roughness": 0.43, "detail_strength": 0.095, "grain_scale": 1.3, "edge_tint": 0.12, "rim_strength": 0.08, "emission_strength": 0.0},
+		"gold": {"base_color": Color(0.48, 0.31, 0.12), "accent_color": Color(0.90, 0.66, 0.28), "metallic": 0.78, "roughness": 0.29, "detail_strength": 0.04, "grain_scale": 0.9, "edge_tint": 0.16, "rim_strength": 0.075, "emission_strength": 0.0}
+	},
+	"reaper": {
+		"obsidian": {"base_color": Color(0.045, 0.035, 0.075), "accent_color": Color(0.24, 0.16, 0.36), "metallic": 0.20, "roughness": 0.60, "detail_strength": 0.085, "grain_scale": 1.0, "edge_tint": 0.13, "rim_strength": 0.075, "emission_strength": 0.0},
+		"violet": {"base_color": Color(0.12, 0.065, 0.22), "accent_color": Color(0.48, 0.24, 0.70), "metallic": 0.34, "roughness": 0.40, "detail_strength": 0.085, "grain_scale": 1.1, "edge_tint": 0.17, "rim_strength": 0.10, "emission_strength": 0.015},
+		"bone": {"base_color": Color(0.70, 0.64, 0.50), "accent_color": Color(0.96, 0.86, 0.66), "metallic": 0.08, "roughness": 0.54, "detail_strength": 0.065, "grain_scale": 0.8, "edge_tint": 0.10, "rim_strength": 0.055, "emission_strength": 0.0},
+		"ember": {"base_color": Color(0.43, 0.035, 0.085), "accent_color": Color(1.0, 0.20, 0.24), "metallic": 0.22, "roughness": 0.27, "detail_strength": 0.035, "grain_scale": 1.0, "edge_tint": 0.20, "rim_strength": 0.11, "emission_strength": 0.065},
+		"steel": {"base_color": Color(0.22, 0.29, 0.38), "accent_color": Color(0.68, 0.78, 0.88), "metallic": 0.86, "roughness": 0.22, "detail_strength": 0.04, "grain_scale": 0.8, "edge_tint": 0.18, "rim_strength": 0.12, "emission_strength": 0.0}
+	}
+}
+
+var _opponent_surface_material_cache: Dictionary = {}
 var model_root: Node3D
 var idle_clock := 0.0
 var current_opponent_name := "THE DEALER"
@@ -368,6 +393,7 @@ func _add_reaper_imported_core() -> Node3D:
 	body_instance.mesh = imported_mesh
 	body_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	core_root.add_child(body_instance)
+	_apply_opponent_surface_materials(body_instance, "reaper")
 	return core_root
 
 
@@ -381,6 +407,7 @@ func _add_reaper_imported_surface(model_path: String, node_name: String, scythe_
 	surface_instance.mesh = imported_mesh
 	surface_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	scythe_pivot.add_child(surface_instance)
+	_apply_opponent_surface_materials(surface_instance, "reaper")
 	return surface_instance
 
 
@@ -395,7 +422,33 @@ func _add_imported_core(model_key: String, node_name: String) -> MeshInstance3D:
 	instance.mesh = imported_mesh
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	model_root.add_child(instance)
+	_apply_opponent_surface_materials(instance, model_key)
 	return instance
+
+
+func _apply_opponent_surface_materials(instance: MeshInstance3D, opponent_key: String) -> void:
+	if instance == null or instance.mesh == null:
+		push_error("Cannot apply opponent surface materials without an imported mesh.")
+		return
+	var profiles: Dictionary = OPPONENT_SURFACE_PROFILES.get(opponent_key, {})
+	if profiles.is_empty():
+		push_error("Opponent surface material profile is missing: %s" % opponent_key)
+		return
+	for surface_index in range(instance.mesh.get_surface_count()):
+		var surface_name := String(instance.mesh.surface_get_name(surface_index)).to_lower()
+		var profile: Dictionary = profiles.get(surface_name, {})
+		if profile.is_empty():
+			push_error("Opponent surface profile '%s' is missing for %s." % [surface_name, opponent_key])
+			continue
+		var cache_key := "%s:%s" % [opponent_key, surface_name]
+		var material := _opponent_surface_material_cache.get(cache_key) as ShaderMaterial
+		if material == null:
+			material = ShaderMaterial.new()
+			material.shader = OPPONENT_SURFACE_SHADER
+			for parameter_name in profile.keys():
+				material.set_shader_parameter(parameter_name, profile[parameter_name])
+			_opponent_surface_material_cache[cache_key] = material
+		instance.set_surface_override_material(surface_index, material)
 
 func _build_dealer() -> void:
 	var robe := _material(Color(0.055, 0.045, 0.065), 0.18)
