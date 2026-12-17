@@ -701,3 +701,5 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - The regression covers alternating initial tilt, active entrance tween, unchanged card/tween identity, cancellation on removal, settled scale/rotation/opacity, active dealer reveal tween, fully face-up reveal completion, and reduced-motion immediate entrance/reveal.
 - Android emulator evidence artifact `17160115096`: all five smoke paths passed scene readiness, resumed activity, no active ANR, stable PID after screenshot, and screenshot capture. Windows headless evidence artifact `17158357761`: process exit code 0, 2.18 seconds, graceful audio shutdown.
 - Physical Android playtesting, human review of the deal motion, and interactive Windows gameplay remain open release checks. Do not label this feature as full 3D card physics.
+
+- [~] ART-013 — Shared UV-driven opponent surface shader and distinct Dealer/Shark/Reaper PBR palettes are implemented; awaiting full opponent visual tests, Android/Windows exports and runtime preview verification. This is an original procedural material treatment, not final sculpted/rigged production character art.

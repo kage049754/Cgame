@@ -804,3 +804,9 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Required evidence:** Full opponent visual and scene tests; all main gameplay suites; exact-run Android/Windows job logs; six APK/package artifact metadata and integrity; five emulator scene-ready/PID/screenshot checks; Windows headless result; screenshot review; artifact IDs and tested SHA in status docs.
 - **Risk / rollback:** Medium. Shader compile/import compatibility and mobile fill cost are primary risks. Keep existing OBJ/MTL source intact. Roll back by removing surface overrides and shader preload while retaining the imported models and prior MTL fallback; revert only ART-013 commits if visual or platform regression occurs.
 - **Owner/workstreams:** Visuals coordinator; QA, Android and Windows verification lanes.
+
+
+## ART-013 CI failure and correction checkpoint — 18 December 2026
+- Run #593 / `50148444134`, main job `154639349982`, failed at `tests/test_opponent_visuals.gd:301`: GDScript could not infer `surface_format` from `Mesh.surface_get_format()`. Shader/project import and all preceding gameplay/system tests passed; opponent scene/card/game-flow tests and all platform exports were skipped.
+- Root cause fixed in `f85d7df16dc974484f6d731da007ee41fee9dcab` by declaring `var surface_format: int`; UV validation remains enabled. No assertions were removed or weakened.
+- ART-013 remains **In progress** pending a fresh CI run on the corrected branch HEAD and complete Android/Windows verification.

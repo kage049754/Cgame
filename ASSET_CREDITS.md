@@ -92,3 +92,10 @@ Record every third-party asset before integrating it into a release.
 - Third-party source/license: None. No external samples, recordings, music packs, APIs or paid services are used.
 - Integration: AudioDirector caches the six resources, configures forward loop points, and crossfades game-state transitions on the dedicated Music bus. Volume/mute settings and shutdown are retained.
 - Limitations: These are original generated arrangements, not human-performed or human-mastered recordings. Advanced adaptive stems, final mastering, physical speaker/mix review and ambient audio are still outstanding.
+
+## ART-013 — Original procedural opponent surface shader (18 December 2026)
+- **Assets:** `shaders/opponent_surface.gdshader`; opponent-specific surface profiles in `scripts/opponent_visuals.gd`.
+- **Creator/source:** Original project-authored procedural shader and material parameters, created for BLACKJACK REQUIEM. No third-party textures, models, images, code snippets, or sound assets are embedded by this work.
+- **License/provenance:** Original repository source; no external attribution requirement. The shader uses Godot's documented spatial shader language and built-in render outputs; the engine/runtime remains under its own license.
+- **Modification details:** Single-pass UV-driven micrograin, per-opponent base/accent colors, metallic/roughness controls and restrained edge/emission accents; no runtime texture generation or external texture dependency.
+- **Limitations:** This material pass does not complete sculpting, retopology, skeletal skinning, authored texture atlases, or final production character art. Keep those roadmap items open.
