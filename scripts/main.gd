@@ -196,7 +196,7 @@ func _show_card_art_gallery() -> void:
 		for rank in ranks:
 			hand.append({"rank":rank, "suit":str(suit_data["glyph"])})
 		_render_card_visuals(cards, hand, false)
-		await process_frame
+		await get_tree().process_frame
 		for card in cards.get_children():
 			var card_control := card as Control
 			card_control.custom_minimum_size = Vector2(60, 88)
@@ -215,7 +215,7 @@ func _show_card_art_gallery() -> void:
 	back_cards.add_theme_constant_override("h_separation", 7)
 	back_row.add_child(back_cards)
 	_render_card_visuals(back_cards, [{"rank":"9","suit":"♣"},{"rank":"K","suit":"♠"}], true)
-	await process_frame
+	await get_tree().process_frame
 	for card in back_cards.get_children():
 		var card_control := card as Control
 		card_control.custom_minimum_size = Vector2(60, 88)
