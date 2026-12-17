@@ -758,3 +758,8 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - Run #580 / `50139805949` is now queued/in progress; main job `154608941800` was initializing its container at last inspection. No test/build result is available yet.
 - **Status remains Blocked / In progress pending CI.** Do not mark ART-012 Verified or merge. Next: inspect Run #580 logs and all dependent Android/Windows jobs/artifacts if they execute; fix any first causal failure and rebuild.
 - Exact tested source commit: `2151a73a15f538add6bbbbdd0c0fee19aac90ee7`; PR #15 remains open. Physical Android and interactive Windows gameplay remain open.
+
+## ART-012 Run #580 retry status — 18 December 2026
+- Run #580 / `50139805949` was cancelled before Godot tests, during Android SDK setup. Main job `154608941800` ended with `The operation was canceled`; dependent Android/Windows jobs `154609663610` and `154609664665` were cancelled.
+- One bounded retry of main job `154608941800` was accepted by GitHub Actions; run currently reports queued and no retry jobs are available yet.
+- Keep ART-012 Blocked/In progress. Do not merge or claim verification. Next: inspect retry attempt when available; after another infrastructure cancellation, stop repeated retries and record the external blocker.
