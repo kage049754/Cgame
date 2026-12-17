@@ -657,3 +657,12 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Inspect Reaper preview APK signature/package/ABI/ZIP integrity and Windows runtime artifact.
 - [ ] Merge PR #12 only after all acceptance evidence is inspected; then verify main integration.
 - [~] Reaper source OBJ remains a single imported mesh with procedural detail; new Node3D pivots provide transform animation, not weighted skeletal deformation or final production sculpting. Physical Android and interactive Windows gameplay remain open.
+
+
+## ART-011 runtime correction checkpoint — Run #545 (17 December 2026)
+- [x] Main validation job `154316389865` passed on Run #545 (`50056575766`); test suites/game-flow and Android/Windows exports passed.
+- [x] Windows headless runtime job `154318893218` passed.
+- [x] Android normal, card-art, Dealer and Shark emulator smoke checks passed.
+- [ ] Reaper emulator preview did not pass: job `154318893133` logged an app-side pose assertion error; APK installed and Reaper scene rendered, but attack-pose readiness was not certified.
+- [x] Root-cause correction committed as `8283628833dcb8c08f2ee973350ec4e706704d25`: preview now seeks to the authored 0.34s strike key and waits a frame before checking/logging the articulated transforms; automated test checks anticipation and strike at deterministic animation times.
+- [ ] Rebuild and verify the corrected Reaper Android preview, screenshot, app logs, and all platform gates before closing ART-011.

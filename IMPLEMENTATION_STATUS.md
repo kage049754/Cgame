@@ -583,3 +583,14 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Not yet verified:** Godot parse/import, all tests/game-flow, APK signature/package/ABI/ZIP, Android normal/card-art/Dealer/Shark/Reaper install/launch/screenshots/logcats, Windows export/runtime, and actual Reaper screenshot composition.
 - **Next action:** Fetch Run #531 jobs; inspect the main validation job logs and Android emulator job after completion. Fix any first causal failure, rebuild, then download and inspect the Reaper runtime evidence artifact and APK. Keep physical-device and interactive Windows validation open.
 - **Residual quality limitations:** Existing Reaper OBJ is a single imported core mesh. This task adds transform pivots and procedural details only; it does not provide weighted skeletal deformation or final production art. Final boss cinematics, authored audio, full card/environment art and physical-device validation remain open.
+
+
+## ART-011 exact recovery checkpoint — 17 December 2026
+- **Branch:** `art-011-reaper-animation-rig`.
+- **Corrected source HEAD:** `8283628833dcb8c08f2ee973350ec4e706704d25`.
+- **PR:** #12, draft/open, targeting `main`.
+- **Previous workflow:** Run #545 `50056575766`, tested SHA `5aa141b44ec42031c93835eac51c7aba67a6346f`; overall failure due solely to Android Reaper preview job `154318893133`. Main job `154316389865` and Windows runtime job `154318893218` succeeded.
+- **Android results:** Normal, card-art, Dealer, Shark smoke checks passed. Reaper installed and launched, PID `3107` remained alive, scene-ready marker was present; app logcat exposed `Reaper rig preview did not reach the authored scythe attack pose.` Runtime evidence artifact `17116844568` was downloaded and inspected; the 2400×1080 failure screenshot shows the Reaper preview scene rendered, but it is not accepted as an attack-pose screenshot.
+- **APK artifacts from Run #545:** Reaper preview `17117438197`; standard Android `17117298295`; emulator x86_64 `17117443111`; Windows x64 `17117577826`. Windows runtime evidence `17119340930`. Exports exist, but Android Reaper preview acceptance is not met.
+- **Fix:** Commit `8283628833dcb8c08f2ee973350ec4e706704d25` makes preview pose sampling deterministic via AnimationPlayer.seek(0.34, true), asserts the attack clip is active, waits one frame, and records measured transforms. The test seeks directly to anticipation/strike keys.
+- **Next action:** Inspect the new run for import/test failures, then verify the Android Reaper readiness + attack-pose markers, screenshot, and app logs. If successful, inspect artifact integrity and all other Android/Windows runtime jobs, reconcile task docs, reread Godhood and select the next eligible task. Physical Android and interactive Windows gameplay remain open.
