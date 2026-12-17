@@ -9,7 +9,6 @@ var opponent_animation_player: AnimationPlayer
 var dealer_defeated := false
 var shark_defeated := false
 var reaper_defeated := false
-var reaper_defeated := false
 @export var initial_opponent_name := ""
 
 func _ready() -> void:
@@ -38,7 +37,6 @@ func show_opponent(opponent_name: String) -> void:
 		"THE REAPER":
 			_build_reaper()
 			_build_reaper_rig_pivots()
-			_create_reaper_animation_player()
 			_create_reaper_animation_player()
 		_:
 			_build_dealer()
@@ -115,8 +113,6 @@ func play_idle() -> void:
 		opponent_animation_player.play("idle")
 	elif current_opponent_name == "THE REAPER" and opponent_animation_player != null and not reaper_defeated:
 		_play_reaper_animation("idle")
-	elif current_opponent_name == "THE REAPER" and opponent_animation_player != null and not reaper_defeated:
-		opponent_animation_player.play("idle")
 
 
 func play_hit() -> void:
@@ -129,9 +125,6 @@ func play_hit() -> void:
 	elif current_opponent_name == "THE REAPER" and opponent_animation_player != null:
 		reaper_defeated = false
 		_play_reaper_animation("hit")
-	elif current_opponent_name == "THE REAPER" and opponent_animation_player != null:
-		reaper_defeated = false
-		_play_reaper_animation("hit")
 
 
 func play_defeat() -> void:
@@ -141,9 +134,6 @@ func play_defeat() -> void:
 	elif current_opponent_name == "THE SHARK" and opponent_animation_player != null:
 		shark_defeated = true
 		_play_shark_animation("defeat")
-	elif current_opponent_name == "THE REAPER" and opponent_animation_player != null:
-		reaper_defeated = true
-		_play_reaper_animation("defeat")
 	elif current_opponent_name == "THE REAPER" and opponent_animation_player != null:
 		reaper_defeated = true
 		_play_reaper_animation("defeat")
