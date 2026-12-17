@@ -142,6 +142,8 @@ func _ready() -> void:
 	var user_args := OS.get_cmdline_user_args()
 	if user_args.has("--blackjack-card-art-preview"):
 		call_deferred("_show_card_art_gallery")
+	elif user_args.has("--dealer-rig-preview"):
+		call_deferred("_show_dealer_rig_preview")
 	elif user_args.has("--blackjack-runtime-smoke"):
 		call_deferred("_run_headless_runtime_smoke")
 
@@ -222,6 +224,98 @@ func _show_card_art_gallery() -> void:
 		card_control.pivot_offset = Vector2(30, 44)
 	await get_tree().create_timer(0.65).timeout
 	print("BLACKJACK_REQUIEM_CARD_ART_PREVIEW_READY")
+
+func _show_dealer_rig_preview() -> void:
+	root_ui.visible = false
+
+	var preview_layer := CanvasLayer.new()
+	preview_layer.layer = 120
+	add_child(preview_layer)
+
+	var viewport_container := SubViewportContainer.new()
+	viewport_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	viewport_container.stretch = true
+	viewport_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	preview_layer.add_child(viewport_container)
+
+	var preview_viewport := SubViewport.new()
+	preview_viewport.size = Vector2i(1600, 900)
+	preview_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	preview_viewport.transparent_bg = false
+	preview_viewport.world_3d = World3D.new()
+	viewport_container.add_child(preview_viewport)
+
+	var preview_world := Node3D.new()
+	preview_world.name = "DealerRigPreviewWorld"
+	preview_viewport.add_child(preview_world)
+
+	var environment_node := WorldEnvironment.new()
+	var preview_environment := Environment.new()
+	preview_environment.background_mode = Environment.BG_COLOR
+	preview_environment.background_color = Color("#090711")
+	preview_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	preview_environment.ambient_light_color = Color("#766b8d")
+	preview_environment.ambient_light_energy = 0.72
+	environment_node.environment = preview_environment
+	preview_world.add_child(environment_node)
+
+	var key_light := DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-34.0, -28.0, 0.0)
+	key_light.light_energy = 1.65
+	key_light.shadow_enabled = true
+	preview_world.add_child(key_light)
+
+	var fill_light := OmniLight3D.new()
+	fill_light.position = Vector3(2.2, 2.6, 3.0)
+	fill_light.light_energy = 1.15
+	fill_light.omni_range = 8.0
+	preview_world.add_child(fill_light)
+
+	var preview_camera := Camera3D.new()
+	preview_camera.position = Vector3(0.0, 2.15, 7.2)
+	preview_camera.fov = 40.0
+	preview_camera.look_at(Vector3(0.0, 1.28, 0.0), Vector3.UP)
+	preview_camera.current = true
+	preview_world.add_child(preview_camera)
+
+	var dealer_visual := DealerOpponentScene.instantiate() as Node3D
+	dealer_visual.name = "DealerRigPreviewModel"
+	dealer_visual.set("initial_opponent_name", "THE DEALER")
+	dealer_visual.scale = Vector3(0.92, 0.92, 0.92)
+	preview_world.add_child(dealer_visual)
+
+	var title := Label.new()
+	title.text = "THE DEALER  •  ANIMATED RIG"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	title.offset_top = 18.0
+	title.offset_bottom = 62.0
+	title.add_theme_font_size_override("font_size", 32)
+	title.add_theme_color_override("font_color", Color("#f1d7a8"))
+	preview_layer.add_child(title)
+
+	var subtitle := Label.new()
+	subtitle.text = "IDLE  •  ATTACK  •  HIT REACTION  •  DEFEAT"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	subtitle.offset_top = 64.0
+	subtitle.offset_bottom = 96.0
+	subtitle.add_theme_font_size_override("font_size", 18)
+	subtitle.add_theme_color_override("font_color", Color("#b9a8c8"))
+	preview_layer.add_child(subtitle)
+
+	await get_tree().process_frame
+	await get_tree().create_timer(0.7).timeout
+	var animation_player := dealer_visual.find_child("DealerAnimationPlayer", true, false) as AnimationPlayer
+	if animation_player == null:
+		push_error("Dealer rig preview could not find DealerAnimationPlayer.")
+		return
+	dealer_visual.call("play_attack")
+	await get_tree().create_timer(0.18).timeout
+	animation_player.pause()
+	print("DEALER_RIG_PREVIEW_ATTACK_POSE: PASS")
+	print("BLACKJACK_REQUIEM_DEALER_RIG_PREVIEW_READY")
+
 
 func _run_headless_runtime_smoke() -> void:
 	await get_tree().create_timer(1.5).timeout
@@ -1434,6 +1528,8 @@ func _use_class_ability() -> void:
 	_update_ui()
 
 func _record_encounter_victory() -> void:
+	if not _reduced_motion_enabled() and opponent_visuals != null and is_instance_valid(opponent_visuals) and opponent_visuals.has_method("play_defeat"):
+		opponent_visuals.call("play_defeat")
 	run_encounters_cleared += 1
 	var dungeon_clear := mode == "dungeon" and encounter_index == EncounterDirectorScript.encounter_count() - 1
 	audio.reward()
@@ -1755,6 +1851,8 @@ func _play_opponent_hit_reaction() -> void:
 		return
 	if opponent_visuals == null or not is_instance_valid(opponent_visuals):
 		return
+	if opponent_visuals.has_method("play_hit"):
+		opponent_visuals.call("play_hit")
 	if opponent_feedback_tween != null and opponent_feedback_tween.is_running():
 		opponent_feedback_tween.kill()
 	var base_position := opponent_visuals.position

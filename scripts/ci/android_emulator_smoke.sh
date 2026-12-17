@@ -89,27 +89,27 @@ if ! grep -qx "enabled" "$EVIDENCE_DIR/fixed-to-user-rotation-readback.txt"; the
 fi
 adb -s "$DEVICE_ID" shell cmd window user-rotation -d 0 lock 1 > "$EVIDENCE_DIR/orientation-lock-command.txt"
 adb -s "$DEVICE_ID" shell cmd window user-rotation -d 0 | tr -d '\r' > "$EVIDENCE_DIR/orientation-lock-readback.txt"
-if ! grep -qx "lock 1" "$EVIDENCE_DIR/orientation-lock-readback.txt"; then
-  echo "Android emulator did not retain the requested landscape rotation lock." >&2
-  cat "$EVIDENCE_DIR/orientation-lock-readback.txt" >&2
-  exit 1
-fi
+# Android emulator images can report a stale/normalized shell readback (for
+# example, "lock 0") even while WindowManager has applied ROTATION_90. Keep the
+# raw output as evidence, but make the authoritative decision from dumpsys.
+printf 'USER_ROTATION_SHELL_READBACK=%s\n' "$(tr '\n' ' ' < "$EVIDENCE_DIR/orientation-lock-readback.txt" | sed 's/[[:space:]]*$//')" > "$EVIDENCE_DIR/orientation-lock-readback-summary.txt"
 orientation_ready=false
 for attempt in $(seq 1 30); do
   adb -s "$DEVICE_ID" shell dumpsys window > "$EVIDENCE_DIR/display-state-before-launch.txt"
   fixed_rotation="$(grep -o 'mFixedToUserRotation=[^ ]*' "$EVIDENCE_DIR/display-state-before-launch.txt" | head -1 || true)"
   user_rotation_mode="$(grep -o 'mUserRotationMode=[^ ]*' "$EVIDENCE_DIR/display-state-before-launch.txt" | head -1 || true)"
+  user_rotation="$(grep -o 'mUserRotation=ROTATION_[A-Z0-9_]*' "$EVIDENCE_DIR/display-state-before-launch.txt" | head -1 || true)"
   current_rotation="$(grep -o 'mCurrentRotation=ROTATION_[A-Z0-9_]*' "$EVIDENCE_DIR/display-state-before-launch.txt" | head -1 || true)"
-  if [[ "$fixed_rotation" == "mFixedToUserRotation=true" && "$user_rotation_mode" == "mUserRotationMode=USER_ROTATION_LOCKED" && "$current_rotation" == "mCurrentRotation=ROTATION_90" ]]; then
+  if [[ "$fixed_rotation" == "mFixedToUserRotation=true" && "$user_rotation_mode" == "mUserRotationMode=USER_ROTATION_LOCKED" && "$user_rotation" == "mUserRotation=ROTATION_90" && "$current_rotation" == "mCurrentRotation=ROTATION_90" ]]; then
     orientation_ready=true
-    printf 'LANDSCAPE_ROTATION_READY_ATTEMPT=%s\nFIXED_ROTATION=%s\nUSER_ROTATION_MODE=%s\nCURRENT_ROTATION=%s\n' "$attempt" "$fixed_rotation" "$user_rotation_mode" "$current_rotation" > "$EVIDENCE_DIR/orientation-ready.txt"
+    printf 'LANDSCAPE_ROTATION_READY_ATTEMPT=%s\nFIXED_ROTATION=%s\nUSER_ROTATION_MODE=%s\nUSER_ROTATION=%s\nCURRENT_ROTATION=%s\n' "$attempt" "$fixed_rotation" "$user_rotation_mode" "$user_rotation" "$current_rotation" > "$EVIDENCE_DIR/orientation-ready.txt"
     break
   fi
   sleep 1
 done
 if [[ "$orientation_ready" != true ]]; then
   echo "Android emulator did not reach fixed USER_ROTATION_LOCKED / ROTATION_90 before app launch." >&2
-  grep -E "mFixedToUserRotation|mUserRotationMode|mCurrentRotation|mRotation" "$EVIDENCE_DIR/display-state-before-launch.txt" >&2 || true
+  grep -E "mFixedToUserRotation|mUserRotationMode|mUserRotation|mCurrentRotation|mRotation" "$EVIDENCE_DIR/display-state-before-launch.txt" >&2 || true
   exit 1
 fi
 
@@ -140,9 +140,9 @@ adb -s "$DEVICE_ID" shell am force-stop "$PACKAGE"
 # Start asynchronously: Godot initialization can exceed am start -W's wait window on software-rendered CI emulators.
 adb -s "$DEVICE_ID" shell am start -n "$PACKAGE/com.godot.game.GodotApp" 2>&1 | tee "$EVIDENCE_DIR/launch.txt"
 adb -s "$DEVICE_ID" shell dumpsys window > "$EVIDENCE_DIR/display-state-after-launch.txt"
-if ! grep -q "mFixedToUserRotation=true" "$EVIDENCE_DIR/display-state-after-launch.txt" || ! grep -q "mUserRotationMode=USER_ROTATION_LOCKED" "$EVIDENCE_DIR/display-state-after-launch.txt" || ! grep -q "mCurrentRotation=ROTATION_90" "$EVIDENCE_DIR/display-state-after-launch.txt"; then
+if ! grep -q "mFixedToUserRotation=true" "$EVIDENCE_DIR/display-state-after-launch.txt" || ! grep -q "mUserRotationMode=USER_ROTATION_LOCKED" "$EVIDENCE_DIR/display-state-after-launch.txt" || ! grep -q "mUserRotation=ROTATION_90" "$EVIDENCE_DIR/display-state-after-launch.txt" || ! grep -q "mCurrentRotation=ROTATION_90" "$EVIDENCE_DIR/display-state-after-launch.txt"; then
   echo "Android app launch changed or lost the fixed landscape display state." >&2
-  grep -E "mFixedToUserRotation|mUserRotationMode|mCurrentRotation|mRotation" "$EVIDENCE_DIR/display-state-after-launch.txt" >&2 || true
+  grep -E "mFixedToUserRotation|mUserRotationMode|mUserRotation|mCurrentRotation|mRotation" "$EVIDENCE_DIR/display-state-after-launch.txt" >&2 || true
   exit 1
 fi
 
