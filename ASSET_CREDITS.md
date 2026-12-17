@@ -85,3 +85,11 @@ Record every third-party asset before integrating it into a release.
 - **Third-party source / license:** None. Geometry and multi-material groups remain original project assets; no external textures or asset packs are used.
 - **Integration:** UV coordinates are embedded into editable OBJ source and validated by CI before Godot import. Existing MTL material groups remain intact.
 - **Limitations:** UVs are a base mapping layer, not finished texture atlases or painted materials. Meshes remain static and unrigged; seams, texture density, rendered appearance, and mobile performance require visual review.
+
+
+## Original suit-specific court portraits — ART-012
+- **Assets:** Twelve 256×320 SVG portraits in `assets/art/courts/`: Jack, Queen and King for Spades, Hearts, Diamonds and Clubs.
+- **Creator / source:** Original vector artwork generated for BLACKJACK REQUIEM in-repository. Each portrait uses a shared parchment/brass frame and rank silhouette, with suit-specific palette, emblem and ornament. No external image, font, texture, or asset pack is embedded.
+- **Integration:** `scripts/main.gd` maps each court rank+suit pair to a dedicated Texture2D resource. The existing corner rank/suit labels and separate suit mark remain for legibility.
+- **Limitations:** These are original stylized vector portraits, not hand-painted illustrations. Numeric faces remain suit-motif/pip artwork rather than 36 individually illustrated faces. Physical-device readability remains open.
+- **Verification:** Implementation commit `a1a0995b626478b5fc551f7897453e02992c72b7`; card-art tests and Android/Windows runtime verification are pending.
