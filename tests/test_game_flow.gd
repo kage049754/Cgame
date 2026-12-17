@@ -635,6 +635,7 @@ func _run() -> void:
 	var audio_director := game.get("audio") as Node
 	var shutdown_sfx_player := audio_director.get("player") as AudioStreamPlayer if audio_director != null else null
 	var shutdown_music_player := audio_director.get("music_player") as AudioStreamPlayer if audio_director != null else null
+	var shutdown_transition_player := audio_director.get("music_transition_player") as AudioStreamPlayer if audio_director != null else null
 	var shutdown_ambience_player := audio_director.get("ambience_player") as AudioStreamPlayer if audio_director != null else null
 	var shutdown_sfx_cache: Dictionary = audio_director.get("sfx_stream_cache") if audio_director != null else {}
 	_check(shutdown_sfx_cache.size() == 12, "All twelve cached SFX streams should remain available until graceful shutdown.")
