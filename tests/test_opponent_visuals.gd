@@ -28,8 +28,10 @@ func _run() -> void:
 	_check(_named_mesh(visuals, "DealerHatCrown"), "Dealer top hat crown should be present.")
 	_check(_named_mesh(visuals, "DealerHouseMedallion"), "Dealer house medallion should be present.")
 	_check(_named_mesh(visuals, "DealerHeldCard"), "Dealer held card prop should be present.")
-	_check(_custom_mesh(visuals, "DealerMaskPlate"), "Dealer mask should use a closed custom low-poly mesh.")
-	_check(_custom_mesh(visuals, "DealerMantle"), "Dealer shoulder mantle should use a closed custom low-poly mesh.")
+	_check(_custom_mesh(visuals, "DealerMaskPlate"), "Dealer mask should use a closed UV-mapped custom low-poly mesh.")
+	_check_signature_mesh_material(visuals, "DealerMaskPlate", Color(0.60, 0.36, 0.13), "Dealer mask")
+	_check(_custom_mesh(visuals, "DealerMantle"), "Dealer shoulder mantle should use a closed UV-mapped custom low-poly mesh.")
+	_check_signature_mesh_material(visuals, "DealerMantle", Color(0.22, 0.055, 0.105), "Dealer mantle")
 	_check_stage(visuals, "DealerStageSigil0", Color(0.92, 0.56, 0.20))
 	_check(float(visuals.get("idle_clock")) > 0.0, "Opponent idle motion should advance while the model is active.")
 	var dealer_card := visuals.find_child("DealerHeldCard", true, false) as Node3D
@@ -86,10 +88,14 @@ func _run() -> void:
 	_check_surface_palette(visuals, "SharkImportedCore", "ember", Color(0.55, 0.075, 0.035), "Shark")
 	_check_attachment(visuals, "SharkJawPivot", ["SharkJawShadow", "SharkLowerJaw", "SharkLowerTooth0", "SharkLowerTooth1", "SharkLowerTooth2", "SharkLowerTooth3"], "Shark jaw")
 	_check(_named_mesh(visuals, "SharkTailFin"), "Shark tail fin should be present.")
-	_check(_custom_mesh(visuals, "SharkDorsalFin"), "Shark dorsal fin should use a custom extruded silhouette.")
-	_check(_custom_mesh(visuals, "SharkPectoralFinLeft"), "Shark pectoral fins should use custom extruded silhouettes.")
-	_check(_custom_mesh(visuals, "SharkPectoralFinRight"), "Both shark pectoral fins should be custom meshes.")
-	_check(_custom_mesh(visuals, "SharkTailFin"), "Shark tail should use a custom forked fin mesh.")
+	_check(_custom_mesh(visuals, "SharkDorsalFin"), "Shark dorsal fin should use a closed UV-mapped extruded silhouette.")
+	_check_signature_mesh_material(visuals, "SharkDorsalFin", Color(0.025, 0.085, 0.12), "Shark dorsal fin")
+	_check(_custom_mesh(visuals, "SharkPectoralFinLeft"), "Shark pectoral fins should use closed UV-mapped extruded silhouettes.")
+	_check_signature_mesh_material(visuals, "SharkPectoralFinLeft", Color(0.025, 0.085, 0.12), "Shark left pectoral fin")
+	_check(_custom_mesh(visuals, "SharkPectoralFinRight"), "Both shark pectoral fins should be closed UV-mapped custom meshes.")
+	_check_signature_mesh_material(visuals, "SharkPectoralFinRight", Color(0.025, 0.085, 0.12), "Shark right pectoral fin")
+	_check(_custom_mesh(visuals, "SharkTailFin"), "Shark tail should use a closed UV-mapped forked fin mesh.")
+	_check_signature_mesh_material(visuals, "SharkTailFin", Color(0.025, 0.085, 0.12), "Shark tail fin")
 	_check_stage(visuals, "SharkStageBubble0", Color(0.16, 0.76, 0.82))
 	_check(visuals.find_child("DealerStageSigil0", true, false) == null, "Switching to Shark should remove the Dealer stage sigils.")
 	_check(_named_mesh(visuals, "SharkJawShadow"), "Shark jaw detail should be present.")
@@ -162,7 +168,8 @@ func _run() -> void:
 	_check(_named_mesh(visuals, "ReaperBoneCrownCenter"), "Reaper bone crown should be present.")
 	_check(_named_mesh(visuals, "ReaperChestSigil"), "Reaper chest sigil should be present.")
 	_check(_named_mesh(visuals, "ReaperScytheBlade"), "Reaper scythe blade should be present.")
-	_check(_custom_mesh(visuals, "ReaperScytheBlade"), "Reaper scythe blade should use a curved crescent mesh.")
+	_check(_custom_mesh(visuals, "ReaperScytheBlade"), "Reaper scythe blade should use a closed UV-mapped curved crescent mesh.")
+	_check_signature_mesh_material(visuals, "ReaperScytheBlade", Color(0.22, 0.29, 0.38), "Reaper scythe blade")
 	_check(_named_mesh(visuals, "ReaperScytheSocket"), "Reaper scythe should have an armored blade socket.")
 	_check(_named_mesh(visuals, "ReaperScytheRune"), "Reaper scythe socket should carry a glowing rune.")
 	_check_stage(visuals, "ReaperStageShard0", Color(0.82, 0.12, 0.24))
@@ -354,7 +361,64 @@ func _custom_mesh(parent: Node, node_name: String) -> bool:
 	if part == null or not (part.mesh is ArrayMesh):
 		return false
 	var mesh := part.mesh as ArrayMesh
-	return mesh.get_surface_count() == 1 and mesh.get_aabb().size.length() > 0.01
+	if mesh.get_surface_count() != 1 or mesh.get_aabb().size.length() <= 0.01:
+		return false
+	var surface_format: int = mesh.surface_get_format(0)
+	if (surface_format & Mesh.ARRAY_FORMAT_TEX_UV) == 0 or mesh.surface_get_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES:
+		return false
+	var surface_arrays: Array = mesh.surface_get_arrays(0)
+	if surface_arrays.size() <= Mesh.ARRAY_TEX_UV or surface_arrays.size() <= Mesh.ARRAY_VERTEX:
+		return false
+	var vertices: PackedVector3Array = surface_arrays[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = surface_arrays[Mesh.ARRAY_TEX_UV]
+	if vertices.size() < 12 or vertices.size() % 3 != 0 or uvs.size() != vertices.size():
+		return false
+	for uv in uvs:
+		if is_nan(uv.x) or is_inf(uv.x) or is_nan(uv.y) or is_inf(uv.y):
+			return false
+		if uv.x < -0.001 or uv.x > 1.001 or uv.y < -0.001 or uv.y > 1.001:
+			return false
+	return _mesh_is_closed(vertices)
+
+
+func _mesh_is_closed(vertices: PackedVector3Array) -> bool:
+	var edge_counts: Dictionary = {}
+	for triangle_index in range(0, vertices.size(), 3):
+		var a := vertices[triangle_index]
+		var b := vertices[triangle_index + 1]
+		var c := vertices[triangle_index + 2]
+		if (b - a).cross(c - a).length_squared() <= 0.00000001:
+			return false
+		_count_mesh_edge(edge_counts, a, b)
+		_count_mesh_edge(edge_counts, b, c)
+		_count_mesh_edge(edge_counts, c, a)
+	for edge_count in edge_counts.values():
+		if int(edge_count) != 2:
+			return false
+	return not edge_counts.is_empty()
+
+
+func _count_mesh_edge(edge_counts: Dictionary, a: Vector3, b: Vector3) -> void:
+	var a_key := "%.4f,%.4f,%.4f" % [a.x, a.y, a.z]
+	var b_key := "%.4f,%.4f,%.4f" % [b.x, b.y, b.z]
+	var edge_key := a_key + "|" + b_key if a_key < b_key else b_key + "|" + a_key
+	edge_counts[edge_key] = int(edge_counts.get(edge_key, 0)) + 1
+
+
+func _check_signature_mesh_material(parent: Node, node_name: String, expected_color: Color, label: String) -> void:
+	var part := parent.find_child(node_name, true, false) as MeshInstance3D
+	_check(part != null and part.material_override is ShaderMaterial, "%s should use a cached opponent ShaderMaterial." % label)
+	if part == null:
+		return
+	var material := part.material_override as ShaderMaterial
+	if material == null:
+		return
+	_check(material.shader != null and material.shader.resource_path == "res://shaders/opponent_surface.gdshader", "%s should use the shared opponent surface shader." % label)
+	var base_color_value: Variant = material.get_shader_parameter("base_color")
+	_check(typeof(base_color_value) == TYPE_COLOR, "%s should expose its opponent-specific base color." % label)
+	if typeof(base_color_value) == TYPE_COLOR:
+		var base_color: Color = base_color_value
+		_check(base_color.is_equal_approx(expected_color), "%s should use its intended opponent surface palette." % label)
 
 func _check(condition: bool, message: String) -> void:
 	if not condition:
