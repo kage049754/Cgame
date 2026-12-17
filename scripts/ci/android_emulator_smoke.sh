@@ -101,7 +101,7 @@ for attempt in $(seq 1 30); do
   current_rotation="$(grep -o 'mCurrentRotation=ROTATION_[A-Z0-9_]*' "$EVIDENCE_DIR/display-state-before-launch.txt" | head -1 || true)"
   if [[ "$fixed_rotation" == "mFixedToUserRotation=true" && "$user_rotation" == "mUserRotation=ROTATION_90" && "$current_rotation" == "mCurrentRotation=ROTATION_90" ]]; then
     orientation_ready=true
-    printf 'LANDSCAPE_ROTATION_READY_ATTEMPT=%s\nFIXED_ROTATION=%s\nUSER_ROTATION_MODE=%s\nUSER_ROTATION=%s\nCURRENT_ROTATION=%s\n' "$attempt" "$fixed_rotation" "$user_rotation_mode" "$user_rotation" "$current_rotation" > "$EVIDENCE_DIR/orientation-ready.txt"
+    printf 'LANDSCAPE_ROTATION_READY_ATTEMPT=%s\nFIXED_ROTATION=%s\nUSER_ROTATION=%s\nCURRENT_ROTATION=%s\n' "$attempt" "$fixed_rotation" "$user_rotation" "$current_rotation" > "$EVIDENCE_DIR/orientation-ready.txt"
     break
   fi
   sleep 1
