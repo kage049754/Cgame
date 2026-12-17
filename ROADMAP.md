@@ -604,3 +604,20 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Run #509 passed all 15 suites, game-flow, Android ARM64/x86_64/preview APK exports and signature/package/ABI checks, Windows export, Android normal + preview emulator runtime, and Windows headless runtime.
 - **Still partial:** The broader custom-card-art requirement is not complete: the current milestone adds suit-specific motifs/pips and court portraits, not 52 individually illustrated unique faces. Physical-device readability and interactive Windows gameplay remain open.
 - **Next priority:** Production-quality rigged 3D opponent models and animation for Dealer, Shark, and Reaper; existing OBJ UV assets and procedural motion are not the final production rigged models.
+
+
+## ART-009 — Dealer articulated animation rig verification (17 December 2026)
+- [x] Added torso, head, arm and held-card pivots around the existing Dealer OBJ/procedural details.
+- [x] Added looping idle plus attack, hit-reaction and defeat AnimationPlayer clips with deterministic track/pose tests.
+- [x] Integrated hit and defeat reactions into gameplay; added dedicated Dealer preview APK and strict Android readiness marker.
+- [x] PR #10 merged as `7266786f634ca51d42a8cf26712364baf7ff0659`.
+- [x] Run #516 (`50028783641`): main job `154220817323`, Android emulator `154223645684`, Windows runtime `154223645692` all passed.
+- [x] Android normal app, card-art preview and Dealer preview installed/launched; expected markers observed, resumed activity/PID survived screenshots, no active ANR. Runtime evidence `17104303101`.
+- [x] Dealer preview APK `17103354095`; 2400×1080 screenshot inspected: attack pose visible, centered and landscape-safe.
+- [~] First animation slice verified; Dealer remains low-poly OBJ/procedural prototype. Production model, materials, skin deformation and cinematic quality remain open.
+- [ ] Physical Android validation and interactive Windows gameplay remain open.
+
+## Next animation slice — ART-010 Shark
+- [ ] Add Shark body/jaw/fin/tail pivots and idle/bite/hit/defeat clips using the verified Dealer pattern.
+- [ ] Add deterministic animation tests, dedicated Android preview, screenshot review, regression/export/runtime verification.
+- [ ] Preserve Dealer behavior and normal startup.
