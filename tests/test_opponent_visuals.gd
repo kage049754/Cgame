@@ -20,7 +20,6 @@ func _run() -> void:
 	_check(dealer_root != null, "Dealer should be built under a dedicated opponent model root.")
 	_check(dealer_root != null and dealer_root.find_children("*", "MeshInstance3D", true, false).size() >= 20, "Dealer should include its imported core and detailed costume props beneath articulated pivots.")
 	_check_imported_core(visuals, "DealerImportedCore", 3, 2.0, "Dealer")
-	_check(not _surface_base_color(visuals, "DealerImportedCore", "ember").is_equal_approx(_surface_base_color(visuals, "SharkImportedCore", "ember")), "Dealer and Shark should use distinct opponent-specific ember palettes.")
 	_check_attachment(visuals, "DealerCardPivot", ["DealerHeldCard", "DealerHeldCardSeal"], "Dealer card")
 	_check(_named_mesh(visuals, "DealerHatCrown"), "Dealer top hat crown should be present.")
 	_check(_named_mesh(visuals, "DealerHouseMedallion"), "Dealer house medallion should be present.")
@@ -76,7 +75,6 @@ func _run() -> void:
 	var shark_root := visuals.get_node_or_null("OpponentModel") as Node3D
 	_check(shark_root != null and shark_root.find_children("*", "MeshInstance3D", true, false).size() >= 26, "Shark should retain its complete detailed mesh hierarchy beneath the animation pivots.")
 	_check_imported_core(visuals, "SharkImportedCore", 3, 2.0, "Shark")
-	_check(not _surface_base_color(visuals, "SharkImportedCore", "ember").is_equal_approx(_surface_base_color(visuals, "ReaperImportedCore", "ember")), "Shark and Reaper should use distinct opponent-specific ember palettes.")
 	_check_attachment(visuals, "SharkJawPivot", ["SharkJawShadow", "SharkLowerJaw", "SharkLowerTooth0", "SharkLowerTooth1", "SharkLowerTooth2", "SharkLowerTooth3"], "Shark jaw")
 	_check(_named_mesh(visuals, "SharkTailFin"), "Shark tail fin should be present.")
 	_check(_custom_mesh(visuals, "SharkDorsalFin"), "Shark dorsal fin should use a custom extruded silhouette.")
@@ -145,8 +143,12 @@ func _run() -> void:
 	var reaper_root := visuals.get_node_or_null("OpponentModel") as Node3D
 	_check(reaper_root != null and reaper_root.find_children("*", "MeshInstance3D", true, false).size() >= 20, "Reaper should retain its complete detailed mesh hierarchy beneath the animation pivots.")
 	_check_imported_core(visuals, "ReaperImportedCore", 3, 2.5, "Reaper")
-	_check_imported_surface_instance(visuals, "ReaperImportedSurface_ScytheShaft", "reaper", "Reaper scythe shaft")
-	_check_imported_surface_instance(visuals, "ReaperImportedSurface_BladeSocket", "reaper", "Reaper blade socket")
+	var dealer_ember_color := _surface_base_color(visuals, "DealerImportedCore", "ember")
+	var shark_ember_color := _surface_base_color(visuals, "SharkImportedCore", "ember")
+	var reaper_ember_color := _surface_base_color(visuals, "ReaperImportedCore", "ember")
+	_check(not dealer_ember_color.is_equal_approx(shark_ember_color) and not shark_ember_color.is_equal_approx(reaper_ember_color) and not dealer_ember_color.is_equal_approx(reaper_ember_color), "Dealer, Shark and Reaper should use three distinct opponent-specific ember palettes.")
+	_check_imported_surface_instance(visuals, "ReaperImportedSurface_ScytheShaft", "Reaper scythe shaft")
+	_check_imported_surface_instance(visuals, "ReaperImportedSurface_BladeSocket", "Reaper blade socket")
 	_check_attachment(visuals, "ReaperScythePivot", ["ReaperScytheBlade", "ReaperScytheBladeTip", "ReaperScytheSocket", "ReaperScytheRune"], "Reaper scythe")
 	_check(_named_mesh(visuals, "ReaperBoneCrownCenter"), "Reaper bone crown should be present.")
 	_check(_named_mesh(visuals, "ReaperChestSigil"), "Reaper chest sigil should be present.")
@@ -269,7 +271,7 @@ func _check_imported_core(parent: Node, node_name: String, minimum_surfaces: int
 	_check(has_bounds and combined_bounds.size.length() >= minimum_extent, "%s imported core should have a non-trivial 3D silhouette." % label)
 
 
-func _check_imported_surface_instance(parent: Node, node_name: String, opponent_key: String, label: String) -> void:
+func _check_imported_surface_instance(parent: Node, node_name: String, label: String) -> void:
 	var instance := parent.find_child(node_name, true, false) as MeshInstance3D
 	_check(instance != null and instance.mesh != null, "%s should load its imported mesh." % label)
 	if instance == null or instance.mesh == null:
@@ -299,7 +301,8 @@ func _surface_base_color(parent: Node, node_name: String, target_surface_name: S
 		if String(instance.mesh.surface_get_name(surface_index)).to_lower() == target_surface_name:
 			var material := instance.get_surface_override_material(surface_index) as ShaderMaterial
 			if material != null and typeof(material.get_shader_parameter("base_color")) == TYPE_COLOR:
-				return material.get_shader_parameter("base_color") as Color
+				var base_color: Color = material.get_shader_parameter("base_color")
+				return base_color
 	return Color.MAGENTA
 
 
