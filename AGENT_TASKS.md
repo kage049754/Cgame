@@ -769,3 +769,10 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - This follows two pre-test runner cancellations in Run #571 and the initial plus retry cancellations in Run #580. Bounded retry limit reached; do not issue more identical retries.
 - Corrected code commit `2151a73a15f538add6bbbbdd0c0fee19aac90ee7` fixes the Run #579 duplicate-local parse failure but still needs a successful CI run. ART-012 remains Blocked/In progress, not Verified.
 - Resume action: inspect current GitHub Actions infrastructure and use a materially different supported execution route if available; otherwise wait for runner recovery. Then validate game-flow, Android exports/emulator and Windows runtime before closing ART-012.
+
+## ART-012 Run #583 verification evidence and final regression extension — 18 December 2026
+- Run #583 / `50140249307` passed on source HEAD `1a749dbf0186ed12862fbf827d614a43acc59686`: main `154610520013`, Windows headless `154613633463`, Android emulator `154613634340` all succeeded.
+- Full main suites and game-flow passed, including ART-012 entrance tilt, active tween, removal cancellation, neutral settle and reduced-motion entrance. Android five-path smoke passed; Windows headless startup/shutdown passed. APK and Windows package archives were independently downloaded and integrity-checked; package/signature/ABI and PE32+ evidence recorded in IMPLEMENTATION_STATUS.
+- Review found that the dealer hole-card reveal test asserted only the narrow starting pose. Added regression checks for active reveal tween, full face-up settle, and reduced-motion immediate reveal in commit `24e0e4188900cd93d9d1b7184cdbd1edc5b62999`.
+- Run #584 / `50145052111` is queued for that expanded test. **Do not close ART-012 until Run #584 passes and its exact-run jobs are inspected.**
+- Physical Android and interactive Windows gameplay remain open release checks regardless of CI result.
