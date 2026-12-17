@@ -181,10 +181,12 @@ func _run() -> void:
 	_check(reaper_animation_player != null and reaper_animation_player.current_animation == "idle", "Reaper idle animation should start automatically.")
 	var reaper_body_rest_z := reaper_body_pivot.position.z if reaper_body_pivot != null else 0.0
 	visuals.call("play_attack")
-	await create_timer(0.12).timeout
+	await create_timer(0.08).timeout
+	_check(reaper_body_pivot != null and reaper_body_pivot.position.z < reaper_body_rest_z - 0.02, "Reaper attack should draw the body back during anticipation.")
+	await create_timer(0.22).timeout
 	_check(reaper_arm_pivot != null and not reaper_arm_pivot.rotation_degrees.is_equal_approx(Vector3.ZERO), "Reaper attack should swing its articulated scythe arm.")
-	_check(reaper_body_pivot != null and reaper_body_pivot.position.z > reaper_body_rest_z + 0.10, "Reaper body should lunge while swinging the scythe.")
-	await create_timer(0.78).timeout
+	_check(reaper_body_pivot != null and reaper_body_pivot.position.z > reaper_body_rest_z + 0.10, "Reaper body should lunge during the scythe strike.")
+	await create_timer(0.50).timeout
 	_check(reaper_arm_pivot != null and reaper_arm_pivot.rotation_degrees.is_equal_approx(Vector3.ZERO), "Reaper scythe arm should return to its rest pose after attacking.")
 	_check(reaper_body_pivot != null and is_equal_approx(reaper_body_pivot.position.z, reaper_body_rest_z), "Reaper body should return to its rest depth after attacking.")
 	_check(reaper_animation_player != null and reaper_animation_player.current_animation == "idle", "Reaper attack should transition back to idle.")
