@@ -621,3 +621,22 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Add Shark body/jaw/fin/tail pivots and idle/bite/hit/defeat clips using the verified Dealer pattern.
 - [ ] Add deterministic animation tests, dedicated Android preview, screenshot review, regression/export/runtime verification.
 - [ ] Preserve Dealer behavior and normal startup.
+
+## ART-010 — Shark articulated animation rig verification (17 December 2026)
+- [x] Added articulated Shark body, jaw, dorsal/pectoral-fin and tail pivots with idle, bite, hit and defeat AnimationPlayer clips.
+- [x] Integrated attack, hit and defeat dispatch into the existing opponent visual API; Dealer animation behavior remains intact.
+- [x] Deterministic tests validate clip names, nonempty tracks, loop modes, track targets, bite jaw/tail/body motion, recovery, hit reaction and terminal defeat state.
+- [x] Android Shark preview APK exported and installed; strict `BLACKJACK_REQUIEM_SHARK_RIG_PREVIEW_READY` and `SHARK_RIG_PREVIEW_ATTACK_POSE: PASS` markers observed.
+- [x] Run #525 (`50046749319`) passed main tests/exports, Windows runtime and Android normal/card-art/Dealer/Shark smokes. Its screenshot exposed a Godot preview-camera tree-membership error; fixed in ART-010-R1 below.
+- [x] Run #527 (`50048836919`) at `3de52a9a6b8a7169c5c578191187efff040f7298` passed all three jobs: main `154289760209`, Android emulator `154293185488`, Windows runtime `154293185498`.
+- [x] Runtime artifact `17115715774` inspected. All four Android app log sets contain no Godot ERROR/SCRIPT ERROR, fatal exception, ANR or Activity relaunch; Shark PID `2976` survived screenshot capture; landscape rotation stayed fixed at `ROTATION_90`. Shark screenshot 2400×1080 inspected; body/jaw/fins/tail are visible in the bite pose and fit the landscape preview.
+- [x] Shark preview APK artifact `17115170676` downloaded; outer ZIP and internal APK ZIP integrity passed. CI verified v1/v2/v3 signatures, package ID `org.kage049754.blackjackrequiem`, and x86_64 native libraries.
+- [~] Character is still a low-poly OBJ/procedural prototype, not final sculpted/weighted production art. Physical Android and interactive Windows gameplay remain open.
+
+## ART-010-R1 — Preview camera runtime error correction (17 December 2026)
+- [x] Replaced pre-tree `Camera3D.look_at()` calls in both Dealer and Shark previews with `look_at_from_position()`.
+- [x] Expanded Android smoke app-log validation to reject any Godot `ERROR:` line or `SCRIPT ERROR:`; known shader-cache warnings remain nonfatal.
+- [x] Run #527 passed all three jobs and all four Android runtime smokes; actual app logcats were inspected and contained no Godot errors.
+
+## Next visual milestone
+- Reaper articulated animation rig is the next eligible opponent-animation task after the Shark pipeline verification. Dealer and Shark remain prototype geometry; production character sculpting, weighted skinning and fully staged boss cinematics are still open.

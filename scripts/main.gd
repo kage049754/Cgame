@@ -144,6 +144,8 @@ func _ready() -> void:
 		call_deferred("_show_card_art_gallery")
 	elif user_args.has("--dealer-rig-preview"):
 		call_deferred("_show_dealer_rig_preview")
+	elif user_args.has("--shark-rig-preview"):
+		call_deferred("_show_shark_rig_preview")
 	elif user_args.has("--blackjack-runtime-smoke"):
 		call_deferred("_run_headless_runtime_smoke")
 
@@ -274,7 +276,7 @@ func _show_dealer_rig_preview() -> void:
 	var preview_camera := Camera3D.new()
 	preview_camera.position = Vector3(0.0, 2.15, 7.2)
 	preview_camera.fov = 40.0
-	preview_camera.look_at(Vector3(0.0, 1.28, 0.0), Vector3.UP)
+	preview_camera.look_at_from_position(preview_camera.position, Vector3(0.0, 1.28, 0.0), Vector3.UP)
 	preview_camera.current = true
 	preview_world.add_child(preview_camera)
 
@@ -315,6 +317,98 @@ func _show_dealer_rig_preview() -> void:
 	animation_player.pause()
 	print("DEALER_RIG_PREVIEW_ATTACK_POSE: PASS")
 	print("BLACKJACK_REQUIEM_DEALER_RIG_PREVIEW_READY")
+
+
+func _show_shark_rig_preview() -> void:
+	root_ui.visible = false
+
+	var preview_layer := CanvasLayer.new()
+	preview_layer.layer = 120
+	add_child(preview_layer)
+
+	var viewport_container := SubViewportContainer.new()
+	viewport_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	viewport_container.stretch = true
+	viewport_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	preview_layer.add_child(viewport_container)
+
+	var preview_viewport := SubViewport.new()
+	preview_viewport.size = Vector2i(1600, 900)
+	preview_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	preview_viewport.transparent_bg = false
+	preview_viewport.world_3d = World3D.new()
+	viewport_container.add_child(preview_viewport)
+
+	var preview_world := Node3D.new()
+	preview_world.name = "SharkRigPreviewWorld"
+	preview_viewport.add_child(preview_world)
+
+	var environment_node := WorldEnvironment.new()
+	var preview_environment := Environment.new()
+	preview_environment.background_mode = Environment.BG_COLOR
+	preview_environment.background_color = Color("#090711")
+	preview_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	preview_environment.ambient_light_color = Color("#766b8d")
+	preview_environment.ambient_light_energy = 0.72
+	environment_node.environment = preview_environment
+	preview_world.add_child(environment_node)
+
+	var key_light := DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-34.0, -28.0, 0.0)
+	key_light.light_energy = 1.65
+	key_light.shadow_enabled = true
+	preview_world.add_child(key_light)
+
+	var fill_light := OmniLight3D.new()
+	fill_light.position = Vector3(2.2, 2.6, 3.0)
+	fill_light.light_energy = 1.15
+	fill_light.omni_range = 8.0
+	preview_world.add_child(fill_light)
+
+	var preview_camera := Camera3D.new()
+	preview_camera.position = Vector3(0.0, 2.15, 7.2)
+	preview_camera.fov = 40.0
+	preview_camera.look_at_from_position(preview_camera.position, Vector3(0.0, 1.28, 0.0), Vector3.UP)
+	preview_camera.current = true
+	preview_world.add_child(preview_camera)
+
+	var shark_visual := SharkOpponentScene.instantiate() as Node3D
+	shark_visual.name = "SharkRigPreviewModel"
+	shark_visual.set("initial_opponent_name", "THE SHARK")
+	shark_visual.scale = Vector3(0.92, 0.92, 0.92)
+	preview_world.add_child(shark_visual)
+
+	var title := Label.new()
+	title.text = "THE SHARK  •  ANIMATED RIG"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	title.offset_top = 18.0
+	title.offset_bottom = 62.0
+	title.add_theme_font_size_override("font_size", 32)
+	title.add_theme_color_override("font_color", Color("#f1d7a8"))
+	preview_layer.add_child(title)
+
+	var subtitle := Label.new()
+	subtitle.text = "IDLE  •  BITE  •  HIT REACTION  •  DEFEAT"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	subtitle.offset_top = 64.0
+	subtitle.offset_bottom = 96.0
+	subtitle.add_theme_font_size_override("font_size", 18)
+	subtitle.add_theme_color_override("font_color", Color("#b9a8c8"))
+	preview_layer.add_child(subtitle)
+
+	await get_tree().process_frame
+	await get_tree().create_timer(0.7).timeout
+	var animation_player := shark_visual.find_child("SharkAnimationPlayer", true, false) as AnimationPlayer
+	if animation_player == null:
+		push_error("Shark rig preview could not find SharkAnimationPlayer.")
+		return
+	shark_visual.call("play_attack")
+	await get_tree().create_timer(0.18).timeout
+	animation_player.pause()
+	print("SHARK_RIG_PREVIEW_ATTACK_POSE: PASS")
+	print("BLACKJACK_REQUIEM_SHARK_RIG_PREVIEW_READY")
 
 
 func _run_headless_runtime_smoke() -> void:
