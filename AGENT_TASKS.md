@@ -647,3 +647,13 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Evidence:** Commit, workflow/job IDs, test output, APK signature/package/ABI checks, Android install/launch/PID/ANR/logcat/screenshot evidence, inspected screenshot, Windows runtime, and residual prototype/physical-device limitations.
 - **Owner:** Coordinator; Visuals + Android + QA.
 - **Status:** Contract approved; implementation not started.
+
+## Active corrective contract — ART-010-R1: Remove preview camera tree-membership error
+- **Objective / player value:** Eliminate a Godot runtime error emitted when the Dealer and Shark preview cameras call `Node3D.look_at()` before being added to the active scene tree. Keep preview framing correct and make the Android smoke gate reject app-side Godot errors.
+- **Evidence:** Run #525 / `50046749319`, Android job `154284807061`, runtime artifact `17111099350`. Shark and Dealer preview logs both contain `ERROR: Node not inside tree. Use look_at_from_position() instead.` at `look_at`; both previews otherwise emitted their readiness markers and retained their app PIDs. The warning `Failed to load cached shader, recompiling` is separate and nonfatal.
+- **Scope:** Update both preview camera setup blocks in `scripts/main.gd` to use the tree-independent `look_at_from_position()` API before adding the camera. Extend `scripts/ci/android_emulator_smoke.sh` to fail on app-side Godot `ERROR:` or `SCRIPT ERROR:` lines while allowing known shader-cache warnings. Add/adjust a deterministic source or runtime regression check if practical.
+- **Out of scope:** No gameplay, model, animation, camera framing, production startup, or normal export behavior changes.
+- **Acceptance:** Dealer and Shark previews keep the same framing; no Godot ERROR/SCRIPT ERROR appears in their app logs; Android normal/card-art/Dealer/Shark emulator smoke, all test suites, game-flow, Android APK checks, and Windows runtime pass; screenshots and PID/rotation evidence are inspected.
+- **Risk / rollback:** Low. Only preview camera orientation initialization and strict app-log validation change. Revert the two camera API substitutions or smoke assertion independently if an unrelated known app log needs explicit review; do not suppress real errors.
+- **Owner / workstream:** Coordinator; Visuals + Android + QA.
+- **Status:** Contract approved before implementation; pending.
