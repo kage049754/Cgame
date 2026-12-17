@@ -151,6 +151,7 @@ jobs:
           set -o pipefail
           timeout 180s godot --headless --verbose --path . --script tests/test_card_art.gd 2>&1 | tee /tmp/card-art-tests.log
           grep -q "CARD ART TESTS: PASS" /tmp/card-art-tests.log
+        shell: bash
 
 
 
