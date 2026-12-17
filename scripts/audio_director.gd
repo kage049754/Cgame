@@ -20,6 +20,7 @@ const AMBIENCE_BUS := "Ambience"
 const SFX_RESOURCE_ROOT := "res://assets/audio/sfx/"
 const MUSIC_RESOURCE_ROOT := "res://assets/audio/music/"
 const MUSIC_STATES: Array[String] = ["menu", "survival", "dungeon", "boss", "victory", "defeat"]
+const SAMPLE_RATE := 22050
 
 var music_volume := 0.48
 var sfx_volume := 0.78
