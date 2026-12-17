@@ -354,39 +354,34 @@ func _attach_to_pivot(part: Node3D, pivot: Node3D) -> void:
 	# parent node for future skeletal or procedural animation tracks.
 	part.reparent(pivot, true)
 
-func _add_reaper_imported_core(scythe_pivot: Node3D) -> Node3D:
-	var model_path := "res://assets/models/opponents/reaper.obj"
+func _add_reaper_imported_core() -> Node3D:
+	var model_path := "res://assets/models/opponents/reaper_body.obj"
 	var imported_mesh := load(model_path) as Mesh
 	if imported_mesh == null:
-		push_error("Could not load imported Reaper core model: %s" % model_path)
+		push_error("Could not load imported Reaper body model: %s" % model_path)
 		return null
 	var core_root := Node3D.new()
 	core_root.name = "ReaperImportedCore"
 	model_root.add_child(core_root)
-	for surface_index in range(imported_mesh.get_surface_count()):
-		var surface_name: String = imported_mesh.surface_get_name(surface_index)
-		var surface_mesh := ArrayMesh.new()
-		surface_mesh.add_surface_from_arrays(
-			imported_mesh.surface_get_primitive_type(surface_index),
-			imported_mesh.surface_get_arrays(surface_index),
-			[],
-			{},
-			imported_mesh.surface_get_format(surface_index)
-		)
-		surface_mesh.surface_set_name(0, surface_name)
-		var surface_material := imported_mesh.surface_get_material(surface_index)
-		if surface_material != null:
-			surface_mesh.surface_set_material(0, surface_material)
-		var surface_instance := MeshInstance3D.new()
-		surface_instance.name = "ReaperImportedSurface_%s" % surface_name
-		surface_instance.mesh = surface_mesh
-		surface_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		model_root.add_child(surface_instance)
-		if surface_name == "ScytheShaft" or surface_name == "BladeSocket":
-			_attach_to_pivot(surface_instance, scythe_pivot)
-		else:
-			_attach_to_pivot(surface_instance, core_root)
+	var body_instance := MeshInstance3D.new()
+	body_instance.name = "ReaperImportedBodyMesh"
+	body_instance.mesh = imported_mesh
+	body_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	core_root.add_child(body_instance)
 	return core_root
+
+
+func _add_reaper_imported_surface(model_path: String, node_name: String, scythe_pivot: Node3D) -> MeshInstance3D:
+	var imported_mesh := load(model_path) as Mesh
+	if imported_mesh == null:
+		push_error("Could not load imported Reaper weapon surface: %s" % model_path)
+		return null
+	var surface_instance := MeshInstance3D.new()
+	surface_instance.name = node_name
+	surface_instance.mesh = imported_mesh
+	surface_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	scythe_pivot.add_child(surface_instance)
+	return surface_instance
 
 
 func _add_imported_core(model_key: String, node_name: String) -> MeshInstance3D:
@@ -954,7 +949,9 @@ func _build_reaper() -> void:
 	var glow := _material(Color(0.95, 0.08, 0.10), 0.1, 0.2)
 	var steel := _material(Color(0.46, 0.51, 0.58), 0.82, 0.25)
 	var scythe_pivot := _add_attachment_pivot("ReaperScythePivot")
-	_add_reaper_imported_core(scythe_pivot)
+	_add_reaper_imported_core()
+	_add_reaper_imported_surface("res://assets/models/opponents/reaper_scythe_shaft.obj", "ReaperImportedSurface_ScytheShaft", scythe_pivot)
+	_add_reaper_imported_surface("res://assets/models/opponents/reaper_blade_socket.obj", "ReaperImportedSurface_BladeSocket", scythe_pivot)
 	var scythe_blade := _add_named_mesh("ReaperScytheBlade", _reaper_scythe_blade_mesh(), Vector3(1.22, 2.48, 0.05), Vector3(0.72, 0.72, 0.50), steel, Vector3(0, 0, -34))
 	_attach_to_pivot(scythe_blade, scythe_pivot)
 	_add_mesh(_cylinder(0.62, 0.12), Vector3(0, 0.08, 0), Vector3.ONE, steel)

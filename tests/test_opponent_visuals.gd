@@ -175,6 +175,8 @@ func _run() -> void:
 	_check(reaper_body != null and reaper_core != null and reaper_core.get_parent() == reaper_body, "Reaper imported body surfaces should be grouped beneath the articulated body pivot.")
 	_check(reaper_scythe != null and reaper_scythe_shaft != null and reaper_scythe_shaft.get_parent() == reaper_scythe, "Imported Reaper scythe shaft should move with the articulated scythe pivot.")
 	_check(reaper_scythe != null and reaper_blade_socket != null and reaper_blade_socket.get_parent() == reaper_scythe, "Imported Reaper blade socket should move with the articulated scythe pivot.")
+	_check(reaper_scythe_shaft != null and reaper_scythe_shaft.mesh != null and reaper_scythe_shaft.mesh.get_surface_count() > 0, "Imported Reaper scythe shaft should retain its original material surfaces.")
+	_check(reaper_blade_socket != null and reaper_blade_socket.mesh != null and reaper_blade_socket.mesh.get_surface_count() > 0, "Imported Reaper blade socket should retain its original material surfaces.")
 	if reaper_animation_player != null:
 		for animation_name in ["idle", "attack", "hit", "defeat"]:
 			_check(reaper_animation_player.has_animation(animation_name), "Reaper animation should exist: %s" % animation_name)
