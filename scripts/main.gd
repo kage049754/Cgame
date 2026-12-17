@@ -499,12 +499,19 @@ func _show_reaper_rig_preview() -> void:
 		push_error("Reaper rig preview could not find ReaperAnimationPlayer.")
 		return
 	reaper_visual.call("play_attack")
-	await get_tree().create_timer(0.28).timeout
+	if animation_player.current_animation != "attack":
+		push_error("Reaper rig preview did not enter its attack animation.")
+		return
+	# Seek to the authored strike key so runtime capture is deterministic even
+	# when the Android emulator is rendering slowly or dropping frames.
+	animation_player.seek(0.34, true)
+	await get_tree().process_frame
 	var body_pivot := reaper_visual.find_child("ReaperBodyPivot", true, false) as Node3D
 	var scythe_pivot := reaper_visual.find_child("ReaperScythePivot", true, false) as Node3D
 	if body_pivot == null or scythe_pivot == null:
 		push_error("Reaper rig preview is missing its articulated body or scythe pivot.")
 		return
+	print("REAPER_RIG_PREVIEW_POSE body_z=%.3f scythe_z=%.2f" % [body_pivot.position.z, scythe_pivot.rotation_degrees.z])
 	if body_pivot.position.z <= 0.10 or abs(scythe_pivot.rotation_degrees.z) < 10.0:
 		push_error("Reaper rig preview did not reach the authored scythe attack pose.")
 		return

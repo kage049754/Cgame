@@ -196,11 +196,13 @@ func _run() -> void:
 	var reaper_body_rest_z := reaper_body.position.z if reaper_body != null else 0.0
 	var reaper_scythe_rest := reaper_scythe.rotation_degrees if reaper_scythe != null else Vector3.ZERO
 	visuals.call("play_attack")
-	await create_timer(0.08).timeout
-	_check(reaper_body != null and reaper_body.position.z < reaper_body_rest_z - 0.02, "Reaper attack should draw back during its anticipation phase.")
-	await create_timer(0.22).timeout
-	_check(reaper_scythe != null and not reaper_scythe.rotation_degrees.is_equal_approx(reaper_scythe_rest), "Reaper attack should swing its articulated scythe through a visible arc.")
-	_check(reaper_body != null and reaper_body.position.z > reaper_body_rest_z + 0.10, "Reaper body should lunge while swinging the scythe.")
+	_check(reaper_animation_player != null and reaper_animation_player.current_animation == "attack", "Reaper attack request should enter the attack clip.")
+	if reaper_animation_player != null:
+		reaper_animation_player.seek(0.08, true)
+		_check(reaper_body != null and reaper_body.position.z < reaper_body_rest_z - 0.02, "Reaper attack should draw back during its anticipation phase.")
+		reaper_animation_player.seek(0.34, true)
+		_check(reaper_scythe != null and not reaper_scythe.rotation_degrees.is_equal_approx(reaper_scythe_rest), "Reaper attack should swing its articulated scythe through a visible arc.")
+		_check(reaper_body != null and reaper_body.position.z > reaper_body_rest_z + 0.10, "Reaper body should lunge while swinging the scythe.")
 	await create_timer(0.55).timeout
 	_check(reaper_scythe != null and abs(reaper_scythe.rotation_degrees.z) < 5.0, "Reaper scythe should settle near its idle rest pose after the attack.")
 	_check(reaper_body != null and is_equal_approx(reaper_body.position.z, reaper_body_rest_z), "Reaper body should return to its rest depth after attacking.")
