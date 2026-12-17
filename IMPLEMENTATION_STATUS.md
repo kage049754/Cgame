@@ -644,3 +644,12 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Latest-head workflow lookup:** No PR or push workflow run was returned for latest implementation commit `baacac91290a080adef0f48fae77324c93b53199` or later workflow/documentation commits at last inspection. Do not use Run #569 as ART-012 evidence; it validates the prior AUD-002 code only.
 - **Next action:** Re-trigger GitHub Actions for the latest PR head, inspect full main job output (especially game-flow test), fix any first causal project failure, then inspect Android/Windows runtime jobs and artifacts. If runner cancellation repeats, capture diagnostics and record the infrastructure blocker; do not mark ART-012 Verified.
 - **Known limits:** No physical Android test or interactive Windows gameplay performed. ART-012 remains 2D card UI motion, not full 3D dealing/flip choreography.
+
+
+## ART-012 retry and correction checkpoint — 18 December 2026
+- **Source branch / tested commit:** `aud-002-original-arranged-music` / `2151a73a15f538add6bbbbdd0c0fee19aac90ee7` (PR #15).
+- **Run #579:** `50137211592`; main job `154599882596` initialized successfully, imported the project, and passed all preceding blackjack, Trump Card, class, progression, build, save/recovery, encounter, route, safe-area, accessibility, audio, opponent system/visual/scene, and card-art suites. Game-flow then failed at parse time: `tests/test_game_flow.gd:248` declared `reduced_motion_card` a second time in the same function scope. Android and Windows exports/runtime jobs were skipped because the main job failed.
+- **Root-cause fix:** Commit `2151a73a15f538add6bbbbdd0c0fee19aac90ee7` renames the new ART-012 variable and its two assertions to `reduced_motion_entrance_card`; no assertion was removed or weakened.
+- **Run #580:** `50139805949` was triggered for the fix commit. Main job `154608941800` was in progress at the last inspection, still initializing its container; no test result or artifact exists yet. Android and Windows jobs are not yet available/started.
+- **Next action:** Inspect Run #580 after the main job advances. If game-flow fails, inspect the first causal assertion and correct it. If it passes, inspect Android/Windows jobs, complete logs, artifacts, APK signature/package/ABI/ZIP checks, emulator smoke evidence/screenshots/logcats, and Windows headless runtime. ART-012 remains unverified until all applicable acceptance criteria are evidenced.
+- **No physical-device or interactive Windows validation has been performed.**
