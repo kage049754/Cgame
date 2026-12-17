@@ -63,6 +63,12 @@ jobs:
           test "$(find assets/audio/sfx -maxdepth 1 -name '*.wav' -type f | wc -l)" -eq 12
           for asset in assets/audio/sfx/*.wav; do test -s "$asset"; done
 
+      - name: Generate and validate original opponent OBJ UV mapping
+        run: |
+          python3 -m py_compile tools/prepare_opponent_uvs.py
+          python3 tools/prepare_opponent_uvs.py --write
+          python3 tools/prepare_opponent_uvs.py
+
       - name: Install matching Godot export templates
         run: |
           mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
