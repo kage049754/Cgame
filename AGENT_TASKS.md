@@ -692,3 +692,11 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Owner:** Coordinator; Visuals + QA.
 - **Technical reference:** Godot 4.4 ArrayMesh API documents `add_surface_from_arrays`, `surface_set_material`, and `surface_set_name`: https://docs.godotengine.org/en/4.4/classes/class_arraymesh.html (checked 17 December 2026).
 - **Status:** In progress; contract added before implementation. ART-011 itself remains unverified until this visual defect is fixed and rebuilt.
+
+
+## ART-011-R1 implementation checkpoint — 18 December 2026
+- Run #552 (`50063037894`) failed in main validation job `154338560387`. All earlier suites shown in the log passed; `tests/test_opponent_visuals.gd` failed two meaningful assertions because the imported OBJ exposed material surface names (obsidian/violet/bone/ember/steel), not group names (ScytheShaft/BladeSocket). Android and Windows jobs were skipped because main validation failed. No artifacts were produced.
+- Root cause: Godot's OBJ importer consolidated OBJ groups by material, so surface-name-based splitting could not identify weapon groups. The source OBJ itself retains explicit group sections.
+- Corrective commit: `3889d4ed0cbf25efcc4cd3957ba3c50f4beb2a9f` extracts the original OBJ groups into three source assets: `reaper_body.obj`, `reaper_scythe_shaft.obj`, and `reaper_blade_socket.obj`. The body mesh is parented under `ReaperImportedCore`; the shaft and socket are separate MeshInstance3D nodes parented under `ReaperScythePivot`. Original vertices, UV declarations, normals, faces, and MTL material references are retained. Regression assertions now require both imported weapon meshes to have material surfaces and remain children of the animated scythe pivot.
+- Run #553 (`50102703474`) is in progress on the corrective commit. Main job, Android emulator runtime, and Windows runtime have not yet been inspected to completion. Do not mark ART-011-R1 or ART-011 verified.
+- Next action: inspect Run #553 jobs/logs; fix any first causal failure; verify the Android Reaper screenshot and app logcat plus all four other emulator smokes; inspect APK signature/package/ABI/ZIP and Windows runtime evidence. Physical Android and interactive Windows gameplay remain open.
