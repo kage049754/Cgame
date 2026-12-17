@@ -186,6 +186,12 @@ func _run() -> void:
 				var target_path := track_path.split(":")[0]
 				_check(animation_root != null and animation_root.get_node_or_null(NodePath(target_path)) != null, "Reaper animation track target should resolve: %s" % track_path)
 	_check(reaper_animation_player != null and reaper_animation_player.current_animation == "idle", "Reaper idle animation should start automatically.")
+	if reaper_animation_player != null and reaper_body != null and reaper_head != null and reaper_scythe != null:
+		reaper_animation_player.seek(0.8, true)
+		_check(abs(reaper_body.rotation_degrees.y) > 0.05, "Reaper idle should animate its body pivot.")
+		_check(abs(reaper_head.rotation_degrees.x) > 0.05, "Reaper idle should animate its head/crown pivot.")
+		_check(abs(reaper_scythe.rotation_degrees.z) > 0.05, "Reaper idle should animate its scythe pivot.")
+		reaper_animation_player.seek(0.0, true)
 	var reaper_body_rest_z := reaper_body.position.z if reaper_body != null else 0.0
 	var reaper_scythe_rest := reaper_scythe.rotation_degrees if reaper_scythe != null else Vector3.ZERO
 	visuals.call("play_attack")

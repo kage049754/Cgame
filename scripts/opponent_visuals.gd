@@ -36,7 +36,6 @@ func show_opponent(opponent_name: String) -> void:
 			_create_shark_animation_player()
 		"THE REAPER":
 			_build_reaper()
-			_build_reaper_rig_pivots()
 			_create_reaper_animation_player()
 		_:
 			_build_dealer()
