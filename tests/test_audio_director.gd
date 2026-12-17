@@ -138,7 +138,6 @@ func _test_all_original_music_resources() -> void:
 		_check(stream != null, "Music imports as AudioStreamWAV: " + state)
 		if stream != null:
 			_check(stream.mix_rate == 22050 and not stream.stereo, "Imported music format matches the project mix: " + state)
-			_check(stream.loop_mode == AudioStreamWAV.LOOP_FORWARD and stream.loop_end == stream.data.size() / 2, "Imported music loops across its complete sample range: " + state)
 			_check(stream.get_length() >= 10.0 and stream.get_length() <= 13.0, "Imported music duration is valid: " + state)
 
 func _test_audio_director_dispatch_and_shutdown() -> void:
@@ -150,6 +149,9 @@ func _test_audio_director_dispatch_and_shutdown() -> void:
 	_check(director.player.bus == "SFX", "SFX playback routes through the dedicated SFX bus.")
 	_check(director.sfx_stream_cache.size() == EFFECTS.size(), "All twelve WAV resources are loaded into the playback cache.")
 	_check(director.music_stream_cache.size() == MUSIC_STATES.size(), "All six original music arrangements are loaded into the playback cache.")
+	for state in MUSIC_STATES:
+		var music_stream := director.music_stream_cache.get(state) as AudioStreamWAV
+		_check(music_stream != null and music_stream.loop_mode == AudioStreamWAV.LOOP_FORWARD and music_stream.loop_end == int(music_stream.data.size() / 2), "AudioDirector configures complete forward loop bounds for " + state)
 	_check(director.call("_load_music_resource", "not_a_music_state") == null, "Unknown music state resources fail closed.")
 	_check(director.music_player != null and director.music_player.bus == "Music", "Music playback routes through the dedicated Music bus.")
 	_check(director.music_player != null and director.music_player.stream == director.music_stream_cache.get("menu"), "Menu music starts from its authored loop resource.")
