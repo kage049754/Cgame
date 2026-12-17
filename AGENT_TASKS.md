@@ -723,4 +723,7 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Required evidence:** Python generator compile/run; deterministic hash comparison across two generation passes; WAV metadata/PCM analysis; Godot import and audio tests; complete CI logs; Android normal and five preview smokes; Windows headless runtime; exported APK/Windows artifact integrity. Physical-device speaker/mix review is explicitly not part of CI and must remain open.
 - **Risk / rollback:** Medium. Runtime resource paths and state transitions affect every game mode. Keep a safe existing procedural fallback only for a missing resource if it is explicitly logged as a degraded fallback; do not silently mask missing assets. Revert the new generator/cache integration independently if audio playback or shutdown regresses.
 - **Owner / workstream:** Coordinator; Audio + QA + Android/Windows.
-- **Status:** Contract only; implementation not started.
+- **Implementation in progress:** Added deterministic original four-bar, 80-BPM loop generator in `tools/generate_music.py`; six-resource cache and two-player crossfade in `scripts/audio_director.gd`; RIFF/PCM/peak/RMS/duration/distinctness/loop/state/mute regression checks in `tests/test_audio_director.gd`; CI generates assets twice and compares SHA-256 manifests.
+- **Commits:** contract `a9d950f`; generator `898d1d2`; audio integration `7b25393` + `109c05a`; regression tests `d9ec33c` + `dc76bfd`; CI gate `73e72d3`.
+- **Current branch HEAD:** `dc76bfdae596824da5f5faaf328df692cbb61ef5`.
+- **Status:** In progress; CI build/runtime verification pending.
