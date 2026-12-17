@@ -592,3 +592,12 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - A dedicated Android x86_64 export preset embeds the preview argument using Godot's documented Android command_line/extra_args setting. The emulator workflow runs normal smoke and preview smoke sequentially inside the same emulator action, with separate evidence folders and distinct readiness markers.
 - Preview implementation is on PR #8 branch art-007-suit-illustrated-card-faces (workflow correction commit 963bb060cb8f4b6ab7ad071f8cd2dac77a152541; previous preview code commit 614c51254953db0ebc01fe003be5d8871fca2296). Fresh CI and screenshot inspection are pending. Do not merge ART-007 until the actual gallery screenshot is inspected.
 - The preview is a CI review harness, not a production gallery or proof of physical-device readability.
+
+
+## CI-IMPORT-001 — Wait for Godot asset imports before tests (17 December 2026)
+- **Objective:** Ensure generated/importable assets are fully imported before any test or export accesses them.
+- **Failure evidence:** PR #8 head `22a0444ddb252eb48c48bb02256cf317e610a89d`, Run #504 / 50010466918, main job 154158563425. Godot's import step emitted `WARNING: Scan thread aborted...` after the initial filesystem scan; the following audio director test reported `No loader found` for all 12 generated WAV resources, then 25 assertions failed. All preceding suites passed; downstream jobs were skipped.
+- **Root cause:** CI used `godot --headless --path . --editor --quit`. Godot 4.4.1 documents `--quit` as quitting after the first iteration, while `--import` waits for resources to finish importing and then quits. This was a CI lifecycle race, not an audio assertion or WAV generator defect.
+- **Implementation:** Commit `56f5453b202693e8cfb0c582a530ffd7eaa7f9d9` changes the import step to `godot --headless --path . --import`. No tests or assertions were changed.
+- **Acceptance:** Fresh PR workflow must complete the import step without an aborted scan, load all 12 AudioStreamWAV resources, pass all 15 suites and game-flow, export/sign/verify Android ARM64+x86_64 and preview APKs, export Windows, and pass normal + preview Android emulator runtime and Windows headless runtime. Inspect actual card-art screenshot before ART-007 merge.
+- **Status:** Fix committed; fresh workflow result pending.
