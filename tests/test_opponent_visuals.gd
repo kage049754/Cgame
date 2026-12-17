@@ -117,6 +117,7 @@ func _run() -> void:
 	var shark_tail_rest_rotation := shark_tail_pivot.rotation_degrees if shark_tail_pivot != null else Vector3.ZERO
 	visuals.call("play_attack")
 	await create_timer(0.34).timeout
+	print("SHARK_BITE_POSE_DIAGNOSTIC body_z=%s jaw_z=%s tail_z=%s animation=%s" % [shark_body_pivot.position.z if shark_body_pivot != null else "missing", shark_jaw_pivot.rotation_degrees.z if shark_jaw_pivot != null else "missing", shark_tail_pivot.rotation_degrees.z if shark_tail_pivot != null else "missing", shark_animation_player.current_animation if shark_animation_player != null else "missing"])
 	_check(shark_jaw_pivot != null and not shark_jaw_pivot.rotation_degrees.is_equal_approx(shark_jaw_rest_rotation), "Shark bite should rotate the lower-jaw pivot open.")
 	_check(shark_tail_pivot != null and not shark_tail_pivot.rotation_degrees.is_equal_approx(shark_tail_rest_rotation), "Shark bite should counter-swing its tail fin.")
 	_check(shark_body_pivot != null and shark_body_pivot.position.z > shark_body_rest_z + 0.10, "Shark body should lunge forward during the bite.")
