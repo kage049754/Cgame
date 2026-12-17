@@ -20,6 +20,7 @@ func _run() -> void:
 	_check(dealer_root != null, "Dealer should be built under a dedicated opponent model root.")
 	_check(dealer_root != null and dealer_root.find_children("*", "MeshInstance3D", true, false).size() >= 20, "Dealer should include its imported core and detailed costume props beneath articulated pivots.")
 	_check_imported_core(visuals, "DealerImportedCore", 3, 2.0, "Dealer")
+	_check(not _surface_base_color(visuals, "DealerImportedCore", "ember").is_equal_approx(_surface_base_color(visuals, "SharkImportedCore", "ember")), "Dealer and Shark should use distinct opponent-specific ember palettes.")
 	_check_attachment(visuals, "DealerCardPivot", ["DealerHeldCard", "DealerHeldCardSeal"], "Dealer card")
 	_check(_named_mesh(visuals, "DealerHatCrown"), "Dealer top hat crown should be present.")
 	_check(_named_mesh(visuals, "DealerHouseMedallion"), "Dealer house medallion should be present.")
@@ -75,6 +76,7 @@ func _run() -> void:
 	var shark_root := visuals.get_node_or_null("OpponentModel") as Node3D
 	_check(shark_root != null and shark_root.find_children("*", "MeshInstance3D", true, false).size() >= 26, "Shark should retain its complete detailed mesh hierarchy beneath the animation pivots.")
 	_check_imported_core(visuals, "SharkImportedCore", 3, 2.0, "Shark")
+	_check(not _surface_base_color(visuals, "SharkImportedCore", "ember").is_equal_approx(_surface_base_color(visuals, "ReaperImportedCore", "ember")), "Shark and Reaper should use distinct opponent-specific ember palettes.")
 	_check_attachment(visuals, "SharkJawPivot", ["SharkJawShadow", "SharkLowerJaw", "SharkLowerTooth0", "SharkLowerTooth1", "SharkLowerTooth2", "SharkLowerTooth3"], "Shark jaw")
 	_check(_named_mesh(visuals, "SharkTailFin"), "Shark tail fin should be present.")
 	_check(_custom_mesh(visuals, "SharkDorsalFin"), "Shark dorsal fin should use a custom extruded silhouette.")
@@ -143,6 +145,8 @@ func _run() -> void:
 	var reaper_root := visuals.get_node_or_null("OpponentModel") as Node3D
 	_check(reaper_root != null and reaper_root.find_children("*", "MeshInstance3D", true, false).size() >= 20, "Reaper should retain its complete detailed mesh hierarchy beneath the animation pivots.")
 	_check_imported_core(visuals, "ReaperImportedCore", 3, 2.5, "Reaper")
+	_check_imported_surface_instance(visuals, "ReaperImportedSurface_ScytheShaft", "reaper", "Reaper scythe shaft")
+	_check_imported_surface_instance(visuals, "ReaperImportedSurface_BladeSocket", "reaper", "Reaper blade socket")
 	_check_attachment(visuals, "ReaperScythePivot", ["ReaperScytheBlade", "ReaperScytheBladeTip", "ReaperScytheSocket", "ReaperScytheRune"], "Reaper scythe")
 	_check(_named_mesh(visuals, "ReaperBoneCrownCenter"), "Reaper bone crown should be present.")
 	_check(_named_mesh(visuals, "ReaperChestSigil"), "Reaper chest sigil should be present.")
@@ -259,9 +263,45 @@ func _check_imported_core(parent: Node, node_name: String, minimum_surfaces: int
 		has_bounds = true
 		for surface_index in range(mesh_instance.mesh.get_surface_count()):
 			surface_names.append(mesh_instance.mesh.surface_get_name(surface_index))
+			_check_imported_surface_material(mesh_instance, surface_index, label)
 	print("%s imported OBJ surface names: %s" % [label, surface_names])
 	_check(surface_count >= minimum_surfaces, "%s imported core should retain separate material surfaces." % label)
 	_check(has_bounds and combined_bounds.size.length() >= minimum_extent, "%s imported core should have a non-trivial 3D silhouette." % label)
+
+
+func _check_imported_surface_instance(parent: Node, node_name: String, opponent_key: String, label: String) -> void:
+	var instance := parent.find_child(node_name, true, false) as MeshInstance3D
+	_check(instance != null and instance.mesh != null, "%s should load its imported mesh." % label)
+	if instance == null or instance.mesh == null:
+		return
+	for surface_index in range(instance.mesh.get_surface_count()):
+		_check_imported_surface_material(instance, surface_index, label)
+
+
+func _check_imported_surface_material(instance: MeshInstance3D, surface_index: int, label: String) -> void:
+	var surface_name := String(instance.mesh.surface_get_name(surface_index)).to_lower()
+	var material := instance.get_surface_override_material(surface_index) as ShaderMaterial
+	_check(material != null, "%s surface '%s' must have an explicit opponent material override." % [label, surface_name])
+	if material == null:
+		return
+	_check(material.shader != null and material.shader.resource_path == "res://shaders/opponent_surface.gdshader", "%s surface '%s' should use the shared opponent surface shader." % [label, surface_name])
+	_check(typeof(material.get_shader_parameter("base_color")) == TYPE_COLOR, "%s surface '%s' should expose its opponent-specific base color." % [label, surface_name])
+	_check(typeof(material.get_shader_parameter("roughness")) == TYPE_FLOAT, "%s surface '%s' should expose a PBR roughness value." % [label, surface_name])
+	var surface_format := instance.mesh.surface_get_format(surface_index)
+	_check((surface_format & Mesh.ARRAY_FORMAT_TEX_UV) != 0, "%s surface '%s' should retain UV coordinates for procedural material detail." % [label, surface_name])
+
+
+func _surface_base_color(parent: Node, node_name: String, target_surface_name: String) -> Color:
+	var instance := parent.find_child(node_name, true, false) as MeshInstance3D
+	if instance == null or instance.mesh == null:
+		return Color.MAGENTA
+	for surface_index in range(instance.mesh.get_surface_count()):
+		if String(instance.mesh.surface_get_name(surface_index)).to_lower() == target_surface_name:
+			var material := instance.get_surface_override_material(surface_index) as ShaderMaterial
+			if material != null and typeof(material.get_shader_parameter("base_color")) == TYPE_COLOR:
+				return material.get_shader_parameter("base_color") as Color
+	return Color.MAGENTA
+
 
 func _check_attachment(parent: Node, pivot_name: String, part_names: Array[String], label: String) -> void:
 	var pivot := parent.find_child(pivot_name, true, false) as Node3D
