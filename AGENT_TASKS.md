@@ -810,3 +810,8 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - Run #593 / `50148444134`, main job `154639349982`, failed at `tests/test_opponent_visuals.gd:301`: GDScript could not infer `surface_format` from `Mesh.surface_get_format()`. Shader/project import and all preceding gameplay/system tests passed; opponent scene/card/game-flow tests and all platform exports were skipped.
 - Root cause fixed in `f85d7df16dc974484f6d731da007ee41fee9dcab` by declaring `var surface_format: int`; UV validation remains enabled. No assertions were removed or weakened.
 - ART-013 remains **In progress** pending a fresh CI run on the corrected branch HEAD and complete Android/Windows verification.
+
+## ART-013 Run #596 failure and correction — 18 December 2026
+- Run #596 / `50149406977`, main job `154642704845`: shader import passed; all suites through opponent-system passed. Opponent visual test failed only on four Reaper expected-palette checks. Dealer and Shark expected palette checks passed; all imported surfaces received shader overrides and passed UV/material coverage.
+- Root cause: `ReaperImportedCore` is a Node3D container, not a MeshInstance3D. Palette lookup used the container name and returned the sentinel color. Corrected in `18b79069fae8691800166aa1230153514d8283f9` to read its `ReaperImportedBodyMesh` child. No assertions were removed or weakened.
+- Android/Windows exports and runtime jobs were skipped because the visual suite failed. ART-013 remains **In progress** pending a new successful run on the corrected test source.
