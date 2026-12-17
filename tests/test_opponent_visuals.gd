@@ -153,16 +153,78 @@ func _run() -> void:
 	_check_stage(visuals, "ReaperStageShard0", Color(0.82, 0.12, 0.24))
 	_check(visuals.find_child("SharkStageBubble0", true, false) == null, "Switching to Reaper should remove the Shark stage bubbles.")
 	_check(visuals.find_child("SharkTailFin", true, false) == null, "Switching opponents should remove the previous Shark model.")
-	var reaper_blade := visuals.find_child("ReaperScytheBlade", true, false) as Node3D
-	var reaper_blade_rest := reaper_blade.rotation_degrees
-	var reaper_body_rest_z := reaper_root.position.z
+	var reaper_body := visuals.find_child("ReaperBodyPivot", true, false) as Node3D
+	var reaper_head := visuals.find_child("ReaperHeadPivot", true, false) as Node3D
+	var reaper_chest := visuals.find_child("ReaperChestPivot", true, false) as Node3D
+	var reaper_arm := visuals.find_child("ReaperScytheArmPivot", true, false) as Node3D
+	var reaper_scythe := visuals.find_child("ReaperScythePivot", true, false) as Node3D
+	var reaper_animation_player := visuals.find_child("ReaperAnimationPlayer", true, false) as AnimationPlayer
+	_check(reaper_body != null and reaper_head != null and reaper_chest != null and reaper_arm != null and reaper_scythe != null and reaper_animation_player != null, "Reaper should expose body, head, chest, scythe-arm/scythe pivots and a dedicated AnimationPlayer.")
+	_check(reaper_body != null and reaper_head != null and reaper_head.get_parent() == reaper_body, "Reaper head pivot should be parented beneath its articulated body.")
+	_check(reaper_body != null and reaper_chest != null and reaper_chest.get_parent() == reaper_body, "Reaper chest pivot should be parented beneath its articulated body.")
+	_check(reaper_body != null and reaper_arm != null and reaper_arm.get_parent() == reaper_body, "Reaper scythe arm should be parented beneath its articulated body.")
+	_check(reaper_arm != null and reaper_scythe != null and reaper_scythe.get_parent() == reaper_arm, "Reaper scythe pivot should be parented beneath its scythe arm.")
+	_check_attachment(visuals, "ReaperHeadPivot", ["ReaperBoneCrownCenter", "ReaperBoneCrownLeft", "ReaperBoneCrownRight"], "Reaper head")
+	_check_attachment(visuals, "ReaperChestPivot", ["ReaperChestSigil", "ReaperChestCore"], "Reaper chest")
+	_check_attachment(visuals, "ReaperLeftShoulderPivot", ["ReaperShoulderSpikeLeft"], "Reaper left shoulder")
+	_check_attachment(visuals, "ReaperRightShoulderPivot", ["ReaperShoulderSpikeRight"], "Reaper right shoulder")
+	_check_attachment(visuals, "ReaperScythePivot", ["ReaperScytheBlade", "ReaperScytheBladeTip", "ReaperScytheSocket", "ReaperScytheRune"], "Reaper scythe")
+	var reaper_core := visuals.find_child("ReaperImportedCore", true, false) as Node3D
+	var reaper_scythe_shaft := visuals.find_child("ReaperImportedSurface_ScytheShaft", true, false) as MeshInstance3D
+	var reaper_blade_socket := visuals.find_child("ReaperImportedSurface_BladeSocket", true, false) as MeshInstance3D
+	_check(reaper_body != null and reaper_core != null and reaper_core.get_parent() == reaper_body, "Reaper imported body surfaces should be grouped beneath the articulated body pivot.")
+	_check(reaper_scythe != null and reaper_scythe_shaft != null and reaper_scythe_shaft.get_parent() == reaper_scythe, "Imported Reaper scythe shaft should move with the articulated scythe pivot.")
+	_check(reaper_scythe != null and reaper_blade_socket != null and reaper_blade_socket.get_parent() == reaper_scythe, "Imported Reaper blade socket should move with the articulated scythe pivot.")
+	_check(reaper_scythe_shaft != null and reaper_scythe_shaft.mesh != null and reaper_scythe_shaft.mesh.get_surface_count() > 0, "Imported Reaper scythe shaft should retain its original material surfaces.")
+	_check(reaper_blade_socket != null and reaper_blade_socket.mesh != null and reaper_blade_socket.mesh.get_surface_count() > 0, "Imported Reaper blade socket should retain its original material surfaces.")
+	if reaper_animation_player != null:
+		for animation_name in ["idle", "attack", "hit", "defeat"]:
+			_check(reaper_animation_player.has_animation(animation_name), "Reaper animation should exist: %s" % animation_name)
+			if not reaper_animation_player.has_animation(animation_name):
+				continue
+			var animation := reaper_animation_player.get_animation(animation_name)
+			_check(animation.length > 0.0 and animation.get_track_count() > 0, "Reaper animation should contain timed tracks: %s" % animation_name)
+			var expected_loop := Animation.LOOP_LINEAR if animation_name == "idle" else Animation.LOOP_NONE
+			_check(animation.loop_mode == expected_loop, "Reaper animation loop mode should be correct: %s" % animation_name)
+			var animation_root := reaper_animation_player.get_node_or_null(reaper_animation_player.root_node)
+			for track_index in range(animation.get_track_count()):
+				var track_path := String(animation.track_get_path(track_index))
+				var target_path := track_path.split(":")[0]
+				_check(animation_root != null and animation_root.get_node_or_null(NodePath(target_path)) != null, "Reaper animation track target should resolve: %s" % track_path)
+				_check(animation.track_get_key_count(track_index) >= 2, "Reaper animation track should contain at least two pose keys: %s" % track_path)
+	_check(reaper_animation_player != null and reaper_animation_player.current_animation == "idle", "Reaper idle animation should start automatically.")
+	if reaper_animation_player != null and reaper_body != null and reaper_head != null and reaper_scythe != null:
+		reaper_animation_player.seek(0.8, true)
+		_check(abs(reaper_body.rotation_degrees.y) > 0.05, "Reaper idle should animate its body pivot.")
+		_check(abs(reaper_head.rotation_degrees.x) > 0.05, "Reaper idle should animate its head/crown pivot.")
+		_check(abs(reaper_scythe.rotation_degrees.z) > 0.05, "Reaper idle should animate its scythe pivot.")
+		reaper_animation_player.seek(0.0, true)
+	var reaper_body_rest_z := reaper_body.position.z if reaper_body != null else 0.0
+	var reaper_scythe_rest := reaper_scythe.rotation_degrees if reaper_scythe != null else Vector3.ZERO
 	visuals.call("play_attack")
-	await create_timer(0.07).timeout
-	_check(reaper_blade != null and not reaper_blade.rotation_degrees.is_equal_approx(reaper_blade_rest), "Reaper attack should swing the scythe blade through an attack arc.")
-	_check(reaper_root != null and reaper_root.position.z > reaper_body_rest_z + 0.10, "Reaper body should lunge while swinging the scythe.")
-	await create_timer(0.36).timeout
-	_check(reaper_blade != null and reaper_blade.rotation_degrees.is_equal_approx(reaper_blade_rest), "Reaper scythe should return to its rest pose after swinging.")
-	_check(reaper_root != null and is_equal_approx(reaper_root.position.z, reaper_body_rest_z), "Reaper body should return to its rest depth after swinging.")
+	_check(reaper_animation_player != null and reaper_animation_player.current_animation == "attack", "Reaper attack request should enter the attack clip.")
+	if reaper_animation_player != null:
+		reaper_animation_player.seek(0.08, true)
+		_check(reaper_body != null and reaper_body.position.z < reaper_body_rest_z - 0.02, "Reaper attack should draw back during its anticipation phase.")
+		reaper_animation_player.seek(0.34, true)
+		_check(reaper_scythe != null and not reaper_scythe.rotation_degrees.is_equal_approx(reaper_scythe_rest), "Reaper attack should swing its articulated scythe through a visible arc.")
+		_check(reaper_body != null and reaper_body.position.z > reaper_body_rest_z + 0.10, "Reaper body should lunge while swinging the scythe.")
+	await create_timer(0.55).timeout
+	_check(reaper_scythe != null and abs(reaper_scythe.rotation_degrees.z) < 5.0, "Reaper scythe should settle near its idle rest pose after the attack.")
+	_check(reaper_body != null and is_equal_approx(reaper_body.position.z, reaper_body_rest_z), "Reaper body should return to its rest depth after attacking.")
+	_check(reaper_animation_player != null and reaper_animation_player.current_animation == "idle", "Reaper attack should transition back to idle.")
+	if reaper_animation_player != null and reaper_body != null:
+		var body_rest_rotation := reaper_body.rotation_degrees
+		visuals.call("play_hit")
+		await create_timer(0.12).timeout
+		_check(not reaper_body.rotation_degrees.is_equal_approx(body_rest_rotation), "Reaper hit reaction should recoil the articulated body.")
+		await create_timer(0.48).timeout
+		_check(reaper_animation_player.current_animation == "idle", "Reaper hit reaction should transition back to idle.")
+		visuals.call("play_defeat")
+		await create_timer(1.10).timeout
+		_check(not reaper_animation_player.is_playing(), "Reaper defeat clip should finish without restarting idle or another animation.")
+		_check(bool(visuals.get("reaper_defeated")), "Reaper defeat state should be retained.")
+		_check(reaper_body.position.y < 1.0 and reaper_body.rotation_degrees.z < -40.0, "Reaper defeat should collapse the body into a terminal fallen pose.")
 
 	if failures > 0:
 		push_error("%d opponent visual test(s) failed." % failures)
@@ -172,12 +234,34 @@ func _run() -> void:
 	quit(1 if failures > 0 else 0)
 
 func _check_imported_core(parent: Node, node_name: String, minimum_surfaces: int, minimum_extent: float, label: String) -> void:
-	var instance := parent.find_child(node_name, true, false) as MeshInstance3D
-	_check(instance != null and instance.mesh != null, "%s must load its original imported OBJ core mesh." % label)
-	if instance == null or instance.mesh == null:
+	var instance := parent.find_child(node_name, true, false) as Node3D
+	_check(instance != null, "%s must load its original imported OBJ core mesh." % label)
+	if instance == null:
 		return
-	_check(instance.mesh.get_surface_count() >= minimum_surfaces, "%s imported core should retain separate material surfaces." % label)
-	_check(instance.mesh.get_aabb().size.length() >= minimum_extent, "%s imported core should have a non-trivial 3D silhouette." % label)
+	var surface_instances: Array[MeshInstance3D] = []
+	if instance is MeshInstance3D:
+		surface_instances.append(instance as MeshInstance3D)
+	else:
+		for surface_node in instance.find_children("*", "MeshInstance3D", true, false):
+			var mesh_instance := surface_node as MeshInstance3D
+			if mesh_instance != null:
+				surface_instances.append(mesh_instance)
+	var surface_count := 0
+	var combined_bounds := AABB()
+	var has_bounds := false
+	var surface_names: PackedStringArray = []
+	for mesh_instance in surface_instances:
+		if mesh_instance.mesh == null:
+			continue
+		surface_count += mesh_instance.mesh.get_surface_count()
+		var surface_bounds := mesh_instance.mesh.get_aabb()
+		combined_bounds = surface_bounds if not has_bounds else combined_bounds.merge(surface_bounds)
+		has_bounds = true
+		for surface_index in range(mesh_instance.mesh.get_surface_count()):
+			surface_names.append(mesh_instance.mesh.surface_get_name(surface_index))
+	print("%s imported OBJ surface names: %s" % [label, surface_names])
+	_check(surface_count >= minimum_surfaces, "%s imported core should retain separate material surfaces." % label)
+	_check(has_bounds and combined_bounds.size.length() >= minimum_extent, "%s imported core should have a non-trivial 3D silhouette." % label)
 
 func _check_attachment(parent: Node, pivot_name: String, part_names: Array[String], label: String) -> void:
 	var pivot := parent.find_child(pivot_name, true, false) as Node3D

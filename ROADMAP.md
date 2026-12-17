@@ -640,3 +640,48 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 
 ## Next visual milestone
 - Reaper articulated animation rig is the next eligible opponent-animation task after the Shark pipeline verification. Dealer and Shark remain prototype geometry; production character sculpting, weighted skinning and fully staged boss cinematics are still open.
+
+## ART-010 integration — merged to main (17 December 2026)
+- [x] PR #11 `ART-010: Add Shark articulated animation rig` merged by squash as `464503960dc59c5d69aad3fce0f8c86546cb156d`.
+- [x] PR branch Run #529 (`50051618557`) passed main, Android emulator and Windows runtime jobs after documentation reconciliation. Normal, card-art, Dealer and Shark emulator smokes all passed; the 2400×1080 Shark screenshot and app logcats were inspected. The ART-010 source tree was verified in Run #527 and the merged tree is the same tested source.
+- [ ] Main-branch post-merge validation Run #530 (`50053218283`) is still in progress at this checkpoint; inspect all jobs before treating main integration as complete.
+- **Next task:** ART-011 — Reaper articulated animation rig. Existing Reaper OBJ is one imported core mesh plus procedural details and scythe attachment; add explicit body/head/scythe pivots and four named clips without claiming weighted skin deformation.
+
+## ART-011 — Reaper articulated animation rig (17 December 2026)
+- [x] Defined bounded task contract before implementation in `AGENT_TASKS.md`.
+- [x] Added `ReaperBodyPivot`, `ReaperHeadPivot`, `ReaperScytheArmPivot` and nested `ReaperScythePivot`, preserving existing model-space transforms.
+- [x] Added `ReaperAnimationPlayer` with idle, attack, hit and defeat clips; connected existing public gameplay reactions to Reaper-specific clips.
+- [x] Added deterministic track/loop/NodePath/pose/recovery/terminal-state assertions.
+- [x] Added `--reaper-rig-preview`, Android x86_64 preview preset, APK integrity steps, artifact upload/download, and strict emulator readiness smoke.
+- [ ] Run #531 (`50054052018`) full tests/exports/Windows runtime/Android five-mode emulator smoke; inspect Reaper screenshot and app logcat.
+- [ ] Inspect Reaper preview APK signature/package/ABI/ZIP integrity and Windows runtime artifact.
+- [ ] Merge PR #12 only after all acceptance evidence is inspected; then verify main integration.
+- [~] Reaper source OBJ remains a single imported mesh with procedural detail; new Node3D pivots provide transform animation, not weighted skeletal deformation or final production sculpting. Physical Android and interactive Windows gameplay remain open.
+
+
+## ART-011 runtime correction checkpoint — Run #545 (17 December 2026)
+- [x] Main validation job `154316389865` passed on Run #545 (`50056575766`); test suites/game-flow and Android/Windows exports passed.
+- [x] Windows headless runtime job `154318893218` passed.
+- [x] Android normal, card-art, Dealer and Shark emulator smoke checks passed.
+- [ ] Reaper emulator preview did not pass: job `154318893133` logged an app-side pose assertion error; APK installed and Reaper scene rendered, but attack-pose readiness was not certified.
+- [x] Root-cause correction committed as `8283628833dcb8c08f2ee973350ec4e706704d25`: preview now seeks to the authored 0.34s strike key and waits a frame before checking/logging the articulated transforms; automated test checks anticipation and strike at deterministic animation times.
+- [ ] Rebuild and verify the corrected Reaper Android preview, screenshot, app logs, and all platform gates before closing ART-011.
+
+
+## ART-011-R1 implementation checkpoint — 18 December 2026
+- Run #552 (`50063037894`) failed in main validation job `154338560387`. All earlier suites shown in the log passed; `tests/test_opponent_visuals.gd` failed two meaningful assertions because the imported OBJ exposed material surface names (obsidian/violet/bone/ember/steel), not group names (ScytheShaft/BladeSocket). Android and Windows jobs were skipped because main validation failed. No artifacts were produced.
+- Root cause: Godot's OBJ importer consolidated OBJ groups by material, so surface-name-based splitting could not identify weapon groups. The source OBJ itself retains explicit group sections.
+- Corrective commit: `3889d4ed0cbf25efcc4cd3957ba3c50f4beb2a9f` extracts the original OBJ groups into three source assets: `reaper_body.obj`, `reaper_scythe_shaft.obj`, and `reaper_blade_socket.obj`. The body mesh is parented under `ReaperImportedCore`; the shaft and socket are separate MeshInstance3D nodes parented under `ReaperScythePivot`. Original vertices, UV declarations, normals, faces, and MTL material references are retained. Regression assertions now require both imported weapon meshes to have material surfaces and remain children of the animated scythe pivot.
+- Run #553 (`50102703474`) is in progress on the corrective commit. Main job, Android emulator runtime, and Windows runtime have not yet been inspected to completion. Do not mark ART-011-R1 or ART-011 verified.
+- Next action: inspect Run #553 jobs/logs; fix any first causal failure; verify the Android Reaper screenshot and app logcat plus all four other emulator smokes; inspect APK signature/package/ABI/ZIP and Windows runtime evidence. Physical Android and interactive Windows gameplay remain open.
+
+
+## ART-011 / ART-011-R1 final verification — 18 December 2026
+- **Branch / source HEAD:** `art-011-reaper-animation-rig` / `b666e349a953a009f0cd01e67c9723cdc80ecaad` (PR #12, base `main` at `464503960dc59c5d69aad3fce0f8c86546cb156d`).
+- **Corrective implementation:** Original Reaper OBJ is separated by its actual `g` sections into body, shaft and blade-socket OBJ resources. Original face counts and used vertex coordinate bounds match the source: body groups CloakCore/Hood/SkullFace/EyeLeft/CrownCenter/ChestSigil; shaft 56 faces; socket 192 faces. Imported shaft/socket are attached to `ReaperScythePivot`; body remains beneath `ReaperBodyPivot`. The game-flow imported-core helper now supports both monolithic MeshInstance3D and grouped Node3D core containers.
+- **Failure recovery:** Run #552 failed because Godot exposes OBJ surfaces by material rather than source group; Run #554 then exposed the old game-flow helper's MeshInstance3D-only assumption. Both failures were fixed at their root and the original assertions retained.
+- **Final CI:** Run #555 / `50104156646`, head `b666e349a953a009f0cd01e67c9723cdc80ecaad`, all three jobs succeeded: main import/tests/exports `154483393677`, Windows runtime `154486630687`, Android emulator `154486630753`. All blackjack, Trump Card, class, progression, build, save/recovery, encounter, route, safe-area, accessibility, audio, opponent system/visual/scene, card-art and game-flow tests passed.
+- **Android runtime:** All five smoke paths (normal, card art, Dealer, Shark, Reaper) installed/launched and passed readiness, resumed-activity, PID, ANR and screenshot checks. Evidence artifact `17139568427`. Reaper log confirms `REAPER_RIG_PREVIEW_POSE body_z=0.420 scythe_z=-62.00`, `REAPER_RIG_PREVIEW_ATTACK_POSE: PASS`, and `BLACKJACK_REQUIEM_REAPER_RIG_PREVIEW_READY`; no app-side Godot ERROR/SCRIPT ERROR/NodePath warnings. Reaper PID `3047` remained alive after screenshot; orientation stayed fixed at landscape `ROTATION_90`. Screenshot `reaper-rig-preview/blackjack-requiem.png` (2400×1080) inspected: imported shaft, socket and blade form one connected weapon in the authored attack pose; model is centered and visible within landscape framing.
+- **Android artifacts:** Debug APK `17140600943`; emulator x86_64 APK `17140166833`; card-art preview `17140975423`; Dealer preview `17139857281`; Shark preview `17141065240`; Reaper preview `17138403331`. CI verified v1/v2/v3 signatures, package `org.kage049754.blackjackrequiem`, x86_64 `libgodot_android.so` and `libc++_shared.so`, and APK ZIP integrity. Reaper preview archive and internal APK ZIP were independently downloaded and integrity-checked.
+- **Windows artifacts/runtime:** Windows x64 artifact `17140336684` downloaded; ZIP integrity passed and executable identified as PE32+ GUI x86-64. Windows runtime evidence `17141355671` inspected: main scene loaded, graceful audio shutdown path ran, exit code 0, 2.25 seconds.
+- **Status:** ART-011 and ART-011-R1 are Verified for the stated CI/Android emulator/Windows headless acceptance criteria. This does not certify physical Android use, interactive Windows gameplay, human usability, performance on physical devices, or final production-quality character sculpting/weighted skinning; those remain open.
