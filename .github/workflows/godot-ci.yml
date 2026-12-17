@@ -162,6 +162,10 @@ jobs:
           set -o pipefail
           timeout 180s godot --headless --verbose --path . --script tests/test_card_art.gd 2>&1 | tee /tmp/card-art-tests.log
           grep -q "CARD ART TESTS: PASS" /tmp/card-art-tests.log
+          if grep -Eq "ERROR:|SCRIPT ERROR:|Resource still in use:|WARNING: ObjectDB instances leaked|Leaked instance:" /tmp/card-art-tests.log; then
+            echo "Card-art test log contains Godot errors or leaked resources." >&2
+            exit 1
+          fi
         shell: bash
 
 
