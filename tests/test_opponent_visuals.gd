@@ -179,6 +179,12 @@ func _run() -> void:
 				var target_path := track_path.split(":")[0]
 				_check(animation_root != null and animation_root.get_node_or_null(NodePath(target_path)) != null, "Reaper animation track target should resolve: %s" % track_path)
 	_check(reaper_animation_player != null and reaper_animation_player.current_animation == "idle", "Reaper idle animation should start automatically.")
+	if reaper_animation_player != null and reaper_body_pivot != null and reaper_head_pivot != null and reaper_arm_pivot != null:
+		reaper_animation_player.seek(0.8, true)
+		_check(abs(reaper_body_pivot.rotation_degrees.y) > 0.05, "Reaper idle should animate the body pivot.")
+		_check(abs(reaper_head_pivot.rotation_degrees.x) > 0.05, "Reaper idle should animate the head/crown pivot.")
+		_check(abs(reaper_arm_pivot.rotation_degrees.z) > 0.05, "Reaper idle should animate the scythe arm.")
+		reaper_animation_player.seek(0.0, true)
 	var reaper_body_rest_z := reaper_body_pivot.position.z if reaper_body_pivot != null else 0.0
 	visuals.call("play_attack")
 	await create_timer(0.08).timeout
@@ -187,7 +193,7 @@ func _run() -> void:
 	_check(reaper_arm_pivot != null and not reaper_arm_pivot.rotation_degrees.is_equal_approx(Vector3.ZERO), "Reaper attack should swing its articulated scythe arm.")
 	_check(reaper_body_pivot != null and reaper_body_pivot.position.z > reaper_body_rest_z + 0.10, "Reaper body should lunge during the scythe strike.")
 	await create_timer(0.50).timeout
-	_check(reaper_arm_pivot != null and reaper_arm_pivot.rotation_degrees.is_equal_approx(Vector3.ZERO), "Reaper scythe arm should return to its rest pose after attacking.")
+	_check(reaper_arm_pivot != null and abs(reaper_arm_pivot.rotation_degrees.z) < 3.0, "Reaper scythe arm should return to its idle range after attacking.")
 	_check(reaper_body_pivot != null and is_equal_approx(reaper_body_pivot.position.z, reaper_body_rest_z), "Reaper body should return to its rest depth after attacking.")
 	_check(reaper_animation_player != null and reaper_animation_player.current_animation == "idle", "Reaper attack should transition back to idle.")
 	if reaper_animation_player != null and reaper_body_pivot != null:
@@ -200,6 +206,7 @@ func _run() -> void:
 		visuals.call("play_defeat")
 		await create_timer(0.84).timeout
 		_check(reaper_animation_player.current_animation == "defeat", "Reaper defeat animation should remain on its terminal clip.")
+		_check(reaper_body_pivot.rotation_degrees.z < -50.0 and reaper_body_pivot.position.y < 1.0, "Reaper defeat should hold a visible collapsed body pose.")
 		_check(bool(visuals.get("reaper_defeated")), "Reaper defeat state should be retained.")
 
 	if failures > 0:
