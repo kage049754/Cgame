@@ -18,7 +18,7 @@ def _number(text: str) -> int | None:
 
 def parse_meminfo(text: str) -> dict:
     pss = re.search(r"^\s*TOTAL PSS:\s*([0-9,]+)", text, re.MULTILINE)
-    rss = re.search(r"^\s*TOTAL RSS:\s*([0-9,]+)", text, re.MULTILINE)
+    rss = re.search(r"TOTAL RSS:\s*([0-9,]+)", text)
     if pss is None:
         raise ValueError("dumpsys meminfo is missing TOTAL PSS")
     return {
