@@ -20,7 +20,10 @@ func _run() -> void:
 	_check(dealer_root != null, "Dealer should be built under a dedicated opponent model root.")
 	_check(dealer_root != null and dealer_root.find_children("*", "MeshInstance3D", true, false).size() >= 20, "Dealer should include its imported core and detailed costume props beneath articulated pivots.")
 	_check_imported_core(visuals, "DealerImportedCore", 3, 2.0, "Dealer")
-	var dealer_ember_color := _surface_base_color(visuals, "DealerImportedCore", "ember")
+	_check_surface_palette(visuals, "DealerImportedCore", "obsidian", Color(0.055, 0.040, 0.075), "Dealer")
+	_check_surface_palette(visuals, "DealerImportedCore", "wine", Color(0.22, 0.055, 0.105), "Dealer")
+	_check_surface_palette(visuals, "DealerImportedCore", "gold", Color(0.60, 0.36, 0.13), "Dealer")
+	_check_surface_palette(visuals, "DealerImportedCore", "ember", Color(0.48, 0.045, 0.065), "Dealer")
 	_check_attachment(visuals, "DealerCardPivot", ["DealerHeldCard", "DealerHeldCardSeal"], "Dealer card")
 	_check(_named_mesh(visuals, "DealerHatCrown"), "Dealer top hat crown should be present.")
 	_check(_named_mesh(visuals, "DealerHouseMedallion"), "Dealer house medallion should be present.")
@@ -76,7 +79,11 @@ func _run() -> void:
 	var shark_root := visuals.get_node_or_null("OpponentModel") as Node3D
 	_check(shark_root != null and shark_root.find_children("*", "MeshInstance3D", true, false).size() >= 26, "Shark should retain its complete detailed mesh hierarchy beneath the animation pivots.")
 	_check_imported_core(visuals, "SharkImportedCore", 3, 2.0, "Shark")
-	var shark_ember_color := _surface_base_color(visuals, "SharkImportedCore", "ember")
+	_check_surface_palette(visuals, "SharkImportedCore", "deepsea", Color(0.035, 0.16, 0.21), "Shark")
+	_check_surface_palette(visuals, "SharkImportedCore", "silver", Color(0.46, 0.62, 0.66), "Shark")
+	_check_surface_palette(visuals, "SharkImportedCore", "fin", Color(0.025, 0.085, 0.12), "Shark")
+	_check_surface_palette(visuals, "SharkImportedCore", "gold", Color(0.48, 0.31, 0.12), "Shark")
+	_check_surface_palette(visuals, "SharkImportedCore", "ember", Color(0.55, 0.075, 0.035), "Shark")
 	_check_attachment(visuals, "SharkJawPivot", ["SharkJawShadow", "SharkLowerJaw", "SharkLowerTooth0", "SharkLowerTooth1", "SharkLowerTooth2", "SharkLowerTooth3"], "Shark jaw")
 	_check(_named_mesh(visuals, "SharkTailFin"), "Shark tail fin should be present.")
 	_check(_custom_mesh(visuals, "SharkDorsalFin"), "Shark dorsal fin should use a custom extruded silhouette.")
@@ -145,8 +152,10 @@ func _run() -> void:
 	var reaper_root := visuals.get_node_or_null("OpponentModel") as Node3D
 	_check(reaper_root != null and reaper_root.find_children("*", "MeshInstance3D", true, false).size() >= 20, "Reaper should retain its complete detailed mesh hierarchy beneath the animation pivots.")
 	_check_imported_core(visuals, "ReaperImportedCore", 3, 2.5, "Reaper")
-	var reaper_ember_color := _surface_base_color(visuals, "ReaperImportedCore", "ember")
-	_check(not dealer_ember_color.is_equal_approx(shark_ember_color) and not shark_ember_color.is_equal_approx(reaper_ember_color) and not dealer_ember_color.is_equal_approx(reaper_ember_color), "Dealer, Shark and Reaper should use three distinct opponent-specific ember palettes.")
+	_check_surface_palette(visuals, "ReaperImportedCore", "obsidian", Color(0.045, 0.035, 0.075), "Reaper")
+	_check_surface_palette(visuals, "ReaperImportedCore", "violet", Color(0.12, 0.065, 0.22), "Reaper")
+	_check_surface_palette(visuals, "ReaperImportedCore", "bone", Color(0.70, 0.64, 0.50), "Reaper")
+	_check_surface_palette(visuals, "ReaperImportedCore", "ember", Color(0.43, 0.035, 0.085), "Reaper")
 	_check_imported_surface_instance(visuals, "ReaperImportedSurface_ScytheShaft", "Reaper scythe shaft")
 	_check_imported_surface_instance(visuals, "ReaperImportedSurface_BladeSocket", "Reaper blade socket")
 	_check_attachment(visuals, "ReaperScythePivot", ["ReaperScytheBlade", "ReaperScytheBladeTip", "ReaperScytheSocket", "ReaperScytheRune"], "Reaper scythe")
@@ -291,6 +300,11 @@ func _check_imported_surface_material(instance: MeshInstance3D, surface_index: i
 	_check(typeof(material.get_shader_parameter("roughness")) == TYPE_FLOAT, "%s surface '%s' should expose a PBR roughness value." % [label, surface_name])
 	var surface_format := instance.mesh.surface_get_format(surface_index)
 	_check((surface_format & Mesh.ARRAY_FORMAT_TEX_UV) != 0, "%s surface '%s' should retain UV coordinates for procedural material detail." % [label, surface_name])
+
+
+func _check_surface_palette(parent: Node, node_name: String, surface_name: String, expected_color: Color, opponent_label: String) -> void:
+	var actual_color := _surface_base_color(parent, node_name, surface_name)
+	_check(actual_color.is_equal_approx(expected_color), "%s surface '%s' should use its authored opponent-specific palette." % [opponent_label, surface_name])
 
 
 func _surface_base_color(parent: Node, node_name: String, target_surface_name: String) -> Color:
