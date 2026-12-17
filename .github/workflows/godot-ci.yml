@@ -28,8 +28,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Validate Android smoke script syntax
-        run: bash -n scripts/ci/android_emulator_smoke.sh
+      - name: Validate Android smoke script and telemetry parser
+        run: |
+          bash -n scripts/ci/android_emulator_smoke.sh
+          python3 -m py_compile scripts/ci/summarize_android_runtime.py tests/ci/test_android_runtime_telemetry.py
+          python3 tests/ci/test_android_runtime_telemetry.py
 
 
       - name: Install Android build dependencies

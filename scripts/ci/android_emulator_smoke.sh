@@ -137,6 +137,7 @@ adb -s "$DEVICE_ID" shell dumpsys package "$PACKAGE" > "$EVIDENCE_DIR/package-st
 printf 'PACKAGE_INSTALL_SETTLE_SECONDS=5\nPACKAGE_PATH_STABLE=true\n' > "$EVIDENCE_DIR/package-install-settle.txt"
 adb -s "$DEVICE_ID" shell am force-stop "$PACKAGE"
 # Start asynchronously: Godot initialization can exceed am start -W's wait window on software-rendered CI emulators.
+LAUNCH_STARTED_EPOCH_MS="$(python3 -c 'import time; print(time.time_ns() // 1_000_000)')"
 adb -s "$DEVICE_ID" shell am start -n "$PACKAGE/com.godot.game.GodotApp" 2>&1 | tee "$EVIDENCE_DIR/launch.txt"
 adb -s "$DEVICE_ID" shell dumpsys window > "$EVIDENCE_DIR/display-state-after-launch.txt"
 if ! grep -q "mFixedToUserRotation=true" "$EVIDENCE_DIR/display-state-after-launch.txt" || ! grep -q "mUserRotation=ROTATION_90" "$EVIDENCE_DIR/display-state-after-launch.txt" || ! grep -q "mCurrentRotation=ROTATION_90" "$EVIDENCE_DIR/display-state-after-launch.txt"; then
@@ -170,7 +171,9 @@ for attempt in $(seq 1 90); do
   adb -s "$DEVICE_ID" logcat -b all -d -v threadtime --pid="$APP_PID" > "$EVIDENCE_DIR/app-logcat.txt"
   if grep -q "$EXPECTED_READY_MARKER" "$EVIDENCE_DIR/app-logcat.txt"; then
     scene_ready=true
+    SCENE_READY_EPOCH_MS="$(python3 -c 'import time; print(time.time_ns() // 1_000_000)')"
     printf 'SCENE_READY_ATTEMPT=%s\n' "$attempt" > "$EVIDENCE_DIR/scene-ready.txt"
+    printf 'LAUNCH_STARTED_EPOCH_MS=%s\nSCENE_READY_EPOCH_MS=%s\n' "$LAUNCH_STARTED_EPOCH_MS" "$SCENE_READY_EPOCH_MS" > "$EVIDENCE_DIR/launch-timing.txt"
     break
   fi
   if (( attempt == 1 || attempt % 15 == 0 )); then
@@ -306,5 +309,26 @@ test -s "$EVIDENCE_DIR/blackjack-requiem.png"
 file "$EVIDENCE_DIR/blackjack-requiem.png" | tee "$EVIDENCE_DIR/screenshot-file.txt" | grep -q "PNG image data"
 adb -s "$DEVICE_ID" shell pidof "$PACKAGE" | tr -d '\r' > "$EVIDENCE_DIR/app-pid-after-screenshot.txt"
 test -s "$EVIDENCE_DIR/app-pid-after-screenshot.txt"
-echo "ANDROID EMULATOR SMOKE: PASS (Godot main-scene readiness marker observed, resumed activity verified, no active ANR dialog, app PID alive, screenshot captured)"
+
+# Retain emulator-only performance diagnostics; never use these values as physical-device budgets.
+{
+  printf 'ANDROID_EMULATOR_ONLY=true\n'
+  printf 'ANDROID_API_LEVEL=%s\n' "$(adb -s "$DEVICE_ID" shell getprop ro.build.version.sdk | tr -d '\r')"
+  printf 'ANDROID_RELEASE=%s\n' "$(adb -s "$DEVICE_ID" shell getprop ro.build.version.release | tr -d '\r')"
+  printf 'ANDROID_MODEL=%s\n' "$(adb -s "$DEVICE_ID" shell getprop ro.product.model | tr -d '\r')"
+  printf 'ANDROID_DEVICE=%s\n' "$(adb -s "$DEVICE_ID" shell getprop ro.product.device | tr -d '\r')"
+  printf 'ANDROID_BUILD_FINGERPRINT=%s\n' "$(adb -s "$DEVICE_ID" shell getprop ro.build.fingerprint | tr -d '\r')"
+  printf 'DISPLAY_SIZE=%s\n' "$(adb -s "$DEVICE_ID" shell wm size | tr -d '\r')"
+  printf 'DISPLAY_DENSITY=%s\n' "$(adb -s "$DEVICE_ID" shell wm density | tr -d '\r')"
+  printf 'DISPLAY_ROTATION=%s\n' "$(grep -E 'mCurrentRotation=' "$EVIDENCE_DIR/window-state.txt" | tail -1 | tr -d '\r')"
+  printf 'APP_PID=%s\n' "$(cat "$EVIDENCE_DIR/app-pid-after-screenshot.txt")"
+} > "$EVIDENCE_DIR/runtime-device.txt"
+adb -s "$DEVICE_ID" shell dumpsys meminfo "$PACKAGE" > "$EVIDENCE_DIR/meminfo.txt"
+if [[ ! -s "$EVIDENCE_DIR/meminfo.txt" ]] || ! grep -Eq 'TOTAL PSS:' "$EVIDENCE_DIR/meminfo.txt"; then
+  echo "Android runtime memory snapshot did not contain TOTAL PSS." >&2
+  exit 1
+fi
+adb -s "$DEVICE_ID" shell dumpsys gfxinfo "$PACKAGE" framestats > "$EVIDENCE_DIR/gfxinfo-framestats.txt" 2>&1 || true
+python3 scripts/ci/summarize_android_runtime.py --evidence-dir "$EVIDENCE_DIR"
+echo "ANDROID EMULATOR SMOKE: PASS (Godot main-scene readiness marker observed, resumed activity verified, no active ANR dialog, app PID alive, screenshot and emulator diagnostics captured)"
 trap - EXIT
