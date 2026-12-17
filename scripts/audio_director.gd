@@ -197,6 +197,9 @@ func _load_music_resource(state: String) -> AudioStreamWAV:
 			missing_music_resources[state] = true
 			push_warning("Invalid or empty music resource: " + resource_path)
 		return null
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_begin = 0
+	stream.loop_end = stream.data.size() / 2
 	music_stream_cache[state] = stream
 	return stream
 
@@ -322,8 +325,10 @@ func set_music_enabled(enabled: bool) -> void:
 	_apply_volumes()
 	if enabled and music_player != null:
 		_cancel_music_transition()
-		if music_player.stream == null:
-			music_player.stream = _load_music_resource(music_state)
+		var desired_stream := _load_music_resource(music_state)
+		if music_player.stream != desired_stream:
+			music_player.stop()
+			music_player.stream = desired_stream
 		music_player.volume_db = 0.0
 		if music_player.stream != null and not music_player.playing:
 			music_player.play()
