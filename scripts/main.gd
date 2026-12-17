@@ -2282,6 +2282,7 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 				# A narrow horizontal profile makes the new face read as a card flip.
 				card_panel.scale = Vector2(0.035, 1.0)
 			else:
+				# ART-012: keep the tilt subtle so pip/rank readability is unchanged.
 				# Alternate a restrained clockwise/counter-clockwise tilt so a
 				# sequence of cards feels dealt rather than simply appearing.
 				card_panel.scale = Vector2(0.72, 0.72)
