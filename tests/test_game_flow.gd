@@ -229,10 +229,24 @@ func _run() -> void:
 		game.call("_render_card_visuals", player_visuals, extended_hand, false)
 		var newly_dealt_card := player_visuals.get_child(player_visuals.get_child_count() - 1) as Control
 		_check(newly_dealt_card != null and newly_dealt_card.scale.x < 1.0, "A newly added card should begin its deal animation.")
+		_check(newly_dealt_card != null and absf(newly_dealt_card.rotation_degrees) >= 5.9, "A newly dealt card should begin with a restrained alternating tilt.")
 		var new_card_tween := newly_dealt_card.get_meta("deal_tween", null) as Tween if newly_dealt_card != null else null
+		_check(new_card_tween != null and new_card_tween.is_running(), "A newly dealt card should own an active entrance tween.")
+		await create_timer(0.32).timeout
+		_check(newly_dealt_card != null and is_equal_approx(newly_dealt_card.scale.x, 1.0) and is_zero_approx(newly_dealt_card.rotation_degrees) and is_equal_approx(newly_dealt_card.modulate.a, 1.0), "A dealt card should settle to neutral scale, rotation, and full opacity.")
 		game.set("player_hand", opening_hand)
 		game.call("_update_ui")
 		_check(new_card_tween == null or not new_card_tween.is_running(), "Removing a card should cancel its pending entrance tween before freeing its control.")
+		var reduced_motion_cards := HFlowContainer.new()
+		game.add_child(reduced_motion_cards)
+		game.call("_set_accessibility_toggle", true, "reduced_motion")
+		game.call("_render_card_visuals", reduced_motion_cards, [_card("A", 11, "♥")], false)
+		var reduced_motion_card := reduced_motion_cards.get_child(0) as Control
+		_check(reduced_motion_card != null and reduced_motion_card.scale.is_equal_approx(Vector2.ONE) and is_zero_approx(reduced_motion_card.rotation_degrees) and is_equal_approx(reduced_motion_card.modulate.a, 1.0), "Reduced motion should render newly dealt cards directly in their settled pose.")
+		_check(reduced_motion_card == null or not reduced_motion_card.has_meta("deal_tween"), "Reduced motion should not create a card entrance tween.")
+		game.call("_set_accessibility_toggle", false, "reduced_motion")
+		game.call("_release_card_visuals", reduced_motion_cards)
+		reduced_motion_cards.queue_free()
 	_check_fresh_run_health(game, "A new run should reset to full health before opening-hand resolution.")
 	var dungeon_reaper: Dictionary = game.call("_get_encounter_for_index", "dungeon", 2)
 	_check(int(dungeon_reaper.get("health", 0)) == 22, "Dungeon Run should preserve the authored Reaper boss health.")
