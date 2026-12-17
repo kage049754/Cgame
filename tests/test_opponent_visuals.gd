@@ -236,14 +236,20 @@ func _check_imported_core(parent: Node, node_name: String, minimum_surfaces: int
 	_check(instance != null, "%s must load its original imported OBJ core mesh." % label)
 	if instance == null:
 		return
-	var surface_instances := instance.find_children("*", "MeshInstance3D", true, false)
+	var surface_instances: Array[MeshInstance3D] = []
+	if instance is MeshInstance3D:
+		surface_instances.append(instance as MeshInstance3D)
+	else:
+		for surface_node in instance.find_children("*", "MeshInstance3D", true, false):
+			var mesh_instance := surface_node as MeshInstance3D
+			if mesh_instance != null:
+				surface_instances.append(mesh_instance)
 	var surface_count := 0
 	var combined_bounds := AABB()
 	var has_bounds := false
 	var surface_names: PackedStringArray = []
-	for surface_instance in surface_instances:
-		var mesh_instance := surface_instance as MeshInstance3D
-		if mesh_instance == null or mesh_instance.mesh == null:
+	for mesh_instance in surface_instances:
+		if mesh_instance.mesh == null:
 			continue
 		surface_count += mesh_instance.mesh.get_surface_count()
 		var surface_bounds := mesh_instance.mesh.get_aabb()
