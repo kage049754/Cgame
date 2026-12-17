@@ -169,8 +169,12 @@ func _run() -> void:
 	_check_attachment(visuals, "ReaperLeftShoulderPivot", ["ReaperShoulderSpikeLeft"], "Reaper left shoulder")
 	_check_attachment(visuals, "ReaperRightShoulderPivot", ["ReaperShoulderSpikeRight"], "Reaper right shoulder")
 	_check_attachment(visuals, "ReaperScythePivot", ["ReaperScytheBlade", "ReaperScytheBladeTip", "ReaperScytheSocket", "ReaperScytheRune"], "Reaper scythe")
-	var reaper_core := visuals.find_child("ReaperImportedCore", true, false) as MeshInstance3D
-	_check(reaper_body != null and reaper_core != null and reaper_core.get_parent() == reaper_body, "Reaper imported core should be parented beneath the articulated body pivot.")
+	var reaper_core := visuals.find_child("ReaperImportedCore", true, false) as Node3D
+	var reaper_scythe_shaft := visuals.find_child("ReaperImportedSurface_ScytheShaft", true, false) as MeshInstance3D
+	var reaper_blade_socket := visuals.find_child("ReaperImportedSurface_BladeSocket", true, false) as MeshInstance3D
+	_check(reaper_body != null and reaper_core != null and reaper_core.get_parent() == reaper_body, "Reaper imported body surfaces should be grouped beneath the articulated body pivot.")
+	_check(reaper_scythe != null and reaper_scythe_shaft != null and reaper_scythe_shaft.get_parent() == reaper_scythe, "Imported Reaper scythe shaft should move with the articulated scythe pivot.")
+	_check(reaper_scythe != null and reaper_blade_socket != null and reaper_blade_socket.get_parent() == reaper_scythe, "Imported Reaper blade socket should move with the articulated scythe pivot.")
 	if reaper_animation_player != null:
 		for animation_name in ["idle", "attack", "hit", "defeat"]:
 			_check(reaper_animation_player.has_animation(animation_name), "Reaper animation should exist: %s" % animation_name)

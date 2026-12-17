@@ -354,6 +354,40 @@ func _attach_to_pivot(part: Node3D, pivot: Node3D) -> void:
 	# parent node for future skeletal or procedural animation tracks.
 	part.reparent(pivot, true)
 
+func _add_reaper_imported_core(scythe_pivot: Node3D) -> Node3D:
+	var model_path := "res://assets/models/opponents/reaper.obj"
+	var imported_mesh := load(model_path) as Mesh
+	if imported_mesh == null:
+		push_error("Could not load imported Reaper core model: %s" % model_path)
+		return null
+	var core_root := Node3D.new()
+	core_root.name = "ReaperImportedCore"
+	model_root.add_child(core_root)
+	for surface_index in range(imported_mesh.get_surface_count()):
+		var surface_name: String = imported_mesh.surface_get_name(surface_index)
+		var surface_mesh := ArrayMesh.new()
+		surface_mesh.add_surface_from_arrays(
+			imported_mesh.surface_get_primitive_type(surface_index),
+			imported_mesh.surface_get_arrays(surface_index),
+			[],
+			{},
+			imported_mesh.surface_get_format(surface_index)
+		)
+		surface_mesh.surface_set_name(0, surface_name)
+		var surface_material := imported_mesh.surface_get_material(surface_index)
+		if surface_material != null:
+			surface_mesh.surface_set_material(0, surface_material)
+		var surface_instance := MeshInstance3D.new()
+		surface_instance.name = "ReaperImportedSurface_%s" % surface_name
+		surface_instance.mesh = surface_mesh
+		surface_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if surface_name == "ScytheShaft" or surface_name == "BladeSocket":
+			_attach_to_pivot(surface_instance, scythe_pivot)
+		else:
+			core_root.add_child(surface_instance)
+	return core_root
+
+
 func _add_imported_core(model_key: String, node_name: String) -> MeshInstance3D:
 	var model_path := "res://assets/models/opponents/%s.obj" % model_key
 	var imported_mesh := load(model_path) as Mesh
@@ -755,7 +789,7 @@ func _build_reaper_rig_pivots() -> void:
 	var body_pivot := _add_attachment_pivot("ReaperBodyPivot")
 	body_pivot.position = Vector3(0.0, 1.25, 0.0)
 	for child in model_root.get_children().duplicate():
-		if child is MeshInstance3D:
+		if child is MeshInstance3D or child.name == "ReaperImportedCore":
 			_attach_to_pivot(child, body_pivot)
 
 	var head_pivot := _add_attachment_pivot("ReaperHeadPivot")
@@ -918,8 +952,8 @@ func _build_reaper() -> void:
 	var bone := _material(Color(0.78, 0.72, 0.59), 0.12, 0.5)
 	var glow := _material(Color(0.95, 0.08, 0.10), 0.1, 0.2)
 	var steel := _material(Color(0.46, 0.51, 0.58), 0.82, 0.25)
-	_add_imported_core("reaper", "ReaperImportedCore")
 	var scythe_pivot := _add_attachment_pivot("ReaperScythePivot")
+	_add_reaper_imported_core(scythe_pivot)
 	var scythe_blade := _add_named_mesh("ReaperScytheBlade", _reaper_scythe_blade_mesh(), Vector3(1.22, 2.48, 0.05), Vector3(0.72, 0.72, 0.50), steel, Vector3(0, 0, -34))
 	_attach_to_pivot(scythe_blade, scythe_pivot)
 	_add_mesh(_cylinder(0.62, 0.12), Vector3(0, 0.08, 0), Vector3.ONE, steel)
