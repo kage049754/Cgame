@@ -823,3 +823,9 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Runtime evidence:** Android 14/API 34 x86_64 emulator; main app PID `2375` remained alive after screenshot; `BLACKJACK_REQUIEM_SCENE_READY` observed; no `FATAL EXCEPTION`, `SCRIPT ERROR`, `ERROR`, ANR, or fatal signal in app log. Launch-to-ready `6,551 ms`; PSS `193,877 KB`. Emulator-only, not physical-device validation.
 - **Visual review:** 2400×1080 landscape screenshot from artifact `17263835081` confirms compact class portrait and visible table, but the menu scrollbar remains. UI-REDESIGN-003 is therefore not yet verified; the menu's vertical spacing/button heights are being reduced and a no-scrollbar regression is being added before another exact-head build.
 - **Next visual work:** Reassess the landscape lobby after compacting the crest. If the scrollbar persists, inspect actual minimum-size contributors before changing layout. Then design an authored class/mode selection composition and capture portrait plus active gameplay HUD evidence.
+
+
+## UI-REDESIGN-003 follow-up gate
+
+- The Run #773 landscape screenshot still contains a visible menu scrollbar despite the compact class portrait. The next exact-head CI run must validate the new no-scrollbar assertion and inspect the refreshed screenshot before this task can be marked Verified.
+- Once the lobby overflow is resolved, capture a separate active Survival gameplay HUD screenshot; lobby readiness alone does not establish gameplay readability.
