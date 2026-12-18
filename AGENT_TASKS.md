@@ -1076,3 +1076,11 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - Main job `155280065108` failed at `tests/test_game_flow.gd:631`: `Identifier "EncounterDirectorScript" not declared in the current scope`. This was a test-script scope defect, not an ambience generator/runtime failure. The test referenced the main script's preload constant, which is not in scope in a separate SceneTree test script.
 - Corrected in commit `5caa26afb5c515fe05f98306903edaa606e29243` by explicitly preloading `res://scripts/encounter_director.gd` in `tests/test_game_flow.gd`. Reviewed the exact commit diff and confirmed the test file now declares the constant before using `EncounterDirectorScript.encounter_count()`.
 - Run #640's Android and Windows jobs were skipped because the main validation job failed. Do not count Run #640 as a platform pass. Exact-head rerun after the correction is still required; latest branch head when recorded: `40c8f93895ad3d1e0dca926480984dec2fa8ca1d` (documentation-only descendants after the code fix).
+
+
+## AUD-003 corrected-head validation checkpoint — 19 December 2026
+- Latest branch HEAD: `f5e3cf60c86b7a6f296b842a1b69a243fad8ae69` on `aud003-mainline-integration`; PR #22 remains open against main.
+- Root cause fixed: test-local preload commit `5caa26afb5c515fe05f98306903edaa606e29243`; added explicit final Dungeon encounter identity assertion in `f5e3cf60c86b7a6f296b842a1b69a243fad8ae69`.
+- The existing Run #640 failure (`50337194549`) is on pre-fix SHA `f8e9971329c4eb20ef0b27d632124a77e1adac50`; Android/Windows jobs were skipped. It is not valid evidence for the corrected code.
+- GitHub Actions did not create a fresh run for the API-created commits/reopen operation. A separate GitHub workflow-dispatch connection was initiated; it is pending user OAuth. No dispatch or test is claimed yet. After the user completes the connection, confirm it is Active, dispatch `.github/workflows/godot-ci.yml` on `aud003-mainline-integration`, then inspect the exact-head full logs, five Android paths, Windows runtime and artifacts.
+- **Status:** In progress; corrected source and regression assertion committed; full corrected-head verification blocked only on GitHub Actions dispatch authorization.
