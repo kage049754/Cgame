@@ -31,8 +31,8 @@ def parse_gfxinfo(text: str) -> dict:
     lines = text.splitlines()
     header_index = next((i for i, line in enumerate(lines) if line.startswith("Flags,") and "IntendedVsync" in line and "FrameCompleted" in line), None)
     if header_index is None:
-        total = re.search(r"Total frames rendered:\\s*([0-9,]+)", text)
-        janky = re.search(r"Janky frames:\\s*([0-9,]+)(?:\\s*\\(([0-9.]+)%\\))?", text)
+        total = re.search(r"Total frames rendered:\s*([0-9,]+)", text)
+        janky = re.search(r"Janky frames:\s*([0-9,]+)(?:\s*\(([0-9.]+)%\))?", text)
         if total is not None:
             return {
                 "supported": False,
