@@ -2234,14 +2234,14 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 				court_portrait.texture = load(_court_portrait_texture_path(rank, suit))
 				court_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				court_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				court_portrait.custom_minimum_size = Vector2(30, 38)
+				court_portrait.custom_minimum_size = Vector2(28, 28)
 				court_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				court_stack.add_child(court_portrait)
 				var court_suit := TextureRect.new()
 				court_suit.texture = suit_texture
 				court_suit.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				court_suit.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				court_suit.custom_minimum_size = Vector2(12, 12)
+				court_suit.custom_minimum_size = Vector2(10, 10)
 				court_stack.add_child(court_suit)
 				suit_center.add_child(court_stack)
 			elif rank.is_valid_int() and int(rank) >= 2 and int(rank) <= 10:
