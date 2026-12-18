@@ -532,7 +532,27 @@ func _run() -> void:
 
 	game.call("_start_game", "survival")
 	var ambience_director := game.get("audio") as Node
+	# Test state routing deterministically: a randomly dealt natural blackjack may
+	# correctly resolve during _start_game(), so do not assume the hand is still active.
+	game.set("mode", "survival")
+	game.set("encounter_index", 0)
+	game.call("_set_encounter_ambience", true)
 	_check(ambience_director != null and str(ambience_director.get("ambience_state")) == "table", "Active Survival blackjack hands should use the distinct table ambience loop.")
+	game.call("_set_encounter_ambience", false)
+	_check(str(ambience_director.get("ambience_state")) == "survival", "Between-hand Survival state should restore Survival ambience.")
+	game.set("mode", "dungeon")
+	game.call("_set_encounter_ambience", true)
+	_check(str(ambience_director.get("ambience_state")) == "table", "Active Dungeon blackjack hands should use table ambience.")
+	game.call("_set_encounter_ambience", false)
+	_check(str(ambience_director.get("ambience_state")) == "dungeon", "Between-hand Dungeon state should restore Dungeon ambience.")
+	game.set("encounter_index", EncounterDirectorScript.encounter_count() - 1)
+	game.call("_set_encounter_ambience", true)
+	_check(str(ambience_director.get("ambience_state")) == "boss", "Reaper active hands should retain boss ambience.")
+	game.call("_set_encounter_ambience", false)
+	_check(str(ambience_director.get("ambience_state")) == "boss", "Reaper intermission should retain boss ambience.")
+	game.set("mode", "survival")
+	game.set("encounter_index", 0)
+	game.call("_set_encounter_ambience", true)
 	game.set("enemy_health", 0)
 	game.set("player_health", 14)
 	game.call("_record_encounter_victory")
