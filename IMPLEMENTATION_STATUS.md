@@ -918,3 +918,15 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Run #800 / 50390886709 failed at test_game_flow.gd:141 with a parse error. The 64dp primary-action assertion had been concatenated onto the preceding action-group assertion during test editing.
 - Separated the assertions onto their own GDScript lines. No gameplay code changed in this correction.
 - The 88×126 card-size and 64dp primary-action changes remain unverified until the corrected test and Android emulator run complete.
+
+
+## ARISE checkpoint — QA-018 added to Android-only branch (19 December 2026)
+
+- **Branch / exact implementation commit:** `android-only-release` / `2aaf1cb3a407304dd3c0c638dd80871fcdf34182`.
+- **PR:** #30 — Android-only scope and mobile UI redesign foundation.
+- **QA-018 changes:** Added deterministic Dungeon active/intermission and Reaper boss ambience checks to `tests/test_game_flow.gd`. Existing Survival test keeps the randomized opening-hand assertion conditional on `round_finished`, then explicitly verifies active table and resolved Survival ambience. No production gameplay/audio code changed.
+- **Task contract:** QA-018 added to `AGENT_TASKS.md`; status remains In progress pending exact-head verification.
+- **Workflow:** GitHub Actions Run #804 / `50393109425` is in progress on this commit. Main validation/export job `155475994755` was initializing when last inspected; all test/export steps were still pending. Do not treat as passed.
+- **Historical failure:** Main Run #752 / `50369345095` failed at the old RNG-dependent Survival ambience assertion after all preceding Godot tests passed. Android-only PR #30 already had the core RNG-safe correction; QA-018 extends deterministic coverage to Dungeon and Reaper.
+- **Visual work in parallel:** UI-REDESIGN-004 final refinement is present in source: 88×126 logical cards, 64dp primary Hit/Stand/Double controls, 48dp secondary actions, lighter full-screen scrim. Run #799 artifact `17267427504` was inspected: 2400×1080 gameplay HUD has visible 3D table, centered hands/cards, split primary/secondary actions, but hand panels still occupy broad horizontal bands and the opponent model remains visually small relative to the table. Run #804 screenshot must be inspected before accepting the final refinement.
+- **Next:** Inspect Run #804 full logs and all jobs; repair any failure; inspect exact-head Android APK and emulator screenshot. Then update QA-018 and UI-REDESIGN-004 evidence and continue with the next visual task. Physical-device validation remains open.
