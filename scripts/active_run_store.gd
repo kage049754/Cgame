@@ -31,6 +31,11 @@ static func save_run(snapshot: Dictionary, path: String = DEFAULT_PATH) -> Error
 	# valid save. load_run prefers a valid primary and restores a valid .bak
 	# when the primary is missing or corrupt.
 	load_run(path)
+	# If backup recovery could not restore a valid backup, do not delete or
+	# overwrite it. Preserve the only known-good copy and report the failure.
+	if FileAccess.file_exists(backup_path) and not bool(_load_run_file(path).get("valid", false)) and bool(_load_run_file(backup_path).get("valid", false)):
+		_remove_file_if_exists(temporary_path)
+		return ERR_FILE_CANT_WRITE
 	_remove_file_if_exists(backup_path)
 	if FileAccess.file_exists(path):
 		var backup_error := DirAccess.rename_absolute(
