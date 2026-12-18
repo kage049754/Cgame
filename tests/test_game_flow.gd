@@ -599,6 +599,8 @@ func _run() -> void:
 	game.set("enemy_health", 1)
 	game.call("_continue_run")
 	_check(bool(game.get("game_active")) and str(game.get("mode")) == "survival", "Continue Run should restore the active mode.")
+	var resumed_audio := game.get("audio") as Node
+	_check(resumed_audio != null and str(resumed_audio.get("music_state")) == "survival" and str(resumed_audio.get("ambience_state")) == "survival", "Continue Run should restore the saved Survival music and ambience state.")
 	_check(int(game.get("player_health")) == 15 and int(game.get("max_player_health")) == 24, "Continue Run should restore player health and upgrades.")
 	_check(int(game.get("enemy_health")) == 8 and int(game.get("encounter_index")) == 1, "Continue Run should restore encounter progress.")
 	_check((game.get("deck") as Array).size() == 2 and (game.get("player_hand") as Array).size() == 2, "Continue Run should restore the exact remaining cards.")
@@ -636,6 +638,7 @@ func _run() -> void:
 	game.call("_show_menu")
 	game.call("_continue_run")
 	_check(bool(game.get("game_active")), "Continue Run should reactivate the saved Dungeon run.")
+	_check(resumed_audio != null and str(resumed_audio.get("music_state")) == "dungeon" and str(resumed_audio.get("ambience_state")) == "dungeon", "Continue Run should restore the saved Dungeon music and ambience state.")
 	_check(route_overlay.visible and bool(game.get("route_pending")), "Continue Run should restore the pending Dungeon route selection.")
 	game.call("_on_route_selected", "elite")
 	_check(not bool(game.get("route_pending")) and int(game.get("next_encounter_health_bonus")) == 4, "Elite route should apply its next-encounter health modifier.")
