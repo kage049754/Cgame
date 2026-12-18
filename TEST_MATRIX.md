@@ -132,7 +132,7 @@ Do not invent target performance budgets. Establish provisional targets only wit
 
 ## UI-REDESIGN-005 — Gameplay opponent visibility and responsive hand panels
 
-- **Automated coverage:** `tests/test_game_flow.gd` asserts two distinct hand panels, responsive maximum width and horizontal centering, restrained panel fill/border alpha, visible opponent model, projected Dealer-face position above the dealer panel, five-card visual bounds, 1280×720 and 1920×720 landscape width behavior, and long effect/status text without vertical scrolling.
+- **Automated coverage:** `tests/test_game_flow.gd` asserts two distinct hand panels, responsive maximum width and horizontal centering, restrained panel fill/border alpha, visible opponent model, projected Dealer-face position above the dealer panel, five-card visual bounds, split-hand status/active-hand rendering, 1280×720 and 1920×720 landscape width behavior, and long effect/status text without vertical scrolling.
 - **Required runtime evidence:** Exact-head Android 14/API 34 emulator gameplay screenshot at 2400×1080 (1600×720 logical). Visually confirm the Dealer face/upper silhouette is unobstructed, the table remains visible around the centered hand panels, and no header/effects/card/action overlap occurs.
 - **Separate manual evidence:** Physical Android touch reachability, safe-area/cutout behavior and real-device performance remain open; emulator screenshot does not satisfy these checks.
 - **Current status:** Implementation in progress on `ui005-opponent-staging`; automated CI and exact screenshot review pending.
