@@ -2,6 +2,17 @@
 
 **Operating model:** One AI coordinator orchestrates logical workstreams using available GitHub, research, and CI tools. These assignments do not imply separately running GPT agents. Do not claim background execution after the active session ends.
 
+## Current Arena continuation checkpoint — 18 December 2026
+
+This evidence-backed continuation supersedes older branch snapshots below until replaced.
+
+- **Branch / HEAD at resume:** `arena/899f04b2-cgame` / `e4b452d6dcaff0013d7193b8dab6fe5c552cb02d`, base `481b9c5c30095edc92cad480561679bdc4691193`. Two uncommitted UX-016 source/test edits were present at resume.
+- **Active task:** UX-016 clarifies Dungeon route-map copy; bounded contract is recorded below. The copy and live-panel assertion exist in the worktree but lack exact-head CI evidence. Godot and `gdparse` are unavailable locally.
+- **Latest branch CI:** Run `50359391195` passed on older source SHA `9795014eae8953a8b84d1d8d3ad6605cf5e6f961`; it does not cover UX-016. Main Run `50361319990` has since completed successfully on `7131dc88cc3270baf2a8793e9616ec87b36edc1`; a newer main Run `50362760646` is still in progress on `616344491b1ee73d960d1c8ff16082a4da6e6568` and had reached music generation. These are not branch verification.
+- **Divergence:** `git rev-list --left-right --count origin/main...HEAD` returned `77 9`. Do not merge or rebase the branch wholesale.
+- **Required operational docs:** Restored `AI_COLLABORATION_PROTOCOL.md`, `AUTONOMOUS_START_PROMPT.md`, and `ARISE_COMMAND.md` from fetched `origin/main` after reading all three. No gameplay or CI changes are included in those restores.
+- **Next:** Commit contract/docs, perform the full Godhood reread gate, then commit/push the isolated UX-016 implementation and inspect exact-head CI. Preserve physical layout/reachability review as open without screenshot/device evidence.
+
 ## Current execution checkpoint — 18 December 2026
 
 This coordinator snapshot supersedes older checkpoint summaries below until replaced by a newer evidence-backed checkpoint.
@@ -31,6 +42,19 @@ This coordinator snapshot supersedes older checkpoint summaries below until repl
 - **Acceptance:** Continue Run is visible only for a valid save and is first after class selection; active hands use table ambience while resolved hands return to the relevant mode ambience; regression checks and full game-flow/CI pass.
 - **Risk / rollback:** Low-medium UX risk. Revert only ordering if a responsive-layout regression is proven; preserve discoverability and visibility semantics.
 - **Status / coordinator review:** In progress. Source/test changes are parser-checked only; engine execution and target layout inspection are pending. PR #24's earlier game-flow failure logs are unavailable, so the dynamic ambience expectations are a plausible correction based on the test logic, not a proven causal diagnosis.
+
+## Active task contract — UX-016: Clarify Dungeon route-map guidance
+
+- **Objective / player value:** Make the route decision truthful at a glance: two branches grant player-resource rewards, while the Elite branch increases opponent challenge in exchange for run damage.
+- **Observed baseline:** The route map currently says “Every path changes the next encounter.” This is inaccurate for Sanctuary (healing) and Treasure Vault (shield), although each route button already describes its specific effect. The issue was raised in the project review discussion and confirmed against `scripts/dungeon_route_system.gd` and the route panel construction.
+- **Scope:** Replace only the misleading route-map guidance sentence with concise copy distinguishing the boon choices from the Elite challenge. Add a game-flow regression assertion that inspects the rendered route panel guidance. Keep route names, button descriptions, modifiers, ordering, save/resume behavior and gameplay unchanged.
+- **Out of scope:** Adding routes, changing route effects/balance, redesigning the panel, changing mode progression, or claiming mobile text-fit without runtime review.
+- **Dependencies / affected files:** Existing Dungeon route system and game-flow harness. `scripts/main.gd`, `tests/test_game_flow.gd`, and this task/status documentation.
+- **Acceptance criteria:** (1) Guidance no longer implies that every path changes the next encounter; (2) it accurately communicates that reward/boon branches are alternatives to challenging the Elite; (3) game-flow asserts the guidance rendered on the live route panel; (4) all relevant Godot CI suites and game-flow pass without weakening existing route/resume assertions; (5) physical-layout readability remains explicitly open absent device evidence.
+- **Risk / rollback:** Low. Copy-only UI change plus a narrow regression assertion. Revert the sentence alone if screenshot/readability evidence shows truncation or confusion; retain existing route effect descriptions.
+- **Required evidence:** Exact source SHA; focused game-flow output; full import/test/export and Android/Windows workflow results; review of any available route-panel screenshot.
+- **Owner / workstream:** Coordinator; Gameplay UX + QA.
+- **Status at contract creation:** In progress. The source/test edits were made in the preceding assistant turn before the task contract was added; this contract records that sequence honestly. No Godot executable or GDScript parser is available locally. CI validation and mobile readability review are pending.
 
 ## Coordinator responsibilities
 - Read the complete `GODHOOD_MODE.md` at session start and after every task checkpoint.
@@ -65,6 +89,7 @@ Tasks are added below with IDs and updated as evidence becomes available. Do not
 | AUD-001 | Audio | Build a cached original procedural SFX bank for all core card, UI, combat, reward and result cues; keep final recorded/licensed music and ambience work separate | Verified | Audio lane; `scripts/audio_director.gd`, `tests/test_game_flow.gd` | Run #300 game-flow and all suites passed; all twelve cues reuse distinct cached AudioStreamWAV resources; shutdown clears cache; Android/Windows exports and Windows runtime passed. Final recorded audio remains open |
 | QA-016 | QA / Gameplay | Protect active-run saves with staged replacement and reject malformed saved state | In progress | Coordinator; `scripts/active_run_store.gd`, `scripts/main.gd`, active-run and game-flow tests | Exact-head tests/exports and Android emulator/Windows headless jobs report pass; logs/artifacts unavailable for review, platform replacement semantics still open |
 | UX-015 | Android UX / QA | Prioritize Continue Run and make opening ambience flow assertions deterministic | In progress | Coordinator; `scripts/main.gd`, `tests/test_game_flow.gd` | Exact-head game-flow/CI reports pass; physical layout/reachability review remains open |
+| UX-016 | UX / Gameplay / QA | Correct Dungeon route-map guidance so it describes the resource-reward choices versus the Elite encounter | In progress | Coordinator; `scripts/main.gd`, `tests/test_game_flow.gd`, task/status docs | Rendered route guidance accurately describes the options; regression coverage and exact-head Godot CI pass; mobile readability remains open |
 | REL-001 | QA/Security | Release gate: performance, accessibility, save/recovery edge cases, versioned release packaging | Pending | Coordinator after platform gates | Full test matrix, inspected artifacts, release notes and install instructions |
 
 ## Per-task report template

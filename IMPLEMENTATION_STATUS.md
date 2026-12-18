@@ -1,5 +1,15 @@
 # Implementation Status — BLACKJACK REQUIEM
 
+## Current Arena continuation checkpoint — 18 December 2026
+- **Branch / base:** `arena/899f04b2-cgame`, branched from `481b9c5c30095edc92cad480561679bdc4691193`.
+- **HEAD at resume:** `e4b452d6dcaff0013d7193b8dab6fe5c552cb02d`; worktree had uncommitted UX-016 changes in `scripts/main.gd` and `tests/test_game_flow.gd`.
+- **Active task:** UX-016, route-map copy clarification. Contract added in `AGENT_TASKS.md`; CI and mobile readability review remain pending. The preceding turn's source edits are not yet accepted.
+- **CI evidence inspected:** Active branch Run `50359391195` passed on `9795014eae8953a8b84d1d8d3ad6605cf5e6f961`, but that predates UX-016. Main Run `50361319990` is now completed successfully on `7131dc88cc3270baf2a8793e9616ec87b36edc1`; its tests/exports, Android emulator and Windows headless jobs passed. Newer main Run `50362760646` is in progress on `616344491b1ee73d960d1c8ff16082a4da6e6568`; its music generation step was running at inspection. Neither main result validates this branch's pending UX-016 change.
+- **Branch relationship:** `git rev-list --left-right --count origin/main...HEAD` returned `77 9`. Do not merge/rebase wholesale; `origin/main` advanced during inspection. This task is isolated to route copy/test and does not transplant save-store code.
+- **Required docs restored:** This branch lacked `AI_COLLABORATION_PROTOCOL.md`, `AUTONOMOUS_START_PROMPT.md`, and `ARISE_COMMAND.md`; restored them from fetched `origin/main` after reading their complete contents. No source behavior is included in those document restores.
+- **Local verification:** `git diff --check` passed before task documentation edits. Godot and `gdparse` are unavailable locally; no engine tests have run for UX-016.
+- **Next action:** Commit the bounded task contract and required docs first, reread the full Godhood gate, then commit the route source/test change, push only this branch, inspect the exact-head workflow and repair any failure before selecting another task.
+
 ## Active Arena checkpoint — 18 December 2026
 
 - **Working branch / HEAD:** `arena/899f04b2-cgame` / `9795014eae8953a8b84d1d8d3ad6605cf5e6f961`; current `origin/main` is `398d1f7c0d325d1e89a5162431a7eb927a2b4058`. Branch is 8 commits ahead / 73 behind; no rebase or merge was performed.
