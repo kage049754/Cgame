@@ -8,9 +8,10 @@ static func save_run(snapshot: Dictionary, path: String = DEFAULT_PATH) -> Error
 	if not validate_snapshot(snapshot):
 		return ERR_INVALID_DATA
 	var payload := {"schema_version": SCHEMA_VERSION, "snapshot": snapshot}
-	# Stage beside the destination so the final rename stays on the same
-	# filesystem and the previous save is not truncated by an incomplete write.
+	# Stage beside the destination so the write and replacement stay on the
+	# same filesystem. The old save is not opened with WRITE or truncated.
 	var temporary_path := path + ".tmp"
+	var backup_path := path + ".bak"
 	var file := FileAccess.open(temporary_path, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
@@ -19,27 +20,75 @@ static func save_run(snapshot: Dictionary, path: String = DEFAULT_PATH) -> Error
 	var write_error := file.get_error()
 	file.close()
 	if write_error != OK:
-		_remove_temporary_save(temporary_path)
+		_remove_file_if_exists(temporary_path)
 		return write_error
-	# Verify the complete staged file before it can replace the last good save.
-	var staged := load_run(temporary_path)
+	var staged := _load_run_file(temporary_path)
 	if not bool(staged.get("valid", false)):
-		_remove_temporary_save(temporary_path)
+		_remove_file_if_exists(temporary_path)
 		return ERR_INVALID_DATA
+
+	# Recover a previous interrupted replacement before rotating the current
+	# valid save. load_run prefers a valid primary and restores a valid .bak
+	# when the primary is missing or corrupt.
+	load_run(path)
+	_remove_file_if_exists(backup_path)
+	if FileAccess.file_exists(path):
+		var backup_error := DirAccess.rename_absolute(
+			ProjectSettings.globalize_path(path),
+			ProjectSettings.globalize_path(backup_path)
+		)
+		if backup_error != OK:
+			_remove_file_if_exists(temporary_path)
+			return backup_error
+
+	# The destination is now absent. This avoids Godot's Windows rename path
+	# deleting an existing destination before moving the staged file.
 	var replace_error := DirAccess.rename_absolute(
 		ProjectSettings.globalize_path(temporary_path),
 		ProjectSettings.globalize_path(path)
 	)
 	if replace_error != OK:
-		_remove_temporary_save(temporary_path)
+		# Keep the backup if restoration itself fails; load_run can recover it
+		# on the next launch rather than silently discarding the last good save.
+		if FileAccess.file_exists(backup_path):
+			var restore_error := DirAccess.rename_absolute(
+				ProjectSettings.globalize_path(backup_path),
+				ProjectSettings.globalize_path(path)
+			)
+			if restore_error != OK:
+				push_error("Active run save replacement failed and backup restoration is pending: %s" % error_string(restore_error))
+		_remove_file_if_exists(temporary_path)
 		return replace_error
+	_remove_file_if_exists(backup_path)
 	return OK
 
-static func _remove_temporary_save(path: String) -> void:
+static func _remove_file_if_exists(path: String) -> void:
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 static func load_run(path: String = DEFAULT_PATH) -> Dictionary:
+	var primary := _load_run_file(path)
+	if bool(primary.get("valid", false)):
+		return primary
+	var backup_path := path + ".bak"
+	if not FileAccess.file_exists(backup_path):
+		return primary
+	var backup := _load_run_file(backup_path)
+	if not bool(backup.get("valid", false)):
+		return primary
+	# A valid backup is the last known-good snapshot after an interrupted
+	# replacement. Restore it when the primary is missing or invalid.
+	_remove_file_if_exists(path)
+	var restore_error := DirAccess.rename_absolute(
+		ProjectSettings.globalize_path(backup_path),
+		ProjectSettings.globalize_path(path)
+	)
+	if restore_error == OK:
+		return _load_run_file(path)
+	push_warning("Active run backup is readable but could not be restored: " + error_string(restore_error))
+	return backup
+
+static func _load_run_file(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {"valid": false, "reason": "missing", "snapshot": {}}
 	var file := FileAccess.open(path, FileAccess.READ)
@@ -122,8 +171,9 @@ static func validate_snapshot(snapshot: Dictionary) -> bool:
 	return true
 
 static func delete_run(path: String = DEFAULT_PATH) -> void:
-	if FileAccess.file_exists(path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	_remove_file_if_exists(path)
+	_remove_file_if_exists(path + ".tmp")
+	_remove_file_if_exists(path + ".bak")
 
 static func has_valid_run(path: String = DEFAULT_PATH) -> bool:
 	return bool(load_run(path).get("valid", false))
