@@ -339,6 +339,12 @@ func _check_arena(parent: Node, signature_name: String, structure_name: String) 
 	_check(stage != null, "Opponent arena should be present before checking its environment.")
 	if stage == null:
 		return
+	var backdrop := stage.get_node_or_null("BossArenaBackdrop") as MeshInstance3D
+	_check(backdrop != null and backdrop.mesh is BoxMesh, "Opponent arena should include a visible low-cost rear backdrop.")
+	if backdrop != null:
+		_check(backdrop.visible and backdrop.position.z < -2.8, "Arena backdrop should sit visibly behind the architecture and model.")
+		var backdrop_material := backdrop.material_override as StandardMaterial3D
+		_check(backdrop_material != null and backdrop_material.emission_enabled and backdrop_material.emission_energy_multiplier > 0.0, "Arena backdrop should use restrained palette-matched emission for preview readability.")
 	var floor := stage.get_node_or_null("BossArenaFloor") as MeshInstance3D
 	_check(floor != null and floor.mesh is CylinderMesh, "Opponent arena should include a grounded low-cost cylinder platform.")
 	_check(floor != null and floor.position.y < 0.0, "Arena platform should sit below the opponent's feet.")
@@ -354,7 +360,7 @@ func _check_arena(parent: Node, signature_name: String, structure_name: String) 
 		if child is MeshInstance3D and String(child.name).contains("Arena"):
 			architecture_count += 1
 	_check(architecture_count >= 5, "Opponent arena should contain a bounded set of environment meshes, not only floor rings.")
-	_check(architecture_count <= 10, "Opponent arena should stay within the mobile-friendly environment mesh budget.")
+	_check(architecture_count <= 11, "Opponent arena should stay within the mobile-friendly environment mesh budget.")
 
 func _check_stage(parent: Node, detail_name: String, expected_light_color: Color) -> void:
 	var stage := parent.get_node_or_null("BossStage") as Node3D
