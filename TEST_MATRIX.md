@@ -88,3 +88,9 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - Verify each WAV RIFF/WAVE mono 22050-Hz 16-bit PCM, 7.9–8.1-second duration, peak 0.14–0.17, RMS 0.035–0.08, mean/DC offset <=0.01 and endpoint difference <=8 PCM units; all seven PCM buffers must be distinct.
 - AudioDirector must cache all seven loops and configure forward loop bounds; `set_music_state` must crossfade matching ambience. Verify interruption replacement, independent ambience mute/re-enable, latest-state restoration and graceful release of both Ambience-bus players.
 - Full import, all audio/game-flow tests, Android five-path install/scene-ready/no-ANR runtime and Windows headless runtime are required. Human mastering and physical speaker/mix review remain open.
+
+
+## AUD-003 test implementation status
+- Added deterministic generator/CI hash checks and Godot resource assertions for all seven states, WAV format/duration, peak/RMS/DC offset, loop seam, distinct PCM, import format and forward loop bounds.
+- Added AudioDirector tests for bus routing, state crossfade, mute/re-enable, interrupted transitions, repeated music-state resynchronization and shutdown of both Ambience players.
+- Exact-head CI and Android/Windows runtime evidence are pending; human mix/physical speaker review remains open.
