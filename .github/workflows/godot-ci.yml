@@ -187,9 +187,42 @@ jobs:
 
 
       - name: Run scene and mode-flow smoke tests
+        shell: bash
         run: |
-          godot --headless --verbose --path . --quit-after 600 --script tests/test_game_flow.gd 2>&1 | tee /tmp/game-flow.log
-          if grep -Eq "ERROR:|SCRIPT ERROR:|WARNING: ObjectDB instances leaked|WARNING: Target object freed before starting" /tmp/game-flow.log; then exit 1; fi
+          set -uo pipefail
+          mkdir -p ci-diagnostics
+          set +e
+          godot --headless --verbose --path . --quit-after 600 --script tests/test_game_flow.gd 2>&1 | tee /tmp/game-flow.log ci-diagnostics/game-flow.log
+          godot_status=${PIPESTATUS[0]}
+          set -e
+          if [ "$godot_status" -ne 0 ] || grep -Eq "ERROR:|SCRIPT ERROR:|WARNING: ObjectDB instances leaked|WARNING: Target object freed before starting" /tmp/game-flow.log; then
+            {
+              echo "Game-flow smoke failed (Godot exit: $godot_status). Full output is in game-flow.log."
+              echo
+              echo '### Last 100 log lines'
+              tail -n 100 /tmp/game-flow.log
+            } | tee ci-diagnostics/game-flow-summary.txt
+            {
+              echo '### Game-flow smoke failed'
+              echo "Godot exit status: $godot_status"
+              echo 'Failure excerpt (full log is attached as the game-flow-diagnostics artifact):'
+              echo '```text'
+              tail -n 100 /tmp/game-flow.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error title=Game-flow smoke failed::Godot exit $godot_status; see game-flow-diagnostics artifact and step summary."
+            exit 1
+          fi
+          printf 'Game-flow smoke passed (Godot exit: %s).\n' "$godot_status" | tee ci-diagnostics/game-flow-summary.txt
+
+      - name: Upload game-flow diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-flow-diagnostics
+          path: ci-diagnostics/
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Export Android debug APK
         run: |
