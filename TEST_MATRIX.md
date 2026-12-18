@@ -74,3 +74,10 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - Exact Run #618 Shark outlier row is a required regression fixture; report invalid sample count/reason separately from valid frame count and p50/p95/max.
 - The 60-second threshold is solely a clock-domain sanity check, not a device performance budget. Do not discard ordinary slow frames.
 - Verify all five Android runtime summaries on Run #619 and inspect raw rows, including the Shark case.
+
+
+## AND-013 — gfxinfo timestamp validity regression
+- **Run #623 (`50271032337`) passed:** all 8 parser unit tests, including exact malformed-row fixture; five emulator runtime summaries report valid frame counts and invalid sample counts/reasons.
+- Invalid sample totals by path: normal 0, card-art 0, Dealer 0, Shark 0, Reaper 1 (`invalid_or_reversed_vsync`). No mixed-clock outlier recurred in these five runs.
+- Five emulator paths passed install/launch/scene-ready/resumed-activity/PID-after-screenshot/no-ANR checks. Emulator only; frame samples (7–8 per path) are startup diagnostics, not performance benchmarks.
+- Windows headless runtime passed, exit code 0; interactive desktop testing remains open.
