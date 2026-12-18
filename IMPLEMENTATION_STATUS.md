@@ -7,16 +7,13 @@
 **Current source-code head:** 7e9a2b64b90219944f8667a4c66d6974ffd178b3 (the next checkpoint commit updates documentation only)  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
-## AI collaboration model
+## AI operating mode
 
-**ChatGPT builds. LMArena challenges. ChatGPT improves and verifies.**
-
-- ChatGPT is the sole project lead, primary developer, implementation owner, integrator, and final verifier.
-- LMArena is an independent external reviewer. It challenges concrete work and provides evidence-based recommendations; it does not implement or approve repository changes.
-- LMArena is not directly connected to GitHub. Reviews must be marked accurately as NOT REQUESTED, WAITING FOR USER-SUPPLIED REVIEW, RECEIVED, or UNAVAILABLE.
-- Gameplay, Visuals, Audio, Android, Windows, QA/Security, and Research are engineering categories owned by ChatGPT, not separate AI agents.
-- Review findings and ChatGPT decisions are recorded in [AI_REVIEW_LOG.md](AI_REVIEW_LOG.md).
-- See [AI_COLLABORATION_PROTOCOL.md](AI_COLLABORATION_PROTOCOL.md).
+- **Solo mode:** whichever AI is the only active participant owns the complete project workload. ChatGPT alone must perform all design, UI/2D graphics, 3D, gameplay, coding, integration, QA, builds, failure repair and verification. LMArena alone may assume the same role within actual tool capabilities.
+- **Dual mode:** ChatGPT leads repository implementation, integration and final verification; LMArena contributes original designs, UI/2D/3D concepts or deliverables, code/architecture alternatives and independent challenges.
+- **Takeover limitation:** no automatic presence detection, cross-service handover or background monitoring is assumed. Handover requires an explicit resumed session and inspection of actual repository state.
+- **Shared protocol:** [AI_COLLABORATION_PROTOCOL.md](AI_COLLABORATION_PROTOCOL.md); [AUTONOMOUS_START_PROMPT.md](AUTONOMOUS_START_PROMPT.md).
+- **Current verification:** this documentation update does not itself validate any game build, gameplay, graphics or external LMArena activity.
 
 ## Latest verified build
 
