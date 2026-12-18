@@ -8,7 +8,10 @@ static func save_run(snapshot: Dictionary, path: String = DEFAULT_PATH) -> Error
 	if not validate_snapshot(snapshot):
 		return ERR_INVALID_DATA
 	var payload := {"schema_version": SCHEMA_VERSION, "snapshot": snapshot}
-	var file := FileAccess.open(path, FileAccess.WRITE)
+	# Stage beside the destination so the final rename stays on the same
+	# filesystem and the previous save is not truncated by an incomplete write.
+	var temporary_path := path + ".tmp"
+	var file := FileAccess.open(temporary_path, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
 	file.store_string(JSON.stringify(payload))
@@ -16,8 +19,25 @@ static func save_run(snapshot: Dictionary, path: String = DEFAULT_PATH) -> Error
 	var write_error := file.get_error()
 	file.close()
 	if write_error != OK:
+		_remove_temporary_save(temporary_path)
 		return write_error
+	# Verify the complete staged file before it can replace the last good save.
+	var staged := load_run(temporary_path)
+	if not bool(staged.get("valid", false)):
+		_remove_temporary_save(temporary_path)
+		return ERR_INVALID_DATA
+	var replace_error := DirAccess.rename_absolute(
+		ProjectSettings.globalize_path(temporary_path),
+		ProjectSettings.globalize_path(path)
+	)
+	if replace_error != OK:
+		_remove_temporary_save(temporary_path)
+		return replace_error
 	return OK
+
+static func _remove_temporary_save(path: String) -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 static func load_run(path: String = DEFAULT_PATH) -> Dictionary:
 	if not FileAccess.file_exists(path):
