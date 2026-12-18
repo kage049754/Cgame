@@ -996,3 +996,16 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Risk / rollback:** Medium; shader/material overrides can wash out details or break imported surfaces. Retain prior surface material assignment and revert ART-013-only overrides/shader if visual or import regression occurs.
 - **Owner / workstreams:** Visuals coordinator; QA, Android and Windows verification lanes.
 - **Status:** In progress; source implementation is verified, but this integration branch requires fresh combined CI and artifact inspection.
+
+
+## AND-013 — Reject invalid Android gfxinfo timestamp-domain samples
+- **Objective / player value:** Keep Android runtime telemetry trustworthy. Do not report impossible frame durations when Android's gfxinfo row contains timestamps from inconsistent clock domains.
+- **Discovery evidence:** Run #618 (50269164393), tested PR #19 head 3c93441276268311616a3fec23ec6c688e09054b. All three jobs passed, but the Shark preview's gfxinfo-framestats.txt included a row with IntendedVsync/SwapBuffers near 106e9 ns and FrameCompleted near 30.378e12 ns; the parser treated the difference as a 30,272,077 ms frame. This is a telemetry parsing defect, not an app/runtime failure.
+- **Scope:** Extend parse_gfxinfo to validate timestamp-domain coherence using available per-frame pipeline timestamps (especially SwapBuffers) before computing frame percentiles. Preserve real long stalls; reject only grossly inconsistent/sentinel clock-domain rows using a documented parser sanity bound. Emit valid sample count and discarded/invalid sample count/reason. Add a regression fixture modeled on the exact Shark row and assert the impossible duration is excluded while valid neighboring frames remain represented. Keep all existing Android parser tests.
+- **Out of scope:** Setting device performance budgets, discarding ordinary slow frames, suppressing Android warnings, changing app code, or claiming physical-device measurements.
+- **Dependencies / files:** AND-012 parser and CI fixture suite; scripts/ci/summarize_android_runtime.py, tests/ci/test_android_runtime_telemetry.py, TEST_MATRIX.md, IMPLEMENTATION_STATUS.md, AGENT_TASKS.md.
+- **Acceptance criteria:** (1) Exact outlier fixture is identified as invalid clock-domain data; (2) valid frame rows retain correct p50/p95/max; (3) invalid sample count is explicit in JSON and logs; (4) missing optional columns remain handled; (5) all parser tests and full game/Android/Windows CI pass; (6) no performance budgets are inferred from emulator samples.
+- **Required evidence:** Unit tests for valid/invalid timestamp domains, exact Run #619 logs and artifacts, five Android runtime telemetry summaries with sample counts and invalid-sample counts, package/runtime integrity checks.
+- **Risk / rollback:** Low; parser and tests only. Revert parser validation if valid Android variants are rejected, but preserve explicit invalid-sample reporting and the regression fixture.
+- **Owner / workstreams:** QA + Android telemetry.
+- **Status:** In progress; exact malformed row is reproduced in the Run #618 Shark runtime artifact.
