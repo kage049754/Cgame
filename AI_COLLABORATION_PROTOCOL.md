@@ -68,3 +68,6 @@ The active solo AI owns verification in solo mode. In dual mode, ChatGPT is fina
 
 ## 9. Session checkpoint
 Before ending a session, update `IMPLEMENTATION_STATUS.md` and `AGENT_TASKS.md` with actual branch/HEAD, active task, verified work, pending runs, failures, artifact IDs, limitations and next action. The shared user prompt is in `AUTONOMOUS_START_PROMPT.md`.
+
+## 10. Recorded activity heartbeat (40 minutes)
+The current status is published in AI_ACTIVITY.md. GitHub Actions refreshes it every five minutes and after pushes to main. An AI is marked ACTIVE only if its latest commit with the explicit AI-Actor: ChatGPT or AI-Actor: LMArena trailer is no more than 40 minutes old; after 40 minutes it is INACTIVE. Every AI-authored commit must carry exactly one matching trailer. Unmarked commits and the automated status-file commit do not count. This records repository activity only and is not definitive live presence detection.
