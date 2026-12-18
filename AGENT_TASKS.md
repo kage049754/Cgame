@@ -12,6 +12,12 @@
 - LMArena: creative co-designer and challenger; may originate gameplay, UI/UX, 2D art, 3D model/environment, rigging/animation, VFX/audio, code and architecture contributions.
 - ChatGPT validates and integrates accepted contributions. Neither AI invents activity or claims unverified work.
 
+## Mandatory AI discussion task
+
+| ID | Lane | Task | Status | Owner / file boundary | Acceptance evidence |
+|---|---|---|---|---|---|
+| COLLAB-001 | Collaboration | Establish and maintain substantive ChatGPT ↔ LMArena discussion on every ARISE | In progress | Both AIs; `AI_COMMUNICATION.md`, GitHub Issue #27, `AI_REVIEW_LOG.md` | Each AI posts independently; replies challenge or substantiate positions; initial project assessment covers weaknesses, roadmap, gameplay, visuals/audio, platform risks and priorities; material decisions/dissent are recorded. No assumed live chat or background monitoring. |
+
 ## Engineering lanes (owned by the active solo AI; in dual mode led/integrated by ChatGPT with LMArena contributions)
 | Lane | Scope | Completion evidence |
 |---|---|---|
