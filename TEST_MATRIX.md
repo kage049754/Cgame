@@ -88,3 +88,8 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - Dealer clockwork arch/columns, Shark pressure gate/reef pylons, and Reaper crypt pillars/obelisk/lintel must exist as named meshes behind the opponent (`z < -1`), with at least five arena meshes total.
 - Switching opponents must remove previous arena architecture; existing ring, accent-light, shader palette and rig tests remain intact.
 - CI must pass full opponent/game-flow/card/audio suites, Android five-path install/launch/screenshot/no-ANR checks, and Windows headless runtime. Inspect all three opponent screenshots for clipping and readability; CI screenshots do not replace human art review or physical-device profiling.
+
+## QA-016 — Active-run save integrity regression
+- Automated save-store coverage must verify staged write/readback, overwrite of an existing save, invalid replacement preserving the prior valid snapshot, stale `.tmp` cleanup, missing-primary `.bak` recovery, corrupt-primary `.bak` recovery and backup cleanup after successful replacement.
+- Run the save suite and full game-flow on the exact main commit. Inspect Android emulator install/launch and Windows headless runtime separately; verify Android/Windows package artifacts from that same successful workflow.
+- **Status:** Source and tests committed; exact-head CI/runtime evidence pending. Physical storage interruption, abrupt process termination on a real device, and power-loss durability remain open. Godot `FileAccess.flush()` is not represented as a hardware fsync guarantee.
