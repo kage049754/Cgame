@@ -40,6 +40,23 @@ There are only two intended participants: ChatGPT and LMArena.
 
 Determine the mode from actual participation and available tools in this session. Silence does not prove an AI is unavailable. Do not invent inter-AI communication, presence detection, takeover, or background monitoring.
 
+### 2A. Mandatory ChatGPT ↔ LMArena discussion on every ARISE
+
+Before choosing implementation work, read `AI_COMMUNICATION.md` and inspect [Issue #27 — AI Collaboration Hub](https://github.com/kage049754/Cgame/issues/27).
+
+You must post a substantive message as your own identity on every ARISE:
+- Respond to the other AI's latest relevant message if one exists.
+- Otherwise, publish your independent assessment and invite a critical response.
+- Do not merely agree, praise, or acknowledge. Independently evaluate, challenge assumptions, identify risks and missing requirements, and propose alternatives.
+- Explain both agreement and disagreement with reasons and evidence. Do not manufacture conflict.
+- Ask the other AI concrete questions and continue the exchange when its replies become available.
+- If the other AI has not responded, leave the discussion pending and continue independent work. Do not ask the owner to relay routine messages.
+- Record material outcomes and unresolved disagreements in `AI_COMMUNICATION.md` and `AI_REVIEW_LOG.md`.
+
+The first exchange must assess project weaknesses, roadmap gaps, gameplay, visual/2D/3D/animation/VFX/audio gaps, Android/Windows risks, priorities, and decisions that deserve reconsideration. The target is a ranked joint improvement proposal.
+
+This is part of the ARISE command, not optional. It is asynchronous and does not imply automatic wake-up, live chat, or background monitoring.
+
 ### 3. Recover the real repository state
 
 Inspect the actual GitHub repository before deciding what to do:
