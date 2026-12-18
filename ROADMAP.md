@@ -897,3 +897,12 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 
 
 - Run #800 failed before flow execution due a missing newline between the primary-action group assertion and the new 64dp target assertion. The syntax is corrected; rerun the full test suite and validate the enlarged cards/no-scroll budget.
+
+
+## QA-018 — Deterministic ambience routing regression coverage
+
+- Mainline Run #752 (`50369345095`) exposed an RNG-dependent test assumption: a newly started random Survival hand can immediately resolve on a natural blackjack/dealer peek, correctly returning ambience to Survival before the test assertion.
+- The Android-only branch already checks the actual `round_finished` outcome for the randomized opening and explicitly exercises Survival active/intermission routing. QA-018 extends direct deterministic coverage to Dungeon table/intermission routing and persistent Reaper boss ambience.
+- Implementation commit `2aaf1cb3a407304dd3c0c638dd80871fcdf34182`; task contract is in `AGENT_TASKS.md`.
+- Exact-head Run #804 (`50393109425`) started on the implementation commit. A subsequent documentation-only checkpoint commit changed the branch head; the final docs-inclusive head must receive its own complete validation. Do not mark QA-018 verified until the latest exact-head Godot suite, Android APK export/integrity and emulator runtime pass.
+
