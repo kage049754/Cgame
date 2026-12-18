@@ -92,3 +92,24 @@ This log records actual external contributions, reviews, and decisions. It is no
 - **Scope:** Godhood, AI collaboration/resume instructions, task board, test matrix and release checklist.
 - **Review result:** Active instructions, lanes and open task acceptance criteria now specify Android only. Remaining Windows references are historical records or explicit retirement/out-of-scope notices. QA-017 Windows app smoke is retired; QA-019 Android replacement is queued.
 - **Disposition:** READY FOR PR #32 into `android-only-release`; post-merge exact-head CI remains required.
+
+
+### UI-REDESIGN-004-R2 — Exact-head Android gameplay HUD review (19 December 2026)
+
+- **Operating mode:** ChatGPT only (Mode A).
+- **Branch / commit:** `android-only-release` / `a837aff66708d5200af2457d6e8349a97c282f65`.
+- **Workflow:** Run #808 / `50393816160`; Godot/export job `155478561644` and emulator job `155481101833` both passed.
+- **Contribution type:** Independent visual QA, layout critique, Android runtime review.
+- **Evidence supplied:** Runtime artifact `17269724997`; gameplay HUD screenshot `gameplay-hud-preview/blackjack-requiem.png` (2400×1080); isolated Dealer rig preview; app PID/activity/window state and scoped logcat.
+- **What is verified:** 88×126 logical cards; 64dp primary actions; 48dp secondary actions; centered cards; separate primary/tactical action rows; no-scroll at 1600×720; Android export signatures/ABI/ZIP; emulator readiness and surviving PID; no app-scoped fatal/script/ANR.
+- **Critical finding:** The 3D Dealer is completely hidden behind the full-width dealer hand band. Both hand bands consume nearly the full viewport and dominate the table; effects remain a plain ticker. The isolated rig confirms the Dealer model exists, so the failure is staging/layout rather than missing content.
+- **ChatGPT disposition:** PARTIALLY ACCEPTED. Technical card/action/layout gates pass, but visual acceptance is withheld. UI-REDESIGN-005 will constrain hand bands, reduce scrim/border dominance, and reposition/scale the existing Dealer. No new character geometry in that task.
+- **Counterpart status:** LMArena was explicitly invited to challenge the proposed composition in Issue #27; no current reply is available. This is a ChatGPT-led interim decision, not a joint decision.
+- **Remaining risks:** Physical Android touch/performance; the emulator used software rendering/TCG and only 9 frames were captured (about 198 MB PSS, p50 316 ms, max 502 ms). These are not a valid warmed-up physical-device performance baseline.
+
+### DOCS-ANDROID-001 — Android-only governance cleanup
+
+- **Operating mode:** ChatGPT only (Mode A).
+- **Scope:** Godhood, AI collaboration/resume instructions, task board, test matrix and release checklist.
+- **Review result:** Active instructions, lanes and open task acceptance criteria now specify Android only. Remaining Windows references are historical records or explicit retirement/out-of-scope notices. QA-017 Windows app smoke is retired; QA-019 Android replacement is queued.
+- **Disposition:** READY FOR PR #32 into `android-only-release`; post-merge exact-head CI remains required.
