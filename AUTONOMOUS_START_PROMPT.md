@@ -4,9 +4,13 @@
 
 ---
 
-## Quick anime-style trigger
+## One-word trigger: ARISE
 
-The user may simply send **`REQUIEM: AWAKEN`**. Treat it as the command to read and obey the complete current-branch `GODHOOD_MODE.md`, this entire prompt, and the required project documents, inspect the real repository/CI state, then immediately resume autonomous development. The full reusable command is also stored in `REQUIEM_COMMAND.md`. This short trigger never bypasses any repository rule or verification gate.
+The user may send only **`ARISE`**. Treat it as the full command to start or resume BLACKJACK REQUIEM autonomously. The trigger is case-insensitive and accepts `arise`, `Arise`, `ARISE`, and `ARISES` as the same command. Do not ask for the long prompt or another confirmation.
+
+Immediately read and obey the complete current-branch `GODHOOD_MODE.md`, this entire prompt, and all required project documents; inspect the real GitHub branch/HEAD, commits, workflows, logs, artifacts, and unfinished tasks; then execute the next eligible task and continue the full implementation, test, build, repair, verification, and documentation cycle. The one-word trigger activates the complete repository workflow; it does not bypass any rule, safety boundary, permission requirement, or verification gate.
+
+The canonical quick-command reference is `ARISE_COMMAND.md`.
 
 ## START NOW
 
