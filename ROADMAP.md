@@ -1,11 +1,11 @@
 # BLACKJACK REQUIEM — Living Roadmap
 
-## Active Arena checkpoint — 19 December 2026
+## Active Arena checkpoint — 18 December 2026
 
-- **Branch / starting HEAD:** `arena/899f04b2-cgame` / `d2cb0f748cf60f0cc9df764538a1c27e3344bf22`; based on `481b9c5c30095edc92cad480561679bdc4691193`. Remote main is `929b377544d0afda9d9329bb3695e05359fd630f` and has not been merged into this task branch.
-- **Exact branch CI:** Run `50351357054` on `d2cb0f7` reports all three jobs successful (tests/exports, Android emulator, Windows headless); log and artifact payloads remain uninspected after retrieval failures.
-- **Participation:** Operating mode is undetermined. The activity heartbeat is a commit-activity record, not evidence of availability; no claim is made about another AI's live status.
-- **Active contribution:** ART-015, in-place visual refinement of the existing Dealer, Knight and Rogue class-selector SVGs. No game behavior or UI layout changes. Initial source renders were inspected at 128×128 and 512×512; XML/import/CI/runtime verification remains pending.
+- **Branch / starting HEAD:** `arena/899f04b2-cgame` / `d2cb0f748cf60f0cc9df764538a1c27e3344bf22`; based on `481b9c5c30095edc92cad480561679bdc4691193`. Remote main is `9f77e9afbe7d9aeb034eebb9a7b1fd576699a431` and has not been merged into this task branch.
+- **Exact branch CI:** Run `50355649758` on exact active-branch HEAD `a9323e20057cbe3f751b73b39b3f6fbb8c98e656` passed all three jobs (tests/exports, Android emulator, Windows headless). Android runtime artifact `17254170609`, Windows runtime evidence `17252832987`, and full logs remain uninspected after EOF retrieval failures.
+- **Participation:** The owner explicitly requested dual-AI collaboration for this discussion, with ChatGPT as project lead and LMArena as creative/technical challenger. A ChatGPT reply has not yet been observed; this does not imply live presence or use heartbeat as proof.
+- **Active contribution:** ART-015, in-place visual refinement of the existing Dealer, Knight and Rogue class-selector SVGs. No game behavior or UI layout changes. Initial source renders were inspected at 128×128 and 512×512; XML checks passed and exact-HEAD CI passed; Android screenshot/log artifact inspection remains pending because downloads returned EOF.
 - **External proposal:** PR #26 is closed without merge. Its changes were reviewed as a proposal and are not treated as integrated verification; see `AI_REVIEW_LOG.md`.
 
 
@@ -20,6 +20,10 @@ This snapshot supersedes older chronological checkpoints below.
 - **UX-015 — Continue Run priority:** the menu places Continue Run directly after class selection when a valid save exists. Run `50349243800` reports game-flow success, including the menu-order and conditional ambience assertions. Physical layout/reachability review remains open.
 - **PR #24:** open. Run `50345085726` failed scene/mode-flow and its logs were unavailable. Follow-up `50348498017` passed validation/export and Windows headless but its Android runtime was cancelled by a later run. Current PR head `c88f06ee4e7d479bd65f80902730c43b55582bd5`, Run `50349966920`, passed validation/export and Windows headless; Android runtime was still in progress. The amended ambience assertion is consistent with a timing-sensitive opening hand, but the original cause is unconfirmed.
 - **External collaborators:** PR #25 is a passing Manus visual-refinement handoff document, not proof that Manus began the task. LMArena activity is unknown.
+
+## Collaboration channel
+
+- Shared async discussion: [Issue #28](https://github.com/kage049754/Cgame/issues/28), opening message `BRQ-AI-0001`; response pending. No joint decisions are claimed. See `AI_COMMUNICATION.md`.
 
 ## Product direction
 A dark-fantasy blackjack roguelite built with Godot 4.4.1 / GDScript. Preserve the 2D card-table interface with cinematic 3D presentation, Survival and Dungeon Run modes, offline-first local progression, and Android + Windows targets. The game should combine tactical blackjack decisions, class identity, Trump Cards, run upgrades, distinct encounters, and increasingly rich presentation.
