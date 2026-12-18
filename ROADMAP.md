@@ -867,3 +867,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Deterministic Android gameplay preview now passes tests, APK export and emulator launch. Evidence artifact: 17266400638; screenshot is 2400×1080.
 - The first screenshot reveals the actual problems: 88%-opaque overlay obscures the 3D table, hands sit side-by-side, cards are undersized, and nine actions have no hierarchy.
 - Current correction: transparent table overlay, vertically stacked dealer/player hand zones, larger cards, left/right health rails, primary Hit/Stand/Double row, and secondary tactical action row. Rebuild and inspect exact-head screenshot before marking UI-REDESIGN-004 complete.
+
+
+## UI-REDESIGN-004 — landscape gameplay HUD overflow correction (Run #795)
+
+- Run #795 exposed a vertical scrollbar after stacking two full-height vertical hand panels. This is a layout regression, not a game-rule or preview-startup failure.
+- Keep dealer/player zones stacked, but convert each to a compact horizontal band: identity/card summary left, large cards centered, score right. This preserves the blackjack table composition without doubling vertical hand content.
+- Tighten vertical spacing and capture exact ScrollContainer geometry in test logs. Rebuild, verify no scrollbar at 1600×720, then inspect the new Android screenshot.

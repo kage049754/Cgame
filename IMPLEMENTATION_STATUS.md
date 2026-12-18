@@ -869,3 +869,12 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Screenshot diagnosis:** The 88%-opaque full-screen game panel obscures the table; side-by-side hand panels push cards away from the table center; 48×70 logical cards are too small; all nine actions share one HFlow row; effects are compressed into a dense single line. This is structural hierarchy debt.
 - **Current revision:** Reduce outer HUD opacity, soften hand panels, stack dealer/player hand zones around the table, enlarge card faces to 76×110 logical, align player/opponent health to opposing edges, and separate Hit/Stand/Double into a primary row with six discoverable secondary actions in a tactical row. Preserve all handlers and state rules.
 - **Acceptance:** The next exact-head run must pass Godot tests, landscape no-scroll assertion for gameplay, Android export/signature/package/ABI checks, emulator install/launch/readiness/PID checks, and a fresh 2400×1080 screenshot inspection. Physical Android validation remains separate.
+
+
+## UI-REDESIGN-004 — landscape HUD overflow correction (Run #795)
+
+- **Failure:** Run #795 / 50384935844 passed the non-layout tests and deterministic preview startup, then failed only the new assertion that the 1600×720 gameplay HUD must not show a vertical scrollbar. The marker BLACKJACK_REQUIEM_GAMEPLAY_HUD_PREVIEW_READY was emitted; Android export and emulator jobs were skipped because the scene-flow test failed.
+- **Root cause:** Stacking the original vertical hand panels doubled their vertical content (heading, cards, text summary, score) and exceeded the landscape viewport.
+- **Correction:** Keep dealer and player hand zones stacked around the table, but make each zone a compact horizontal band: opponent/player identity and card summary on the left, enlarged cards centered, score on the right. Reduce band height to 126 logical pixels, soften the hand-panel fill to 54%, and tighten content spacing. Keep the transparent 18% outer overlay, enlarged 76×110 cards, left/right health rails, and separate primary/secondary action rows.
+- **Diagnostics:** The flow test now prints ScrollContainer viewport, content minimum size, vertical max and page before the no-scroll assertion, so the next failure has exact geometry rather than a guess.
+- **Next:** Run Godot tests, fix any new layout/typing errors from logs, then export and capture the exact 2400×1080 Android gameplay screenshot again. Do not accept the visual redesign until the new screenshot is inspected.

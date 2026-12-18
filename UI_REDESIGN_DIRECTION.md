@@ -65,3 +65,8 @@ The lobby overflow gate is now verified, but lobby screenshots are not evidence 
 ## Gameplay HUD first-screenshot findings
 
 Run #794's 2400×1080 Android screenshot (artifact 17266400638) shows the full-screen gameplay panel at 88% opacity, suppressing the table; two side-by-side hand panels; small 48×70 logical cards; a dense effects line; and nine flat action controls. The next iteration separates primary Hit/Stand/Double from secondary tactical actions, enlarges cards, stacks dealer/player zones, aligns health to opposite edges, and lowers overlay opacity so the table remains visible. Revalidate at 1600×720 logical landscape before acceptance.
+
+
+## Gameplay HUD layout correction after first no-scroll failure
+
+The first stacked layout overflowed because each hand zone still used a vertical heading/cards/summary/score column. Keep dealer above player, but make each zone a horizontal band with identity and card summary at the left, larger cards centered, and total at the right. This preserves table-oriented hierarchy while reducing the combined hand height. Test the exact 1600×720 landscape viewport for no vertical scrolling.

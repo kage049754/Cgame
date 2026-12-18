@@ -1185,7 +1185,7 @@ func _build_interface() -> void:
 	root_ui.add_child(game_panel)
 
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 6)
+	content.add_theme_constant_override("separation", 4)
 	var game_scroll := ScrollContainer.new()
 	game_scroll.name = "GameScroll"
 	game_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1232,12 +1232,12 @@ func _build_interface() -> void:
 	content.add_child(hands_container)
 	var dealer_box := _hand_box("OPPONENT")
 	hands_container.add_child(dealer_box)
-	dealer_cards_label = dealer_box.get_node("Content/Cards") as Label
+	dealer_cards_label = dealer_box.get_node("Content/Identity/Cards") as Label
 	dealer_card_visuals = dealer_box.get_node("Content/Visuals") as HFlowContainer
 	dealer_score_label = dealer_box.get_node("Content/Score") as Label
 	var player_box := _hand_box("YOUR HAND")
 	hands_container.add_child(player_box)
-	player_cards_label = player_box.get_node("Content/Cards") as Label
+	player_cards_label = player_box.get_node("Content/Identity/Cards") as Label
 	player_card_visuals = player_box.get_node("Content/Visuals") as HFlowContainer
 	player_score_label = player_box.get_node("Content/Score") as Label
 
@@ -1383,28 +1383,37 @@ func _build_interface() -> void:
 func _hand_box(heading: String) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.custom_minimum_size.y = 126
 	panel.add_theme_stylebox_override("panel", _hand_panel_style())
-	var box := VBoxContainer.new()
-	box.name = "Content"
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 6)
-	panel.add_child(box)
-	box.add_child(_label(heading, 12, Color("#c7a66f"), HORIZONTAL_ALIGNMENT_CENTER))
+	var row := HBoxContainer.new()
+	row.name = "Content"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
+	panel.add_child(row)
+	var identity := VBoxContainer.new()
+	identity.name = "Identity"
+	identity.custom_minimum_size.x = 130
+	identity.alignment = BoxContainer.ALIGNMENT_CENTER
+	identity.add_theme_constant_override("separation", 2)
+	identity.add_child(_label(heading, 12, Color("#c7a66f"), HORIZONTAL_ALIGNMENT_LEFT))
+	var cards := _label("—", 10, Color(0.72, 0.68, 0.60), HORIZONTAL_ALIGNMENT_LEFT)
+	cards.name = "Cards"
+	cards.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	identity.add_child(cards)
+	row.add_child(identity)
 	var visuals := HFlowContainer.new()
 	visuals.name = "Visuals"
 	visuals.alignment = FlowContainer.ALIGNMENT_CENTER
-	visuals.add_theme_constant_override("h_separation", 5)
+	visuals.add_theme_constant_override("h_separation", 8)
 	visuals.add_theme_constant_override("v_separation", 5)
 	visuals.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_child(visuals)
-	var cards := _label("—", 10, Color(0.62, 0.59, 0.54), HORIZONTAL_ALIGNMENT_CENTER)
-	cards.name = "Cards"
-	cards.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(cards)
-	var score := _label("TOTAL  —", 18, Color("#f0e2c9"), HORIZONTAL_ALIGNMENT_CENTER)
+	row.add_child(visuals)
+	var score := _label("TOTAL  —", 18, Color("#f0e2c9"), HORIZONTAL_ALIGNMENT_RIGHT)
 	score.name = "Score"
-	box.add_child(score)
+	score.custom_minimum_size.x = 130
+	row.add_child(score)
 	return panel
+
 
 func _label(value: String, font_size: int, color: Color, alignment: int = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var label := Label.new()
@@ -1430,7 +1439,7 @@ func _button(value: String, font_size: int) -> Button:
 
 func _hand_panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.025, 0.075, 0.060, 0.72)
+	style.bg_color = Color(0.025, 0.075, 0.060, 0.54)
 	style.border_color = Color("#765b38")
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(14)

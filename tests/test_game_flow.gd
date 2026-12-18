@@ -201,6 +201,8 @@ func _run() -> void:
 	var gameplay_scroll := game.find_child("GameScroll", true, false) as ScrollContainer
 	_check(bool(game.get("gameplay_preview_mode")), "Gameplay preview should explicitly enter its no-save mode.")
 	_check(panel.visible and not menu.visible, "Gameplay preview should show the production gameplay panel, not the lobby.")
+	if gameplay_scroll != null and gameplay_scroll.get_child_count() > 0:
+		print("GAMEPLAY HUD LANDSCAPE METRICS scroll=", gameplay_scroll.size, " content_min=", gameplay_scroll.get_child(0).get_combined_minimum_size(), " vertical_max=", gameplay_scroll.get_v_scroll_bar().max_value, " page=", gameplay_scroll.get_v_scroll_bar().page)
 	_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Landscape gameplay HUD should fit without a vertical scrollbar.")
 	_check(bool((game.get("hands_container") as BoxContainer).vertical), "Landscape gameplay should stack dealer and player hands around the table center.")
 	_check((game.get("player_hand") as Array).size() == 2 and Rules.hand_value(game.get("player_hand")) == 18, "Gameplay preview should use the deterministic A-spade/7-heart player hand.")
