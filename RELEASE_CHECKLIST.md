@@ -2,7 +2,7 @@
 
 ## Current blocking evidence — 18 December 2026
 
-- **QA-016 active-run save replacement is in progress, not verified.** Implementation commit `4fb10d750e0c6c0bc4e9f7669e009139c9f26dce` is on `arena/899f04b2-cgame`, based on `481b9c5c30095edc92cad480561679bdc4691193`. Parser and whitespace checks pass; no Godot test/export or platform execution covers this commit. Keep release blocked until exact-head save/game-flow tests, exports and inspected Android/Windows runtime evidence pass.
+- **QA-016 active-run save replacement is in progress, not verified.** Implementation commit `4fb10d750e0c6c0bc4e9f7669e009139c9f26dce` is on `arena/899f04b2-cgame`, based on `481b9c5c30095edc92cad480561679bdc4691193`. Parser and whitespace checks pass. Run `50349243800` passed all three jobs on tested docs HEAD `3acd46ebd27b7cd2d7f06c04cbf1940dc63512f3`, including active-run/game-flow tests, exports, Android emulator install/launch and Windows headless startup. Job logs and runtime artifact payloads could not be downloaded for independent review (EOF/restricted host), and platform-specific save replacement/physical storage interruption remain unverified. Keep release blocked.
 - **Latest verified baseline:** Run #645 / `50340870744` passed all three jobs on base SHA `481b9c5c30095edc92cad480561679bdc4691193`; that does not verify subsequent changes.
 - **Player acceptance remains open:** physical Android gameplay, interactive Windows gameplay, human playtesting, sustained performance/thermal measurements, balance review and final visual/audio review are not satisfied by CI.
 
