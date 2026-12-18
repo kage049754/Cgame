@@ -1107,7 +1107,9 @@ func _build_interface() -> void:
 	route_box.add_theme_constant_override("separation", 12)
 	route_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	route_box.add_child(_label("CHOOSE YOUR DESCENT", 27, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER))
-	route_box.add_child(_label("Choose a reward or challenge the Elite.", 15, Color(0.78, 0.72, 0.64), HORIZONTAL_ALIGNMENT_CENTER))
+	var route_guidance := _label("Choose a reward or challenge the Elite.", 15, Color(0.78, 0.72, 0.64), HORIZONTAL_ALIGNMENT_CENTER)
+	route_guidance.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	route_box.add_child(route_guidance)
 	for route_id in DungeonRouteSystem.route_ids():
 		var route := DungeonRouteSystem.get_route(route_id)
 		var route_button := _button(str(route.get("name", route_id)), 15)

@@ -671,6 +671,14 @@ func _run() -> void:
 	var route_box := route_overlay.get_child(0) as VBoxContainer if route_overlay != null and route_overlay.get_child_count() > 0 else null
 	var route_guidance := route_box.get_child(1) as Label if route_box != null and route_box.get_child_count() > 1 else null
 	_check(route_guidance != null and route_guidance.text == "Choose a reward or challenge the Elite.", "Dungeon route guidance should distinguish the reward choices from the Elite challenge.")
+	_check(route_guidance != null and route_guidance.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART, "Dungeon route guidance should wrap at word boundaries when space is constrained.")
+	_check(route_guidance != null and (route_guidance.size_flags_horizontal & Control.SIZE_EXPAND_FILL) == Control.SIZE_EXPAND_FILL, "Dungeon route guidance should expand with its route-panel parent.")
+	var original_route_guidance_size := route_guidance.get_theme_font_size("font_size") if route_guidance != null else 0
+	_check(original_route_guidance_size == 15, "Dungeon route guidance should retain its 15-pixel baseline font size.")
+	game.call("_set_accessibility_text_scale", 2)
+	_check(route_guidance != null and route_guidance.get_theme_font_size("font_size") == 20, "Dungeon route guidance should scale to 130 percent for accessible reading.")
+	game.call("_set_accessibility_text_scale", 0)
+	_check(route_guidance != null and route_guidance.get_theme_font_size("font_size") == original_route_guidance_size, "Dungeon route guidance should return to its baseline font size after text scaling is reset.")
 	_check(bool(game.get("route_pending")), "A Dungeon route choice should remain pending until selected.")
 	game.call("_show_menu")
 	game.call("_continue_run")
