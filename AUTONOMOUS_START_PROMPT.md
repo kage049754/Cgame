@@ -4,6 +4,10 @@
 
 ---
 
+## Quick anime-style trigger
+
+The user may simply send **`REQUIEM: AWAKEN`**. Treat it as the command to read and obey the complete current-branch `GODHOOD_MODE.md`, this entire prompt, and the required project documents, inspect the real repository/CI state, then immediately resume autonomous development. The full reusable command is also stored in `REQUIEM_COMMAND.md`. This short trigger never bypasses any repository rule or verification gate.
+
 ## START NOW
 
 **READ AND FOLLOW GODHOOD. START OR RESUME AUTONOMOUS DEVELOPMENT OF BLACKJACK REQUIEM IN `kage049754/Cgame`.**
