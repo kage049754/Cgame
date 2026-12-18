@@ -1132,4 +1132,7 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Required evidence:** Exact source diff, focused game-flow output, full PR workflow jobs/logs, Android runtime evidence and available route-panel screenshot.
 - **Risk / rollback:** Low. Text-only UI copy plus a narrow regression assertion. Revert the sentence alone if rendered layout review finds wrapping or truncation; preserve route effects.
 - **Owner/workstream:** ChatGPT — isolated mainline port, CI, integration and verification. LMArena — independent wording/design challenger.
-- **Status:** Contract created on ux016-route-guidance-mainline; implementation pending.
+- **Implementation:** The route panel headline now reads “Choose a reward or challenge the Elite.” A game-flow assertion inspects the live route panel's second child label and checks the exact text. No route effects, ordering, or save/resume code changed.
+- **Source commits:** Copy change 5683d1465f68ae8c7ac1e40412e7a9ad62259717; rendered-label regression cce59c122edb880017b2eafc7d239b5dda9da88e.
+- **Verification:** Source diff reviewed. Exact branch Godot game-flow/full CI and Android/Windows runtime validation remain pending; mainline Run #743 is unrelated to this branch. No mobile screenshot/readability claim is made.
+- **Status:** In progress — implementation and source-level regression are committed; PR validation and rendered route-panel review remain open.
