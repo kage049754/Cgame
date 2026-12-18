@@ -685,3 +685,43 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Android artifacts:** Debug APK `17140600943`; emulator x86_64 APK `17140166833`; card-art preview `17140975423`; Dealer preview `17139857281`; Shark preview `17141065240`; Reaper preview `17138403331`. CI verified v1/v2/v3 signatures, package `org.kage049754.blackjackrequiem`, x86_64 `libgodot_android.so` and `libc++_shared.so`, and APK ZIP integrity. Reaper preview archive and internal APK ZIP were independently downloaded and integrity-checked.
 - **Windows artifacts/runtime:** Windows x64 artifact `17140336684` downloaded; ZIP integrity passed and executable identified as PE32+ GUI x86-64. Windows runtime evidence `17141355671` inspected: main scene loaded, graceful audio shutdown path ran, exit code 0, 2.25 seconds.
 - **Status:** ART-011 and ART-011-R1 are Verified for the stated CI/Android emulator/Windows headless acceptance criteria. This does not certify physical Android use, interactive Windows gameplay, human usability, performance on physical devices, or final production-quality character sculpting/weighted skinning; those remain open.
+
+
+## ART-012-R1 — Suit-specific illustrated court portraits
+- [x] Add twelve validated original Jack/Queen/King SVG portraits across all four suits.
+- [x] Integrate deterministic rank+suit mapping into rendered cards and the 52-card review gallery.
+- [x] Verify SVG import dimensions, unique mapping, face-card rendering, numeric pips, Ace and House back.
+- [x] Run full tests, Android/Windows exports, five Android emulator smokes, Windows headless runtime, and inspect the gallery screenshot.
+- [x] Record exact CI and artifact evidence; keep physical-device readability open.
+- **Verification:** Run #607 / `50238592927`, commit `affc20d8f9f5e1f59354fc34a311aa58a151a33e`; all three jobs passed. Android runtime evidence `17201875235`, card-art preview `17201540835`, Windows runtime evidence `17201550930`.
+- **Residual scope:** Physical-device readability, interactive Windows play and final production art polish remain open. The overall custom-card-art roadmap item is still partial; this task delivers the first original court-portrait set.
+
+
+## AND-012 — Android emulator runtime performance telemetry
+- [x] Capture launch-to-scene-ready timing, process identity and emulator build/display metadata for all five smoke paths.
+- [x] Capture raw meminfo and gfxinfo frame stats; represent unsupported stats explicitly.
+- [x] Add and pass seven parser/summary fixture tests without weakening app error or ANR gates.
+- [x] Run all game tests, Android/Windows exports, five Android emulator smokes and Windows headless runtime.
+- [x] Independently compare raw PSS/RSS, launch timestamps and frame samples against all five generated JSON summaries.
+- **Verification:** Run #608 / `50238754193`; all three jobs passed. Android runtime evidence `17200998500`, Windows runtime evidence `17201252120`.
+- **Measured baseline:** API 34 x86_64 CI emulator only; PSS 189–196 MB, RSS 299–306 MB, launch-to-ready 6.6–8.9 s. Frame-stat samples are only 7–9 startup frames and are not a sustained FPS benchmark. No performance budget is inferred.
+- **Residual:** Physical Android performance, thermals, battery and long-session behavior remain open.
+
+## AUD-002 — Original arranged adaptive soundtrack verification (18 December 2026)
+- Branch / verified HEAD: aud-002-original-arranged-music / a4d068d1b414ad1fbc39e7428e028650c32ce453.
+- CI: Run #568 / 50130506130, source HEAD a4d068d1b414ad1fbc39e7428e028650c32ce453, all three jobs succeeded: main validation/export 154576242875, Windows headless runtime 154579528390, Android emulator runtime 154579528608.
+- Implementation: Six deterministic, original 12-second mono 16-bit/22.05-kHz WAV loops at 80 BPM, four bars each; layered pad, transposed shared motif, bass pulse and restrained percussion. Runtime caches the WAVs, sets forward loop bounds, and crossfades state changes through two Music-bus players.
+- QA corrections: Restored the ambience sample-rate constant and moved loop-bound assertions to AudioDirector-configured resources after Run #566. Added awaited audio shutdown to the card-art test and a CI resource-leak/error guard after Run #567 exposed a menu.wav/playback leak. Run #568 passed with no resource-leak markers.
+- Tests/runtime: All automated suites and game-flow passed; all six WAVs passed deterministic/PCM checks; Android debug and x86_64 APKs passed package/signature/ABI/ZIP checks; all five Android emulator smoke paths passed; Windows x64 archive and headless runtime passed.
+- Artifacts: Android debug 17150768633; Android emulator x86_64 17150149665; Android runtime evidence 17150619321; Windows x64 17150139597; Windows runtime evidence 17151602556; preview artifacts: card art 17150763683, Dealer 17150908467, Shark 17150588934, Reaper 17150538983.
+- Residual work: Music is partial, not final mastering. Human composition/mastering, advanced adaptive stems, physical mix review, interactive Windows audio listening, ambient audio redesign and full SFX library remain open.
+
+## ART-012 — Card deal entrance choreography verified (18 December 2026)
+- Source branch: `aud-002-original-arranged-music`; verified CI source HEAD: `3faf706dec512bb10d3bec43179ed66176fe7cc2` (includes test extension commit `24e0e4188900cd93d9d1b7184cdbd1edc5b62999`).
+- Run #585 / `50145272568` completed successfully. Main job `154628137819`, Android emulator job `154631588892`, and Windows headless job `154631588972` all succeeded.
+- The regression covers alternating initial tilt, active entrance tween, unchanged card/tween identity, cancellation on removal, settled scale/rotation/opacity, active dealer reveal tween, fully face-up reveal completion, and reduced-motion immediate entrance/reveal.
+- Android emulator evidence artifact `17160115096`: all five smoke paths passed scene readiness, resumed activity, no active ANR, stable PID after screenshot, and screenshot capture. Windows headless evidence artifact `17158357761`: process exit code 0, 2.18 seconds, graceful audio shutdown.
+- Physical Android playtesting, human review of the deal motion, and interactive Windows gameplay remain open release checks. Do not label this feature as full 3D card physics.
+
+- [x] ART-013 — Shared UV-driven opponent surface shader and distinct Dealer/Shark/Reaper PBR surface palettes verified on Run #601: full automated suites, Android ARM64/emulator exports, five Android emulator preview/launch/screenshot paths, Windows x64 export and headless runtime. Reaper bone shading was tuned after screenshot review. This is an original procedural material pass, not final sculpted/rigged production character art; the broader production opponent presentation milestone remains open.
+- **Integration status:** Source branch verified; main integration is the next eligible task. Physical speaker/mix review and final mastering remain open.
