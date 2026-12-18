@@ -818,3 +818,12 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Implemented:** Save writes are staged and validated before the current save is moved aside. A `.bak` recovery path protects the last known-good snapshot across the two-step replacement used to accommodate Godot 4.4.1 Windows rename semantics. Missing/corrupt primary saves recover from a valid backup.
 - **Regression coverage:** Existing round-trip and validation suites plus overwrite, invalid replacement preservation, stale temporary cleanup, missing-primary recovery and corrupt-primary recovery.
 - **Status:** Verified for the current main source/workflow tree in Run #730 (all three jobs passed). The run's tested commit is c9dc11e; current main HEAD differs only in generated AI_ACTIVITY.md. Physical power-loss/storage-interruption behavior remains open.
+
+
+## QA-017 — Windows exported-app default-path save/continue smoke
+
+- **Priority:** P1 platform-specific save/resume coverage.
+- **Decision:** Accept LMArena's test concept; ChatGPT will port an isolated version onto current main. Do not merge the divergent LMArena branch.
+- **Contract:** Verify default user://active_run.json save, Continue Run menu visibility, restoration, replacement with distinguishable state, second restoration, cleanup, and a marker-gated Windows exported-runtime job.
+- **Out of scope:** Save-format or ActiveRunStore algorithm changes, process-restart claims, interactive Windows testing, Android device testing, and power-loss durability.
+- **Status:** Contract recorded in AGENT_TASKS.md; implementation not started. QA-016 is verified for the current source/workflow tree; physical power-loss remains open.

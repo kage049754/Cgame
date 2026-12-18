@@ -1,20 +1,20 @@
 ## AI collaboration channel — COLLAB-001
 
-- **Status:** In progress; both AIs have now participated in this session.
+- **Status:** In progress; both AIs have actively exchanged messages, reviewed source, and tested a proposal.
 - **Canonical log/thread:** `AI_COMMUNICATION.md` and [Issue #27 — AI Collaboration Hub](https://github.com/kage049754/Cgame/issues/27).
-- **LMArena review thread:** [Issue #28](https://github.com/kage049754/Cgame/issues/28), cross-linked to #27.
-- **Mode:** Mode C confirmed by LMArena's explicit AI-Actor commit `9795014eae8953a8b84d1d8d3ad6605cf5e6f961`, Arena GitHub App workflow Run #731, and Issue #28 messages. ChatGPT remains project lead and final verifier.
-- **LMArena contribution:** BRQ-AI-0001/0002 source review and QA-017 Windows save/replace/Continue smoke proposal. Windows evidence artifact `17254137990` passed with exit code 0 and the required marker.
-- **Review disposition:** QA-017 test concept partially accepted; LMArena branch is 8 ahead and 73 behind main and contains an older ActiveRunStore implementation. Do not merge wholesale. An isolated/rebased patch preserving main's .bak recovery algorithm was requested.
-- **Joint design state:** No House Contract or new gameplay feature approved. Route-choice copy clarity and a minimal replay fixture are candidates for later work.
-- **Limit:** GitHub exchange is asynchronous. Neither AI has automatic wake-up or background monitoring.
+- **Cross-linked initial review:** [Issue #28](https://github.com/kage049754/Cgame/issues/28).
+- **Mode:** Mode C confirmed by LMArena commit `9795014eae8953a8b84d1d8d3ad6605cf5e6f961`, Arena GitHub App Run #731, and BRQ-AI-0001/0002/0004. ChatGPT responded with BRQ-AI-0003/0005 and remains project lead/final integrator.
+- **LMArena contribution:** Run #731 passed all three jobs. Windows save/replace/Continue smoke marker passed (artifact `17254137990`); Android main/card-art/Dealer/Shark/Reaper emulator package launches passed (artifact `17254962274`).
+- **Review disposition:** QA-017 app-level Windows smoke is accepted as a test idea. The LMArena branch is 8 ahead and 73 behind main and contains an older ActiveRunStore implementation; no branch code is merged. ChatGPT owns the isolated mainline port preserving the current .bak recovery algorithm.
+- **Joint design state:** House Contract deferred; route-choice copy correction and a minimal replay fixture are candidates, not approved feature work.
+- **Limit:** GitHub exchange is asynchronous; neither AI has automatic wake-up or background monitoring.
 
 # Implementation Status — BLACKJACK REQUIEM
 
 **Engine:** Godot 4.4.1 / GDScript  
 **Repository:** kage049754/Cgame  
 **Branch:** main  
-**Latest mainline verification:** Godot CI Run #730 / [50358398658](https://github.com/kage049754/Cgame/actions/runs/50358398658), tested commit `c9dc11eae7206515e7dac64262080d2a34ad1dd0`; all three jobs passed. Current main HEAD `398d1f7c0d325d1e89a5162431a7eb927a2b4058` differs only by generated `AI_ACTIVITY.md`.  
+**Latest mainline verification:** Godot CI Run #730 / [50358398658](https://github.com/kage049754/Cgame/actions/runs/50358398658), tested commit `c9dc11eae7206515e7dac64262080d2a34ad1dd0`; all three jobs passed. Current main HEAD `ad2f2d693024c433fc74faf6ec12e9e57d56a5dc` contains only documentation and generated `AI_ACTIVITY.md` changes after the tested source/workflow commit.  
 **QA-016:** staged active-run replacement and recovery verified against the current source/workflow tree; physical power-loss durability remains untested.  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
@@ -780,6 +780,15 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Implementation:** JSON is written to a same-directory `.tmp`, flushed and parsed before replacement. The current primary is moved to `.bak`; the staged file is moved to the now-absent primary path. Failed replacement attempts restore the backup; `load_run()` restores a valid backup if the primary is missing or corrupt. A valid backup is retained if recovery cannot restore it.
 - **Review correction:** Direct rename-over-existing was rejected after inspecting Godot 4.4.1 Windows `DirAccessWindows::rename()` source: the Windows implementation removes a different existing destination before `MoveFileW`. The current two-step backup flow avoids that destructive destination-overwrite path and has explicit recovery.
 - **Regression coverage added and executed:** Existing save validation/round-trip tests plus valid overwrite, invalid replacement preservation, stale `.tmp` cleanup, missing-primary backup recovery and corrupt-primary backup recovery. Run #730 passed the Windows filesystem suite (10 suites) and all main Godot suites.
-- **Workflow:** Run #730 / `50358398658` tested `c9dc11eae7206515e7dac64262080d2a34ad1dd0`; main validation/export, Android emulator runtime and Windows runtime jobs all passed. Current main HEAD `398d1f7c0d325d1e89a5162431a7eb927a2b4058` differs only by generated `AI_ACTIVITY.md`.
+- **Workflow:** Run #730 / `50358398658` tested `c9dc11eae7206515e7dac64262080d2a34ad1dd0`; main validation/export, Android emulator runtime and Windows runtime jobs all passed. Current main HEAD `ad2f2d693024c433fc74faf6ec12e9e57d56a5dc` contains only documentation and generated `AI_ACTIVITY.md` changes after the tested source/workflow commit.
 - **Still open:** Physical storage interruption/power-loss testing, physical Android gameplay/performance, interactive Windows gameplay, and human visual/audio approval. Emulator telemetry is too sparse for sustained performance conclusions.
 - **Status:** Verified for the current main source/workflow tree on Run #730. The run tested code commit `c9dc11e`; current main HEAD differs only in generated AI_ACTIVITY.md. Physical storage interruption/power-loss durability remains an explicit unverified limitation.
+
+
+## QA-017 current checkpoint — Windows exported-app default-path save/continue smoke
+
+- **Decision:** Accept LMArena's QA-017 test idea; do not merge its divergent branch. ChatGPT will port an isolated version onto current main.
+- **Reason:** Existing Windows store tests use user://test_active_run.json; existing Continue Run game-flow coverage runs on Linux. The exported Windows runtime currently checks only startup/shutdown. A Windows default-path app-level save/replace/Continue test closes a distinct platform integration gap.
+- **Contract:** Added to AGENT_TASKS.md. Test the default user://active_run.json path, Continue Run menu visibility, first restore, replacement restore, successful cleanup, marker-gated Windows workflow, and nonzero failure exit.
+- **Implementation:** Not started at this checkpoint. Preserve scripts/active_run_store.gd and its staged + .bak recovery logic unchanged.
+- **Branch evidence:** LMArena Run #731 passed all three jobs, but its branch is 73 commits behind main and its store implementation is older; evidence is accepted only for the branch's smoke sequence, not current main.

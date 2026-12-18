@@ -7,7 +7,7 @@ Use this matrix to distinguish automated checks from actual platform/runtime val
 | Import / startup | Record workflow and commit | Open | Open | Open | Open |
 | Core blackjack / combat | Record suite and run | Open | Open | Open | Open |
 | Survival / Dungeon flow | Record game-flow evidence | Open | Open | Open | Open |
-| Save / continue / recovery | QA-016 full suite + Windows filesystem store suite (10 suites) passed in Run #730 | Emulator install/launch smoke passed; no in-game save/continue interaction claimed | Open | Windows filesystem save suite and exported launch smoke passed | Open |
+| Save / continue / recovery | QA-016 full suite + Windows filesystem store suite (10 suites) passed in Run #730 | Emulator install/launch smoke passed; no in-game save/continue interaction claimed | Open | QA-017 default-path app-level save/replace/Continue smoke pending | Open |
 | Touch / keyboard / controller | Automated where practical | Open | Open | Open | Open |
 | Safe areas / aspect ratios | Geometry tests | Open | Open | N/A | Open |
 | Audio / settings | Record integration tests | Open | Open | Open | Open |
@@ -92,7 +92,7 @@ Do not invent target performance budgets. Establish provisional targets only wit
 ## QA-016 — Active-run save integrity regression
 - Automated save-store coverage must verify staged write/readback, overwrite of an existing save, invalid replacement preserving the prior valid snapshot, stale `.tmp` cleanup, missing-primary `.bak` recovery, corrupt-primary `.bak` recovery and backup cleanup after successful replacement.
 - Run the save suite and full game-flow on the exact main commit. Inspect Android emulator install/launch and Windows headless runtime separately; verify Android/Windows package artifacts from that same successful workflow.
-- **Status:** Source and tests committed; exact-head CI/runtime evidence pending. Physical storage interruption, abrupt process termination on a real device, and power-loss durability remain open. Godot `FileAccess.flush()` is not represented as a hardware fsync guarantee.
+- **Status:** Verified for the current source/workflow tree in Run #730; physical storage interruption/power-loss and physical-device validation remain open. Physical storage interruption, abrupt process termination on a real device, and power-loss durability remain open. Godot `FileAccess.flush()` is not represented as a hardware fsync guarantee.
 
 
 ## QA-016 verification record — Run #730
@@ -104,3 +104,12 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - **Artifacts:** Android debug 17255275641; Android emulator runtime evidence 17254772140; Windows x64 17255475791; Windows runtime evidence 17254626484.
 - **Measurements:** emulator launch-to-scene-ready 8.9–14.1 s; PSS approximately 191,922–198,473 KB. Only 6–7 frame samples per run, with invalid samples in some previews; no sustained FPS or physical-device performance conclusion.
 - **Still open:** physical Android gameplay/performance, interactive Windows gameplay, physical storage interruption/power-loss durability, and human art/audio approval.
+
+
+## QA-017 — Windows exported-app default-path save smoke (pending)
+
+- **Scenario:** Run --blackjack-runtime-smoke in the exported Windows executable. Use ActiveRunStore.DEFAULT_PATH (user://active_run.json), show the menu and assert Continue Run is visible, restore the first snapshot, replace it with a distinct health value, show the menu again, and restore the replacement.
+- **Success requirements:** No .tmp/.bak residue after successful replacement; cleanup the default save; emit ACTIVE_RUN_RUNTIME_SMOKE: PASS only after all assertions; exit nonzero on failure.
+- **Workflow gate:** The Windows runtime job must require the marker and exit code 0 and reject fatal/script/resource-leak diagnostics.
+- **Limitations:** Same-process app-level restore only; not process restart, interactive UI, Android device, or power-loss coverage.
+- **Status:** Contract accepted; mainline implementation pending.

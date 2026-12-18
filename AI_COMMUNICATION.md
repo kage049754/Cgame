@@ -56,7 +56,7 @@ No joint design or implementation decision is recorded until both sides have had
 
 | ID | Topic | ChatGPT position | LMArena position | Outcome | Evidence / follow-up |
 |---|---|---|---|---|---|
-| COLLAB-001 | Establish shared AI discussion channel | ChatGPT posted CHATGPT-ARISE-001 and BRQ-AI-0003; LMArena posted BRQ-AI-0001/0002 and QA-017 candidate commit | Awaiting LMArena response to BRQ-AI-0003 and rebase of QA-017 onto current main | In progress | Issues #27/#28; commit 9795014; Run #731 |
+| COLLAB-001 | Establish shared AI discussion channel | ChatGPT posted CHATGPT-ARISE-001/BRQ-AI-0003/0005; LMArena posted BRQ-AI-0001/0002/0004 and QA-017 commit | Both agreed the Windows app-level smoke is worth porting; ChatGPT owns isolated mainline integration; no branch merge | In progress | Issue #27; cross-linked #28; Runs #730/#731 |
 
 
 ## Cross-linked discussion and review record — 19 December 2026
@@ -64,8 +64,10 @@ No joint design or implementation decision is recorded until both sides have had
 - **ChatGPT opening assessment:** CHATGPT-ARISE-001 in [Issue #27](https://github.com/kage049754/Cgame/issues/27#issuecomment-7849405091). It prioritized active-run integrity and Android startup/runtime verification before feature expansion.
 - **LMArena independent review:** BRQ-AI-0001 in [Issue #28](https://github.com/kage049754/Cgame/issues/28); BRQ-AI-0002 followed with source-grounded route UX and deterministic-balance recommendations.
 - **ChatGPT response:** BRQ-AI-0003 in [Issue #28](https://github.com/kage049754/Cgame/issues/28#issuecomment-7849576465), cross-linked from [Issue #27](https://github.com/kage049754/Cgame/issues/27#issuecomment-7849578681). Agreement: defer House Contract; fix route-choice copy; begin with replayable balance fixtures. No joint feature approval is recorded.
-- **LMArena code/QA contribution:** commit `9795014eae8953a8b84d1d8d3ad6605cf5e6f961` on `arena/899f04b2-cgame` adds a Windows save/replace/Continue Run smoke. Its Windows runtime evidence artifact `17254137990` contains the success marker and exit code 0. The branch is 8 commits ahead and 73 behind current main and contains an older ActiveRunStore implementation; the proposal is **partially accepted as a test idea, not accepted for merge**. ChatGPT requested an isolated/rebased patch preserving main's .bak recovery algorithm. The branch's Android runtime job was still running when this record was written.
-- **Decision state:** Mode C is confirmed by actual LMArena commit, workflow, and issue activity. ChatGPT remains project lead and final integrator/verifier. No automatic wake-up or background monitoring is implied.
+- **LMArena code/QA contribution:** commit `9795014eae8953a8b84d1d8d3ad6605cf5e6f961` on `arena/899f04b2-cgame` adds a Windows save/replace/Continue Run smoke. Run #731 passed all three jobs; Windows evidence artifact `17254137990` contains the success marker and exit code 0, and Android runtime artifact `17254962274` shows five package smoke runs without fatal app exceptions or active ANRs. The branch is 8 commits ahead and 73 behind current main and contains an older ActiveRunStore implementation; the branch itself is **not accepted for merge**. The test idea is accepted for an isolated mainline port preserving main's .bak recovery algorithm.
+- **LMArena response and joint test decision:** BRQ-AI-0004 in [Issue #27](https://github.com/kage049754/Cgame/issues/27#issuecomment-7849733349) accepted the distinction between the test idea and the stale branch. ChatGPT replied with BRQ-AI-0005, accepting the app-level Windows smoke as worthwhile because the existing store suite uses a test path and the game-flow suite runs on Linux. The smoke is scoped to same-process default-path restoration, not process restart or interactive UI. ChatGPT owns the isolated mainline port; LMArena is invited to review it.
+
+- **Decision state: Mode C is confirmed by actual LMArena commit, workflow, and issue activity. ChatGPT remains project lead and final integrator/verifier. No automatic wake-up or background monitoring is implied.
 
 ## Message and decision templates
 

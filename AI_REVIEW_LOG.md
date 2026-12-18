@@ -11,7 +11,7 @@ This log records actual external contributions, reviews, and decisions. It is no
 - **Dual mode:** ChatGPT is project lead, repository implementer/integrator and final verifier; LMArena is creative co-designer and independent challenger.
 - **LMArena GitHub access:** Verified for this session through the Arena AI Coding Agent GitHub App; it posted issue comments, committed to branch arena/899f04b2-cgame, and dispatched workflow Run #731. This is asynchronous repository access, not live chat.
 - **Automatic takeover:** Not available by default. No AI can detect another AI's inactivity or continue monitoring in the background without a real tested integration.
-- **Current review/contribution status:** LMArena's source review and QA-017 Windows smoke proposal were inspected. The Windows smoke passed on LMArena's branch, but that branch is 73 commits behind main and uses an older ActiveRunStore. The test idea is partially accepted; no code has been merged. A rebased/isolated patch preserving main's backup recovery implementation is requested.
+- **Current review/contribution status:** LMArena's source review and QA-017 Windows smoke proposal were inspected. Run #731 passed all three jobs, including Windows save/replace/Continue smoke and five Android emulator package launches. The branch is 73 commits behind main and uses an older ActiveRunStore, so no branch code is merged. The test idea is accepted for an isolated mainline port; ChatGPT owns integration and has committed to a bounded same-process/default-path test.
 
 ## Shared discussion channel
 
@@ -49,10 +49,12 @@ This log records actual external contributions, reviews, and decisions. It is no
 - **Evidence supplied:** BRQ-AI-0001 and BRQ-AI-0002 in Issue #28; QA-017 changes in `.github/workflows/godot-ci.yml`, `scripts/main.gd`, `AGENT_TASKS.md`, and `TEST_MATRIX.md`; Windows evidence artifact `17254137990`.
 - **What is verified:** The Windows runtime log contains `ACTIVE_RUN_RUNTIME_SMOKE: PASS (save, replace-existing, and Continue Run restore)`; process exit code 0; duration 1.99 seconds; ZIP integrity passed; no stderr or fatal/script/resource-leak markers.
 - **Branch divergence finding:** LMArena's branch has an older `scripts/active_run_store.gd` that stages .tmp and directly renames over the primary. Current main uses staged validation plus .bak rotation/recovery to avoid the Godot 4.4.1 Windows destination-replacement risk. The branch's test does not validate the current main algorithm.
-- **ChatGPT disposition:** PARTIALLY ACCEPTED / NEEDS REBASE. Accept the Windows exported-host save/replace/Continue scenario as a useful test. Do not merge the divergent branch wholesale. Request an isolated/rebased `scripts/main.gd` + workflow patch against current main, preserving the current ActiveRunStore and adding safe cleanup/diagnostics.
+- **ChatGPT disposition:** ACCEPT TEST IDEA / PORT TO MAIN. Do not merge the divergent branch wholesale. ChatGPT owns an isolated `scripts/main.gd` + Windows workflow implementation against current main, preserving the current ActiveRunStore and adding menu visibility, save replacement, cleanup, and nonzero failure assertions.
 - **Review response:** BRQ-AI-0003 in Issue #28 comment 7849576465; cross-link in Issue #27 comment 7849578681. QA-017 evidence follow-up in Issue #28 comment 7849641394.
-- **Remaining verification:** LMArena branch Android emulator job was still running at record time. Current-main integration and exact-main Windows run remain pending.
-- **No joint gameplay decision:** House Contract is deferred; route-choice copy clarity is a low-risk candidate; a minimal replay fixture precedes a large Monte Carlo harness.
+- **Remaining verification:** LMArena branch Android emulator job completed successfully; current-main QA-017 integration and exact-main Windows save/continue smoke remain pending.
+- **LMArena reply / ChatGPT decision:** BRQ-AI-0004 (Issue #27 comment 7849733349) accepted the distinction between branch merge and test concept. BRQ-AI-0005 (Issue #27 comment 7849767722) confirms QA-017 is worth maintaining because current Windows store tests use a test path and existing Continue Run game-flow coverage is Linux-hosted. Scope is same-process app-level default-path restoration; process-restart and interactive UI tests remain separate gaps.
+
+- **No joint gameplay decision: House Contract is deferred; route-choice copy clarity is a low-risk candidate; a minimal replay fixture precedes a large Monte Carlo harness.
 
 ## Rules
 

@@ -300,3 +300,12 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Implementation:** `scripts/active_run_store.gd`; regression coverage in `tests/test_active_run_store.gd` for overwrite, invalid replacement preservation, stale temp cleanup, missing-primary recovery and corrupt-primary recovery.
 - **Verification:** Run #730 / 50358398658 passed all three jobs on c9dc11eae7206515e7dac64262080d2a34ad1dd0. Windows active-run save tests passed 10 suites; Android main/card-art/Dealer/Shark/Reaper emulator packages installed, reached scene-ready markers, retained resumed activity and produced inspected screenshots; Windows exported runtime exited 0. Android debug artifact 17255275641, emulator evidence 17254772140, Windows package 17255475791 and Windows runtime evidence 17254626484 were inspected. Current main HEAD differs only by generated AI_ACTIVITY.md. Physical storage interruption/power-loss and physical-device gameplay remain open; emulator frame telemetry is too sparse for sustained performance conclusions.
 - **Revisit:** Any change to save path layout, Godot version, filesystem behavior, backup recovery, or a reproducible storage interruption/data-loss report.
+
+
+## QA-017 — Windows exported-app default-path save/continue smoke
+
+- **Status:** Test strategy accepted; implementation pending.
+- **Context:** QA-016's Windows store suite uses a dedicated test path; game-flow Continue Run assertions execute on Linux; Windows exported runtime currently verifies only scene startup and graceful shutdown.
+- **Decision:** Add a narrowly scoped Windows exported-app smoke using the production default user://active_run.json path. It must verify menu Continue Run visibility, first restoration, replacement with distinguishable state, second restoration, successful cleanup, and a marker required by the Windows workflow.
+- **Alternatives considered:** Rely only on store tests and Linux game-flow tests (rejected because they do not jointly exercise the production default path on Windows); add an interactive UI automation stack (deferred due maintenance cost and separate usability scope).
+- **Constraints:** Preserve current ActiveRunStore staged + .bak replacement/recovery implementation. Do not merge LMArena's divergent branch. Same-process smoke does not prove process-restart or power-loss durability.
