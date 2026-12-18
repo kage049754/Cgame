@@ -1242,6 +1242,13 @@ func _build_interface() -> void:
 	route_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	route_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	route_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var route_scroll_frame := Control.new()
+	route_scroll_frame.name = "RouteOptionsFrame"
+	route_scroll_frame.clip_contents = true
+	route_scroll_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	route_scroll_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	route_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	route_scroll_frame.add_child(route_scroll)
 	var route_options := VBoxContainer.new()
 	route_options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	route_options.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1256,7 +1263,7 @@ func _build_interface() -> void:
 		route_options.add_child(route_button)
 		route_buttons.append(route_button)
 	route_scroll.add_child(route_options)
-	route_box.add_child(route_scroll)
+	route_box.add_child(route_scroll_frame)
 	route_panel.add_child(route_box)
 	route_panel.visible = false
 	root_ui.add_child(route_panel)
