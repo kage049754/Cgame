@@ -1184,3 +1184,18 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Risk / rollback:** Low. Revert the icon cap if it clips or makes class crests unreadable; retain the regression test for the chosen bound.
 - **Owner:** ChatGPT. LMArena is invited to independently critique the composition in Issue #27.
 - **Status:** In progress; compact texture icons passed exact-head Run #773, but its screenshot still shows a vertical scrollbar. Tighten menu spacing/button heights and add a no-scrollbar regression before verification.
+
+
+## Active corrective contract — UI-REDESIGN-003-R1: Remove landscape lobby overflow without hiding content
+
+- **Priority:** P1 — visible scrollbar and cramped lobby undermine the Android first impression.
+- **Objective / player value:** Fit the existing lobby content cleanly in the tested 2400×1080 landscape emulator viewport while preserving all class choices, Survival/Dungeon actions, Continue Run, and settings access.
+- **Evidence:** Run #773 / commit `5833811156106dd477757897a699e289825ad13c` passed automated tests and Android emulator launch, but the inspected 2400×1080 screenshot still showed the menu vertical scrollbar after class portraits were capped at 44×44. The existing menu uses an 8 px VBox separation, 56 px mode buttons, a 54 px Continue button, and a 46 px selector minimum height.
+- **Scope:** Reduce unnecessary lobby vertical spacing and control heights using named controls and orientation-aware sizing; retain a scroll container as a narrow-screen accessibility fallback; add assertions that the 2400×1080 lobby has no visible vertical scrollbar and that all primary controls remain visible, enabled/disabled according to current state, and inside the panel.
+- **Out of scope:** New class-selection mechanics, removing settings, hiding overflowing content, changing game rules, changing portrait composition without evidence, and declaring the full UI redesign complete.
+- **Dependencies / files:** Godot 4.4.1; `scripts/main.gd`; `tests/test_game_flow.gd`; `AGENT_TASKS.md`; `IMPLEMENTATION_STATUS.md`; `ROADMAP.md`.
+- **Acceptance:** (1) Class portraits remain at most 44×44; (2) the 2400×1080 landscape menu has no visible vertical scrollbar; (3) Survival, Dungeon Run, Continue Run, class selection and settings remain reachable; (4) no clipping or overlap is introduced; (5) strict existing centering/containment assertions and all Godot suites pass; (6) ARM64 and x86_64 Android APKs export; (7) exact-head emulator screenshots and logs are inspected; (8) portrait behavior remains regression-tested and any untested phone/tablet aspect ratios stay explicitly open.
+- **Required evidence:** Exact source diff, game-flow assertions, full workflow logs, APK artifacts and integrity, emulator screenshot from the exact successful SHA, and logcat scan.
+- **Risk / rollback:** Low. Revert only the sizing/spacing changes if readability, touch target sizing, or portrait layout regresses; do not suppress the scrollbar or remove controls to force a pass.
+- **Owner:** ChatGPT in current solo session; LMArena review requested asynchronously in Issue #27.
+- **Status:** In progress; contract created before implementation.
