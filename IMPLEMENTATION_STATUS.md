@@ -613,3 +613,24 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Android artifacts:** Debug APK `17140600943`; emulator x86_64 APK `17140166833`; card-art preview `17140975423`; Dealer preview `17139857281`; Shark preview `17141065240`; Reaper preview `17138403331`. CI verified v1/v2/v3 signatures, package `org.kage049754.blackjackrequiem`, x86_64 `libgodot_android.so` and `libc++_shared.so`, and APK ZIP integrity. Reaper preview archive and internal APK ZIP were independently downloaded and integrity-checked.
 - **Windows artifacts/runtime:** Windows x64 artifact `17140336684` downloaded; ZIP integrity passed and executable identified as PE32+ GUI x86-64. Windows runtime evidence `17141355671` inspected: main scene loaded, graceful audio shutdown path ran, exit code 0, 2.25 seconds.
 - **Status:** ART-011 and ART-011-R1 are Verified for the stated CI/Android emulator/Windows headless acceptance criteria. This does not certify physical Android use, interactive Windows gameplay, human usability, performance on physical devices, or final production-quality character sculpting/weighted skinning; those remain open.
+
+
+## ART-012-R1 recovery checkpoint — 18 December 2026
+- Main branch HEAD at recovery: `b135cd0a30e5927aa04e959e022d4d64ae615280`; Run #557 (`50119697342`) passed main validation/export, Windows headless runtime, and Android emulator runtime.
+- Draft PR #14 (`art-012-suit-court-portraits`, head `30e15c6eea5c1a658f05b4a4ffe71b4c2c5db9a9`) is not mergeable and has no completed CI run for its exact head. Source review found malformed SVG path attributes in the supplied portrait files; they are not safe to merge as-is.
+- Recovery branch: `art-012-court-portraits-recovery`, created from current `main`. New bounded contract recorded in `AGENT_TASKS.md` before implementation.
+- Active task: rebuild the twelve original court portraits as valid SVGs, integrate rank+suit rendering, and add import/render regression coverage. Do not mark complete until CI logs, Android gallery screenshot, artifact integrity, and Windows runtime are inspected.
+- Physical Android, interactive Windows gameplay/audio, human usability, and physical-device performance remain open.
+
+
+## ART-012-R1 — Verified checkpoint (18 December 2026)
+- Branch `art-012-court-portraits-recovery`, verified head `affc20d8f9f5e1f59354fc34a311aa58a151a33e`, PR #16. Run #607 (`50238592927`) completed success.
+- Main build/test/export job `154945467731`: success, 46/46 steps. Windows runtime job `154947618837`: success, 5/5 steps. Android emulator job `154947618866`: success, 15/15 steps.
+- All game suites and the 12-portrait card-art regression passed. Android debug/x86_64/card-art/Dealer/Shark/Reaper APK artifacts: `17201052067`, `17201210975`, `17201540835`, `17200767067`, `17200603785`, `17201106897`. Package/signature/native-library/ZIP checks passed.
+- Android evidence artifact `17201875235` inspected: five smoke paths passed; five screenshots captured at 2400×1080; app logcats had no Godot ERROR/SCRIPT ERROR/ANR; app PIDs survived screenshots. Card-art gallery screenshot inspected; portraits fit the compact gameplay card layout.
+- Windows x64 artifact `17201615774` and runtime evidence `17201550930` inspected. ZIP passed, PE32+ x86-64 executable launched, main scene loaded, graceful shutdown, exit 0 in 2.09 s.
+- Test-only missing-SFX regression fixture emits its intentional warning; no missing production resource or app-runtime Godot warning was found. QEMU ColorBuffer warnings are emulator-host-only; app logcats are clean.
+- **Status:** ART-012-R1 Verified for automated/import/game-flow, Android export/install/emulator runtime, Windows export/headless runtime and screenshot review. Physical Android, interactive Windows, human usability, final production art polish and physical-device performance remain open.
+
+## Next eligible task
+- Continue the independent AND-012 Android runtime telemetry workstream on branch `android-012-runtime-performance-telemetry`; Run #608 (`50238754193`) has passed parser tests, game suites, Android/Windows exports and Windows headless runtime. Its Android emulator evidence job is the remaining verification gate.

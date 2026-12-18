@@ -85,3 +85,11 @@ Record every third-party asset before integrating it into a release.
 - **Third-party source / license:** None. Geometry and multi-material groups remain original project assets; no external textures or asset packs are used.
 - **Integration:** UV coordinates are embedded into editable OBJ source and validated by CI before Godot import. Existing MTL material groups remain intact.
 - **Limitations:** UVs are a base mapping layer, not finished texture atlases or painted materials. Meshes remain static and unrigged; seams, texture density, rendered appearance, and mobile performance require visual review.
+
+
+## ART-012-R1 court portraits (18 December 2026)
+- **Assets:** Twelve original SVG vector illustrations for Jack, Queen and King of Spades, Hearts, Diamonds and Clubs in `assets/art/courts/`.
+- **Creator/source:** Generated specifically for BLACKJACK REQUIEM in-repository; no third-party image, font, sample, or asset pack is embedded.
+- **License/provenance:** Original project-generated vector artwork; no external attribution required. Keep editable SVG source files in the repository.
+- **Modification:** Suit-specific palette and insignia, rank-specific crown/headwear and clothing details, parchment card frame.
+- **Redistribution:** Project-owned generated artwork; no third-party redistribution terms apply.
