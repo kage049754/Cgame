@@ -92,7 +92,15 @@ Prioritize findings in this order:
 
 ChatGPT must continue safe, independent work while a review is unavailable. Do not repeatedly ask the user to obtain reviews for minor tasks.
 
-## 7. Truthfulness and operational limits
+## 7. Review and merge gate
+
+- ChatGPT must inspect the actual diff and relevant test/build evidence before merging any change.
+- Substantial design, gameplay, architecture, or release milestones should receive an LMArena challenge when a review can reasonably be obtained.
+- LMArena review is advisory; ChatGPT retains final acceptance authority.
+- Do not merge changes with unresolved Critical findings. High-severity findings require an explicit documented decision before merge.
+- Trivial changes do not require an external review, but still require appropriate ChatGPT review and verification.
+
+## 8. Truthfulness and operational limits
 
 - The repository has two AI roles only: ChatGPT and LMArena.
 - ChatGPT is the only AI that edits this repository unless the user explicitly changes this policy.
@@ -102,7 +110,7 @@ ChatGPT must continue safe, independent work while a review is unavailable. Do n
 - GitHub Actions may continue after a chat response ends; that does not mean ChatGPT is monitoring them.
 - The standard engineering loop remains mandatory: inspect → implement → test → wait for actual build result → inspect logs → fix → rebuild → verify APK/runtime → update documentation → continue.
 
-## 8. Task ownership
+## 9. Task ownership
 
 Engineering categories remain useful task lanes, not independent agents:
 - Gameplay
