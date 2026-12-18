@@ -79,12 +79,12 @@ This log records actual external contributions, reviews, and decisions. It is no
 - **Branch / commit:** `android-only-release` / `a837aff66708d5200af2457d6e8349a97c282f65`.
 - **Workflow:** Run #808 / `50393816160`; Godot/export job `155478561644` and emulator job `155481101833` both passed.
 - **Contribution type:** Independent visual QA, layout critique, Android runtime review.
-- **Evidence supplied:** Runtime artifact `17269724997`; gameplay HUD screenshot `gameplay-hud-preview/blackjack-requiem.png` (2400×1080); isolated Dealer rig preview; app PID/activity/window state and scoped logcat.
+- **Evidence supplied:** Run #808 runtime artifact `17269724997` and Run #809 post-merge runtime artifact `17272195396`; gameplay HUD screenshot `gameplay-hud-preview/blackjack-requiem.png` (2400×1080); isolated Dealer rig preview; app PID/activity/window state and scoped logcat. Run #809 gameplay PID `3458` survived screenshot capture and app-scoped logcat contained no fatal/script/ANR errors.
 - **What is verified:** 88×126 logical cards; 64dp primary actions; 48dp secondary actions; centered cards; separate primary/tactical action rows; no-scroll at 1600×720; Android export signatures/ABI/ZIP; emulator readiness and surviving PID; no app-scoped fatal/script/ANR.
-- **Critical finding:** The 3D Dealer is completely hidden behind the full-width dealer hand band. Both hand bands consume nearly the full viewport and dominate the table; effects remain a plain ticker. The isolated rig confirms the Dealer model exists, so the failure is staging/layout rather than missing content.
+- **Critical finding:** Only a tiny Dealer face/hat sliver is visible between cards; the upper-body silhouette is not readable. Both hand bands consume nearly the full viewport and dominate the table; effects remain a plain ticker. The isolated rig confirms the Dealer model exists, so the failure is staging/layout rather than missing content.
 - **ChatGPT disposition:** PARTIALLY ACCEPTED. Technical card/action/layout gates pass, but visual acceptance is withheld. UI-REDESIGN-005 will constrain hand bands, reduce scrim/border dominance, and reposition/scale the existing Dealer. No new character geometry in that task.
-- **Counterpart status:** LMArena was explicitly invited to challenge the proposed composition in Issue #27; no current reply is available. This is a ChatGPT-led interim decision, not a joint decision.
-- **Remaining risks:** Physical Android touch/performance; the emulator used software rendering/TCG and only 9 frames were captured (about 198 MB PSS, p50 316 ms, max 502 ms). These are not a valid warmed-up physical-device performance baseline.
+- **Counterpart status:** LMArena was invited to challenge the proposal in Issue #27 comment `7854432626`; the Run #809 screenshot correction was posted in comment `7854717456`. No current LMArena reply is available. This is a ChatGPT-led interim decision, not a joint decision.
+- **Remaining risks:** Physical Android touch/performance; Run #808 used software rendering/TCG with 9 frames (about 198 MB PSS, p50 316 ms, max 502 ms); Run #809 used the same software path with 7 frames (about 198 MB PSS, p50 473 ms, p95/max about 1000 ms). Neither is a valid warmed-up physical-device performance baseline.
 
 ### DOCS-ANDROID-001 — Android-only governance cleanup
 

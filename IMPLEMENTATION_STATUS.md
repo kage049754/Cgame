@@ -943,14 +943,14 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Uploaded artifact ZIP SHA-256:** debug `2f2ef6907799942bc340a4e1160606057fdbd334fb1a36192477ae556aaa2950`; emulator `67d575b1618398faed766b1f72c19c5396f117e42ffdb54e3cb833630423e947`; gameplay preview `3a5befa757854fbf4de457cfa2c47a2f5b3ea2f426525da565fbac3f4b2e948c`.
 - **Visual review:** Run #799 artifact `17267427504` was inspected as the pre-refinement baseline. Exact-head gameplay screenshot `gameplay-hud-preview/blackjack-requiem.png` from runtime artifact `17269724997` was inspected at 2400×1080. The Dealer model is fully hidden behind the full-width dealer band; the hand bands dominate the table. UI-REDESIGN-004 is not visually accepted; UI-REDESIGN-005 is queued.
 - **Prior canceled runs:** #804 (`50393109425`) and #806 (`50393352128`) were canceled by later commits and are not acceptance evidence.
-- **Next:** QA-018 is Verified. UI-REDESIGN-004 remains In progress pending the UI-REDESIGN-005 composition correction. Merge DOCS-ANDROID-001 PR #32 into `android-only-release`, then implement UI-REDESIGN-005. Physical Android testing remains open.
+- **Next:** QA-018 is Verified and DOCS-ANDROID-001 is merged. UI-REDESIGN-005 is in progress on `ui005-opponent-staging`; PR #33 is open for review. Run #809 passed and its runtime artifact/screenshot were inspected. After PR #33 review, merge into `android-only-release`, then verify the resulting exact-head CI APK, logs and screenshot. Physical Android testing remains open.
 
 ## DOCS-ANDROID-001 checkpoint
 
 - **Branch:** `android-only-docs-consistency`; task contract recorded in `AGENT_TASKS.md`.
 - **Committed changes:** GODHOOD_MODE.md now states Android-only in mission, Mode A, release gates, Godot quality and artifact verification. TEST_MATRIX.md has Android-only active columns; legacy Windows evidence is explicitly historical. RELEASE_CHECKLIST.md has no Windows release checklist and marks Windows retired.
 - **Queued follow-up:** QA-019 replaces the old Windows-only app-level save/Continue smoke with a dedicated Android x86_64 emulator smoke. The current Android emulator job still does not exercise the production default-path save flow.
-- **Status:** Ready for PR #32 into `android-only-release`; cross-document search completed. Merge and post-merge exact-head CI remain pending.
+- **Status:** Verified / merged. PR #32 was squash-merged into `android-only-release` as commit `975a6427cb1b0bc4df792d8be5cfc75b78eacad0`. Cross-document search passed; remaining Windows references are historical or explicit retirement notices.
 
 
 ## ARISE checkpoint — Run #808 complete; UI screenshot reviewed (19 December 2026)
@@ -962,4 +962,25 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Gameplay screenshot:** `gameplay-hud-preview/blackjack-requiem.png`, 2400×1080. Verified: 88×126 logical cards, 64dp primary actions, 48dp secondary actions, separate action rows, centered cards, table visible and 1600×720 no-scroll assertion. Rejected visual composition: the Dealer 3D model is entirely obscured behind the full-width dealer hand band; both bands dominate the viewport and the effects line remains a plain ticker. UI-REDESIGN-004 is not visually accepted.
 - **Performance limitation:** The emulator used software rendering/TCG. The short capture contained only 9 frames (PSS about 198 MB; p50 frame duration about 316 ms, max about 502 ms). This is not a meaningful warmed-up gameplay performance baseline and is not physical-device evidence. Add a separate sustained Android performance pass after visual composition stabilizes.
 - **Next P0:** UI-REDESIGN-005 — constrain the hand bands, reduce scrim/border dominance, and reframe the existing Dealer so the face/upper silhouette is visible. Keep all current card/action/no-scroll assertions. Then continue with effects-chip hierarchy and table material polish.
-- **Platform docs:** DOCS-ANDROID-001 is ready for PR #32 from `android-only-docs-consistency` into `android-only-release`; QA-019 Android exported-app save/Continue smoke is queued after the docs merge. Physical Android installation/gameplay remains open.
+- **Platform docs:** DOCS-ANDROID-001 is verified/merged (PR #32, merge commit `975a6427cb1b0bc4df792d8be5cfc75b78eacad0`). QA-019 Android exported-app save/Continue smoke remains queued. Physical Android installation/gameplay remains open.
+
+
+## UI-REDESIGN-005 implementation checkpoint — 19 December 2026
+
+- **Active branch:** `ui005-opponent-staging` (feature branch from `android-only-release`). Base branch commit: `975a6427cb1b0bc4df792d8be5cfc75b78eacad0` (PR #32 docs merge). Feature branch HEAD at PR #33 creation: `a69780e35985f356de5cff9c601a62d64702c39a`.
+- **Implementation:** `scripts/main.gd` changes the gameplay camera pitch to −39°, moves the opponent stage to z=−3.85 and scales it to 0.66, constrains both hand panels to a centered responsive maximum of 1180 logical px (or available content width), and reduces panel fill/border alpha to 0.22/0.52.
+- **Regression coverage:** `tests/test_game_flow.gd` now checks two hand panels, width cap and centering, panel alpha, active opponent/model visibility, projected Dealer-face position above the dealer panel, five-card visual bounds, split-hand status/active-hand rendering, 1280×720/1920×720 alternate landscape widths, and long status text without vertical scrolling.
+- **Design/test documentation:** `UI_REDESIGN_DIRECTION.md` records the Run #808 screenshot findings and UI-REDESIGN-005 approach. `TEST_MATRIX.md` now records the automated and runtime acceptance checks. `AGENT_TASKS.md` marks UI-REDESIGN-005 In progress and DOCS-ANDROID-001 Verified/merged.
+- **Local validation limitation:** No Godot executable is installed in the working container; no local import/test result is claimed. Exact CI validation is required.
+- **Base branch workflow:** Run #809 (`50396720822`) on `android-only-release` commit `975a6427cb1b0bc4df792d8be5cfc75b78eacad0` completed successfully. Export/test job `155488503937` and Android emulator job `155491215393` passed. Runtime artifact `17272195396` was inspected: all five paths launched, gameplay PID `3458` remained unchanged across screenshot capture, scene-ready marker was observed, and app-scoped logcat had no fatal exception, script error or ANR. Screenshot `gameplay-hud-preview/blackjack-requiem.png` (2400×1080) shows only a tiny Dealer face/hat sliver between cards, no readable upper-body silhouette, and dominating hand bands. Software-rendered SwiftShader/TCG captured only seven frames (PSS about 198 MB; p50 about 473 ms; p95/max about 1000 ms), not a warmed-up performance baseline. The feature branch has no CI run yet; it is not merged.
+- **Next:** PR #33 is open and mergeable from `ui005-opponent-staging` to `android-only-release`; PR head immediately before this status checkpoint was `522b15e3c65acdf3a0f3c84ccb5a6a679ddaecd0`. The 10-file diff has been reviewed; merge after final review, then inspect the resulting exact-head CI run (Run #810 or actual next ID), verify APK integrity and inspect the 2400×1080 gameplay screenshot before accepting UI-REDESIGN-005. Keep physical Android review separate.
+
+
+## Run #809 — post-document-merge verification (19 December 2026)
+
+- **Exact head:** `975a6427cb1b0bc4df792d8be5cfc75b78eacad0` on `android-only-release`; workflow Run #809 (`50396720822`).
+- **Jobs:** Godot/export job `155488503937` passed; Android 14/API 34 emulator job `155491215393` passed.
+- **Runtime artifact:** `17272195396`. All five preview paths installed/launched. Gameplay PID `3458` matched before/after screenshot; scene-ready marker was observed; app-scoped logcat had no fatal exception, GDScript error or ANR.
+- **Screenshot:** `gameplay-hud-preview/blackjack-requiem.png` at 2400×1080. Correction to the earlier visual description: the Dealer is not entirely absent; a tiny face/hat sliver appears between dealer cards, but the upper-body silhouette is unreadable and the broad hand bands still dominate. UI-REDESIGN-004 remains visually unaccepted.
+- **Performance limitation:** SwiftShader/TCG software rendering; seven captured frames, about 198 MB PSS, p50 about 473 ms and p95/max about 1000 ms. Not a valid warmed-up gameplay performance baseline and not physical-device evidence.
+- **Disposition:** QA-018 remains Verified; DOCS-ANDROID-001 is Verified/merged; UI-REDESIGN-005 remains In progress on `ui005-opponent-staging`.

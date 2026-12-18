@@ -919,7 +919,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Reconciled the active mission, Mode A ownership, release gates, Godot quality, artifact verification and presentation optimization instructions in `GODHOOD_MODE.md` to Android-only.
 - Removed Windows as an active column/gate from `TEST_MATRIX.md` and replaced the Windows section in `RELEASE_CHECKLIST.md` with an explicit retired-platform note. Historical Windows evidence is retained only as non-release history.
 - QA-017's old Windows exported-app smoke is retired. A new Android-specific replacement is tracked as QA-019; the Android emulator currently does not exercise the production default-path save/Continue flow.
-- **Status:** Ready for PR #32 into `android-only-release`. Cross-document search confirms Android-only active instructions, lanes, task acceptance, export presets and CI; remaining Windows references are historical or explicit retirement notices. Merge and post-merge exact-head CI remain pending.
+- **Status:** Verified / merged. PR #32 was squash-merged into `android-only-release` as commit `975a6427cb1b0bc4df792d8be5cfc75b78eacad0`. Cross-document search confirmed Android-only active instructions, lanes, task acceptance, export presets and CI; remaining Windows references are historical or explicit retirement notices.
 
 ## QA-019 — Android exported-app save/continue smoke
 
@@ -940,7 +940,15 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 
 ## UI-REDESIGN-005 — Restore opponent visibility and compact gameplay hand bands
 
-- Task contract recorded in `AGENT_TASKS.md`. Target the gameplay composition, not new character geometry: centered responsive hand panels no wider than min(1180 logical px, viewport − 48 px), restrained panel scrims, and a visible Dealer face/upper silhouette above or around the dealer cards.
+- Task contract recorded in `AGENT_TASKS.md`. Implementation is in progress on `ui005-opponent-staging`: gameplay camera pitch adjusted to −39°, opponent stage moved to z=−3.85 and scaled to 0.66, hand panels now shrink/center with a responsive 1180px maximum, and scrim/border alpha is reduced to 0.22/0.52. `test_game_flow.gd` now asserts panel width/centering, projected Dealer-face position, five-card bounds, split-hand status/active-hand rendering, alternate landscape widths and long-status no-scroll. Exact CI/runtime screenshot verification is pending; no local Godot binary is installed.
 - Add projected-bounds/layout assertions plus split-hand, 4+ card, long-status-text, safe-area and 16:9 no-scroll regressions. Preserve 88×126 cards, 64dp primary and 48dp secondary targets, all game rules and save behavior.
 - Required evidence: full Godot suite, exact-head Android APK checks, 2400×1080 emulator screenshot and 1600×720 logical geometry. Do not accept on node visibility alone; inspect the rendered screenshot.
 
+
+
+### Run #809 — post-DOCS-ANDROID-001 exact-head re-verification
+
+- Exact head `975a6427cb1b0bc4df792d8be5cfc75b78eacad0`; workflow Run #809 (`50396720822`). Godot/export job `155488503937` and Android emulator job `155491215393` both passed.
+- Runtime artifact `17272195396`; gameplay screenshot `gameplay-hud-preview/blackjack-requiem.png` at 2400×1080. Android 14/API 34 emulator installed/launched all five paths; gameplay PID `3458` remained the same before/after screenshot; scene-ready marker was observed; app-scoped logcat contained no fatal exception, script error or ANR.
+- Screenshot correction: the Dealer is not completely absent. A very small partial face/hat is visible between the dealer cards, but the upper-body silhouette is not readable and the full-width hand bands still dominate. UI-REDESIGN-004 remains visually unaccepted; UI-REDESIGN-005 is still required.
+- Runtime used SwiftShader/TCG software rendering and only seven frames were captured (about 198 MB PSS; p50 frame duration about 473 ms; p95/max about 1000 ms). This is not a warmed-up gameplay performance baseline and is not physical-device evidence.

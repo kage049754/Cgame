@@ -80,3 +80,20 @@ The first compact-band screenshot is structurally better: the table is visible, 
 ## Final size and contrast refinement
 
 Run #799's 2400×1080 screenshot confirms the centered hand bands and table visibility. The next iteration increases card faces from 76×110 to 88×126 logical, raises Hit/Stand/Double touch targets to 64 logical pixels, keeps tactical controls at 48, and lowers the full-screen and hand-band scrims. Preserve the 1600×720 no-scroll acceptance gate.
+
+
+## Run #808 exact gameplay screenshot review — 19 December 2026
+
+- Evidence: Android runtime artifact `17269724997`, `gameplay-hud-preview/blackjack-requiem.png`, 2400×1080 (1600×720 logical).
+- Technical improvements confirmed: 88×126 logical cards, 64dp primary actions, 48dp secondary actions, distinct primary/tactical rows, centered player cards, and no vertical scrollbar at the landscape target.
+- Visual rejection: only a tiny Dealer face/hat sliver is visible between the dealer cards; the upper-body silhouette is not readable. Both hand bands occupy almost the full viewport and visually flatten the table; the effect summary remains a plain ticker. The isolated Dealer rig preview confirms the model is present, so this is a staging/overlay issue.
+- The UI-REDESIGN-004 card/action/no-scroll foundation remains in place, but final visual acceptance is withheld until the Dealer and table composition are corrected.
+
+## UI-REDESIGN-005 — opponent staging and compact hand bands
+
+- Keep the table as the hero and give the opponent a readable focal silhouette above the dealer cards. Do not solve an overlay problem by rebuilding the character model.
+- Hand panels must be centered, responsive and constrained to the available content width, with a maximum of 1180 logical pixels. Preserve enough room for identity, card flow and score without clipping.
+- Reduce panel scrim and border dominance so the table and 3D opponent remain visible behind/around the cards. Keep text/card contrast intact.
+- The gameplay camera is adjusted to a steeper top-down angle and the opponent stage is moved slightly farther back and enlarged. Inspect the exact screenshot to ensure the Dealer face/upper silhouette is visible without colliding with the effects line, header, table edge or player hand.
+- Automated assertions cover panel width/centering, scrim alpha, projected Dealer-face position, five-card visual bounds, split-hand status/active-hand rendering, alternate landscape widths and long-status no-scroll. Physical safe-area/cutout review remains manual. Screenshot review is mandatory; node visibility alone is not acceptance.
+- Preserve 88×126 cards, 64dp primary actions, 48dp secondary actions, safe areas, split-hand behavior, and no-scroll layout. Effects-chip redesign is a separate follow-up task.

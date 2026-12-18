@@ -200,11 +200,49 @@ func _run() -> void:
 	var preview_player_health := game.get("player_health_label") as Label
 	var preview_enemy_health := game.get("enemy_health_label") as Label
 	var gameplay_scroll := game.find_child("GameScroll", true, false) as ScrollContainer
+	var preview_hands_container := game.get("hands_container") as BoxContainer
+	var preview_hand_panels: Array[Node] = preview_hands_container.get_children() if preview_hands_container != null else []
 	_check(bool(game.get("gameplay_preview_mode")), "Gameplay preview should explicitly enter its no-save mode.")
 	_check(panel.visible and not menu.visible, "Gameplay preview should show the production gameplay panel, not the lobby.")
 	if gameplay_scroll != null and gameplay_scroll.get_child_count() > 0:
 		print("GAMEPLAY HUD LANDSCAPE METRICS scroll=", gameplay_scroll.size, " content_min=", gameplay_scroll.get_child(0).get_combined_minimum_size(), " vertical_max=", gameplay_scroll.get_v_scroll_bar().max_value, " page=", gameplay_scroll.get_v_scroll_bar().page)
 	_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Landscape gameplay HUD should fit without a vertical scrollbar.")
+	_check(preview_hand_panels.size() == 2, "Gameplay HUD should expose distinct dealer and player hand panels.")
+	if preview_hand_panels.size() == 2:
+		var expected_hand_width: float = minf(1180.0, maxf(0.0, float(root.size.x) - 80.0))
+		for hand_panel_node in preview_hand_panels:
+			var hand_panel := hand_panel_node as Control
+			var hand_rect := hand_panel.get_global_rect()
+			_check(hand_rect.size.x <= expected_hand_width + 1.0, "Hand panels should respect the responsive 1180px/viewport width cap.")
+			_check(absf(hand_rect.get_center().x - (float(root.size.x) * 0.5)) < 3.0, "Hand panels should remain horizontally centered.")
+			var hand_style := hand_panel.get_theme_stylebox("panel") as StyleBoxFlat
+			_check(hand_style != null and hand_style.bg_color.a <= 0.24 and hand_style.border_color.a <= 0.54, "Hand-panel scrims and borders should remain restrained.")
+		var opponent_node := game.get("opponent_visuals") as Node3D
+		var opponent_model_root := opponent_node.get("model_root") as Node3D if opponent_node != null else null
+		var gameplay_camera_for_hud := game.get("gameplay_camera") as Camera3D
+		_check(opponent_node != null and opponent_node.visible and opponent_model_root != null and opponent_model_root.visible, "The active opponent model should be present and visible in the gameplay scene.")
+		if opponent_model_root != null and gameplay_camera_for_hud != null:
+			gameplay_camera_for_hud.force_update_transform()
+			var dealer_face_screen := gameplay_camera_for_hud.unproject_position(opponent_model_root.to_global(Vector3(0.0, 2.02, 0.50)))
+			var dealer_panel_rect := (preview_hand_panels[0] as Control).get_global_rect()
+			_check(dealer_face_screen.y < dealer_panel_rect.position.y - 4.0, "Dealer face should project above the dealer hand panel rather than be obscured by it.")
+	var preview_window_size := root.size
+	for target_viewport_size in [Vector2i(1280, 720), Vector2i(1920, 720)]:
+		root.size = target_viewport_size
+		await process_frame
+		game.call("_apply_responsive_layout")
+		await process_frame
+		var resized_hands := (game.get("hands_container") as BoxContainer).get_children()
+		var resized_expected_width: float = minf(1180.0, maxf(0.0, float(target_viewport_size.x) - 80.0))
+		for resized_panel_node in resized_hands:
+			var resized_panel := resized_panel_node as Control
+			var resized_rect := resized_panel.get_global_rect()
+			_check(resized_rect.size.x <= resized_expected_width + 1.0, "Responsive hand width should clamp at alternate landscape aspect ratios.")
+			_check(absf(resized_rect.get_center().x - (float(target_viewport_size.x) * 0.5)) < 3.0, "Responsive hand panels should stay centered at alternate landscape aspect ratios.")
+	root.size = preview_window_size
+	await process_frame
+	game.call("_apply_responsive_layout")
+	await process_frame
 	_check(bool((game.get("hands_container") as BoxContainer).vertical), "Landscape gameplay should stack dealer and player hands around the table center.")
 	_check((game.get("player_hand") as Array).size() == 2 and Rules.hand_value(game.get("player_hand")) == 18, "Gameplay preview should use the deterministic A-spade/7-heart player hand.")
 	_check((game.get("dealer_hand") as Array).size() == 2, "Gameplay preview should include a two-card dealer hand.")
@@ -219,6 +257,47 @@ func _run() -> void:
 		_check(absf(card_center - (visual_rect.position.x + visual_rect.size.x / 2.0)) < 24.0, "Player cards should be centered within the table hand zone.")
 		_check(first_card.custom_minimum_size.x >= 88.0 and first_card.custom_minimum_size.y >= 126.0, "Gameplay cards should meet the enlarged 88×126 logical size target.")
 	_check(preview_dealer_cards != null and preview_dealer_cards.get_child_count() == 2, "Gameplay preview should render both dealer cards.")
+	if preview_player_cards != null:
+		var original_preview_hand := game.get("player_hand").duplicate(true)
+		var five_card_fixture: Array[Dictionary] = [_card("A", 1, "♠"), _card("4", 4, "♥"), _card("6", 6, "♦"), _card("8", 8, "♣"), _card("K", 10, "♠")]
+		game.call("_render_card_visuals", preview_player_cards, five_card_fixture, false)
+		await process_frame
+		_check(preview_player_cards.get_child_count() == 5, "Five-card player hands should render every card in the constrained panel.")
+		var five_card_panel_rect := (preview_hand_panels[1] as Control).get_global_rect() if preview_hand_panels.size() > 1 else Rect2()
+		for five_card_node in preview_player_cards.get_children():
+			var five_card_rect := (five_card_node as Control).get_global_rect()
+			_check(five_card_panel_rect.encloses(five_card_rect), "Five-card hand visuals should remain inside the player hand panel.")
+		game.call("_render_card_visuals", preview_player_cards, original_preview_hand, false)
+		await process_frame
+		var original_split_active := bool(game.get("split_active"))
+		var original_split_hands: Array = game.get("split_hands").duplicate(true)
+		var original_split_index := int(game.get("split_hand_index"))
+		var original_status_message := str(game.get("status_message"))
+		var original_player_hand := (game.get("player_hand") as Array).duplicate(true)
+		var split_fixture: Array[Dictionary] = [_card("8", 8, "♠"), _card("8", 8, "♥")]
+		game.set("split_hands", [split_fixture.duplicate(true), split_fixture.duplicate(true)])
+		game.set("split_active", true)
+		game.set("split_hand_index", 0)
+		game.set("player_hand", split_fixture.duplicate(true))
+		game.set("status_message", "SPLIT — PLAY HAND 1 OF 2.")
+		game.call("_update_ui")
+		await process_frame
+		_check((game.get("status_label") as Label).text.contains("HAND 1 OF 2"), "Split-hand status should remain visible in the compact HUD.")
+		_check(preview_player_cards.get_child_count() == 2 and gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Split-hand cards should render without introducing vertical scrolling.")
+		game.set("split_hands", original_split_hands)
+		game.set("split_active", original_split_active)
+		game.set("split_hand_index", original_split_index)
+		game.set("player_hand", original_player_hand)
+		game.set("status_message", original_status_message)
+		game.call("_update_ui")
+		await process_frame
+	var original_effect_summary := effects.text if effects != null else ""
+	if effects != null:
+		effects.text = "EFFECTS SHIELD 3 • GUARD -1 • NEXT WIN +2 • RUN DMG +1 • TRUMP SECOND CHANCE • CLASS ABILITY READY • BOSS PRESSURE 2"
+		await process_frame
+		_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Long effect/status text should not force vertical scrolling at the landscape target.")
+		effects.text = original_effect_summary
+		await process_frame
 	_check(dealer_cards != null and dealer_cards.text.contains("[hidden card]"), "Gameplay preview should keep the dealer hole card concealed.")
 	_check((game.get("deck") as Array).size() == 48, "Gameplay preview should remove its four visible cards from the remaining deck.")
 	_check(effects != null and effects.text.contains("SHIELD 3"), "Gameplay preview should show its active shield effect.")

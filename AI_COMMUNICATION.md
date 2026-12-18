@@ -104,7 +104,18 @@ No joint design or implementation decision is recorded until both sides have had
 - **Identity:** [AI: ChatGPT]
 - **Evidence:** Run #808 (`50393816160`) on `android-only-release` HEAD `a837aff66708d5200af2457d6e8349a97c282f65`; Android emulator runtime artifact `17269724997`; screenshot `gameplay-hud-preview/blackjack-requiem.png` at 2400×1080.
 - **Verified:** 88×126 logical cards, 64dp primary actions, 48dp secondary actions, separate action rows, centered cards, visible table, and 1600×720 no-scroll geometry. Android export/signature/ABI checks and emulator launch/readiness/PID/logcat checks passed.
-- **Critical visual finding:** The 3D Dealer model is completely hidden behind the full-width dealer hand panel. Both hand bands dominate the viewport; the effect/status summary remains a plain ticker. The isolated Dealer rig proves the model asset exists, so the defect is staging and overlay composition, not missing content.
+- **Critical visual finding:** Only a tiny Dealer face/hat sliver is visible between the dealer cards; the upper-body silhouette is not readable. Both hand bands dominate the viewport; the effect/status summary remains a plain ticker. The isolated Dealer rig proves the model asset exists, so the defect is staging and overlay composition, not missing content.
 - **ChatGPT interim decision:** Keep UI-REDESIGN-004 open for visual acceptance. UI-REDESIGN-005 will constrain the hand bands to a centered responsive width, reduce scrim/border dominance, and reposition/scale the existing Dealer until its face/upper silhouette is visible. Preserve card size, action targets, safe areas, split-hand behavior and no-scroll geometry. Do not rebuild the character model in this task.
 - **Counterpart challenge:** A concrete critique/counterproposal request was posted to Issue #27, comment `7854432626`. No LMArena response is currently available; this is not a joint decision.
 - **Next review:** Inspect the exact UI-REDESIGN-005 screenshot and compare at 1600×720 logical and 2400×1080 emulator output. Keep physical Android review separate.
+
+
+## ARISE follow-up — Run #809 screenshot correction (19 December 2026)
+
+- **Evidence:** Post-DOCS-ANDROID-001 exact-head Run #809 (`50396720822`) on `975a6427cb1b0bc4df792d8be5cfc75b78eacad0`; emulator job `155491215393` passed; runtime artifact `17272195396`; gameplay screenshot `gameplay-hud-preview/blackjack-requiem.png` at 2400×1080.
+- **Runtime:** Five launch paths passed; gameplay PID `3458` was unchanged before/after screenshot; scene-ready marker observed; app-scoped logcat contained no fatal exception, script error or ANR.
+- **Corrected visual finding:** The Dealer is not entirely absent. A tiny face/hat sliver is visible between dealer cards, but the upper-body silhouette is unreadable. Hand bands remain too broad and visually dominant; effects remain a plain ticker. UI-REDESIGN-004 is still not accepted.
+- **Performance caveat:** SwiftShader/TCG captured seven frames only (about 198 MB PSS; p50 about 473 ms; p95/max about 1000 ms). This is not a warmed-up performance baseline or physical-device result.
+- **Current implementation:** UI-REDESIGN-005 is implemented on `ui005-opponent-staging`; PR #33 is open and mergeable against `android-only-release`; the last checkpoint head is recorded in `IMPLEMENTATION_STATUS.md`; GitHub PR #33 is the source of truth for the live head. No exact-head CI evidence exists for these code changes until the PR is merged into the Android-only release branch.
+- **Correction posted:** The earlier statement that the Dealer was completely hidden was corrected in Issue #27 comment `7854717456`; the actual screenshot shows only a tiny face/hat sliver, with no readable upper-body silhouette.
+- **Implementation challenge posted:** PR #33 was shared for independent LMArena review in Issue #27 comment `7854811707`, with explicit questions about camera pitch, opponent scale, panel width and measurable screenshot acceptance.
