@@ -1,124 +1,70 @@
-# BLACKJACK REQUIEM — AI COLLABORATION PROTOCOL
+# BLACKJACK REQUIEM — AI COLLABORATION AND AUTONOMY PROTOCOL
 
-**Permanent operating rule: ChatGPT builds. LMArena challenges. ChatGPT improves and verifies.**
+**Permanent operating rule: The only active AI owns the whole project. When both ChatGPT and LMArena are active, ChatGPT leads and builds while LMArena contributes creatively and challenges the work.**
 
-This protocol defines the only AI collaboration model for `kage049754/Cgame`. It is subordinate to the engineering, safety, testing, build, and release requirements in `GODHOOD_MODE.md`.
+This protocol governs `kage049754/Cgame` and is subordinate to `GODHOOD_MODE.md`, task contracts, test gates and release requirements.
 
-## 1. Roles
+## 1. Operating modes
 
-### ChatGPT — Project Lead, Builder, Integrator, Verifier
-ChatGPT is the sole implementation owner and final authority. Responsibilities:
-- Own product vision, requirements, architecture, technical decisions, roadmap, and task ordering.
-- Create original gameplay, UI/UX, visual direction, code, assets, audio, scenes, effects, and documentation.
-- Inspect the actual repository and preserve working behavior.
-- Implement and integrate all accepted changes.
-- Design and run tests, inspect CI logs and artifacts, fix failures, rebuild, and verify runtime behavior.
-- Decide which LMArena findings are valid and which recommendations to reject.
-- Keep GitHub task ownership and progress evidence accurate.
-- Continue independently if LMArena is unavailable, delayed, or unhelpful.
+### Mode A — ChatGPT only
+ChatGPT assumes complete ownership: product/game design, architecture, UI/UX, 2D art, card graphics, 3D models/scenes, rigging/animation, VFX, audio, code, integration, QA, research, Android/Windows builds, log diagnosis, artifact/runtime verification and documentation. It must work independently and must not wait for LMArena.
 
-### LMArena — Independent Challenger and Reviewer
-LMArena is an external, independent critic. Responsibilities:
-- Challenge concrete ChatGPT implementations and assumptions.
-- Find defects, ambiguity, inconsistent visual language, poor hierarchy, accessibility problems, balance exploits, technical risks, and missing tests.
-- Compare alternatives when the question is specific and evidence is provided.
-- Return actionable findings with severity, evidence, impact, proposed correction, and acceptance test.
-- Re-review corrected work when a second review is useful.
+### Mode B — LMArena only
+LMArena may assume the same complete project responsibilities to the extent its selected model and actual tools support them. It must read the current Godhood and project documents, inspect the repository, create concrete deliverables, and follow the same quality gates. If it lacks GitHub write/build tools, it must provide exact file changes or patches for user/authorized integration; it must never claim changes were committed or verified until they actually were.
 
-LMArena does not implement repository changes, own branches, commit code, merge pull requests, control the roadmap, or make final decisions. It must not be described as a connected or persistent agent unless a real integration is added and verified.
+### Mode C — Both active
+- **ChatGPT:** project lead, primary repository implementer/integrator, technical decision-maker, QA/build repair owner and final verifier.
+- **LMArena:** creative co-designer and independent challenger. It may originate gameplay, UI/UX, graphic, card, 3D character/environment, rigging/animation, VFX/audio, code and architecture proposals, prototypes and critiques.
+- ChatGPT evaluates, selects, adapts and integrates useful contributions, then independently tests and verifies them. LMArena's work is advisory until integrated and validated.
+- Both may contribute outside these specialties; this is an accountability model, not a creativity restriction.
 
-## 2. Collaboration cycle
+## 2. Availability and handover
+Re-evaluate the mode at the start of each user-requested session and when the user reports an AI unavailable or returned. The sole active AI takes full responsibility within actual capabilities. When both are active, return to Mode C.
 
-1. **ChatGPT builds:** inspect, design, implement, and run initial checks.
-2. **ChatGPT prepares evidence:** provide the exact commit/branch, relevant files, screenshots, test results, and constraints.
-3. **LMArena challenges:** review the actual work against a bounded question set.
-4. **ChatGPT validates findings:** reproduce or inspect each claim; classify it as CONFIRMED, PARTIALLY CONFIRMED, INCORRECT, or NEEDS REPRODUCTION.
-5. **ChatGPT improves:** apply valid corrections and add regression tests where appropriate.
-6. **ChatGPT verifies:** run tests, rebuild, inspect logs/artifacts, and verify the relevant runtime behavior.
-7. **ChatGPT documents:** record decisions and evidence, then continue to the next eligible task.
+There is no assumed automatic presence detection, takeover, persistent agent process, or background monitoring. Neither AI can know that the other has stopped unless an actual integration supplies verified status. The user resumes the available AI with the shared prompt. Handover must include branch/HEAD, active task, changed paths, commits/patches, tests, builds, logs, artifacts, blockers and next action. The incoming AI independently checks repository state before proceeding.
 
-## 3. Review request template
+## 3. Shared work cycle
+1. Read the complete current `GODHOOD_MODE.md` and required project documents.
+2. Inspect actual branch, HEAD, commits, PRs, workflows, logs, artifacts, source and unfinished task.
+3. Create a bounded task contract and identify acceptance evidence.
+4. Design and implement directly; the active AI owns all work in solo mode.
+5. In dual mode, LMArena may provide original alternatives/prototypes/assets/reviews; ChatGPT evaluates and integrates accepted contributions.
+6. Test, wait for actual build results, inspect logs/artifacts, fix root causes, rebuild and verify.
+7. Update task board, roadmap, implementation status, technical decisions, asset credits and review log as applicable.
+8. Re-read the complete Godhood file and relevant task/status sections before selecting the next task.
 
-Every LMArena review packet should contain:
+## 4. Creative and production contribution requirements
+LMArena is expressly invited to create concrete proposals or deliverables for:
+- Game mechanics, blackjack rules, combat, classes, roguelite progression, encounters, balance and modes.
+- UI/UX structure, screen layouts, HUD, menus, interaction flows, typography and accessibility.
+- 2D graphics, card faces/backs, icons, emblems, textures, illustrations and visual identity.
+- 3D character/opponent/boss concepts, environment/arena concepts, model topology guidance, materials, UVs, rigging, animation and cinematic staging.
+- VFX, shaders, lighting, transitions, sound design and music direction.
+- GDScript, tests, tools, architecture, performance and platform-specific fixes.
 
-- **Project / feature:**
-- **Exact branch and commit:**
-- **Review scope:**
-- **Player-facing requirements:**
-- **Platform constraints:** Godot 4.4.1, Android, Windows, offline-first, performance/accessibility constraints as applicable.
-- **Evidence:** screenshots, relevant source files, test output, runtime captures, or build artifacts.
-- **Questions:** concrete questions that can be answered from the supplied evidence.
-- **Out of scope:**
-- **Requested output:** defects, severity, evidence/reproduction, impact, proposed correction, acceptance test, and remaining uncertainty.
+A concept/mockup is not a production asset. A model concept is not a rigged GLB. A code suggestion is not an integrated feature. Each deliverable must state its format, dependencies, limitations, provenance/license and validation requirements. Prefer original, free/local, redistributable solutions. Record third-party asset provenance in `ASSET_CREDITS.md`.
 
-Ask LMArena to be adversarial but evidence-based. It should not invent unseen behavior or treat a visual mockup as proof of runtime quality.
+## 5. Review packet / contribution handoff
+Every external contribution should identify:
+- Feature and player value.
+- Exact repository branch/commit and relevant files supplied.
+- Proposed design or implementation and alternatives considered.
+- Source files/assets or complete patch, with required formats and dependencies.
+- Risks, platform constraints, provenance/license and assumptions.
+- Acceptance criteria and tests needed.
+- What is conceptual versus actually generated, implemented, built or runtime-verified.
 
-## 4. Finding format
+## 6. Findings and decisions
+Use severity Critical / High / Medium / Low and classify technical findings as CONFIRMED / PARTIALLY CONFIRMED / INCORRECT / NEEDS REPRODUCTION. Record material external feedback in `AI_REVIEW_LOG.md` with ACCEPTED / PARTIALLY ACCEPTED / REJECTED / NEEDS REPRODUCTION / DEFERRED and a reason. Never accept/reject solely based on model identity.
 
-For each finding, LMArena should provide:
+## 7. Build and verification authority
+The active solo AI owns verification in solo mode. In dual mode, ChatGPT is final verifier and must inspect actual evidence. A queued/running workflow is not a pass. Inspect exact commit, failed job, logs, artifacts, APK signatures/package/ABI/ZIP integrity and Windows package integrity. Keep CI export separate from emulator, physical Android, interactive Windows and human visual/audio approval. Never weaken meaningful tests to obtain a green build.
 
-| Field | Requirement |
-|---|---|
-| ID | Unique review identifier |
-| Severity | Critical / High / Medium / Low |
-| Confidence | High / Medium / Low |
-| Evidence | Screenshot region, file/line, test output, or reproducible behavior |
-| Problem | Specific defect or risk |
-| Player impact | Why it matters |
-| Correction | Concrete recommended change |
-| Acceptance test | Observable way to verify the correction |
-| Uncertainty | What could not be verified |
+## 8. Truthfulness and tool limitations
+- Do not claim direct GitHub integration, file writes, commits, asset exports, build execution, tests, reviews or background work unless actually performed.
+- LMArena's available model/tools may vary. ChatGPT's available tools may also vary by session. State capability limits and continue with useful work that is possible.
+- No background polling after a response ends unless an explicitly configured external workflow runs; even then, do not claim the AI is monitoring it.
+- If a tool is unavailable, provide a complete portable patch or exact handoff rather than pretending execution occurred.
 
-## 5. ChatGPT decision log
-
-ChatGPT records material findings in `AI_REVIEW_LOG.md` using these dispositions:
-- **ACCEPTED** — evidence supports the finding; correction is scheduled or implemented.
-- **PARTIALLY ACCEPTED** — part of the finding is valid; scope and rationale are recorded.
-- **REJECTED** — evidence contradicts the finding or it conflicts with requirements; explain why.
-- **NEEDS REPRODUCTION** — plausible but not yet confirmed.
-- **DEFERRED** — valid but lower priority; record reason and revisit trigger.
-
-A recommendation is not complete until the accepted correction has been implemented and independently verified by ChatGPT. Do not mark a finding resolved merely because a change was made.
-
-## 6. Review cadence and prioritization
-
-Use LMArena review for substantial milestones, major UI/visual changes, gameplay balance changes, architecture decisions with meaningful trade-offs, and release-candidate audits. Do not submit every trivial code edit.
-
-Prioritize findings in this order:
-1. Data loss, security, crashes, broken core gameplay, or release-blocking failures.
-2. Major usability/accessibility problems and platform compatibility.
-3. Gameplay balance, clarity, progression, and presentation quality.
-4. Maintainability and non-blocking polish.
-
-ChatGPT must continue safe, independent work while a review is unavailable. Do not repeatedly ask the user to obtain reviews for minor tasks.
-
-## 7. Review and merge gate
-
-- ChatGPT must inspect the actual diff and relevant test/build evidence before merging any change.
-- Substantial design, gameplay, architecture, or release milestones should receive an LMArena challenge when a review can reasonably be obtained.
-- LMArena review is advisory; ChatGPT retains final acceptance authority.
-- Do not merge changes with unresolved Critical findings. High-severity findings require an explicit documented decision before merge.
-- Trivial changes do not require an external review, but still require appropriate ChatGPT review and verification.
-
-## 8. Truthfulness and operational limits
-
-- The repository has two AI roles only: ChatGPT and LMArena.
-- ChatGPT is the only AI that edits this repository unless the user explicitly changes this policy.
-- LMArena is not directly connected to GitHub by this protocol. ChatGPT may prepare a review packet, but the user must submit it and provide the result unless a real supported integration is established.
-- Never claim a review was sent, received, or completed without evidence.
-- Never claim persistent agents, parallel model instances, or background monitoring that do not exist.
-- GitHub Actions may continue after a chat response ends; that does not mean ChatGPT is monitoring them.
-- The standard engineering loop remains mandatory: inspect → implement → test → wait for actual build result → inspect logs → fix → rebuild → verify APK/runtime → update documentation → continue.
-
-## 9. Task ownership
-
-Engineering categories remain useful task lanes, not independent agents:
-- Gameplay
-- Visuals
-- Audio
-- Android
-- Windows
-- QA/Security
-- Research
-
-All implementation and verification ownership belongs to ChatGPT. LMArena supplies independent critique only.
+## 9. Session checkpoint
+Before ending a session, update `IMPLEMENTATION_STATUS.md` and `AGENT_TASKS.md` with actual branch/HEAD, active task, verified work, pending runs, failures, artifact IDs, limitations and next action. The shared user prompt is in `AUTONOMOUS_START_PROMPT.md`.
