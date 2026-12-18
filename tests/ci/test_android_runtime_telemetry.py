@@ -47,6 +47,23 @@ class AndroidRuntimeTelemetryTests(unittest.TestCase):
         self.assertEqual(result["frame_duration_ms_p50"], 16.0)
         self.assertEqual(result["frame_duration_ms_p95"], 33.0)
 
+    def test_gfxinfo_discards_cross_clock_domain_completion_outlier(self):
+        fixture = (
+            "Flags,IntendedVsync,SwapBuffers,FrameCompleted\n"
+            "0,1000000000,1015000000,1016000000\n"
+            "0,2000000000,2030000000,2033000000\n"
+            # Exact timestamp-domain shape observed in Run #618 Shark preview.
+            "0,106226299400,106299317102,30378303691651\n"
+        )
+        result = parse_gfxinfo(fixture)
+        self.assertTrue(result["supported"])
+        self.assertEqual(result["frame_count"], 2)
+        self.assertEqual(result["frame_duration_ms_p50"], 16.0)
+        self.assertEqual(result["frame_duration_ms_p95"], 33.0)
+        self.assertEqual(result["invalid_sample_count"], 1)
+        self.assertEqual(result["invalid_sample_reasons"]["completion_timestamp_domain_mismatch"], 1)
+        self.assertLess(result["frame_duration_ms_max"], 1000.0)
+
     def test_gfxinfo_preserves_aggregate_counters_without_frame_timing(self):
         result = parse_gfxinfo("Total frames rendered: 9\nJanky frames: 7 (77.78%)")
         self.assertFalse(result["supported"])
