@@ -86,7 +86,7 @@ Run #799's 2400×1080 screenshot confirms the centered hand bands and table visi
 
 - Evidence: Android runtime artifact `17269724997`, `gameplay-hud-preview/blackjack-requiem.png`, 2400×1080 (1600×720 logical).
 - Technical improvements confirmed: 88×126 logical cards, 64dp primary actions, 48dp secondary actions, distinct primary/tactical rows, centered player cards, and no vertical scrollbar at the landscape target.
-- Visual rejection: the 3D Dealer model is completely hidden behind the full-width dealer hand panel. Both hand bands occupy almost the full viewport and visually flatten the table; the effect summary remains a plain ticker. The isolated Dealer rig preview confirms the model is present, so this is a staging/overlay issue.
+- Visual rejection: only a tiny Dealer face/hat sliver is visible between the dealer cards; the upper-body silhouette is not readable. Both hand bands occupy almost the full viewport and visually flatten the table; the effect summary remains a plain ticker. The isolated Dealer rig preview confirms the model is present, so this is a staging/overlay issue.
 - The UI-REDESIGN-004 card/action/no-scroll foundation remains in place, but final visual acceptance is withheld until the Dealer and table composition are corrected.
 
 ## UI-REDESIGN-005 — opponent staging and compact hand bands
