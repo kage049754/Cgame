@@ -1169,3 +1169,18 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Owner:** ChatGPT; LMArena invited to independently review the layout and propose alternatives.
 - **Implementation:** Commit `42283bf8b92aa7f431bae266b7516f1aad04fdbf` adjusts `_set_centered_panel_layout()` to center against `max(requested_width, get_combined_minimum_size().x)`.
 - **Status:** In progress; exact-head Run #768 is queued.
+
+
+## UI-REDESIGN-003 — Compact responsive lobby class selector
+
+- **Priority:** P1 — remove avoidable vertical overflow and strengthen the lobby hierarchy on Android landscape.
+- **Objective / player value:** Keep class identity visible without allowing the class portrait to dominate the lobby or force a needless scrollbar; preserve the 3D table as the primary visual anchor.
+- **Evidence:** Run #769 / `50373965018` on `d47c9ba4bb275a72e6d2cb6e0cdce38ed5443ecd` passed both jobs. Its 2400×1080 emulator screenshot shows the class-selector icon occupying disproportionate vertical space and a scrollbar in the landscape menu. Runtime evidence artifact: `17262126026`.
+- **Scope:** Cap the OptionButton class icon to a compact 44 px maximum, preserve class labels/selection/unlock behavior, and add a game-flow assertion for the cap. Keep the change limited to the lobby selector until screenshot review confirms its effect.
+- **Out of scope:** Replacing class selection with a new custom card system, changing class art, game rules, portrait composition, or claiming tablet/physical-device approval.
+- **Dependencies / affected files:** Godot 4.4.1; `scripts/main.gd`; `tests/test_game_flow.gd`; `AGENT_TASKS.md`; `IMPLEMENTATION_STATUS.md`.
+- **Acceptance:** (1) Selector icon maximum is 44 px; (2) Knight/Rogue/Dealer icons and labels remain present; (3) selected/unlocked class behavior remains unchanged; (4) all game-flow and existing Godot suites pass; (5) ARM64 and x86_64 APKs export; (6) exact-head Android emulator install/launch passes and screenshot is inspected for reduced selector dominance/overflow; (7) no test is weakened.
+- **Required evidence:** Source diff; regression assertion; exact workflow SHA and job results; APK artifact IDs; emulator screenshot and log scan.
+- **Risk / rollback:** Low. Revert the icon cap if it clips or makes class crests unreadable; retain the regression test for the chosen bound.
+- **Owner:** ChatGPT. LMArena is invited to independently critique the composition in Issue #27.
+- **Status:** In progress; implementation begins after Run #769's verified layout correction.
