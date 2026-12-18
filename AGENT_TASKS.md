@@ -49,6 +49,19 @@ This summary overrides stale status labels in older chronological contracts belo
 - **Verification:** Not yet verified. Await the PR validation for this exact branch head; do not mark UX-015 complete from source inspection alone.
 - **Remaining:** physical Android first-launch/Continue Run review, scroll discoverability, safe-area/aspect-ratio/text-scale audit and Windows interactive menu review.
 
+## QA-016 — Protect active-run saves with staged replacement
+
+- **Objective / player value:** Prevent a normal save update from truncating the last known-good active run before the replacement payload has been fully written. Reduce the risk of losing a player's current run after a write failure or process interruption.
+- **Current-state evidence:** `scripts/active_run_store.gd::save_run()` opens the final save path with `FileAccess.WRITE` directly. That mode truncates the current save before the new JSON payload has been fully stored. The method validates the snapshot first and flushes/checks write errors, but a failure after opening the target can still destroy the older save.
+- **Scope:** Write the new JSON to a same-directory temporary sibling file; flush and inspect write status; re-open and validate the staged payload; replace the destination using `DirAccess.rename_absolute`; clean up the temporary file on every failed path. Preserve the current schema, path API, return codes and load validation semantics.
+- **Out of scope:** Cloud sync, multiple save slots, schema migration, backup-history UX or a new save format.
+- **Dependencies / files:** Godot 4.4.1 FileAccess/DirAccess APIs; `scripts/active_run_store.gd`, `tests/test_active_run_store.gd`, `TECHNICAL_DECISIONS.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, `AGENT_TASKS.md`.
+- **Acceptance criteria:** (1) Valid save writes and loads a staged payload then replaces the active file; (2) replacing an existing valid save leaves the new complete payload readable; (3) invalid snapshots are rejected before touching the previous valid save; (4) stale temporary files are overwritten/cleaned; (5) no temp sibling remains after success or handled failure; (6) test verifies the previous save remains readable after invalid replacement attempt; (7) full rules/system/save/game-flow suites, Android and Windows exports/runtime jobs remain green; (8) no resource/file-handle leak or data-loss regression.
+- **Required tests:** Extend the active-run store tests for overwrite, invalid replacement preserving prior payload, stale temp cleanup and temp absence. Run the full CI workflow and inspect logs/artifacts on the tested SHA. Physical-device storage interruption remains a separate player/platform check.
+- **Owner / risk:** QA/Security + Gameplay coordinator; high data-integrity risk, low-to-medium implementation risk.
+- **Rollback:** Isolate the implementation in the active feature branch. If replacement semantics differ on a supported platform, revert the change rather than deleting the previous save as a fallback.
+- **Status:** Contract recorded before implementation; source/test changes pending.
+
 ## PERF-015 — Sustained Android and Windows performance profile
 
 - **Objective / value:** Establish representative performance evidence before rendering/asset optimization.
