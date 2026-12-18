@@ -398,7 +398,7 @@ func _build_opponent_arena_environment(stage_root: Node3D, opponent_name: String
 			for side in [-1.0, 1.0]:
 				var suffix := "Left" if side < 0.0 else "Right"
 				_add_stage_mesh(stage_root, "DealerArenaColumn" + suffix, _cylinder(0.16, 3.15), Vector3(side * 1.78, 1.52, -2.3), Vector3.ONE, architecture_material)
-				_add_stage_mesh(stage_root, "DealerArenaCapital" + suffix, _cone(0.30, 0.42), Vector3(side * 1.78, 3.24, -2.3), Vector3(1.0, 0.85, 1.0), accent_material, Vector3(180, 0, 0))
+				_add_stage_mesh(stage_root, "DealerArenaCapital" + suffix, _cone(0.30, 0.42), Vector3(side * 1.78, 3.24, -2.3), Vector3(1.0, 0.85, 1.0), accent_material)
 				_add_stage_mesh(stage_root, "DealerArenaColumnBand" + suffix, _torus(0.15, 0.19), Vector3(side * 1.78, 2.72, -2.3), Vector3.ONE, accent_material)
 			_add_stage_mesh(stage_root, "DealerArenaClockworkArch", _torus(0.84, 0.94), Vector3(0, 2.12, -2.42), Vector3(1.82, 1.52, 0.12), accent_material, Vector3(90, 0, 0))
 
