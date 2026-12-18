@@ -39,7 +39,7 @@ This summary overrides stale status labels in older chronological contracts belo
 - **Tests:** Existing safe-area and accessibility suites plus new geometry/visibility checks for confirmed defects; five-path Android emulator smoke and Windows headless runtime; physical-device visual check remains required.
 - **Owner / risk:** Android UX + QA coordinator; medium risk, high first-impression impact.
 - **Rollback:** Keep changes localized to menu layout/containers and preserve the prior layout behind a reversible commit.
-- **Status:** Source audit queued/in progress; no UI defect or fix is claimed yet.
+- **Status:** In progress — Continue Run order refinement committed; exact-head CI pending. No physical-device acceptance or overall layout completion is claimed.
 
 
 ### UX-015 implementation checkpoint — Continue Run priority
