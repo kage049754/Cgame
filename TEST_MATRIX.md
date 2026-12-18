@@ -100,4 +100,4 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - Added AudioDirector tests for bus routing, state crossfade, mute/re-enable, interrupted transitions, repeated music-state resynchronization and shutdown of both Ambience players.
 - Exact-head CI and Android/Windows runtime evidence are pending; human mix/physical speaker review remains open.
 
-- Game-flow must verify that Continue Run restores both `music_state` and `ambience_state` to the saved Survival/Dungeon mode after returning to menu; test both modes.
+- Game-flow must verify active non-Reaper hands select `table` ambience, resolved hands/intermissions return to `survival`/`dungeon`, Reaper remains on `boss`, and Continue Run restores both music and context-specific ambience (active hand, route/reward/intermission) for Survival and Dungeon.
