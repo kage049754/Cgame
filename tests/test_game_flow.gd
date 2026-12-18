@@ -14,7 +14,11 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var game: Node3D = MainScene.instantiate()
-	root.add_child(game)
+	var ui_test_viewport := SubViewport.new()
+	ui_test_viewport.size = Vector2i(1280, 720)
+	ui_test_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(ui_test_viewport)
+	ui_test_viewport.add_child(game)
 	await process_frame
 
 	var menu := game.get("menu_panel") as Control
@@ -132,9 +136,8 @@ func _run() -> void:
 	if accessibility_panel_for_layout != null:
 		_check(accessibility_panel_for_layout.get_global_rect().get_center().distance_to(visible_rect.get_center()) <= 2.0, "Accessibility settings panel should be centered in the visible viewport.")
 	var ui_viewport := game.get_viewport()
-	var ui_window: Window = game.get_window()
-	var original_window_size: Vector2i = ui_window.size
-	ui_window.size = Vector2i(640, 360)
+	var original_viewport_size: Vector2i = ui_viewport.size
+	ui_viewport.size = Vector2i(640, 360)
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
@@ -146,7 +149,7 @@ func _run() -> void:
 	for panel_name in ["audio_settings_panel", "accessibility_settings_panel", "game_panel", "upgrade_panel", "route_panel", "run_summary_panel"]:
 		var compact_panel := game.get(panel_name) as Control
 		_check(compact_panel != null and compact_visible_rect.encloses(compact_panel.get_global_rect()), "%s should remain within the compact viewport (panel=%s, viewport=%s)." % [panel_name, compact_panel.get_global_rect() if compact_panel != null else "missing", compact_visible_rect])
-	ui_window.size = Vector2i(1600, 900)
+	ui_viewport.size = Vector2i(1600, 900)
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
@@ -160,7 +163,7 @@ func _run() -> void:
 	for panel_name in ["audio_settings_panel", "accessibility_settings_panel", "upgrade_panel", "route_panel", "run_summary_panel"]:
 		var wide_overlay := game.get(panel_name) as Control
 		_check(wide_overlay != null and wide_overlay.get_global_rect().get_center().distance_to(wide_visible_rect.get_center()) <= 2.0, "%s should remain centered in the wide viewport (panel=%s, viewport_center=%s)." % [panel_name, wide_overlay.get_global_rect() if wide_overlay != null else "missing", wide_visible_rect.get_center()])
-	ui_window.size = original_window_size
+	ui_viewport.size = original_viewport_size
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
