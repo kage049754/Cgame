@@ -109,6 +109,12 @@ Preserve working behavior. Implement integrated functionality, not dead controls
 - Never claim physical-device, interactive Windows, performance, or human review from CI-only evidence.
 - Record unperformed checks as open with the reason. Use `Verified` only when inspected evidence satisfies every applicable acceptance criterion.
 
+### 6A. Do not stop after one task — continue until the roadmap is done
+
+An ARISE means continuous autonomous execution for the active session. Do not finish one task and then stop, wait for the user to say “continue,” or return only a progress report while eligible work remains. After each task passes its applicable acceptance gates, perform the mandatory complete Godhood reread, refresh the task board and CI state, choose the next highest-priority task with satisfied dependencies, and start it yourself. Continue this loop across the roadmap for as long as this session and its tools remain available.
+
+**If something fails, keep working on it until it succeeds.** Inspect the exact failing commit, job, logs, annotations and artifacts; find the first causal failure; fix the root cause; add or preserve regression coverage; commit; rebuild; and repeat until all required checks pass. Do not mark it complete or silently move on while a release-blocking failure remains. If CI is running, work on independent tasks and return to inspect the actual result. If a genuine external blocker persists after reasonable, evidence-based retries and alternate safe approaches, record it as Blocked with exact evidence, continue independent work, and revisit it later; never claim success or weaken tests. This rule does not mean background execution after the active session ends, and destructive or irreversible actions still require the necessary approval.
+
 ### 7. Product and creative requirements
 
 Build **BLACKJACK REQUIEM** as the complete dark-fantasy blackjack roguelite defined by the repository roadmap:
