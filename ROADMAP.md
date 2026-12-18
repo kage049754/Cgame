@@ -771,3 +771,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - AudioDirector caches the seven resources and crossfades a dedicated second Ambience-bus player when `set_music_state` changes. Ambience mute/re-enable selects the latest state; interrupted crossfades replace the incoming stream; missing generated resources log a warning and use the old low-drone fallback.
 - Regression coverage checks determinism, WAV format, duration, peak/RMS, DC offset, loop seam, distinctness, loop bounds, state transitions, mute/re-enable, interrupted transitions and shutdown. Full CI/runtime verification pending.
 - Final human sound design, physical speaker/mix review, authored/recorded Foley and spatial/3D ambience remain open.
+
+
+## AUD-003 implementation update
+- Seven deterministic state-aware ambience WAVs are generated offline by `tools/generate_ambience.py`; CI now generates twice and compares SHA-256 manifests. AudioDirector caches and crossfades the dedicated Ambience-bus player with state changes; mute/re-enable and interrupted-transition handling are covered by new tests. Exact-head CI/runtime verification is pending.
