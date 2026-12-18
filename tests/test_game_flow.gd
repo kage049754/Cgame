@@ -231,6 +231,20 @@ func _run() -> void:
 			var dealer_face_screen := gameplay_camera_for_hud.unproject_position(opponent_model_root.to_global(Vector3(0.0, 2.02, 0.50)))
 			var dealer_panel_rect := (preview_hand_panels[0] as Control).get_global_rect()
 			_check(dealer_face_screen.y < dealer_panel_rect.position.y - 4.0, "Dealer face should project above the dealer hand panel rather than be obscured by it.")
+	var long_effect_fixture: Array[String] = [
+		"SHIELD 3 FROM THE KNIGHT'S IRON VEIL",
+		"GUARD -1 FROM THE HOUSE RULES",
+		"NEXT WIN +2 DAMAGE AFTER THE NEXT HAND",
+		"RUN DMG +1 FROM THE CURSED CONTRACT",
+		"TRUMP SECOND CHANCE READY FOR THIS RUN",
+		"CLASS ABILITY READY AFTER THREE WINS",
+		"BOSS PRESSURE 2 EVERY THIRD HAND",
+		"UPGRADES 4 ACTIVE IN THIS DESCENT",
+		"POISON 2 FROM THE REAPER'S TOUCH",
+		"HEAL +3 AFTER A PERFECT HAND",
+		"VULNERABLE 1 UNTIL NEXT DEAL",
+		"TRUMP USED 5 TIMES IN THIS RUN"
+	]
 	var preview_window_size := root.size
 	game.call("_render_effect_chips", long_effect_fixture)
 	await process_frame
@@ -302,20 +316,6 @@ func _run() -> void:
 		game.set("status_message", original_status_message)
 		game.call("_update_ui")
 		await process_frame
-	var long_effect_fixture: Array[String] = [
-		"SHIELD 3 FROM THE KNIGHT'S IRON VEIL",
-		"GUARD -1 FROM THE HOUSE RULES",
-		"NEXT WIN +2 DAMAGE AFTER THE NEXT HAND",
-		"RUN DMG +1 FROM THE CURSED CONTRACT",
-		"TRUMP SECOND CHANCE READY FOR THIS RUN",
-		"CLASS ABILITY READY AFTER THREE WINS",
-		"BOSS PRESSURE 2 EVERY THIRD HAND",
-		"UPGRADES 4 ACTIVE IN THIS DESCENT",
-		"POISON 2 FROM THE REAPER'S TOUCH",
-		"HEAL +3 AFTER A PERFECT HAND",
-		"VULNERABLE 1 UNTIL NEXT DEAL",
-		"TRUMP USED 5 TIMES IN THIS RUN"
-	]
 	game.call("_render_effect_chips", long_effect_fixture)
 	await process_frame
 	var overflow_button := game.get("effects_overflow_button") as Button
