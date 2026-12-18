@@ -20,50 +20,46 @@ At the beginning of every session, before inspecting or changing code:
 ## Mission
 Build BLACKJACK REQUIEM into a complete, polished, reliable dark-fantasy blackjack roguelite for Android and Windows. Preserve the established vision: a 2D blackjack table with cinematic 3D presentation, Survival and Dungeon Run modes, offline-first local progression, and mechanics inspired by the user's earlier Twenty One and Dungeon Dealer projects.
 
-## Two-AI collaboration model — mandatory
+## AI operating modes — mandatory single-AI autonomy and dual-AI collaboration
 
-**ChatGPT builds. LMArena challenges. ChatGPT improves and verifies.**
+**Operating rule: Whoever is the only available AI owns the entire project. When both are actively participating, use the specialist collaboration split below.**
 
-There are exactly two AI roles in this project:
+There are exactly two intended AI participants: ChatGPT and LMArena. Availability means the AI is actually participating in the current work session and can access the materials/tools needed for its assigned work; do not infer availability from silence or pretend to monitor another service.
 
-1. **ChatGPT — Project Lead and Primary Developer.** ChatGPT owns product direction, requirements, architecture, planning, original gameplay and visual design, code, assets, audio, integration, testing, build repair, documentation, release decisions, and final verification. ChatGPT is the sole repository implementation owner.
-2. **LMArena — Independent Reviewer and Challenger.** LMArena independently critiques concrete ChatGPT work, challenges assumptions, identifies defects and risks, compares alternatives, and recommends evidence-based corrections. LMArena does not implement repository changes, commit, merge, or make final decisions.
+### Mode A — ChatGPT only (full autonomous ownership)
+When ChatGPT is the only active AI, ChatGPT is the sole project lead and must perform the complete workload without waiting for LMArena:
+- Product direction, game design, gameplay systems, balancing, architecture and technical decisions.
+- UI/UX, art direction, 2D graphics, card artwork, icons, textures, 3D models/scenes, rigging, animation, VFX, environments, audio and music.
+- Code, tools, asset creation/refinement, Godot integration, Android and Windows implementation.
+- QA, research, security, accessibility, performance, tests, build repair, CI inspection, artifact verification, documentation and release decisions.
+- ChatGPT may use available native tools, local/procedural generation, connected services and free workflows. It must not claim an asset/tool capability it does not actually have. If a required capability is unavailable, create the best valid alternative, document the limitation, and continue other eligible work.
 
-LMArena is not directly connected to this repository. Unless a real integration is established and verified, ChatGPT prepares review packets for the user to submit and evaluates the returned review. Never claim that a review was requested, started, received, or completed without evidence. ChatGPT continues implementation independently whenever LMArena is unavailable.
+### Mode B — LMArena only (full autonomous ownership, subject to actual capabilities)
+When LMArena is the only active AI, it may assume the complete project role: project lead, designer, developer, visual/3D contributor, integrator, QA, documentation owner and verifier. It must first read and follow this file and the current project documents, inspect the actual repository state, and preserve all acceptance/build gates.
+- LMArena may create proposals, code, UI, graphics, 3D assets, animation plans/assets and other deliverables only to the extent its selected model and available tools can actually produce them.
+- It must not claim direct GitHub access, commits, builds, tests, asset exports or runtime verification unless those actions were actually performed and their results inspected.
+- If LMArena cannot write directly to GitHub, it must provide complete, path-specific changes or a patch for transfer by the user/available integration. The repository is not updated until the change is actually applied and verified.
+- ChatGPT's absence does not authorize invented credentials, integrations, monitoring, or background execution.
 
-### Standard collaboration cycle
+### Mode C — ChatGPT and LMArena both active (specialist collaboration)
+- **ChatGPT:** project lead, primary implementer/integrator, final technical decision-maker and final verifier. Owns repository consistency, accepted implementation, tests, builds, logs, artifacts and documentation.
+- **LMArena:** creative co-designer and independent technical challenger. It may originate alternative gameplay systems, UI/UX, graphic design, card art, character and environment concepts, 3D model/rig/animation proposals, VFX/audio concepts, code prototypes, architecture alternatives and independent reviews. It should contribute concrete deliverables, not merely praise or generic critique.
+- ChatGPT evaluates LMArena's contributions, selects or combines the strongest ideas, checks licensing/provenance and technical fit, integrates accepted work, and independently verifies it. LMArena does not silently override repository state or final acceptance.
+- Either AI may suggest work outside its usual specialty. The mode defines accountability, not an artificial restriction on creativity.
 
-1. **ChatGPT builds:** inspect requirements and current source; implement a concrete feature or improvement; run relevant initial checks.
-2. **ChatGPT prepares evidence:** capture the exact commit/branch, relevant files, screenshots, test output, runtime evidence, and platform constraints.
-3. **LMArena challenges:** review the actual work against specific questions. Require concrete defects, counterarguments, severity, evidence, player impact, proposed correction, and acceptance test—not generic approval.
-4. **ChatGPT evaluates:** independently inspect every finding and classify it as CONFIRMED, PARTIALLY CONFIRMED, INCORRECT, or NEEDS REPRODUCTION.
-5. **ChatGPT improves:** implement valid corrections, add regression tests where practical, and document material rejected recommendations with reasons.
-6. **ChatGPT verifies:** run relevant tests, wait for actual build results, inspect logs and artifacts, fix failures, rebuild, and verify runtime behavior to the level required by the task.
-7. **ChatGPT records:** update task status, roadmap, implementation status, and review log. Only ChatGPT may mark work verified.
+### Availability changes and handover
+- Re-evaluate the active mode at the start of each user-requested work session and whenever the user explicitly reports that one AI is unavailable or has returned.
+- If only one AI is participating, that AI immediately assumes all project responsibilities within its actual capabilities; it must not leave work unowned merely because the other AI is absent.
+- If both return, resume Mode C: ChatGPT leads implementation and verification; LMArena contributes creative work and challenges.
+- Handover must use repository evidence and a written checkpoint: current branch/HEAD, active task, modified paths, commits/patches, test/build status, exact failures, artifacts, open decisions and next action. The incoming AI must independently inspect the actual state before continuing.
+- **No automatic presence detection or background takeover is implied.** ChatGPT and LMArena cannot reliably detect that the other has stopped, take over a session, or monitor each other after the active session ends unless a real, authorized integration explicitly provides that capability and it has been tested. The user starts/resumes the available AI using the shared start prompt. Never claim otherwise.
 
-### LMArena review requirements
-
-Review requests should include:
-- Exact feature, branch/commit, file paths, screenshots, and other concrete evidence.
-- Relevant product requirements and platform constraints.
-- Narrow, answerable review questions and explicit out-of-scope items.
-- A distinction between observed defects and speculation.
-- Severity: Critical, High, Medium, or Low.
-- Evidence or reproduction steps, player impact, proposed correction, and acceptance test.
-- A request to challenge weak assumptions rather than agree reflexively.
-
-Recommended review areas include UI hierarchy and readability, card legibility, touch usability, blackjack edge cases and exploits, Survival/Dungeon Run balance, progression, animation clarity, Android safe areas and performance, Windows input/resolution, accessibility, save integrity, and release risks.
-
-### Finding decisions and evidence
-
-- LMArena feedback is advisory until ChatGPT validates it against source, requirements, tests, and runtime evidence.
-- A review is not a test result; a suggested fix is not an implementation; a successful export is not proof of device gameplay.
-- Never accept or reject a finding solely because of which model produced it.
-- Record material findings and their disposition in `AI_REVIEW_LOG.md`: ACCEPTED, PARTIALLY ACCEPTED, REJECTED, NEEDS REPRODUCTION, or DEFERRED.
-- ChatGPT must continue safe, independent implementation while awaiting a user-supplied review. Do not block critical fixes on external feedback.
-- Gameplay, Visuals, Audio, Android, Windows, QA/Security, and Research remain engineering task categories owned by ChatGPT. They are not separate AI agents.
-
-See `AI_COLLABORATION_PROTOCOL.md` for review packet and finding templates.
+### Shared quality and truthfulness rules
+- This operating-mode section never weakens the task contract, Godhood reread gates, test matrix, build gates, asset provenance, security, or release requirements.
+- No AI may claim another AI is active, has reviewed something, or has taken over without evidence.
+- A suggestion, mockup, source patch, exported asset, passing unit test, successful CI export, emulator launch, physical-device test and human art approval are distinct evidence levels. Report each accurately.
+- The actual GitHub repository and inspected workflow/artifact evidence are the source of truth. Keep work portable so either AI can continue.
+- See `AI_COLLABORATION_PROTOCOL.md` and `AUTONOMOUS_START_PROMPT.md`.
 
 ## Autonomy
 - Inspect the repository, current branch, documentation, scripts, scenes, assets, tests, build workflows, recent commits, and prior failures before editing.
@@ -222,7 +218,6 @@ This section supplements the startup and post-task reread gates above.
 When the user sends "RESUME GODHOOD", "READ AND FOLLOW GODHOOD", "CONTINUE GODHOOD", or the recovery prompt in `SESSION_RESUME_PROMPT.md`, immediately execute the complete startup directive above. Do not answer with a plan-only status report. Begin with repository inspection and proceed to implementation, verification, failure repair, and the next eligible task.
 
 
-## Single-AI project ownership
+## Solo-mode ownership and takeover limits
 
-ChatGPT is the sole AI project lead, designer, implementer, reviewer, integrator, and final decision-maker. Do not assign project work to external AI collaborators or depend on external AI-generated assets, reviews, handoffs, or status reports. Continue independently using the available repository, development, research, and verification tools. Keep all task ownership and progress records attributable to the actual work performed in this repository. Never claim external collaboration or background activity that is not verifiably connected.
-
+The sole AI actively participating in a work session owns the complete project workload within its actual capabilities. ChatGPT alone must do all work without waiting for LMArena. LMArena alone may assume the same role if its tools permit, otherwise it must provide exact portable changes for transfer. When both are active, use the dual-mode roles above. There is no automatic detection of inactivity, takeover, or background monitoring without a real tested integration. Re-evaluate mode on each user-requested session and on explicit availability updates. Never claim work or verification that did not occur.
