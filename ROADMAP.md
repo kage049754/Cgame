@@ -739,3 +739,9 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Added regression coverage for initial tilt, active tween identity, cancellation, neutral settle, reduced-motion entrance and reveal, while retaining court portrait and adaptive soundtrack tests.
 - Source evidence Run #585 passed on the prior source branch. This combined branch still needs a fresh complete CI run and artifact/runtime review.
 - This is 2D UI choreography, not 3D rigid-body card physics. Physical Android motion/readability review and interactive Windows review remain open.
+
+
+## ART-013 integration — verified source port, combined verification pending
+- Ported the Run #601 verified source material pass: shared UV spatial shader, cached per-opponent/per-surface ShaderMaterial profiles, explicit coverage for imported Dealer/Shark/Reaper core surfaces and Reaper weapon, and exact palette/UV regression assertions.
+- Original source verification: Run #601 / `50151994291`, source SHA `91c81b419b4c79174cc2e31083f721d34d3eafbb`; all main, Android emulator and Windows headless jobs passed.
+- Current branch requires a fresh combined CI run. Keep production sculpting, authored texture atlases, skeletal skinning, staged boss scenes, human visual sign-off, physical Android and interactive Windows validation open.
