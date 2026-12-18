@@ -1202,16 +1202,26 @@ func _build_interface() -> void:
 	upgrade_panel.add_theme_stylebox_override("panel", _ui_panel_style("reward"))
 	var reward_box := VBoxContainer.new()
 	reward_box.add_theme_constant_override("separation", 12)
-	reward_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	reward_box.add_child(_label("CLAIM YOUR SPOILS", 27, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER))
 	reward_box.add_child(_label("Choose one upgrade. Its effect lasts for this run.", 15, Color(0.78, 0.72, 0.64), HORIZONTAL_ALIGNMENT_CENTER))
+	var upgrade_scroll := ScrollContainer.new()
+	upgrade_scroll.name = "UpgradeOptionsScroll"
+	upgrade_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	upgrade_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	upgrade_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var upgrade_options := VBoxContainer.new()
+	upgrade_options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	upgrade_options.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	upgrade_options.add_theme_constant_override("separation", 12)
 	for index in range(3):
 		var choice_button := _button("RUN UPGRADE", 15)
 		choice_button.custom_minimum_size = Vector2(560, 76)
 		choice_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		choice_button.pressed.connect(_on_upgrade_reward_button_pressed.bind(index))
-		reward_box.add_child(choice_button)
+		upgrade_options.add_child(choice_button)
 		upgrade_buttons.append(choice_button)
+	upgrade_scroll.add_child(upgrade_options)
+	reward_box.add_child(upgrade_scroll)
 	upgrade_panel.add_child(reward_box)
 	upgrade_panel.visible = false
 	root_ui.add_child(upgrade_panel)
@@ -1223,11 +1233,19 @@ func _build_interface() -> void:
 	route_panel.add_theme_stylebox_override("panel", _ui_panel_style("route"))
 	var route_box := VBoxContainer.new()
 	route_box.add_theme_constant_override("separation", 12)
-	route_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	route_box.add_child(_label("CHOOSE YOUR DESCENT", 27, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER))
 	var route_guidance := _label("Choose a reward or challenge the Elite.", 15, Color(0.78, 0.72, 0.64), HORIZONTAL_ALIGNMENT_CENTER)
 	route_guidance.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	route_box.add_child(route_guidance)
+	var route_scroll := ScrollContainer.new()
+	route_scroll.name = "RouteOptionsScroll"
+	route_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	route_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	route_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var route_options := VBoxContainer.new()
+	route_options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	route_options.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	route_options.add_theme_constant_override("separation", 12)
 	for route_id in DungeonRouteSystem.route_ids():
 		var route := DungeonRouteSystem.get_route(route_id)
 		var route_button := _button(str(route.get("name", route_id)), 15)
@@ -1235,8 +1253,10 @@ func _build_interface() -> void:
 		route_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		route_button.text = "%s\n%s" % [str(route.get("name", route_id)), str(route.get("description", ""))]
 		route_button.pressed.connect(_on_route_selected.bind(route_id))
-		route_box.add_child(route_button)
+		route_options.add_child(route_button)
 		route_buttons.append(route_button)
+	route_scroll.add_child(route_options)
+	route_box.add_child(route_scroll)
 	route_panel.add_child(route_box)
 	route_panel.visible = false
 	root_ui.add_child(route_panel)
@@ -1247,14 +1267,19 @@ func _build_interface() -> void:
 	run_summary_panel.size = Vector2(620, 440)
 	run_summary_panel.add_theme_stylebox_override("panel", _ui_panel_style("reward"))
 	var summary_box := VBoxContainer.new()
-	summary_box.add_theme_constant_override("separation", 18)
-	summary_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	summary_box.add_theme_constant_override("separation", 12)
 	run_summary_title = _label("RUN COMPLETE", 29, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER)
 	summary_box.add_child(run_summary_title)
+	var summary_scroll := ScrollContainer.new()
+	summary_scroll.name = "RunSummaryScroll"
+	summary_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	summary_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	summary_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	run_summary_body = _label("", 17, Color(0.86, 0.83, 0.78), HORIZONTAL_ALIGNMENT_CENTER)
 	run_summary_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	run_summary_body.custom_minimum_size = Vector2(0, 190)
-	summary_box.add_child(run_summary_body)
+	run_summary_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	summary_scroll.add_child(run_summary_body)
+	summary_box.add_child(summary_scroll)
 	var summary_return := _button("RETURN TO MENU", 17)
 	summary_return.pressed.connect(_show_menu)
 	summary_box.add_child(summary_return)
