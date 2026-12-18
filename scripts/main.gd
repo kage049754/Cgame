@@ -813,8 +813,8 @@ func _apply_responsive_layout() -> void:
 		button.custom_minimum_size = Vector2(maxf(200.0, reward_width - 60.0), 76.0)
 	var compact := viewport_size.x < 520.0
 	if hands_container != null:
-		hands_container.vertical = viewport_size.y > viewport_size.x
-		hands_container.add_theme_constant_override("separation", 10 if viewport_size.y > viewport_size.x else 24)
+		hands_container.vertical = true
+		hands_container.add_theme_constant_override("separation", 8)
 	if title_label != null:
 		_set_accessibility_font_size(title_label, 20 if compact else 25)
 	if subtitle_label != null:
@@ -1176,12 +1176,18 @@ func _build_interface() -> void:
 	game_panel.offset_top = 22
 	game_panel.offset_right = -28
 	game_panel.offset_bottom = -22
-	game_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.025, 0.022, 0.025, 0.88), Color(0.34, 0.25, 0.17)))
+	var gameplay_panel_style := _panel_style(Color(0.025, 0.022, 0.025, 0.18), Color(0.34, 0.25, 0.17))
+	gameplay_panel_style.content_margin_left = 12
+	gameplay_panel_style.content_margin_right = 12
+	gameplay_panel_style.content_margin_top = 8
+	gameplay_panel_style.content_margin_bottom = 8
+	game_panel.add_theme_stylebox_override("panel", gameplay_panel_style)
 	root_ui.add_child(game_panel)
 
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 10)
+	content.add_theme_constant_override("separation", 6)
 	var game_scroll := ScrollContainer.new()
+	game_scroll.name = "GameScroll"
 	game_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	game_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	game_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1204,22 +1210,25 @@ func _build_interface() -> void:
 	subtitle_label = _label("THE HOUSE ALWAYS WATCHES", 16, Color(0.78, 0.42, 0.31), HORIZONTAL_ALIGNMENT_CENTER)
 	content.add_child(subtitle_label)
 	var stats := HBoxContainer.new()
-	stats.alignment = BoxContainer.ALIGNMENT_CENTER
-	stats.add_theme_constant_override("separation", 34)
+	stats.alignment = BoxContainer.ALIGNMENT_BEGIN
+	stats.add_theme_constant_override("separation", 0)
 	content.add_child(stats)
 	player_health_label = _label("YOU  ♥ 20", 17, Color(0.80, 0.85, 0.75))
 	stats.add_child(player_health_label)
 	enemy_health_label = _label("OPPONENT  ♥ 12", 17, Color(0.88, 0.55, 0.48))
+	enemy_health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	stats.add_child(enemy_health_label)
 	effects_label = _label("COMBAT STATUS: CLEAR", 13, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER)
+	effects_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	effects_label.custom_minimum_size.y = 22
 	content.add_child(effects_label)
 
 	hands_container = BoxContainer.new()
 	var viewport_size := get_viewport().get_visible_rect().size
-	hands_container.vertical = viewport_size.y > viewport_size.x
+	hands_container.vertical = true
 	hands_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hands_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	hands_container.add_theme_constant_override("separation", 10 if hands_container.vertical else 24)
+	hands_container.add_theme_constant_override("separation", 8)
 	content.add_child(hands_container)
 	var dealer_box := _hand_box("OPPONENT")
 	hands_container.add_child(dealer_box)
@@ -1245,48 +1254,66 @@ func _build_interface() -> void:
 	insurance_controls.add_child(decline_insurance_button)
 	insurance_controls.visible = false
 	content.add_child(insurance_controls)
-	var controls := HFlowContainer.new()
+	var controls := VBoxContainer.new()
 	controls.name = "ActionControls"
-	controls.alignment = FlowContainer.ALIGNMENT_CENTER
-	controls.add_theme_constant_override("h_separation", 10)
-	controls.add_theme_constant_override("v_separation", 8)
 	controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	controls.add_theme_constant_override("separation", 6)
 	content.add_child(controls)
+
+	var primary_controls := HBoxContainer.new()
+	primary_controls.name = "PrimaryActions"
+	primary_controls.alignment = BoxContainer.ALIGNMENT_CENTER
+	primary_controls.add_theme_constant_override("separation", 12)
+	controls.add_child(primary_controls)
 	hit_button = _button("HIT", 18)
-	hit_button.custom_minimum_size = Vector2(142, 56)
+	hit_button.custom_minimum_size = Vector2(170, 56)
 	_set_button_palette(hit_button, "#173c31", "#245744", "#67977b")
 	hit_button.pressed.connect(_hit)
-	controls.add_child(hit_button)
+	primary_controls.add_child(hit_button)
 	stand_button = _button("STAND", 18)
-	stand_button.custom_minimum_size = Vector2(142, 56)
+	stand_button.custom_minimum_size = Vector2(170, 56)
 	_set_button_palette(stand_button, "#59451f", "#80652e", "#b3914c")
 	stand_button.pressed.connect(_stand)
-	controls.add_child(stand_button)
+	primary_controls.add_child(stand_button)
 	double_button = _button("DOUBLE", 18)
-	double_button.custom_minimum_size = Vector2(142, 56)
+	double_button.custom_minimum_size = Vector2(170, 56)
 	_set_button_palette(double_button, "#4b3024", "#70452f", "#a97850")
 	double_button.pressed.connect(_double_down)
-	controls.add_child(double_button)
-	split_button = _button("SPLIT", 16)
+	primary_controls.add_child(double_button)
+
+	controls.add_child(_label("TACTICAL OPTIONS", 11, Color(0.66, 0.58, 0.45), HORIZONTAL_ALIGNMENT_CENTER))
+	var secondary_controls := HFlowContainer.new()
+	secondary_controls.name = "SecondaryActions"
+	secondary_controls.alignment = FlowContainer.ALIGNMENT_CENTER
+	secondary_controls.add_theme_constant_override("h_separation", 8)
+	secondary_controls.add_theme_constant_override("v_separation", 6)
+	secondary_controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	controls.add_child(secondary_controls)
+	split_button = _button("SPLIT", 14)
+	split_button.custom_minimum_size = Vector2(110, 48)
 	split_button.pressed.connect(_split_hand)
-	controls.add_child(split_button)
+	secondary_controls.add_child(split_button)
 	surrender_button = _button("SURRENDER", 14)
+	surrender_button.custom_minimum_size = Vector2(130, 48)
 	_set_button_palette(surrender_button, "#431f29", "#652d3b", "#995263")
 	surrender_button.pressed.connect(_surrender)
-	controls.add_child(surrender_button)
-	class_ability_button = _button("CLASS ABILITY", 14)
+	secondary_controls.add_child(surrender_button)
+	class_ability_button = _button("CLASS ABILITY", 13)
+	class_ability_button.custom_minimum_size = Vector2(155, 48)
 	class_ability_button.pressed.connect(_use_class_ability)
-	controls.add_child(class_ability_button)
-	trump_button = _button("TRUMP: SECOND CHANCE", 16)
+	secondary_controls.add_child(class_ability_button)
+	trump_button = _button("TRUMP: SECOND CHANCE", 13)
+	trump_button.custom_minimum_size = Vector2(185, 48)
 	trump_button.pressed.connect(_use_trump)
-	controls.add_child(trump_button)
-	trump_cycle_button = _button("NEXT TRUMP", 14)
+	secondary_controls.add_child(trump_button)
+	trump_cycle_button = _button("NEXT TRUMP", 13)
+	trump_cycle_button.custom_minimum_size = Vector2(120, 48)
 	trump_cycle_button.pressed.connect(_cycle_trump_card)
-	controls.add_child(trump_cycle_button)
-	next_button = _button("NEXT HAND", 17)
+	secondary_controls.add_child(trump_cycle_button)
+	next_button = _button("NEXT HAND", 14)
+	next_button.custom_minimum_size = Vector2(140, 48)
 	next_button.pressed.connect(_next_hand)
-	controls.add_child(next_button)
-	content.add_child(_label("TRUMP CARDS  •  PASSIVES  •  CLASS ABILITIES", 12, Color(0.57, 0.54, 0.50), HORIZONTAL_ALIGNMENT_CENTER))
+	secondary_controls.add_child(next_button)
 
 	upgrade_panel = PanelContainer.new()
 	upgrade_panel.set_anchors_preset(Control.PRESET_CENTER)
@@ -1360,9 +1387,9 @@ func _hand_box(heading: String) -> PanelContainer:
 	var box := VBoxContainer.new()
 	box.name = "Content"
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 12)
+	box.add_theme_constant_override("separation", 6)
 	panel.add_child(box)
-	box.add_child(_label(heading, 13, Color("#c7a66f"), HORIZONTAL_ALIGNMENT_CENTER))
+	box.add_child(_label(heading, 12, Color("#c7a66f"), HORIZONTAL_ALIGNMENT_CENTER))
 	var visuals := HFlowContainer.new()
 	visuals.name = "Visuals"
 	visuals.alignment = FlowContainer.ALIGNMENT_CENTER
@@ -1370,11 +1397,11 @@ func _hand_box(heading: String) -> PanelContainer:
 	visuals.add_theme_constant_override("v_separation", 5)
 	visuals.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_child(visuals)
-	var cards := _label("—", 12, Color(0.62, 0.59, 0.54), HORIZONTAL_ALIGNMENT_CENTER)
+	var cards := _label("—", 10, Color(0.62, 0.59, 0.54), HORIZONTAL_ALIGNMENT_CENTER)
 	cards.name = "Cards"
 	cards.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(cards)
-	var score := _label("TOTAL  —", 20, Color("#f0e2c9"), HORIZONTAL_ALIGNMENT_CENTER)
+	var score := _label("TOTAL  —", 18, Color("#f0e2c9"), HORIZONTAL_ALIGNMENT_CENTER)
 	score.name = "Score"
 	box.add_child(score)
 	return panel
@@ -1403,17 +1430,17 @@ func _button(value: String, font_size: int) -> Button:
 
 func _hand_panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.025, 0.075, 0.060, 0.94)
+	style.bg_color = Color(0.025, 0.075, 0.060, 0.72)
 	style.border_color = Color("#765b38")
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(14)
-	style.shadow_color = Color(0.0, 0.0, 0.0, 0.32)
-	style.shadow_size = 7
+	style.shadow_color = Color(0.0, 0.0, 0.0, 0.22)
+	style.shadow_size = 5
 	style.shadow_offset = Vector2(0, 3)
-	style.content_margin_left = 14
-	style.content_margin_right = 14
-	style.content_margin_top = 14
-	style.content_margin_bottom = 14
+	style.content_margin_left = 8
+	style.content_margin_right = 8
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
 	return style
 
 func _set_button_palette(button: Button, normal_color: String, hover_color: String, border_color: String) -> void:
@@ -2516,8 +2543,8 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 		var suit_texture_path := _suit_texture_path(suit)
 		var suit_texture := load(suit_texture_path) as Texture2D if not suit_texture_path.is_empty() else null
 		var card_panel := PanelContainer.new()
-		card_panel.custom_minimum_size = Vector2(48, 70)
-		card_panel.pivot_offset = Vector2(24, 35)
+		card_panel.custom_minimum_size = Vector2(76, 110)
+		card_panel.pivot_offset = Vector2(38, 55)
 		if hidden:
 			var hidden_style := StyleBoxFlat.new()
 			hidden_style.bg_color = Color(0.075, 0.045, 0.055)
@@ -2533,7 +2560,7 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 			card_back.texture = load("res://assets/art/card_back.svg")
 			card_back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			card_back.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			card_back.custom_minimum_size = Vector2(40, 62)
+			card_back.custom_minimum_size = Vector2(68, 102)
 			card_panel.add_child(card_back)
 		else:
 			var face_style := StyleBoxTexture.new()
@@ -2554,7 +2581,7 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 			var corner_top := Label.new()
 			corner_top.text = "%s %s" % [rank, suit]
 			corner_top.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			corner_top.add_theme_font_size_override("font_size", 10)
+			corner_top.add_theme_font_size_override("font_size", 13)
 			corner_top.add_theme_color_override("font_color", Color(0.62, 0.12, 0.16) if is_red else Color(0.10, 0.09, 0.09))
 			face_layout.add_child(corner_top)
 			var suit_center := CenterContainer.new()
@@ -2567,14 +2594,14 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 				court_portrait.texture = load(_court_portrait_texture_path(rank, suit))
 				court_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				court_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				court_portrait.custom_minimum_size = Vector2(28, 28)
+				court_portrait.custom_minimum_size = Vector2(48, 48)
 				court_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				court_stack.add_child(court_portrait)
 				var court_suit := TextureRect.new()
 				court_suit.texture = suit_texture
 				court_suit.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				court_suit.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				court_suit.custom_minimum_size = Vector2(10, 10)
+				court_suit.custom_minimum_size = Vector2(18, 18)
 				court_stack.add_child(court_suit)
 				suit_center.add_child(court_stack)
 			elif rank.is_valid_int() and int(rank) >= 2 and int(rank) <= 10:
@@ -2582,7 +2609,7 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 				pip_grid.columns = 4
 				pip_grid.add_theme_constant_override("h_separation", 0)
 				pip_grid.add_theme_constant_override("v_separation", 0)
-				pip_grid.custom_minimum_size = Vector2(40, 50)
+				pip_grid.custom_minimum_size = Vector2(64, 84)
 				var pip_positions := _numeric_pip_positions(int(rank))
 				for pip_row in range(5):
 					for pip_column in range(4):
@@ -2590,7 +2617,7 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 						pip.texture = suit_texture if pip_positions.has(Vector2i(pip_column, pip_row)) else null
 						pip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 						pip.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-						pip.custom_minimum_size = Vector2(10, 10)
+						pip.custom_minimum_size = Vector2(16, 16)
 						pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 						pip_grid.add_child(pip)
 				suit_center.add_child(pip_grid)
@@ -2599,14 +2626,14 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 				suit_glyph.texture = suit_texture
 				suit_glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				suit_glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				suit_glyph.custom_minimum_size = Vector2(27, 27)
+				suit_glyph.custom_minimum_size = Vector2(48, 48)
 				suit_glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				suit_center.add_child(suit_glyph)
 			face_layout.add_child(suit_center)
 			var corner_bottom := Label.new()
 			corner_bottom.text = "%s %s" % [suit, rank]
 			corner_bottom.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			corner_bottom.add_theme_font_size_override("font_size", 10)
+			corner_bottom.add_theme_font_size_override("font_size", 13)
 			corner_bottom.add_theme_color_override("font_color", Color(0.62, 0.12, 0.16) if is_red else Color(0.10, 0.09, 0.09))
 			face_layout.add_child(corner_bottom)
 			card_panel.add_child(face_layout)

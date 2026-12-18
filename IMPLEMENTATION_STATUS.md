@@ -861,3 +861,11 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Preview implementation:** --gameplay-hud-preview starts the production Survival/Knight gameplay panel with fixed A-spade/7-heart (18) player hand, K-club/6-diamond dealer hand, 16/20 player health, 14/18 opponent health, shield/damage effects and the real action controls. Preview mode bypasses ActiveRunStore writes.
 - **Evidence path:** New x86_64 Android export preset, CI signature/package/ABI/ZIP validation, emulator installation, readiness marker, and screenshot artifact under runtime-evidence/gameplay-hud-preview/.
 - **Next:** Inspect the first gameplay screenshot and redesign the actual HUD from that evidence. Do not confuse preview harness success with final gameplay UI approval. Portrait/tablet and physical-device testing remain open.
+
+
+## UI-REDESIGN-004 screenshot diagnosis and HUD revision (Run #794)
+
+- **Preview validation:** Run #794 / 50382735540 passed both jobs on exact head 53e9b5d214850057cc5fb684b0c1713bc229f7bb. Runtime artifact 17266400638 contains the new 2400×1080 Android 14 screenshot under gameplay-hud-preview/. Readiness marker and scene-ready marker passed; PID 3476 remained alive after capture; launch-to-ready was 6,659 ms; PSS 197,940 KB; app log scan found no SCRIPT ERROR, fatal exception, ANR or resource-leak markers. Emulator-only evidence.
+- **Screenshot diagnosis:** The 88%-opaque full-screen game panel obscures the table; side-by-side hand panels push cards away from the table center; 48×70 logical cards are too small; all nine actions share one HFlow row; effects are compressed into a dense single line. This is structural hierarchy debt.
+- **Current revision:** Reduce outer HUD opacity, soften hand panels, stack dealer/player hand zones around the table, enlarge card faces to 76×110 logical, align player/opponent health to opposing edges, and separate Hit/Stand/Double into a primary row with six discoverable secondary actions in a tactical row. Preserve all handlers and state rules.
+- **Acceptance:** The next exact-head run must pass Godot tests, landscape no-scroll assertion for gameplay, Android export/signature/package/ABI checks, emulator install/launch/readiness/PID checks, and a fresh 2400×1080 screenshot inspection. Physical Android validation remains separate.

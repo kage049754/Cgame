@@ -60,3 +60,8 @@ The initial lobby implementation is only a foundation. The active gameplay HUD, 
 ## Gameplay HUD evidence gate
 
 The lobby overflow gate is now verified, but lobby screenshots are not evidence of active-gameplay readability. Before changing the HUD, capture the real production gameplay panel on Android with a deterministic fixture: player hand A-spade/7-heart, dealer K-club/6-diamond with the hole card concealed, player 16/20 health, opponent 14/18 health, and visible shield/damage effects. The preview must bypass ActiveRunStore writes. Review card prominence, opponent/health hierarchy, status density, and thumb-reachable primary versus contextual secondary actions from the exact 2400×1080 screenshot. Keep 48 dp minimum action targets and preserve a clear 3D table focal area.
+
+
+## Gameplay HUD first-screenshot findings
+
+Run #794's 2400×1080 Android screenshot (artifact 17266400638) shows the full-screen gameplay panel at 88% opacity, suppressing the table; two side-by-side hand panels; small 48×70 logical cards; a dense effects line; and nine flat action controls. The next iteration separates primary Hit/Stand/Double from secondary tactical actions, enlarges cards, stacks dealer/player zones, aligns health to opposite edges, and lowers overlay opacity so the table remains visible. Revalidate at 1600×720 logical landscape before acceptance.

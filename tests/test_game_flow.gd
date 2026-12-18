@@ -134,8 +134,12 @@ func _run() -> void:
 		_check(audio_panel_for_layout.get_global_rect().get_center().distance_to(visible_rect.get_center()) <= 2.0, "Audio settings panel should be centered in the visible viewport.")
 	if accessibility_panel_for_layout != null:
 		_check(accessibility_panel_for_layout.get_global_rect().get_center().distance_to(visible_rect.get_center()) <= 2.0, "Accessibility settings panel should be centered in the visible viewport.")
-	var action_controls := game.find_child("ActionControls", true, false) as HFlowContainer
-	_check(action_controls != null, "Gameplay actions should use wrapping controls for narrow screens.")
+	var action_controls := game.find_child("ActionControls", true, false) as VBoxContainer
+	var primary_action_controls := game.find_child("PrimaryActions", true, false) as HBoxContainer
+	var secondary_action_controls := game.find_child("SecondaryActions", true, false) as HFlowContainer
+	_check(action_controls != null, "Gameplay actions should use a structured primary/secondary action stack.")
+	_check(primary_action_controls != null and primary_action_controls.get_child_count() == 3, "Hit, Stand and Double should remain grouped as the three primary actions.")
+	_check(secondary_action_controls != null and secondary_action_controls.get_child_count() == 6, "Split, Surrender, class ability, Trump, cycle and Next Hand should remain discoverable in the secondary action row.")
 	_check(class_selector != null and class_selector.item_count == 3, "Class selector should list Knight, Rogue, and Dealer.")
 	var compact_class_icons := 0
 	if class_selector != null:
@@ -178,8 +182,12 @@ func _run() -> void:
 	_check(dealer_score != null, "Opponent score label must be connected to the UI.")
 	_check(player_score != null, "Player score label must be connected to the UI.")
 
-	# Verify the deterministic gameplay preview exercises the real HUD without
-	# writing a resumable run into the player's default save location.
+	# Verify the deterministic gameplay preview at the Android landscape target.
+	root.size = Vector2i(1600, 720)
+	await process_frame
+	game.call("_apply_responsive_layout")
+	await process_frame
+	# The preview exercises the production HUD without writing a resumable run.
 	ActiveRunStore.delete_run()
 	game.call("_show_gameplay_hud_preview")
 	await process_frame
@@ -190,8 +198,11 @@ func _run() -> void:
 	var preview_status := game.get("status_label") as Label
 	var preview_player_health := game.get("player_health_label") as Label
 	var preview_enemy_health := game.get("enemy_health_label") as Label
+	var gameplay_scroll := game.find_child("GameScroll", true, false) as ScrollContainer
 	_check(bool(game.get("gameplay_preview_mode")), "Gameplay preview should explicitly enter its no-save mode.")
 	_check(panel.visible and not menu.visible, "Gameplay preview should show the production gameplay panel, not the lobby.")
+	_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Landscape gameplay HUD should fit without a vertical scrollbar.")
+	_check(bool((game.get("hands_container") as BoxContainer).vertical), "Landscape gameplay should stack dealer and player hands around the table center.")
 	_check((game.get("player_hand") as Array).size() == 2 and Rules.hand_value(game.get("player_hand")) == 18, "Gameplay preview should use the deterministic A-spade/7-heart player hand.")
 	_check((game.get("dealer_hand") as Array).size() == 2, "Gameplay preview should include a two-card dealer hand.")
 	_check(preview_player_cards != null and preview_player_cards.get_child_count() == 2, "Gameplay preview should render both player cards.")
@@ -206,6 +217,10 @@ func _run() -> void:
 	var preview_save := ActiveRunStore.load_run()
 	_check(not bool(preview_save.get("valid", false)), "Gameplay preview must not persist an ActiveRunStore save.")
 	game.set("gameplay_preview_mode", false)
+	root.size = original_window_size
+	await process_frame
+	game.call("_apply_responsive_layout")
+	await process_frame
 	game.call("_show_menu")
 
 	game.call("_start_game", "dungeon")

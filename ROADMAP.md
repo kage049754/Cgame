@@ -860,3 +860,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - The preview fixture must be deterministic and must not write ActiveRunStore data. Validate the fixed player/dealer hands, health/effects, card visuals and primary action controls in Godot tests.
 - Inspect the exact 2400×1080 Android emulator screenshot. Use it to improve card/hand prominence, opponent and health hierarchy, status/effect density, and primary/secondary action placement. Keep touch targets reachable and preserve game rules.
 - Physical Android testing and portrait/tablet layouts remain separate release checks.
+
+
+## UI-REDESIGN-004 — gameplay HUD screenshot diagnosis (Run #794)
+
+- Deterministic Android gameplay preview now passes tests, APK export and emulator launch. Evidence artifact: 17266400638; screenshot is 2400×1080.
+- The first screenshot reveals the actual problems: 88%-opaque overlay obscures the 3D table, hands sit side-by-side, cards are undersized, and nine actions have no hierarchy.
+- Current correction: transparent table overlay, vertically stacked dealer/player hand zones, larger cards, left/right health rails, primary Hit/Stand/Double row, and secondary tactical action row. Rebuild and inspect exact-head screenshot before marking UI-REDESIGN-004 complete.
