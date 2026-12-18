@@ -44,3 +44,19 @@ A release is ready only when every applicable gate is verified or explicitly doc
 - **Outstanding limitations:**
 - **Evidence reviewed by coordinator:**
 - **Decision:** Not ready / Ready with documented limitations / Ready
+
+
+## Android-only release scope (19 December 2026)
+
+- [ ] Confirm exact release commit and passing Godot/game-flow/save/recovery suites.
+- [ ] Export Android ARM64 APK from that exact commit.
+- [ ] Verify APK ZIP integrity, package ID, signature, version, and ARM64 native libraries.
+- [ ] Export and verify Android x86_64 emulator APK.
+- [ ] Install and launch on Android emulator; verify game flow, process survival, logcat, and screenshots.
+- [ ] Review visual quality on phone-sized portrait and landscape layouts, plus tablet/large aspect ratios.
+- [ ] Verify safe areas, notch/cutout handling, readable text, minimum touch targets, audio, accessibility, performance, and memory.
+- [ ] Install and play on a physical Android device; record device model, Android version, APK SHA-256, and test evidence. Do not substitute emulator evidence.
+- [ ] Verify Survival and Dungeon Run end-to-end, save/continue/recovery, rewards, settings, and app lifecycle.
+- [ ] Record artifact IDs, checksums, workflow URL, commit SHA, known limitations, and release decision.
+
+**Windows:** Not a supported target. No Windows executable or Windows release gate is required.
