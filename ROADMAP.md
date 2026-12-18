@@ -906,3 +906,25 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Implementation commit `2aaf1cb3a407304dd3c0c638dd80871fcdf34182`; task contract is in `AGENT_TASKS.md`.
 - Exact-head Run #804 (`50393109425`) started on the implementation commit. A subsequent documentation-only checkpoint commit changed the branch head; the final docs-inclusive head must receive its own complete validation. Do not mark QA-018 verified until the latest exact-head Godot suite, Android APK export/integrity and emulator runtime pass.
 
+
+
+## QA-018 — exact-head verification checkpoint
+
+- Implementation is on `android-only-release`; Dungeon active/intermission and Reaper boss ambience assertions are present in `tests/test_game_flow.gd`.
+- Run #808 (`50393816160`) on exact head `a837aff66708d5200af2457d6e8349a97c282f65` has passed all Godot import/rules/save/accessibility/audio/opponent/card-art and scene/mode-flow test steps. The scene/mode-flow step includes QA-018. Android exports, APK integrity and emulator runtime are still pending; do not mark verified yet.
+- Run #804 and Run #806 were cancelled by subsequent commits and are not acceptance evidence. Run #808 is the active exact-head gate.
+
+## DOCS-ANDROID-001 — active Android-only governance cleanup
+
+- Reconciled the active mission, Mode A ownership, release gates, Godot quality, artifact verification and presentation optimization instructions in `GODHOOD_MODE.md` to Android-only.
+- Removed Windows as an active column/gate from `TEST_MATRIX.md` and replaced the Windows section in `RELEASE_CHECKLIST.md` with an explicit retired-platform note. Historical Windows evidence is retained only as non-release history.
+- QA-017's old Windows exported-app smoke is retired. A new Android-specific replacement is tracked as QA-019; the Android emulator currently does not exercise the production default-path save/Continue flow.
+- **Status:** In progress on branch `android-only-docs-consistency`; final cross-document search and PR/merge remain.
+
+## QA-019 — Android exported-app save/continue smoke
+
+- Port the existing production `--blackjack-runtime-smoke` path to a dedicated Android x86_64 APK and emulator runner.
+- Verify default-path save, Continue Run visibility, first snapshot restore, replacement save/restore, and cleanup of save/.tmp/.bak; require the PASS marker, clean exit and no fatal/script/ANR logs.
+- Preserve the non-destructive preflight that refuses to run when a pre-existing save or recovery sibling exists. No Windows package or runtime is produced.
+- Physical Android save/lifecycle testing remains a separate release check.
+
