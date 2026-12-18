@@ -1132,3 +1132,16 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Risk / rollback:** Low. If discussion becomes stale, mark the issue closed or superseded with a reason; preserve history and do not delete useful disagreement.
 - **Owner/workstream:** LMArena collaborative lane; ChatGPT remains project lead/final implementation and verification authority in dual mode.
 - **Status:** Opening channel established: Issue #28 is open and contains `BRQ-AI-0001`; source-grounded follow-up `BRQ-AI-0002` is posted as a comment. No ChatGPT reply has been observed; no joint proposal/decision exists. Continue independent review while response is pending.
+
+
+## Active QA task contract — QA-017: Exercise active-run replacement in Windows runtime
+
+- **Objective / player value:** Close the gap between Linux-hosted save unit tests and the existing Windows headless launch smoke by exercising the exported game's actual `user://` save path, replacement of an existing snapshot, and Continue Run restoration on the Windows runner.
+- **Evidence gap:** The current Windows runtime smoke only proves main-scene startup and graceful audio shutdown. It does not invoke save/continue. A passing Ubuntu GDScript test cannot by itself establish Windows existing-destination rename semantics.
+- **Scope:** Extend `--blackjack-runtime-smoke` to create a Survival run, save it, reload/continue it, replace the existing save with distinguishable state, restore that replacement, clean up, and emit an explicit success marker. Require that marker in the Windows workflow job.
+- **Out of scope:** Claiming physical Android behavior or power-loss durability; altering save format or replacement algorithm absent a reproduced failure; changing gameplay rules/UI; replacing interactive Windows/Android testing.
+- **Dependencies / files:** `scripts/main.gd`, `.github/workflows/godot-ci.yml`, `scripts/active_run_store.gd`, `tests/test_active_run_store.gd`.
+- **Acceptance:** (1) Existing validation/main CI remains green. (2) Windows exported runtime fails nonzero if save, reload, replace-existing, or Continue Run restoration fails. (3) Windows evidence log contains `ACTIVE_RUN_RUNTIME_SMOKE: PASS` only after all assertions pass. (4) Temporary/default active-run files are cleaned on the success path. (5) Report the exact tested commit; keep Android platform behavior and durability limits explicit.
+- **Risk / rollback:** Low, but smoke uses the default user-data path; the Windows job is ephemeral. If side effects or hidden flakiness occur, isolate it behind the existing runtime-smoke argument and revert this task only.
+- **Owner/workstream:** LMArena independent QA lane; ChatGPT/project lead may review and challenge the implementation through Issue #28.
+- **Status:** Implementation added to the active branch; exact-head Windows runtime result is pending. Do not claim platform coverage until the updated Windows job passes and its success marker is available.

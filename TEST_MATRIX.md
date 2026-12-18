@@ -7,7 +7,7 @@ Use this matrix to distinguish automated checks from actual platform/runtime val
 | Import / startup | Record workflow and commit | Open | Open | Open | Open |
 | Core blackjack / combat | Record suite and run | Open | Open | Open | Open |
 | Survival / Dungeon flow | UX-015 opening ambience and QA-016 split-resume assertions added; Godot execution pending | Open | Open | Open | Open |
-| Save / continue / recovery | QA-016 replacement/card/split regressions added; Godot execution pending | Open | Open | Open | Open |
+| Save / continue / recovery | QA-016 validation/replacement/card/split regressions; exact-head Godot result must be recorded | Open | Open | QA-017 exported-host save/replace/Continue smoke pending CI | Open |
 | Touch / keyboard / controller | Automated where practical | Open | Open | Open | Open |
 | Safe areas / aspect ratios | Geometry tests | Open | Open | N/A | Open |
 | Audio / settings | Record integration tests | Open | Open | Open | Open |
@@ -104,3 +104,11 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - Only the existing Dealer, Knight and Rogue SVGs are in scope. Verify each remains valid XML at 128×128 with unchanged `viewBox`; source renders have been visually inspected at native and enlarged size.
 - Godot 4.4.1 import and the existing game-flow assertion for all three assigned OptionButton icons must pass.
 - Require exact-commit Android normal-menu screenshot/runtime review and Windows headless result before task completion. Physical-device and human usability review remain open.
+
+
+## QA-017 — Windows exported-host active-run save smoke
+
+- **Scenario:** Run the existing `--blackjack-runtime-smoke` entry point in the exported Windows executable. Start a Survival run, save to the production default `user://` path, reload via Continue Run, replace the existing save with a different health value, and continue again to verify the replacement is what restores.
+- **Acceptance marker:** The process must emit `ACTIVE_RUN_RUNTIME_SMOKE: PASS` only after every assertion. The Windows workflow fails if the marker is absent, the process exits nonzero, or fatal/leak diagnostics appear.
+- **Limitations:** This tests Windows host semantics in CI, not interactive UI usability, Android rename semantics, power-loss durability, or a physical device. Inspect the exact-run log/artifact before declaring the runtime evidence reviewed.
+- **Status:** Source/workflow change present; exact-head CI pending.

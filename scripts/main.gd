@@ -522,17 +522,79 @@ func _show_reaper_rig_preview() -> void:
 
 
 func _run_headless_runtime_smoke() -> void:
+	# Exercise the production default-path save, replacement, and Continue Run
+	# restore inside the exported host runtime. Unit tests cover the store on the
+	# Linux CI runner; this catches platform-specific rename behavior on Windows.
+	ActiveRunStore.delete_run()
+	_start_game("survival")
+	player_health = 18
+	_save_active_run()
+	var first_save := ActiveRunStore.load_run()
+	if not _runtime_smoke_check(
+		bool(first_save.get("valid", false)),
+		"Initial active run should save and reload on this host."
+	):
+		await _shutdown_before_exit(1)
+		return
+	if not _runtime_smoke_check(
+		int(first_save.get("snapshot", {}).get("player_health", 0)) == 18,
+		"Initial save should preserve the current player health."
+	):
+		await _shutdown_before_exit(1)
+		return
+
+	player_health = 4
+	_continue_run()
+	if not _runtime_smoke_check(
+		player_health == 18 and game_active,
+		"Continue Run should restore the saved state before replacement."
+	):
+		await _shutdown_before_exit(1)
+		return
+
+	player_health = 17
+	_save_active_run()
+	var replacement := ActiveRunStore.load_run()
+	if not _runtime_smoke_check(
+		bool(replacement.get("valid", false)),
+		"Replacement save should remain readable on this host."
+	):
+		await _shutdown_before_exit(1)
+		return
+	if not _runtime_smoke_check(
+		int(replacement.get("snapshot", {}).get("player_health", 0)) == 17,
+		"Replacing an existing save should publish the new snapshot."
+	):
+		await _shutdown_before_exit(1)
+		return
+
+	player_health = 3
+	_continue_run()
+	if not _runtime_smoke_check(
+		player_health == 17 and game_active,
+		"Continue Run should restore the replacement snapshot."
+	):
+		await _shutdown_before_exit(1)
+		return
+	ActiveRunStore.delete_run()
+	print("ACTIVE_RUN_RUNTIME_SMOKE: PASS (save, replace-existing, and Continue Run restore)")
 	await get_tree().create_timer(1.5).timeout
 	await _shutdown_before_exit()
 
-func _shutdown_before_exit() -> void:
+func _runtime_smoke_check(condition: bool, message: String) -> bool:
+	if condition:
+		return true
+	push_error("ACTIVE RUN RUNTIME SMOKE FAILED: " + message)
+	return false
+
+func _shutdown_before_exit(exit_code: int = 0) -> void:
 	if shutdown_in_progress:
 		return
 	shutdown_in_progress = true
 	if audio != null and audio.has_method("shutdown_audio"):
 		await audio.call("shutdown_audio")
 	await get_tree().process_frame
-	get_tree().quit()
+	get_tree().quit(exit_code)
 
 func _set_centered_panel_layout(panel: Control, panel_size: Vector2, center_offset: Vector2) -> void:
 	if panel == null:
