@@ -936,6 +936,18 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Status:** Verified for the AND-012 instrumentation, parser, CI, Android-emulator and Windows-headless acceptance criteria. Physical Android performance remains open.
 
 
+
+## ART-012-ANIM — Integrate verified card deal entrance and reveal choreography
+- **Objective / player value:** Give dealt cards a restrained, readable entrance tilt and smooth settle; animate dealer hole-card reveal; honor reduced-motion settings without losing visual clarity.
+- **Scope:** Port the exact verified source changes from commit `3faf706dec512bb10d3bec43179ed66176fe7cc2` into the integrated court-art/audio baseline. Update `scripts/main.gd` and add the relevant regression coverage to `tests/test_game_flow.gd` while preserving the current portrait renderer and adaptive soundtrack assertions.
+- **Out of scope:** 3D rigid-body card physics, replacing the card UI, changing blackjack rules, new third-party assets, or claiming physical-device motion quality from emulator screenshots.
+- **Dependencies / files:** ART-012-R1 court portrait renderer; current AudioDirector crossfade integration; `scripts/main.gd`; `tests/test_game_flow.gd`; Godot CI.
+- **Acceptance criteria:** (1) New cards alternate a subtle ±6° tilt and animate to neutral rotation, scale and full opacity; (2) card removal cancels the pending tween without stale target warnings; (3) dealer hole-card reveal has an active horizontal flip and settles face-up; (4) reduced-motion renders entrance/reveal immediately without creating tweens; (5) all existing portrait/audio/game-flow tests pass.
+- **Required evidence:** Static diff review, Godot import, full game-flow log, no ERROR/SCRIPT ERROR/ObjectDB leak/target-freed warnings, Android five-path emulator runtime, Windows headless runtime and package integrity.
+- **Risk / rollback:** Medium; animation changes touch a shared card renderer. Revert only the entrance/reveal slice if it causes unreadable cards or tween lifecycle regressions.
+- **Owner / workstream:** Coordinator; Visuals + QA + Android.
+- **Status:** In progress. Source implementation passed Run #583 and expanded reveal assertions were added for Run #584; revalidate on the combined PR branch.
+
 ## QA-014 — Card-art test audio teardown leak regression
 - **Objective:** Ensure the card-art regression harness performs the same graceful audio shutdown required by the game-flow suite before exiting Godot.
 - **Scope:** Update `tests/test_card_art.gd` to await `AudioDirector.shutdown_audio()`, assert the shutdown result, then free the scene and allow two process frames before exit. Inspect teardown logs for leaked AudioStreamWAV / AudioStreamPlaybackWAV objects.
