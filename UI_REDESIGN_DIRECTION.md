@@ -70,3 +70,8 @@ Run #794's 2400×1080 Android screenshot (artifact 17266400638) shows the full-s
 ## Gameplay HUD layout correction after first no-scroll failure
 
 The first stacked layout overflowed because each hand zone still used a vertical heading/cards/summary/score column. Keep dealer above player, but make each zone a horizontal band with identity and card summary at the left, larger cards centered, and total at the right. This preserves table-oriented hierarchy while reducing the combined hand height. Test the exact 1600×720 landscape viewport for no vertical scrolling.
+
+
+## Gameplay HUD Run #796 review
+
+The first compact-band screenshot is structurally better: the table is visible, dealer and player hands are stacked, cards are larger, health is split to opposing edges, and primary actions are separated from tactical actions. The card group still sits left of the table center; center the Visuals HFlow by allowing it to be the only expanding child between fixed-width identity and score columns. Reduce hand-band opacity to 42% and shorten effect names to compact chips while preserving the same underlying values. Do not increase vertical content height; the 1600×720 viewport currently fits exactly.

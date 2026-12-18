@@ -878,3 +878,12 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Correction:** Keep dealer and player hand zones stacked around the table, but make each zone a compact horizontal band: opponent/player identity and card summary on the left, enlarged cards centered, score on the right. Reduce band height to 126 logical pixels, soften the hand-panel fill to 54%, and tighten content spacing. Keep the transparent 18% outer overlay, enlarged 76×110 cards, left/right health rails, and separate primary/secondary action rows.
 - **Diagnostics:** The flow test now prints ScrollContainer viewport, content minimum size, vertical max and page before the no-scroll assertion, so the next failure has exact geometry rather than a guess.
 - **Next:** Run Godot tests, fix any new layout/typing errors from logs, then export and capture the exact 2400×1080 Android gameplay screenshot again. Do not accept the visual redesign until the new screenshot is inspected.
+
+
+## UI-REDESIGN-004 — Run #796 visual review and final polish
+
+- **Run:** #796 / 50385732793 passed both jobs on exact tested head d826969744da50d0f6056b57fdb272bcfda87b9f. Godot flow suite passed the landscape no-scroll assertion; all six Android packages exported; the emulator installed and launched all six app paths.
+- **Runtime evidence:** artifact 17266047642. The gameplay screenshot is 2400×1080, Android 14/API 34 x86_64, ROTATION_90. Main gameplay preview PID survived screenshot capture; app-scoped logs contained no SCRIPT ERROR, fatal exception, ANR or resource-leak markers.
+- **Visual result:** Two compact horizontal hand bands (dealer above, player below), enlarged cards, left/right health rails, visible 3D table, a primary Hit/Stand/Double row, and a separate tactical action row. The 1600×720 flow test reports ScrollContainer content minimum 534×575 against page height 575, with no vertical scrollbar.
+- **Remaining polish:** Center the card group within each hand band (the first screenshot shows it left of the table center), reduce hand-panel opacity to reveal more felt, and shorten the dense effects line without increasing its vertical height. Re-run no-scroll and screenshot checks after these changes.
+- **Physical device:** Not yet tested. Emulator evidence does not claim physical Android performance or touch validation.

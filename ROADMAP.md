@@ -874,3 +874,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Run #795 exposed a vertical scrollbar after stacking two full-height vertical hand panels. This is a layout regression, not a game-rule or preview-startup failure.
 - Keep dealer/player zones stacked, but convert each to a compact horizontal band: identity/card summary left, large cards centered, score right. This preserves the blackjack table composition without doubling vertical hand content.
 - Tighten vertical spacing and capture exact ScrollContainer geometry in test logs. Rebuild, verify no scrollbar at 1600×720, then inspect the new Android screenshot.
+
+
+## UI-REDESIGN-004 — Run #796 screenshot review
+
+- Run #796 passed Godot tests, all Android exports and the Android emulator job. Runtime artifact 17266047642 includes the redesigned 2400×1080 gameplay screenshot.
+- The gameplay HUD now fits at 1600×720 without vertical scrolling. Dealer/player hands are stacked in horizontal bands; the table is visible; primary and secondary actions are separated.
+- Final polish centers cards over the table, lowers hand-band opacity, and compresses the effects summary. Verify exact-head screenshot again before acceptance; physical device remains open.

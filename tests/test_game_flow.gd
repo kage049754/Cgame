@@ -208,6 +208,12 @@ func _run() -> void:
 	_check((game.get("player_hand") as Array).size() == 2 and Rules.hand_value(game.get("player_hand")) == 18, "Gameplay preview should use the deterministic A-spade/7-heart player hand.")
 	_check((game.get("dealer_hand") as Array).size() == 2, "Gameplay preview should include a two-card dealer hand.")
 	_check(preview_player_cards != null and preview_player_cards.get_child_count() == 2, "Gameplay preview should render both player cards.")
+	if preview_player_cards != null and preview_player_cards.get_child_count() == 2:
+		var card_left := preview_player_cards.get_child(0).global_position.x
+		var card_right := preview_player_cards.get_child(1).global_position.x + preview_player_cards.get_child(1).size.x
+		var card_center := (card_left + card_right) / 2.0
+		var visual_rect := preview_player_cards.get_global_rect()
+		_check(absf(card_center - (visual_rect.position.x + visual_rect.size.x / 2.0)) < 24.0, "Player cards should be centered within the table hand zone.")
 	_check(preview_dealer_cards != null and preview_dealer_cards.get_child_count() == 2, "Gameplay preview should render both dealer cards.")
 	_check(dealer_cards != null and dealer_cards.text.contains("[hidden card]"), "Gameplay preview should keep the dealer hole card concealed.")
 	_check((game.get("deck") as Array).size() == 48, "Gameplay preview should remove its four visible cards from the remaining deck.")
@@ -216,6 +222,7 @@ func _run() -> void:
 	_check(preview_status != null and preview_status.text.contains("YOUR MOVE"), "Gameplay preview should show the deterministic action prompt.")
 	_check(preview_player_health != null and preview_player_health.text.contains("16/20"), "Gameplay preview should show player health.")
 	_check(preview_enemy_health != null and preview_enemy_health.text.contains("14/18"), "Gameplay preview should show opponent health.")
+	_check(effects != null and effects.text.begins_with("EFFECTS") and effects.text.length() < 110, "Combat effects should use a compact readable summary.")
 	var preview_save := ActiveRunStore.load_run()
 	_check(not bool(preview_save.get("valid", false)), "Gameplay preview must not persist an ActiveRunStore save.")
 	game.set("gameplay_preview_mode", false)

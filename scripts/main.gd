@@ -1218,7 +1218,7 @@ func _build_interface() -> void:
 	enemy_health_label = _label("OPPONENT  ♥ 12", 17, Color(0.88, 0.55, 0.48))
 	enemy_health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	stats.add_child(enemy_health_label)
-	effects_label = _label("COMBAT STATUS: CLEAR", 13, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER)
+	effects_label = _label("EFFECTS  CLEAR", 13, Color(0.82, 0.77, 0.68), HORIZONTAL_ALIGNMENT_CENTER)
 	effects_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	effects_label.custom_minimum_size.y = 22
 	content.add_child(effects_label)
@@ -1387,12 +1387,13 @@ func _hand_box(heading: String) -> PanelContainer:
 	panel.add_theme_stylebox_override("panel", _hand_panel_style())
 	var row := HBoxContainer.new()
 	row.name = "Content"
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.alignment = BoxContainer.ALIGNMENT_BEGIN
 	row.add_theme_constant_override("separation", 10)
 	panel.add_child(row)
 	var identity := VBoxContainer.new()
 	identity.name = "Identity"
 	identity.custom_minimum_size.x = 130
+	identity.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	identity.alignment = BoxContainer.ALIGNMENT_CENTER
 	identity.add_theme_constant_override("separation", 2)
 	identity.add_child(_label(heading, 12, Color("#c7a66f"), HORIZONTAL_ALIGNMENT_LEFT))
@@ -1411,6 +1412,7 @@ func _hand_box(heading: String) -> PanelContainer:
 	var score := _label("TOTAL  —", 18, Color("#f0e2c9"), HORIZONTAL_ALIGNMENT_RIGHT)
 	score.name = "Score"
 	score.custom_minimum_size.x = 130
+	score.size_flags_horizontal = Control.SIZE_SHRINK_END
 	row.add_child(score)
 	return panel
 
@@ -1439,7 +1441,7 @@ func _button(value: String, font_size: int) -> Button:
 
 func _hand_panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.025, 0.075, 0.060, 0.54)
+	style.bg_color = Color(0.025, 0.075, 0.060, 0.42)
 	style.border_color = Color("#765b38")
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(14)
@@ -2780,27 +2782,27 @@ func _update_ui() -> void:
 	status_label.text = status_message
 	var class_definition := ClassSystem.get_class_definition(selected_class_id)
 	class_ability_button.text = str(class_definition.get("ability_name", "CLASS ABILITY")).to_upper()
-	var active_effects: Array[String] = ["CLASS: " + str(class_definition.get("name", selected_class_id)).to_upper()]
+	var active_effects: Array[String] = [str(class_definition.get("name", selected_class_id)).to_upper()]
 	var active_encounter := _get_encounter_for_index(mode, encounter_index)
 	var active_opponent := OpponentRules.get_definition(str(active_encounter.get("name", "THE DEALER")))
-	active_effects.append("OPPONENT: " + str(active_opponent.get("ability_name", "HOUSE RULES")))
+	active_effects.append(str(active_opponent.get("ability_name", "HOUSE RULES")).to_upper())
 	if selected_class_id == "knight":
-		active_effects.append("IRON RESOLVE: -1 INCOMING")
+		active_effects.append("GUARD -1")
 	elif selected_class_id == "rogue" and not rogue_passive_used:
-		active_effects.append("OPPORTUNIST: +2 NEXT WIN")
+		active_effects.append("OPPORTUNIST +2")
 	elif selected_class_id == "dealer":
-		active_effects.append("HOUSE EDGE: +2 NATURAL")
+		active_effects.append("HOUSE EDGE +2")
 	if shield > 0:
-		active_effects.append("IRON VEIL SHIELD %d" % shield)
+		active_effects.append("SHIELD %d" % shield)
 	if next_damage_bonus > 0:
-		active_effects.append("NEXT WIN +%d DAMAGE" % next_damage_bonus)
+		active_effects.append("NEXT WIN +%d" % next_damage_bonus)
 	if run_damage_bonus > 0:
-		active_effects.append("RUN DAMAGE +%d" % run_damage_bonus)
+		active_effects.append("RUN DMG +%d" % run_damage_bonus)
 	if not owned_builds.is_empty():
-		active_effects.append("%d RUN UPGRADE(S)" % owned_builds.size())
+		active_effects.append("UPGRADES %d" % owned_builds.size())
 	if not used_trump_cards.is_empty():
-		active_effects.append("%d TRUMP CARD(S) USED" % used_trump_cards.size())
-	effects_label.text = "COMBAT STATUS: " + ("CLEAR" if active_effects.is_empty() else "  •  ".join(active_effects))
+		active_effects.append("TRUMP USED %d" % used_trump_cards.size())
+	effects_label.text = "EFFECTS  " + "  •  ".join(active_effects)
 	insurance_controls.visible = insurance_offer
 	insurance_button.disabled = player_health <= 1
 	_set_action_buttons(not round_finished and game_active and player_health > 0)
