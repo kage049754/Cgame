@@ -95,6 +95,7 @@ var sfx_enabled_toggle: CheckButton
 var ambience_enabled_toggle: CheckButton
 var continue_button: Button
 var game_panel: PanelContainer
+var hands_container: BoxContainer
 var title_label: Label
 var subtitle_label: Label
 var dealer_cards_label: Label
@@ -700,6 +701,9 @@ func _apply_responsive_layout() -> void:
 	for button in upgrade_buttons:
 		button.custom_minimum_size = Vector2(maxf(200.0, reward_width - 60.0), 76.0)
 	var compact := viewport_size.x < 520.0
+	if hands_container != null:
+		hands_container.vertical = viewport_size.y > viewport_size.x
+		hands_container.add_theme_constant_override("separation", 10 if viewport_size.y > viewport_size.x else 24)
 	if title_label != null:
 		_set_accessibility_font_size(title_label, 20 if compact else 25)
 	if subtitle_label != null:
@@ -1091,17 +1095,19 @@ func _build_interface() -> void:
 	effects_label = _label("COMBAT STATUS: CLEAR", 13, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER)
 	content.add_child(effects_label)
 
-	var hands := HBoxContainer.new()
-	hands.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	hands.add_theme_constant_override("separation", 24)
-	content.add_child(hands)
+	hands_container = BoxContainer.new()
+	hands_container.vertical = get_viewport_rect().size.y > get_viewport_rect().size.x
+	hands_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hands_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	hands_container.add_theme_constant_override("separation", 10 if hands_container.vertical else 24)
+	content.add_child(hands_container)
 	var dealer_box := _hand_box("OPPONENT")
-	hands.add_child(dealer_box)
+	hands_container.add_child(dealer_box)
 	dealer_cards_label = dealer_box.get_node("Content/Cards") as Label
 	dealer_card_visuals = dealer_box.get_node("Content/Visuals") as HFlowContainer
 	dealer_score_label = dealer_box.get_node("Content/Score") as Label
 	var player_box := _hand_box("YOUR HAND")
-	hands.add_child(player_box)
+	hands_container.add_child(player_box)
 	player_cards_label = player_box.get_node("Content/Cards") as Label
 	player_card_visuals = player_box.get_node("Content/Visuals") as HFlowContainer
 	player_score_label = player_box.get_node("Content/Score") as Label
