@@ -8,10 +8,10 @@ These rules govern all development work on BLACKJACK REQUIEM. Read and follow th
 
 At the beginning of every session, before inspecting or changing code:
 1. Open and read this entire `GODHOOD_MODE.md` from the current repository branch. Do not rely on memory, summaries, previous chats, or a stale local copy.
-2. Read `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, and `AGENT_TASKS.md`. If a required file is missing, create or repair it as part of the work; never silently skip it.
+2. Read `AI_COLLABORATION_PROTOCOL.md`, `AUTONOMOUS_START_PROMPT.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, `AGENT_TASKS.md`, and `TECHNICAL_DECISIONS.md`. If a required file is missing, create or repair it as part of the work; never silently skip it.
 3. Inspect the current branch and HEAD, recent commits, active and failed GitHub Actions runs, relevant logs, artifacts, and the exact files for the next task.
 4. Reconcile the documentation with the actual repository and CI evidence. Treat source code and logs as evidence; treat old status claims as unverified until checked.
-5. Explicitly adopt the two-AI collaboration model below before starting implementation.
+5. Select Mode A (ChatGPT only), Mode B (LMArena only), or Mode C (both active) from actual participation and available tools. The only active AI owns the whole project; in dual mode ChatGPT leads and LMArena contributes creatively and challenges.
 
 **Mandatory re-read gate after every task:** When any task is implemented, tested, reviewed, committed, or reaches a meaningful checkpoint, stop before selecting the next task. Re-open and re-read this entire `GODHOOD_MODE.md` from the current GitHub branch, then re-read the relevant sections of `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, and `AGENT_TASKS.md`. Compare the just-completed work against these instructions, verify that no requirement was skipped, update task status and evidence, and only then choose the next task. Repeat this gate after every task, not merely at the end of a milestone or session.
 
@@ -215,7 +215,7 @@ This section supplements the startup and post-task reread gates above.
 
 ## User recovery trigger
 
-When the user sends "RESUME GODHOOD", "READ AND FOLLOW GODHOOD", "CONTINUE GODHOOD", or the recovery prompt in `SESSION_RESUME_PROMPT.md`, immediately execute the complete startup directive above. Do not answer with a plan-only status report. Begin with repository inspection and proceed to implementation, verification, failure repair, and the next eligible task.
+When the user sends "RESUME GODHOOD", "READ AND FOLLOW GODHOOD", "CONTINUE GODHOOD", or the shared prompt in `AUTONOMOUS_START_PROMPT.md` / `SESSION_RESUME_PROMPT.md`, immediately execute the complete startup directive above. Do not answer with a plan-only status report. Begin with repository inspection and proceed to implementation, verification, failure repair, and the next eligible task.
 
 
 ## Solo-mode ownership and takeover limits
