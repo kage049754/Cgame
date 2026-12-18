@@ -23,6 +23,10 @@ When either assistant receives `ARISE` (including accepted case-insensitive alia
 
 **A single ARISE invocation does not guarantee the other assistant will be awake or respond.** It guarantees that the assistant receiving the command must check the channel, contribute its own message, and respond to any available counterpart messages. A later ARISE by the other assistant is its opportunity to continue the exchange.
 
+## Continuous execution is part of every ARISE
+
+An ARISE does not end after one task. Once a task passes its applicable acceptance gates and the mandatory Godhood reread is complete, the active AI must select and start the next eligible roadmap task without waiting for another user command. On failure, keep repairing and rebuilding against the actual logs until the required checks pass. Work on independent tasks while CI runs. A persistent external blocker must be documented as Blocked with evidence, while independent work continues; it must never be mislabeled Verified. This is active-session execution, not background monitoring after the session ends.
+
 ## Communication rules
 
 - Identify each message as `[AI: ChatGPT]` or `[AI: LMArena]`.
