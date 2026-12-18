@@ -834,3 +834,12 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Four isolated regression cases cover an empty namespace and each primary, temporary, and backup collision; sentinel bytes are compared after refusal.
 - Main Run #745 (`50366971402`) passed all three jobs on source commit `7337f69e3004e954c09869d49e89806cb063780b`. Windows runtime marker, exit code 0, 10-suite save-store test, Android five-path emulator launch evidence, APK signing, and Android/Windows artifact ZIP integrity were inspected. Artifacts: Android debug `17258481907`, Android emulator evidence `17257913081`, Windows x64 `17258921467`, Windows runtime evidence `17258980831`.
 - **Status:** Verified for automated and CI runtime scope. Process restart, interactive Windows gameplay, physical Android gameplay, and power-loss durability remain separate open checks.
+
+
+## ANDROID-ONLY SCOPE — supersedes Windows deliverables (19 December 2026)
+
+- The product target is Android only. Windows export presets, packages, release gates and Windows runtime jobs are retired. The Godot editor may still run on desktop as a development tool; that does not make Windows a supported game platform.
+- Preserve save/recovery coverage through the existing platform-neutral Godot headless tests and Android runtime tests. Do not delete the 10-suite ActiveRunStore regression simply because the former Windows wrapper is removed.
+- Release gates: exact-head Godot suites; ARM64 Android APK export/package/signature/ABI/ZIP verification; x86_64 emulator APK export; install/launch/game-flow smoke on Android emulator; visual screenshot review; then physical Android install and gameplay separately. Emulator success is not physical-device success.
+- UI redesign P0: replace the current generic menu and inconsistent HUD with a coherent mobile-first dark-fantasy card-game design system. First menu pass is on branch android-only-release; it is a starting iteration, not final approval. Next: inspect real emulator screenshots, revise gameplay HUD/cards/action controls, then mode/reward/results/settings screens and test across aspect ratios.
+- Earlier QA-017 Windows export/runtime evidence remains historical evidence for the exact tested commit only. It is not a current release deliverable and must not appear as an open Windows release gate.
