@@ -215,6 +215,21 @@ func _run() -> void:
 		game.call("_render_card_visuals", dealer_visuals, game.get("dealer_hand"), false)
 		var revealed_hole_card := dealer_visuals.get_child(1) as Control
 		_check(revealed_hole_card != null and revealed_hole_card.scale.x <= 0.1 and is_equal_approx(revealed_hole_card.scale.y, 1.0), "Revealing the dealer hole card should begin a horizontal flip before opening to the full face.")
+		var hole_reveal_tween := revealed_hole_card.get_meta("deal_tween", null) as Tween if revealed_hole_card != null else null
+		_check(hole_reveal_tween != null and hole_reveal_tween.is_running(), "The dealer hole-card reveal should own an active horizontal reveal tween.")
+		await create_timer(0.24).timeout
+		_check(revealed_hole_card != null and revealed_hole_card.scale.is_equal_approx(Vector2.ONE) and revealed_hole_card.tooltip_text != "Hidden card", "The dealer hole-card reveal should settle fully face-up after its horizontal flip.")
+		var reduced_motion_reveal_cards := HFlowContainer.new()
+		game.add_child(reduced_motion_reveal_cards)
+		game.call("_render_card_visuals", reduced_motion_reveal_cards, game.get("dealer_hand"), true)
+		game.call("_set_accessibility_toggle", true, "reduced_motion")
+		game.call("_render_card_visuals", reduced_motion_reveal_cards, game.get("dealer_hand"), false)
+		var reduced_motion_revealed_card := reduced_motion_reveal_cards.get_child(1) as Control if reduced_motion_reveal_cards.get_child_count() > 1 else null
+		_check(reduced_motion_revealed_card != null and reduced_motion_revealed_card.scale.is_equal_approx(Vector2.ONE) and reduced_motion_revealed_card.tooltip_text != "Hidden card", "Reduced motion should reveal the dealer hole card immediately without a horizontal flip transition.")
+		_check(reduced_motion_revealed_card == null or not reduced_motion_revealed_card.has_meta("deal_tween"), "Reduced-motion dealer reveal should not create an animation tween.")
+		game.call("_set_accessibility_toggle", false, "reduced_motion")
+		game.call("_release_card_visuals", reduced_motion_reveal_cards)
+		reduced_motion_reveal_cards.queue_free()
 	if player_visuals != null:
 		var opening_hand: Array = (game.get("player_hand") as Array).duplicate(true)
 		var idle_card_before := player_visuals.get_child(0) as Control
@@ -232,7 +247,28 @@ func _run() -> void:
 		var new_card_tween := newly_dealt_card.get_meta("deal_tween", null) as Tween if newly_dealt_card != null else null
 		game.set("player_hand", opening_hand)
 		game.call("_update_ui")
+		_check(newly_dealt_card != null and absf(newly_dealt_card.rotation_degrees) >= 5.9, "A newly dealt card should begin with a restrained alternating tilt.")
+		var new_card_tween := newly_dealt_card.get_meta("deal_tween", null) as Tween if newly_dealt_card != null else null
+		_check(new_card_tween != null and new_card_tween.is_running(), "A newly dealt card should own an active entrance tween.")
+		game.set("player_hand", opening_hand)
+		game.call("_update_ui")
 		_check(new_card_tween == null or not new_card_tween.is_running(), "Removing a card should cancel its pending entrance tween before freeing its control.")
+		game.call("_render_card_visuals", player_visuals, extended_hand, false)
+		var settling_card := player_visuals.get_child(player_visuals.get_child_count() - 1) as Control
+		await create_timer(0.32).timeout
+		_check(settling_card != null and is_equal_approx(settling_card.scale.x, 1.0) and is_zero_approx(settling_card.rotation_degrees) and is_equal_approx(settling_card.modulate.a, 1.0), "A dealt card should settle to neutral scale, rotation, and full opacity.")
+		game.set("player_hand", opening_hand)
+		game.call("_update_ui")
+		var reduced_motion_cards := HFlowContainer.new()
+		game.add_child(reduced_motion_cards)
+		game.call("_set_accessibility_toggle", true, "reduced_motion")
+		game.call("_render_card_visuals", reduced_motion_cards, [_card("A", 11, "♥")], false)
+		var reduced_motion_entrance_card := reduced_motion_cards.get_child(0) as Control
+		_check(reduced_motion_entrance_card != null and reduced_motion_entrance_card.scale.is_equal_approx(Vector2.ONE) and is_zero_approx(reduced_motion_entrance_card.rotation_degrees) and is_equal_approx(reduced_motion_entrance_card.modulate.a, 1.0), "Reduced motion should render newly dealt cards directly in their settled pose.")
+		_check(reduced_motion_entrance_card == null or not reduced_motion_entrance_card.has_meta("deal_tween"), "Reduced motion should not create a card entrance tween.")
+		game.call("_set_accessibility_toggle", false, "reduced_motion")
+		game.call("_release_card_visuals", reduced_motion_cards)
+		reduced_motion_cards.queue_free()
 	_check_fresh_run_health(game, "A new run should reset to full health before opening-hand resolution.")
 	var dungeon_reaper: Dictionary = game.call("_get_encounter_for_index", "dungeon", 2)
 	_check(int(dungeon_reaper.get("health", 0)) == 22, "Dungeon Run should preserve the authored Reaper boss health.")
