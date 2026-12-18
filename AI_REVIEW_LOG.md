@@ -41,7 +41,7 @@ This log records actual external contributions, reviews, and decisions. It is no
 - **Remaining risks:**
 
 
-### COLLAB-002 / QA-017 — LMArena source review and Windows save/continue smoke (19 December 2026)
+### Archived COLLAB-002 / QA-017 — LMArena source review and Windows save/continue smoke (retired) (19 December 2026)
 
 - **Operating mode:** Both active.
 - **Branch / commit:** `arena/899f04b2-cgame` / `9795014eae8953a8b84d1d8d3ad6605cf5e6f961`; 8 commits ahead and 73 behind current main.
