@@ -71,7 +71,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Encounter director unit tests for rotation, scaling, finite Dungeon bounds, and invalid indices (CI step added; verification pending).
 - [x] Distinct opponent mechanics: Shark's Debt Collector punishes doubled losses; Reaper's Soul Toll increases loss damage and drains health on pushes.
 - [x] Branching Dungeon route choices and encounter modifiers; Sanctuary restores up to 4 health, Treasure Vault grants 4 shield, and Elite Table adds +4 next-opponent health in exchange for +2 run damage (Run #76 route tests and game-flow integration passed).
-- [~] UX-016: Clarify the route-map guidance because Sanctuary/Treasure grant player-resource rewards while Elite changes the next encounter. Final copy “Choose a reward or challenge the Elite.” and rendered-panel regression assertion are in the worktree after independent wording review; exact-head CI for this revision and mobile readability review are pending.
+- [~] UX-016: Clarify the route-map guidance because Sanctuary/Treasure grant player-resource rewards while Elite changes the next encounter. Final copy “Choose a reward or challenge the Elite.” and rendered-panel regression assertion are committed as `713237d` after independent wording review; exact-head CI for this revision and mobile readability review are pending.
 - [x] Active-run save/resume with versioned JSON snapshots, Continue Run, route-state persistence, and recovery validation (Run #76 save/recovery tests passed).
 - [x] Verify the follow-up regression test that resumes directly into a pending Dungeon route selection (Run #135 passed).
 - [x] Run-end summary and persistent personal records (Run #99 passed); replay/restart polish remains open.

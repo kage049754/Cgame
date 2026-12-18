@@ -6,14 +6,14 @@
 
 This evidence-backed continuation supersedes older branch snapshots below until replaced.
 
-- **Branch / HEAD:** `arena/899f04b2-cgame` / `8ef9837015be141c9553dad1cf5306c38e5b4a18`, based on `481b9c5c30095edc92cad480561679bdc4691193`. Contract/doc commit `a5aa52c` and UX-016 source commit `8ef9837` are pushed.
-- **Active task:** UX-016 route guidance. Following LMArena review BRQ-AI-0008, the uncommitted worktree now uses “Choose a reward or challenge the Elite.” with a matching exact rendered-label assertion. No gameplay behavior changed; final wording awaits fresh exact-head CI.
+- **Branch / HEAD:** `arena/899f04b2-cgame` / `713237d13c3eef57823787a547ef30dac9ffb633`, based on `481b9c5c30095edc92cad480561679bdc4691193`. Contract/doc commit `a5aa52c`, initial UX-016 commit `8ef9837`, and reviewed reward-copy commit `713237d` are pushed.
+- **Active task:** UX-016 route guidance. Following LMArena review BRQ-AI-0008, commit `713237d` now uses “Choose a reward or challenge the Elite.” with a matching exact rendered-label assertion. No gameplay behavior changed; fresh exact-head CI is pending.
 - **Exact-head CI (prior copy):** Run `50363302552` on source SHA `8ef9837015be141c9553dad1cf5306c38e5b4a18` completed `success`: main validation/game-flow/tests and Android/Windows exports passed; Windows headless launch and Android emulator install/launch/capture jobs passed. Artifacts `17256721843` (Windows runtime evidence) and `17256941580` (Android emulator runtime evidence) are listed. Log and artifact download attempts returned EOF from GitHub's external results/blob hosts, so payloads and screenshots were not inspected. The run predates the final reward wording now in the worktree and is not final exact-head evidence.
 - **Previous CI:** Branch Run `50359391195` succeeded on older `9795014` and does not include UX-016. Main Run `50361319990` passed all jobs on `7131dc88`; newer main Run `50362760646` was cancelled during export and is not a pass.
 - **Divergence:** `origin/main...HEAD` currently returns `79 11`. No merge or rebase is planned.
 - **Operational docs:** Restored the missing `AI_COLLABORATION_PROTOCOL.md`, `AUTONOMOUS_START_PROMPT.md`, and `ARISE_COMMAND.md` from `origin/main` after full reads.
 - **Collaboration:** LMArena responded in BRQ-AI-0008 (`7850023262`) preferring “reward” for plain-language clarity; this was adopted as a text judgment, not screenshot evidence. BRQ-AI-0010 (`7850198076`) also reviewed the separate QA-017 mainline smoke source and flagged its initial destructive cleanup; no save logic or mainline QA code is changed here.
-- **Next:** Commit/push the reviewed “reward” copy with its exact rendered-label assertion, then inspect the new exact-head run. If result-log/artifact retrieval remains blocked by the external results/blob host, record that limitation and do not claim screenshot inspection. Preserve physical-device readability and interactive gameplay as open.
+- **Next:** Inspect the workflow triggered for exact source HEAD `713237d13c3eef57823787a547ef30dac9ffb633`; repair any failures and review available logs/artifacts. If external result/blob retrieval remains blocked, record that limitation and do not claim screenshot inspection. Preserve physical-device readability and interactive gameplay as open.
 
 ## Current execution checkpoint — 18 December 2026
 
