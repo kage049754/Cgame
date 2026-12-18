@@ -14,7 +14,7 @@
 **Engine:** Godot 4.4.1 / GDScript  
 **Repository:** kage049754/Cgame  
 **Branch:** main  
-**Latest mainline verification:** Godot CI Run #730 / [50358398658](https://github.com/kage049754/Cgame/actions/runs/50358398658), tested commit `c9dc11eae7206515e7dac64262080d2a34ad1dd0`; all three jobs passed. Current main HEAD `ad2f2d693024c433fc74faf6ec12e9e57d56a5dc` contains only documentation and generated `AI_ACTIVITY.md` changes after the tested source/workflow commit.  
+**Latest mainline verification:** Godot CI Run #745 / [50366971402](https://github.com/kage049754/Cgame/actions/runs/50366971402), tested source commit `7337f69e3004e954c09869d49e89806cb063780b`; all three jobs passed. Current main HEAD is `5daeffdc51302c8cbbd1ef565c3bc5fc4dfdd9ac` before the current documentation reconciliation; later commits are documentation/activity-only.  
 **QA-016:** staged active-run replacement and recovery verified against the current source/workflow tree; physical power-loss durability remains untested.  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
@@ -28,30 +28,29 @@
 
 ## Latest verified build
 
-**Run #730** — [50358398658](https://github.com/kage049754/Cgame/actions/runs/50358398658), tested commit `c9dc11eae7206515e7dac64262080d2a34ad1dd0`; all three jobs **success**. The current main HEAD differs only in generated `AI_ACTIVITY.md`.
+**Run #745** — [50366971402](https://github.com/kage049754/Cgame/actions/runs/50366971402), tested source commit `7337f69e3004e954c09869d49e89806cb063780b`; all three jobs **success**. The main job passed project import, all registered Godot test suites, the four-case QA-017 preflight regression, game-flow, Android/Windows exports and APK verification.
 
-- Main validation/import, blackjack rules, Trump Card, class, progression, build, active-run store, encounter, Dungeon route, safe-area, accessibility, audio, opponent, visual, scene and game-flow suites passed.
-- Windows filesystem active-run store suite: `ACTIVE RUN SAVE TESTS: PASS (10 suites)`.
-- Android emulator: main app, card-art preview, Dealer rig, Shark rig and Reaper rig each installed, launched, reached its expected scene-ready marker, remained the resumed activity, and produced a screenshot. No fatal app error or active ANR was found.
-- Windows exported executable loaded the main scene, completed graceful audio shutdown and exited cleanly. The Windows runtime evidence log had no fatal/resource-leak diagnostics.
-- APK signature/package checks and Windows executable format checks passed in CI.
+- QA-017 preflight: `QA-017 PREFLIGHT TESTS: PASS (4 cases)`; empty namespace allowed; primary, .tmp and .bak collisions refused with exact sentinel-byte preservation.
+- Game-flow: `BLACKJACK REQUIEM GAME FLOW: PASS`; active-run store tests: `ACTIVE RUN SAVE TESTS: PASS (10 suites)`.
+- Windows exported app: `ACTIVE_RUN_RUNTIME_SMOKE: PASS`; process exit code 0; default-path save, menu Continue Run, replacement and second restore passed. Runtime stderr was empty.
+- Android emulator: API 34 / Android 14, 2400×1080 landscape. Main app plus card-art, Dealer, Shark and Reaper preview paths all installed/launched, reached their expected markers, retained the same PID after screenshot capture, and showed no fatal app exception or active ANR.
+- Android APK signing: CI apksigner verified v1, v2 and v3 schemes; ZIP integrity passed. Windows x64 archive integrity passed and executable had PE signature.
 
-## Delivered artifacts — Run #730
+## Delivered artifacts — Run #745
 
-- Android ARM64 debug APK archive: artifact `17255275641` (29,025,446 bytes).
-- Android x86_64 emulator APK archive: artifact `17254577805`.
-- Windows x64 package: artifact `17255475791` (36,177,056 bytes).
-- Android emulator runtime evidence: artifact `17254772140` (4,485,975 bytes).
-- Windows runtime evidence: artifact `17254626484` (6,336 bytes).
-- Card-art preview: `17254423072`; Dealer rig preview: `17254537882`; Shark rig preview: `17255360549`; Reaper rig preview: `17254507815`.
+- Android ARM64 debug APK archive: artifact `17258481907` (29,029,886 bytes).
+- Android x86_64 emulator runtime evidence: artifact `17257913081` (4,598,245 bytes).
+- Windows x64 package: artifact `17258921467` (36,181,104 bytes).
+- Windows runtime evidence: artifact `17258980831` (6,986 bytes).
+- Card-art preview: `17258940770`; Dealer rig preview: `17258437973`; Shark rig preview: `17259235476`; Reaper rig preview: `17258592530`.
 
 ## Artifact and runtime inspection
 
-- Downloaded Android debug and Windows x64 archives passed ZIP integrity checks. The APK passed internal ZIP integrity; ARM64 native libraries were present. CI apksigner verified v1, v2 and v3 signatures for the emulator/preview APKs. The Windows executable is PE32+ x86-64.
-- Android evidence ZIP passed integrity. All five screenshots are 2400×1080 landscape images; all five runtime logs passed the strict no-fatal/no-ANR/resumed-activity gates. The main menu screenshot and card/opponent preview screenshots were visually inspected.
-- Emulator-only measurements: API 34 / Android 14, launch-to-scene-ready 8.9–14.1 seconds, PSS approximately 191,922–198,473 KB. Frame statistics contain only 6–7 samples per launch, with one invalid sample in some previews; these are not a sustained FPS/performance benchmark and are not physical-device measurements.
-- Windows runtime evidence: process exit code 0, approximately 2 seconds, no stderr output. The separate Windows save-store test log confirms 10 suites passed; expected validation warnings were emitted by negative test cases.
-- **Still open:** physical Android gameplay/performance, interactive Windows gameplay, physical storage interruption/power-loss durability, and human visual/audio approval. Emulator telemetry does not close performance gates.
+- Downloaded Android debug APK, Android emulator runtime evidence, and Windows x64 package passed ZIP integrity checks. APK contains ARM64 native libraries; CI apksigner reported v1/v2/v3 verification true.
+- Android runtime evidence ZIP passed integrity. Five screenshots were present; all five launch paths reached scene/preview markers, retained the same process ID after screenshot capture, and had no fatal app exceptions or active ANRs. The main-menu screenshot was visually inspected.
+- Android emulator startup telemetry for the normal app reported 172,135 KB PSS and 11,586 ms launch-to-ready. This is a single emulator startup sample, not a sustained performance benchmark or physical-device measurement.
+- Windows runtime evidence: process exit code 0, approximately 2.15 seconds, empty runtime stderr; the active-run store suite passed 10 suites. Expected validation warnings came from deliberately invalid snapshot fixtures.
+- **Still open:** physical Android gameplay/performance, interactive Windows gameplay, physical storage interruption/power-loss durability, process-restart durability, route-panel rendered-layout review, and human visual/audio approval. Emulator telemetry does not close performance gates.
 
 ## Current implementation
 
@@ -785,17 +784,12 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Status:** Verified for the current main source/workflow tree on Run #730. The run tested code commit `c9dc11e`; current main HEAD differs only in generated AI_ACTIVITY.md. Physical storage interruption/power-loss durability remains an explicit unverified limitation.
 
 
-## QA-017 current checkpoint — Windows exported-app default-path save/continue smoke
+## QA-017 — Windows default-path save/Continue smoke (Verified, 19 December 2026)
 
-- **Decision:** Accept LMArena's QA-017 test idea; do not merge its divergent branch. ChatGPT will port an isolated version onto current main.
-- **Reason:** Existing Windows store tests use user://test_active_run.json; existing Continue Run game-flow coverage runs on Linux. The exported Windows runtime currently checks only startup/shutdown. A Windows default-path app-level save/replace/Continue test closes a distinct platform integration gap.
-- **Contract:** Added to AGENT_TASKS.md. Test the default user://active_run.json path, Continue Run menu visibility, first restore, replacement restore, successful cleanup, marker-gated Windows workflow, and nonzero failure exit.
-- **Implementation:** Not started at this checkpoint. Preserve scripts/active_run_store.gd and its staged + .bak recovery logic unchanged.
-- **Branch evidence:** LMArena Run #731 passed all three jobs, but its branch is 73 commits behind main and its store implementation is older; evidence is accepted only for the branch's smoke sequence, not current main.
+- Mainline source commit `7337f69e3004e954c09869d49e89806cb063780b`; Run #745 / [50366971402](https://github.com/kage049754/Cgame/actions/runs/50366971402), all three jobs succeeded. Current main HEAD at verification: `5daeffdc51302c8cbbd1ef565c3bc5fc4dfdd9ac`, with documentation/activity-only descendants after the tested source commit.
+- The exported Windows app uses `ActiveRunStore.DEFAULT_PATH`, checks Continue Run visibility, restores health 18, replaces the save with health 17, restores the replacement, and cleans up only after successful assertions. The runtime emitted `ACTIVE_RUN_RUNTIME_SMOKE: PASS` and exited 0.
+- Non-destructive preflight refuses when the primary, `.tmp`, or `.bak` path exists. The four-case isolated regression covers the empty namespace and each collision; sentinel bytes remain unchanged on refusal. `scripts/active_run_store.gd` was not modified.
+- Full Godot/game-flow suites and Android/Windows exports passed. Windows active-run store suite passed 10 suites. Android emulator main/card-art/Dealer/Shark/Reaper paths installed, launched, reached markers, remained alive after screenshots, and passed fatal/ANR checks.
+- Artifacts inspected: Android debug `17258481907`; Android emulator evidence `17257913081`; Windows x64 `17258921467`; Windows runtime evidence `17258980831`. APK v1/v2/v3 signing verification and ZIP integrity checks passed.
+- **Status:** Verified for automated and CI runtime acceptance. Not claimed: physical Android gameplay, interactive Windows gameplay, process-restart durability, physical storage interruption/power-loss durability, or human usability approval.
 
-
-## QA-017 — default-path save/Continue smoke and non-destructive preflight (19 December 2026)
-- Mainline source now runs the app-level Windows smoke against `ActiveRunStore.DEFAULT_PATH`, verifies menu discovery and two Continue Run restores (health 18 then 17), and performs cleanup only after both restores succeed. The preflight refuses when the primary, `.tmp`, or `.bak` already exists; `scripts/active_run_store.gd` is intentionally unchanged.
-- Added an isolated four-case regression test for an empty directory and each of the three collision paths. Sentinel bytes must remain unchanged on every refusal. The test is included in the main Godot CI job.
-- Run #736 (`50365294542`) was cancelled before Godot import/tests/exports and is not evidence. Run #741 (`50365725891`) was running on the prior source before this regression addition; inspect its completion but do not count it as evidence for the new test.
-- **Status:** In progress. Await a full exact-head CI run including the new preflight test, Windows runtime marker, Android emulator checks, and APK/Windows artifact inspection. Physical Windows UI, process-restart durability and physical Android validation remain open.
