@@ -1219,3 +1219,6 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 
 
 - **Run #798 correction:** the HUD now uses compact effect labels (SHIELD 5, GUARD -1, NEXT WIN +3) rather than the former verbose phrases. The existing synergy assertions were updated to verify the same underlying shield amount, Knight guard effect, and next-win bonus using the new visible copy. No mechanics or expected values changed.
+
+
+- **Run #800 correction:** the new primary-action 64dp assertion was concatenated onto the preceding primary-group assertion because the insertion anchor lacked a newline. The parse error at test_game_flow.gd:141 is fixed by separating the two statements. Runtime code is unchanged by this correction.

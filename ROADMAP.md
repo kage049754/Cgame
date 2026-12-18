@@ -894,3 +894,6 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Run #799 passed the flow suite, landscape no-scroll, card-centering, Android exports and emulator runtime screenshot.
 - Evidence artifact 17267427504 shows the redesigned table-first HUD with compact hand bands, visible 3D table, readable effects and separate action hierarchy.
 - Final refinement raises card faces to 88×126 logical and primary actions to 64 logical high, while lowering overlay opacity and preserving the 1600×720 no-scroll test. Rebuild and inspect exact-head evidence before acceptance.
+
+
+- Run #800 failed before flow execution due a missing newline between the primary-action group assertion and the new 64dp target assertion. The syntax is corrected; rerun the full test suite and validate the enlarged cards/no-scroll budget.

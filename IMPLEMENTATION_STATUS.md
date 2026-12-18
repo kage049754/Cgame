@@ -911,3 +911,10 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Visual review:** The dealer/player bands are now centered, card faces are readable, the 3D table is visible, health rails oppose one another, the effects line is compact, and primary/secondary actions have separate hierarchy.
 - **Final refinement:** Increase cards from 76×110 to 88×126 logical; increase Hit/Stand/Double to 64 logical height while keeping secondary controls at 48; reduce outer/hand scrim opacity and vertical spacing. The existing exact no-scroll assertion must continue to pass at 1600×720.
 - **Physical-device testing:** Not yet performed; emulator evidence is not a substitute for installing and testing on the user's phone.
+
+
+## UI-REDESIGN-004 — Run #800 test syntax correction
+
+- Run #800 / 50390886709 failed at test_game_flow.gd:141 with a parse error. The 64dp primary-action assertion had been concatenated onto the preceding action-group assertion during test editing.
+- Separated the assertions onto their own GDScript lines. No gameplay code changed in this correction.
+- The 88×126 card-size and 64dp primary-action changes remain unverified until the corrected test and Android emulator run complete.

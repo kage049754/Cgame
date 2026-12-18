@@ -138,7 +138,8 @@ func _run() -> void:
 	var primary_action_controls := game.find_child("PrimaryActions", true, false) as HBoxContainer
 	var secondary_action_controls := game.find_child("SecondaryActions", true, false) as HFlowContainer
 	_check(action_controls != null, "Gameplay actions should use a structured primary/secondary action stack.")
-	_check(primary_action_controls != null and primary_action_controls.get_child_count() == 3, "Hit, Stand and Double should remain grouped as the three primary actions.")	_check((game.get("hit_button") as Button).custom_minimum_size.y >= 64.0 and (game.get("stand_button") as Button).custom_minimum_size.y >= 64.0 and (game.get("double_button") as Button).custom_minimum_size.y >= 64.0, "Primary Hit, Stand and Double controls should meet the 64dp-class touch target.")
+	_check(primary_action_controls != null and primary_action_controls.get_child_count() == 3, "Hit, Stand and Double should remain grouped as the three primary actions.")
+	_check((game.get("hit_button") as Button).custom_minimum_size.y >= 64.0 and (game.get("stand_button") as Button).custom_minimum_size.y >= 64.0 and (game.get("double_button") as Button).custom_minimum_size.y >= 64.0, "Primary Hit, Stand and Double controls should meet the 64dp-class touch target.")
 	_check(secondary_action_controls != null and secondary_action_controls.get_child_count() == 6, "Split, Surrender, class ability, Trump, cycle and Next Hand should remain discoverable in the secondary action row.")
 	_check(class_selector != null and class_selector.item_count == 3, "Class selector should list Knight, Rogue, and Dealer.")
 	var compact_class_icons := 0
