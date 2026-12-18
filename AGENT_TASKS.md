@@ -935,6 +935,18 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Limitations:** These values describe one CI emulator only. Physical Android memory/FPS/thermal behavior, sustained gameplay and device-specific budgets remain unverified. Windows headless does not certify interactive gameplay.
 - **Status:** Verified for the AND-012 instrumentation, parser, CI, Android-emulator and Windows-headless acceptance criteria. Physical Android performance remains open.
 
+
+## QA-014 — Card-art test audio teardown leak regression
+- **Objective:** Ensure the card-art regression harness performs the same graceful audio shutdown required by the game-flow suite before exiting Godot.
+- **Scope:** Update `tests/test_card_art.gd` to await `AudioDirector.shutdown_audio()`, assert the shutdown result, then free the scene and allow two process frames before exit. Inspect teardown logs for leaked AudioStreamWAV / AudioStreamPlaybackWAV objects.
+- **Out of scope:** Changing production audio playback, disabling leak checks, suppressing Godot warnings, or changing test expectations to hide the leak.
+- **Dependencies / files:** Integrated ART-012/AND-012 branch; `tests/test_card_art.gd`; CI game test log gate.
+- **Acceptance criteria:** (1) Card-art suite still verifies all card artwork; (2) shutdown returns true; (3) no ObjectDB leak or leaked audio playback appears after the card-art test; (4) all existing tests and Android/Windows runtime jobs remain green.
+- **Required evidence:** Exact main job log, card-art pass marker, no leak marker after test, all three workflow jobs, Android runtime evidence and Windows headless evidence.
+- **Risk / rollback:** Low; test harness only. Revert the teardown assertion if it reveals a real shutdown contract issue, but do not weaken the CI leak gate.
+- **Owner / workstream:** Coordinator; QA + Audio.
+- **Status:** In progress. Run #611 exposed the warning after the card-art test despite overall workflow success.
+
 ## Active task contract — AUD-002: Original arranged adaptive soundtrack (18 December 2026)
 - **Objective / player value:** Replace the current runtime-generated single-layer chord loops with six authored-in-code, deterministic original music arrangements for menu, Survival, Dungeon, boss, victory and defeat. Give each state a distinct dark-fantasy musical identity while preserving offline playback, seamless looping, state transitions, separate Music bus routing, persisted volume/mute settings and graceful shutdown.
 - **Current-state evidence:** `scripts/audio_director.gd` currently synthesizes an eight-second mono chord loop at runtime in `_build_music_loop()`; it selects root-note arrays by state but uses one sustained harmonic texture. The music bus and fade transition system already exist. GODHOOD requires original/appropriately licensed adaptive music and clearly distinguishes this interim procedural baseline from final compositions.
