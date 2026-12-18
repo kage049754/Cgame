@@ -1142,3 +1142,14 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Next work:** Inspect exact-head emulator screenshots; revise layout based on real evidence. Continue through active gameplay HUD, card spacing/scale, opponent presentation, health/status, touch action bar, route/reward choices, results, pause, audio and accessibility screens. Review phone portrait, phone landscape and tablet/large aspect ratios.
 - **Acceptance:** No clipping/overlap; cards remain the focal point; core state readable at normal scale; primary controls reachable with thumbs and comfortably sized; safe areas respected; no stretched 3D/card proportions; all UI interactions remain functional; full Godot tests and Android emulator install/launch smoke pass; screenshots reviewed after each significant pass.
 - **Status:** In progress; source changes on PR #30 await exact-head CI and screenshot inspection. No visual sign-off or physical-device approval claimed.
+
+
+## Standing visual-quality directive — mandatory for every ARISE
+
+- **Read first:** `VISUAL_QUALITY_CHARTER.md`. It is binding for ChatGPT, LMArena, and every future contributor.
+- **Continuous responsibility:** Always look for the next improvement in graphics, art direction, UI/UX, 3D presentation, cards, opponents, environments, animation, VFX, lighting, typography, transitions, accessibility, and Android visual performance. Do not wait for the owner to point out defects.
+- **Every session:** Inspect current source and latest available runtime screenshots; research relevant references when useful; independently critique the current experience; prioritize the highest-impact weakness; implement a concrete improvement or record an actionable task with evidence.
+- **Two-AI review:** ChatGPT and LMArena must give separate critiques and challenge each other's proposals. Agreement is not required. Silence is not approval. Record decisions and dissent in GitHub.
+- **Evidence gate:** Do not call a visual task Verified from source review or compilation alone. Require exact-head Android build, emulator install/launch, affected-flow interaction, inspected screenshots, portrait/landscape and tablet checks where available, and regression results. Physical-device validation remains separate.
+- **Iteration:** After a successful visual pass, immediately identify the next worthwhile improvement and continue the roadmap. The overall visual workstream is never considered finished.
+- **Task:** VIS-ONGOING-001 — Continuous graphics/UI/design quality improvement. **Status: In progress / permanent.** Owner: ChatGPT lead; LMArena independent critique and creative/technical contribution. Scope: all player-facing visuals and Android presentation. Acceptance: recurring review records, original integrated improvements, exact-build screenshots, test/build evidence, and honest unresolved-issue tracking.
