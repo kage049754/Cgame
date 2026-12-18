@@ -1008,4 +1008,5 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Required evidence:** Unit tests for valid/invalid timestamp domains, exact Run #619 logs and artifacts, five Android runtime telemetry summaries with sample counts and invalid-sample counts, package/runtime integrity checks.
 - **Risk / rollback:** Low; parser and tests only. Revert parser validation if valid Android variants are rejected, but preserve explicit invalid-sample reporting and the regression fixture.
 - **Owner / workstreams:** QA + Android telemetry.
-- **Status:** In progress; exact malformed row is reproduced in the Run #618 Shark runtime artifact.
+- **Implementation:** Parser now checks completion timestamps against SwapBuffers (or IntendedVsync when SwapBuffers is absent), rejects gross clock-domain mismatches using a documented 60-second parser sanity bound, and emits invalid sample counts/reasons. Added a regression fixture with the exact Run #618 Shark row.
+- **Status:** Implemented; Run #619 CI verification pending.
