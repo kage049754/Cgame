@@ -852,3 +852,11 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - ARM64 and x86_64 APKs passed export, signing, package, ABI and ZIP checks. Five Android emulator app paths passed readiness, resumed-activity, PID, no-ANR and screenshot checks. Runtime evidence artifact: `17263299545`.
 - Inspected the 2400×1080 lobby screenshot: no vertical scrollbar; controls fit; the 3D table remains visible. The generic stacked mode buttons and sparse table composition are still design debt, so the full UI redesign is not complete.
 - **Next P0:** UI-REDESIGN-004 — active gameplay HUD and action hierarchy. Add a deterministic Android gameplay-preview path, capture actual gameplay screenshots, then refine card/hand prominence, opponent/health state, primary action placement and contextual secondary actions. Portrait/tablet and physical-device validation remain separate.
+
+
+## UI-REDESIGN-004 — gameplay HUD preview and redesign (19 December 2026)
+
+- Add a deterministic production-gameplay preview mode and dedicated Android x86_64 APK so CI captures the actual gameplay screen rather than only the lobby and isolated asset rigs.
+- The preview fixture must be deterministic and must not write ActiveRunStore data. Validate the fixed player/dealer hands, health/effects, card visuals and primary action controls in Godot tests.
+- Inspect the exact 2400×1080 Android emulator screenshot. Use it to improve card/hand prominence, opponent and health hierarchy, status/effect density, and primary/secondary action placement. Keep touch targets reachable and preserve game rules.
+- Physical Android testing and portrait/tablet layouts remain separate release checks.

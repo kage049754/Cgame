@@ -77,6 +77,7 @@ var run_encounters_cleared := 0
 var upgrade_panel: PanelContainer
 var upgrade_buttons: Array[Button] = []
 var shutdown_in_progress := false
+var gameplay_preview_mode := false
 
 var root_ui: Control
 var menu_panel: PanelContainer
@@ -151,9 +152,53 @@ func _ready() -> void:
 		call_deferred("_show_shark_rig_preview")
 	elif user_args.has("--reaper-rig-preview"):
 		call_deferred("_show_reaper_rig_preview")
+	elif user_args.has("--gameplay-hud-preview"):
+		call_deferred("_show_gameplay_hud_preview")
 	elif user_args.has("--blackjack-runtime-smoke"):
 		call_deferred("_run_headless_runtime_smoke")
 
+
+
+func _show_gameplay_hud_preview() -> void:
+	# Deterministic visual QA only; never create or replace a player's saved run.
+	gameplay_preview_mode = true
+	selected_class_id = "knight"
+	_start_game("survival")
+	deck = EngineRules.create_deck()
+	player_hand = [
+		{"rank": "A", "suit": "♠", "value": 11},
+		{"rank": "7", "suit": "♥", "value": 7}
+	]
+	dealer_hand = [
+		{"rank": "K", "suit": "♣", "value": 10},
+		{"rank": "6", "suit": "♦", "value": 6}
+	]
+	player_health = 16
+	max_player_health = 20
+	enemy_health = 14
+	enemy_max_health = 18
+	shield = 3
+	next_damage_bonus = 2
+	run_damage_bonus = 1
+	owned_builds.clear()
+	owned_builds.append("fortified")
+	used_trump_cards.clear()
+	round_finished = false
+	insurance_offer = false
+	insurance_taken = false
+	insurance_decided = true
+	split_active = false
+	split_count = 0
+	split_hands.clear()
+	split_double_flags.clear()
+	split_hand_index = 0
+	player_actions_taken = 0
+	class_ability_used = false
+	rogue_passive_used = false
+	status_message = "YOUR MOVE. THE HOUSE IS WATCHING."
+	_update_ui()
+	_set_action_buttons(true)
+	print("BLACKJACK_REQUIEM_GAMEPLAY_HUD_PREVIEW_READY")
 
 func _show_card_art_gallery() -> void:
 	root_ui.visible = false
@@ -2708,4 +2753,5 @@ func _update_ui() -> void:
 	else:
 		stand_button.text = "STAND"
 	_apply_accessibility_settings()
-	_save_active_run()
+	if not gameplay_preview_mode:
+		_save_active_run()

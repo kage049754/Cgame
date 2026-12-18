@@ -852,3 +852,12 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Visual inspection:** The exact Run #788 main screenshot `blackjack-requiem.png` is 2400×1080. It has no visible vertical scrollbar; the class selector, Survival/Dungeon Run, settings and supporting labels fit; the 3D table remains visible on the right. The card-art gallery and all three opponent rig screenshots were also inspected. The lobby still uses generic stacked rectangular mode buttons and the table composition is sparse; UI-REDESIGN-003-R1 only closes the overflow gate, not the full visual redesign.
 - **Status:** UI-REDESIGN-003-R1 Verified for its stated landscape scope. Portrait/tablet aspect ratios, active gameplay HUD, reward/route/results overlays, physical Android interaction/performance, and human visual sign-off remain open.
 - **Next:** Begin UI-REDESIGN-004, an active-gameplay HUD redesign. First add deterministic gameplay-preview evidence so the actual hand, opponent state, health/effects, primary actions and contextual secondary actions can be inspected on-device. Do not claim gameplay UI quality from the lobby screenshot.
+
+
+## ARISE checkpoint — UI-REDESIGN-004 started (19 December 2026)
+
+- **Verified prior gate:** UI-REDESIGN-003-R1 passed Run #788 / 50380210215 on ba85396589d0694134fa9053d20da22b1d14a920. Landscape lobby screenshot has no vertical scrollbar; full result and APK/runtime evidence are recorded above.
+- **New task:** UI-REDESIGN-004 adds a deterministic gameplay HUD preview. Current screenshots prove lobby and asset rigs only; they do not show a live hand, dealer hole card, combat state, health, or action hierarchy.
+- **Preview implementation:** --gameplay-hud-preview starts the production Survival/Knight gameplay panel with fixed A-spade/7-heart (18) player hand, K-club/6-diamond dealer hand, 16/20 player health, 14/18 opponent health, shield/damage effects and the real action controls. Preview mode bypasses ActiveRunStore writes.
+- **Evidence path:** New x86_64 Android export preset, CI signature/package/ABI/ZIP validation, emulator installation, readiness marker, and screenshot artifact under runtime-evidence/gameplay-hud-preview/.
+- **Next:** Inspect the first gameplay screenshot and redesign the actual HUD from that evidence. Do not confuse preview harness success with final gameplay UI approval. Portrait/tablet and physical-device testing remain open.

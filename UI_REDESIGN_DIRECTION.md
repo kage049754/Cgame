@@ -55,3 +55,8 @@ Every screen iteration must be checked in this order:
 7. Keep physical-device validation separate until an actual phone test is performed.
 
 The initial lobby implementation is only a foundation. The active gameplay HUD, hand/card presentation, action controls, route/reward overlays, results and settings still require screenshot-led redesign and regression testing.
+
+
+## Gameplay HUD evidence gate
+
+The lobby overflow gate is now verified, but lobby screenshots are not evidence of active-gameplay readability. Before changing the HUD, capture the real production gameplay panel on Android with a deterministic fixture: player hand A-spade/7-heart, dealer K-club/6-diamond with the hole card concealed, player 16/20 health, opponent 14/18 health, and visible shield/damage effects. The preview must bypass ActiveRunStore writes. Review card prominence, opponent/health hierarchy, status density, and thumb-reachable primary versus contextual secondary actions from the exact 2400×1080 screenshot. Keep 48 dp minimum action targets and preserve a clear 3D table focal area.

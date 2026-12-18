@@ -178,6 +178,33 @@ func _run() -> void:
 	_check(dealer_score != null, "Opponent score label must be connected to the UI.")
 	_check(player_score != null, "Player score label must be connected to the UI.")
 
+	# Verify the deterministic gameplay preview exercises the real HUD without
+	# writing a resumable run into the player's default save location.
+	ActiveRunStore.delete_run()
+	game.call("_show_gameplay_hud_preview")
+	await process_frame
+	var preview_player_cards := game.get("player_card_visuals") as HFlowContainer
+	var preview_dealer_cards := game.get("dealer_card_visuals") as HFlowContainer
+	var preview_hit_button := game.get("hit_button") as Button
+	var preview_stand_button := game.get("stand_button") as Button
+	var preview_status := game.get("status_label") as Label
+	var preview_player_health := game.get("player_health_label") as Label
+	var preview_enemy_health := game.get("enemy_health_label") as Label
+	_check(bool(game.get("gameplay_preview_mode")), "Gameplay preview should explicitly enter its no-save mode.")
+	_check(panel.visible and not menu.visible, "Gameplay preview should show the production gameplay panel, not the lobby.")
+	_check((game.get("player_hand") as Array).size() == 2 and Rules.hand_value(game.get("player_hand")) == 18, "Gameplay preview should use the deterministic A-spade/7-heart player hand.")
+	_check((game.get("dealer_hand") as Array).size() == 2, "Gameplay preview should include a two-card dealer hand.")
+	_check(preview_player_cards != null and preview_player_cards.get_child_count() == 2, "Gameplay preview should render both player cards.")
+	_check(preview_dealer_cards != null and preview_dealer_cards.get_child_count() == 2, "Gameplay preview should render both dealer cards.")
+	_check(preview_hit_button != null and not preview_hit_button.disabled and preview_stand_button != null and not preview_stand_button.disabled, "Gameplay preview should expose enabled primary Hit and Stand actions.")
+	_check(preview_status != null and preview_status.text.contains("YOUR MOVE"), "Gameplay preview should show the deterministic action prompt.")
+	_check(preview_player_health != null and preview_player_health.text.contains("16/20"), "Gameplay preview should show player health.")
+	_check(preview_enemy_health != null and preview_enemy_health.text.contains("14/18"), "Gameplay preview should show opponent health.")
+	var preview_save := ActiveRunStore.load_run()
+	_check(not bool(preview_save.get("valid", false)), "Gameplay preview must not persist an ActiveRunStore save.")
+	game.set("gameplay_preview_mode", false)
+	game.call("_show_menu")
+
 	game.call("_start_game", "dungeon")
 	_check(bool(game.get("game_active")), "Starting a mode should activate the game.")
 	_check(str(game.get("mode")) == "dungeon", "Dungeon Run selection should be retained.")
