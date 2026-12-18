@@ -120,6 +120,7 @@ var dealer_score_label: Label
 var player_score_label: Label
 var player_health_label: Label
 var enemy_health_label: Label
+var enemy_health_heading_label: Label
 var status_label: Label
 var effects_label: Label
 var hit_button: Button
@@ -1103,6 +1104,8 @@ func _build_interface() -> void:
 	content.add_child(stats)
 	player_health_label = _health_chip(stats, "YOUR VITALITY", "♥ 20", UI_VERDIGRIS)
 	enemy_health_label = _health_chip(stats, "THE HOUSE", "♥ 12", UI_DANGER_TEXT)
+	enemy_health_heading_label = enemy_health_label.get_parent().get_child(0) as Label
+	enemy_health_heading_label.name = "EnemyHeading"
 	effects_label = _label("NO EFFECTS", 13, UI_MUTED, HORIZONTAL_ALIGNMENT_CENTER)
 	effects_label.name = "CombatEffects"
 	effects_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -2728,6 +2731,8 @@ func _update_ui() -> void:
 	var current_encounter := _get_encounter_for_index(mode, encounter_index)
 	if current_encounter.is_empty():
 		current_encounter = EncounterDirectorScript.get_encounter("dungeon", EncounterDirectorScript.encounter_count() - 1)
+	if enemy_health_heading_label != null:
+		enemy_health_heading_label.text = str(current_encounter.get("name", "OPPONENT")).to_upper()
 	enemy_health_label.text = "♥ %d/%d" % [enemy_health, maxi(enemy_max_health, enemy_health)]
 	status_label.text = status_message
 	var class_definition := ClassSystem.get_class_definition(selected_class_id)

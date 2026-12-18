@@ -23,6 +23,7 @@ func _run() -> void:
 	var class_ability_button := game.get("class_ability_button") as Button
 	var effects := game.get("effects_label") as Label
 	var enemy_health_display := game.get("enemy_health_label") as Label
+	var enemy_health_heading := game.get("enemy_health_heading_label") as Label
 	var player_health_display := game.get("player_health_label") as Label
 	var dealer_cards := game.get("dealer_cards_label") as Label
 	var player_cards := game.get("player_cards_label") as Label
@@ -183,6 +184,8 @@ func _run() -> void:
 	_check(player_score != null, "Player score label must be connected to the UI.")
 
 	game.call("_start_game", "dungeon")
+	var first_dungeon_encounter := EncounterDirectorScript.get_encounter("dungeon", int(game.get("encounter_index")))
+	_check(enemy_health_heading != null and enemy_health_heading.text == str(first_dungeon_encounter.get("name", "")).to_upper(), "The redesigned vitality chip should retain the active encounter's opponent name.")
 	_check(bool(game.get("game_active")), "Starting a mode should activate the game.")
 	_check(str(game.get("mode")) == "dungeon", "Dungeon Run selection should be retained.")
 	_check(panel.visible and not menu.visible, "Starting a run should show the game interface.")
