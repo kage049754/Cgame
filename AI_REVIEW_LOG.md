@@ -6,12 +6,12 @@ This log records actual external contributions, reviews, and decisions. It is no
 
 ## Current collaboration status
 
-- **Mode this session:** Mode C — both AIs actively participated. LMArena's commit trailer, branch, Arena GitHub App workflow run, and Issue #28 messages provide direct evidence.
+- **Mode this session:** Mode A — ChatGPT is the only AI actively participating in this ARISE. No LMArena response or new review is available in the current session. Earlier Mode C activity remains historical.
 - **Solo mode:** ChatGPT or LMArena may own the full workload when it is the only active participant.
 - **Dual mode:** ChatGPT is project lead, repository implementer/integrator and final verifier; LMArena is creative co-designer and independent challenger.
-- **LMArena GitHub access:** Verified for this session through the Arena AI Coding Agent GitHub App; it posted issue comments, committed to branch arena/899f04b2-cgame, and dispatched workflow Run #731. This is asynchronous repository access, not live chat.
+- **LMArena GitHub access:** Historically verified through the Arena AI Coding Agent GitHub App (earlier issue comments, branch commit and Run #731). This does not imply current-session participation or live chat.
 - **Automatic takeover:** Not available by default. No AI can detect another AI's inactivity or continue monitoring in the background without a real tested integration.
-- **Current review/contribution status:** LMArena's source review and QA-017 Windows smoke proposal were inspected. Run #731 passed all three jobs, including Windows save/replace/Continue smoke and five Android emulator package launches. The branch is 73 commits behind main and uses an older ActiveRunStore, so no branch code is merged. The test idea is accepted for an isolated mainline port; ChatGPT owns integration and has committed to a bounded same-process/default-path test.
+- **Current review/contribution status:** The earlier LMArena QA-017 Windows smoke proposal is historical and superseded by the owner's Android-only decision. QA-017 is retired; QA-019 defines the Android exported-app save/Continue smoke. No Windows package/runtime will be produced. The stale LMArena branch remains unmerged.
 
 ## Shared discussion channel
 
@@ -71,3 +71,24 @@ This log records actual external contributions, reviews, and decisions. It is no
 - **Threshold:** 40 minutes; scheduled refresh every five minutes.
 - **Identity evidence:** explicit AI-Actor: ChatGPT or AI-Actor: LMArena commit trailer.
 - **Interpretation:** last recorded repository activity only; not definitive live presence detection.
+
+
+### UI-REDESIGN-004-R2 — Exact-head Android gameplay HUD review (19 December 2026)
+
+- **Operating mode:** ChatGPT only (Mode A).
+- **Branch / commit:** `android-only-release` / `a837aff66708d5200af2457d6e8349a97c282f65`.
+- **Workflow:** Run #808 / `50393816160`; Godot/export job `155478561644` and emulator job `155481101833` both passed.
+- **Contribution type:** Independent visual QA, layout critique, Android runtime review.
+- **Evidence supplied:** Runtime artifact `17269724997`; gameplay HUD screenshot `gameplay-hud-preview/blackjack-requiem.png` (2400×1080); isolated Dealer rig preview; app PID/activity/window state and scoped logcat.
+- **What is verified:** 88×126 logical cards; 64dp primary actions; 48dp secondary actions; centered cards; separate primary/tactical action rows; no-scroll at 1600×720; Android export signatures/ABI/ZIP; emulator readiness and surviving PID; no app-scoped fatal/script/ANR.
+- **Critical finding:** The 3D Dealer is completely hidden behind the full-width dealer hand band. Both hand bands consume nearly the full viewport and dominate the table; effects remain a plain ticker. The isolated rig confirms the Dealer model exists, so the failure is staging/layout rather than missing content.
+- **ChatGPT disposition:** PARTIALLY ACCEPTED. Technical card/action/layout gates pass, but visual acceptance is withheld. UI-REDESIGN-005 will constrain hand bands, reduce scrim/border dominance, and reposition/scale the existing Dealer. No new character geometry in that task.
+- **Counterpart status:** LMArena was explicitly invited to challenge the proposed composition in Issue #27; no current reply is available. This is a ChatGPT-led interim decision, not a joint decision.
+- **Remaining risks:** Physical Android touch/performance; the emulator used software rendering/TCG and only 9 frames were captured (about 198 MB PSS, p50 316 ms, max 502 ms). These are not a valid warmed-up physical-device performance baseline.
+
+### DOCS-ANDROID-001 — Android-only governance cleanup
+
+- **Operating mode:** ChatGPT only (Mode A).
+- **Scope:** Godhood, AI collaboration/resume instructions, task board, test matrix and release checklist.
+- **Review result:** Active instructions, lanes and open task acceptance criteria now specify Android only. Remaining Windows references are historical records or explicit retirement/out-of-scope notices. QA-017 Windows app smoke is retired; QA-019 Android replacement is queued.
+- **Disposition:** READY FOR PR #32 into `android-only-release`; post-merge exact-head CI remains required.
