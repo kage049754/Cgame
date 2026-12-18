@@ -613,3 +613,11 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Android artifacts:** Debug APK `17140600943`; emulator x86_64 APK `17140166833`; card-art preview `17140975423`; Dealer preview `17139857281`; Shark preview `17141065240`; Reaper preview `17138403331`. CI verified v1/v2/v3 signatures, package `org.kage049754.blackjackrequiem`, x86_64 `libgodot_android.so` and `libc++_shared.so`, and APK ZIP integrity. Reaper preview archive and internal APK ZIP were independently downloaded and integrity-checked.
 - **Windows artifacts/runtime:** Windows x64 artifact `17140336684` downloaded; ZIP integrity passed and executable identified as PE32+ GUI x86-64. Windows runtime evidence `17141355671` inspected: main scene loaded, graceful audio shutdown path ran, exit code 0, 2.25 seconds.
 - **Status:** ART-011 and ART-011-R1 are Verified for the stated CI/Android emulator/Windows headless acceptance criteria. This does not certify physical Android use, interactive Windows gameplay, human usability, performance on physical devices, or final production-quality character sculpting/weighted skinning; those remain open.
+
+
+## ART-012-R1 recovery checkpoint — 18 December 2026
+- Main branch HEAD at recovery: `b135cd0a30e5927aa04e959e022d4d64ae615280`; Run #557 (`50119697342`) passed main validation/export, Windows headless runtime, and Android emulator runtime.
+- Draft PR #14 (`art-012-suit-court-portraits`, head `30e15c6eea5c1a658f05b4a4ffe71b4c2c5db9a9`) is not mergeable and has no completed CI run for its exact head. Source review found malformed SVG path attributes in the supplied portrait files; they are not safe to merge as-is.
+- Recovery branch: `art-012-court-portraits-recovery`, created from current `main`. New bounded contract recorded in `AGENT_TASKS.md` before implementation.
+- Active task: rebuild the twelve original court portraits as valid SVGs, integrate rank+suit rendering, and add import/render regression coverage. Do not mark complete until CI logs, Android gallery screenshot, artifact integrity, and Windows runtime are inspected.
+- Physical Android, interactive Windows gameplay/audio, human usability, and physical-device performance remain open.
