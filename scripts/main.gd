@@ -681,6 +681,19 @@ func _apply_responsive_layout() -> void:
 	var usable_height := maxf(280.0, viewport_size.y - safe_top - safe_bottom)
 	var safe_center_offset := Vector2((safe_left - safe_right) * 0.5, (safe_top - safe_bottom) * 0.5)
 	var is_landscape := viewport_size.x > viewport_size.y
+	# Keep the landscape lobby compact without hiding controls or disabling
+	# scrolling for genuinely narrow/short displays.
+	var menu_content := menu_panel.find_child("MenuContent", true, false) as VBoxContainer
+	if menu_content != null:
+		menu_content.add_theme_constant_override("separation", 4 if is_landscape else 8)
+	var menu_style := menu_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	if menu_style != null:
+		menu_style.content_margin_top = 14.0 if is_landscape else 24.0
+		menu_style.content_margin_bottom = 14.0 if is_landscape else 24.0
+	for button_name in ["SurvivalModeButton", "DungeonRunModeButton", "ContinueRunButton"]:
+		var menu_button := menu_panel.find_child(button_name, true, false) as Button
+		if menu_button != null:
+			menu_button.custom_minimum_size.y = 48.0 if is_landscape else 54.0
 	var menu_width := minf(560.0, maxf(280.0, usable_width - 28.0))
 	var menu_height := minf(680.0, maxf(360.0, usable_height - 28.0))
 	if is_landscape:
@@ -700,7 +713,7 @@ func _apply_responsive_layout() -> void:
 		var accessibility_size := Vector2(minf(520.0, maxf(240.0, usable_width - 24.0)), minf(560.0, maxf(300.0, usable_height - 24.0)))
 		_set_centered_panel_layout(accessibility_settings_panel, accessibility_size, safe_center_offset)
 	if class_selector != null:
-		class_selector.custom_minimum_size = Vector2(maxf(200.0, menu_width - 48.0), 46.0)
+		class_selector.custom_minimum_size = Vector2(maxf(200.0, menu_width - 48.0), 44.0 if is_landscape else 46.0)
 	var horizontal_margin := minf(28.0, viewport_size.x * 0.04)
 	var vertical_margin := minf(22.0, viewport_size.y * 0.025)
 	game_panel.offset_left = safe_left + horizontal_margin
@@ -941,7 +954,8 @@ func _build_interface() -> void:
 	menu_panel.add_child(menu_scroll)
 	var menu_box := VBoxContainer.new()
 	menu_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	menu_box.add_theme_constant_override("separation", 8)
+	menu_box.name = "MenuContent"
+	menu_box.add_theme_constant_override("separation", 5)
 	menu_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	menu_scroll.add_child(menu_box)
 
@@ -966,7 +980,8 @@ func _build_interface() -> void:
 
 	menu_box.add_child(_label("CHOOSE YOUR DESCENT", 12, Color("#d0b88f"), HORIZONTAL_ALIGNMENT_CENTER))
 	var survival := _button("SURVIVAL", 21)
-	survival.custom_minimum_size = Vector2(130, 56)
+	survival.name = "SurvivalModeButton"
+	survival.custom_minimum_size = Vector2(130, 48)
 	survival.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	survival.add_theme_color_override("font_color", Color("#f5e7ce"))
 	survival.pressed.connect(func(): _start_game("survival"))
@@ -975,7 +990,8 @@ func _build_interface() -> void:
 	survival_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	menu_box.add_child(survival_hint)
 	var dungeon := _button("DUNGEON RUN", 21)
-	dungeon.custom_minimum_size = Vector2(130, 56)
+	dungeon.name = "DungeonRunModeButton"
+	dungeon.custom_minimum_size = Vector2(130, 48)
 	dungeon.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dungeon.add_theme_color_override("font_color", Color("#f0d8d0"))
 	dungeon.add_theme_stylebox_override("normal", _panel_style(Color("#281b20"), Color("#8c5147")))
@@ -988,7 +1004,8 @@ func _build_interface() -> void:
 	menu_box.add_child(dungeon_hint)
 
 	continue_button = _button("CONTINUE RUN", 17)
-	continue_button.custom_minimum_size = Vector2(130, 54)
+	continue_button.name = "ContinueRunButton"
+	continue_button.custom_minimum_size = Vector2(130, 48)
 	continue_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	continue_button.pressed.connect(_continue_run)
 	menu_box.add_child(continue_button)
