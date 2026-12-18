@@ -722,4 +722,25 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Verification:** Inspect the exact CI runtime evidence artifact, verify all five folders contain the required metrics, compare raw values to summary, and record that emulator numbers are diagnostic only. Physical Android remains a separate open gate.
 - **Risk / rollback:** Low-medium. Android `dumpsys` output varies by API level/vendor; retain raw files, use guarded parsing, and treat optional frame-stat fields as unsupported rather than failing. Revert only the telemetry collection if it disrupts launch/screenshot reliability.
 - **Owner / workstream:** Coordinator; Android + QA.
-- **Status:** Contract created on branch `android-012-runtime-performance-telemetry`; implementation not started.
+- **Status:** Verified for automated parser, CI exports, five Android emulator telemetry captures and Windows headless runtime; physical Android performance remains open.
+
+
+## AND-012 verification record — 18 December 2026
+- **Verified commit / branch:** `ad1ff2dc6efa01aab4ccbd72ad5aa20c080772d2` on `android-012-runtime-performance-telemetry`; PR #13. GitHub Actions Run #608 (`50238754193`) completed successfully.
+- **Root-cause repair:** Run #560 exposed over-escaped whitespace/parenthesis tokens in aggregate gfxinfo regexes and test fixtures containing literal backslash-n sequences. Corrected regexes to parse whitespace and corrected fixture strings to contain actual newline-separated Android PROFILEDATA rows. No assertions or runtime gates were removed or weakened.
+- **Parser tests:** All seven `AndroidRuntimeTelemetryTests` passed, including normal frame CSV, PROFILEDATA header variant, aggregate counters, unavailable stats, PSS/RSS parsing and emulator-only summary validation.
+- **Full CI:** Main job `154945971808` passed 47/47 steps, including all game tests and Android/Windows exports. Windows runtime job `154948431842` passed 5/5 steps. Android emulator job `154948431878` passed 15/15 steps.
+- **Artifacts:** Android debug `17200897824`, x86_64 `17201207022`, card-art preview `17200946769`, Dealer `17201451396`, Shark `17201016653`, Reaper `17201391439`; Windows x64 `17201196258`; Windows runtime evidence `17201252120`; Android runtime telemetry evidence `17200998500`.
+- **Device scope:** Android SDK emulator x86_64, API 34 / Android 14, device `emu64x`, display 1080×2400 at density 420, landscape `ROTATION_90`, KVM available. Every folder explicitly sets `ANDROID_EMULATOR_ONLY=true`.
+- **Measured diagnostics (emulator only):**
+  | Smoke path | PSS KB | RSS KB | Launch→ready ms | Frame samples | p50 ms | p95 ms | Max ms |
+  |---|---:|---:|---:|---:|---:|---:|---:|
+  | Normal | 189135 | 299312 | 6605 | 8 | 300.136 | 556.077 | 556.077 |
+  | Card art | 195755 | 306036 | 8551 | 7 | 395.681 | 568.826 | 568.826 |
+  | Dealer | 192365 | 302404 | 8744 | 9 | 333.463 | 639.430 | 639.430 |
+  | Shark | 193438 | 303468 | 8918 | 7 | 399.888 | 573.440 | 573.440 |
+  | Reaper | 192782 | 302804 | 8900 | 7 | 286.002 | 700.290 | 700.290 |
+- **Independent evidence check:** Downloaded artifact `17200998500`; ZIP integrity passed. For all five folders, raw meminfo PSS/RSS, launch timestamps and framestats were independently compared against `runtime-metrics.json` and matched exactly. All five smoke paths passed readiness, resumed-activity, PID-after-screenshot and ANR checks. App logcats contain no Godot ERROR/SCRIPT ERROR/ANR. The 7–9 frame samples per path are small startup-window diagnostics, not a representative performance benchmark; no target budget was introduced.
+- **Windows:** Windows runtime evidence `17201252120` ZIP passed; executable loaded main scene, graceful shutdown, exit code 0 in 2.18 seconds, no fatal engine/script/leak errors.
+- **Limitations:** These values describe one CI emulator only. Physical Android memory/FPS/thermal behavior, sustained gameplay and device-specific budgets remain unverified. Windows headless does not certify interactive gameplay.
+- **Status:** Verified for the AND-012 instrumentation, parser, CI, Android-emulator and Windows-headless acceptance criteria. Physical Android performance remains open.
