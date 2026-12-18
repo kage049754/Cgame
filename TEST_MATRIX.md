@@ -7,7 +7,7 @@ Use this matrix to distinguish automated checks from actual platform/runtime val
 | Import / startup | Record workflow and commit | Open | Open | Open | Open |
 | Core blackjack / combat | Record suite and run | Open | Open | Open | Open |
 | Survival / Dungeon flow | Record game-flow evidence | Open | Open | Open | Open |
-| Save / continue / recovery | QA-016 full suite + Windows filesystem store suite (10 suites) passed in Run #730 | Emulator install/launch smoke passed; no in-game save/continue interaction claimed | Open | QA-017 default-path app-level save/replace/Continue smoke pending | Open |
+| Save / continue / recovery | QA-016 suites and QA-017 default-path app smoke passed in Run #745; Windows store suite passed 10 suites | Five-path emulator install/launch smoke passed; emulator interaction with real save/continue remains unclaimed | Open | QA-017 exported-app save/replace/Continue passed in Run #745 | Open |
 | Touch / keyboard / controller | Automated where practical | Open | Open | Open | Open |
 | Safe areas / aspect ratios | Geometry tests | Open | Open | N/A | Open |
 | Audio / settings | Record integration tests | Open | Open | Open | Open |
@@ -112,4 +112,5 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - **Success requirements:** No .tmp/.bak residue after successful replacement; cleanup the default save; emit ACTIVE_RUN_RUNTIME_SMOKE: PASS only after all assertions; exit nonzero on failure.
 - **Workflow gate:** The Windows runtime job must require the marker and exit code 0 and reject fatal/script/resource-leak diagnostics.
 - **Limitations:** Same-process app-level restore only; not process restart, interactive UI, Android device, or power-loss coverage.
-- **Status:** Contract accepted; mainline implementation pending.
+- **Verification record — Run #745 (`50366971402`), source commit `7337f69e3004e954c09869d49e89806cb063780b`:** four-case preflight regression passed; all Godot suites and game-flow passed; Android/Windows exports passed; Windows runtime emitted `ACTIVE_RUN_RUNTIME_SMOKE: PASS`, exited 0, and Windows active-run store tests passed 10 suites. Android emulator five-path install/launch/screenshot/PID/no-fatal/no-ANR checks passed. Artifacts: Android debug `17258481907`, Android emulator runtime evidence `17257913081`, Windows x64 `17258921467`, Windows runtime evidence `17258980831`. APK v1/v2/v3 signing verification and ZIP integrity checks passed.
+- **Status:** Verified for automated and CI runtime scope. Same-process Windows save/replace/Continue only; process restart, physical storage interruption/power loss, interactive Windows gameplay, and physical Android gameplay remain open.
