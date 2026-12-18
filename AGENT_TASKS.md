@@ -946,7 +946,9 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Required evidence:** Static diff review, Godot import, full game-flow log, no ERROR/SCRIPT ERROR/ObjectDB leak/target-freed warnings, Android five-path emulator runtime, Windows headless runtime and package integrity.
 - **Risk / rollback:** Medium; animation changes touch a shared card renderer. Revert only the entrance/reveal slice if it causes unreadable cards or tween lifecycle regressions.
 - **Owner / workstream:** Coordinator; Visuals + QA + Android.
-- **Status:** In progress. Source implementation passed Run #583 and expanded reveal assertions were added for Run #584; revalidate on the combined PR branch.
+- **Implementation:** Ported the alternating ±6° entrance tilt, rotation-to-neutral settle, active reveal-tween and reduced-motion regression assertions from the verified source workstream. Added reveal settle and reduced-motion tests while preserving current portrait and soundtrack assertions.
+- **Source evidence:** Run #585 passed the source branch; this stacked integration still requires its own combined CI/runtime validation.
+- **Status:** In progress; CI verification pending.
 
 ## QA-014 — Card-art test audio teardown leak regression
 - **Objective:** Ensure the card-art regression harness performs the same graceful audio shutdown required by the game-flow suite before exiting Godot.
