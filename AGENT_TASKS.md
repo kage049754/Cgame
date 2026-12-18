@@ -1213,7 +1213,7 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Safety:** Preview mode must never write or replace an ActiveRunStore save. Keep normal app launch unchanged. The preview APK uses the same package ID and is for emulator evidence only.
 - **Acceptance:** (1) Preview startup emits BLACKJACK_REQUIEM_GAMEPLAY_HUD_PREVIEW_READY; (2) Godot flow test verifies fixed hand values, rendered card counts, health/status text, visible enabled primary actions, and no save created; (3) preview APK exports, passes ZIP/signature/package/x86_64 ABI checks; (4) Android 14 emulator installs/launches it and captures a 2400×1080 screenshot; (5) app-scoped logs show no Godot errors, fatal exception or ANR; (6) screenshot is visually inspected before any HUD redesign is accepted; (7) physical Android validation remains separate.
 - **Implementation files:** scripts/main.gd, tests/test_game_flow.gd, export_presets.cfg, .github/workflows/godot-ci.yml, AGENT_TASKS.md, IMPLEMENTATION_STATUS.md, ROADMAP.md, UI_REDESIGN_DIRECTION.md.
-- **Status:** Run #799 / workflow 50388981935 passed Godot, all Android exports and emulator runtime. Screenshot artifact 17267427504 confirms centered cards, visible 3D table, compact effects and distinct primary/secondary actions. Final refinement now targets 88×126 logical cards, 64dp-class primary actions, lighter table/hand scrims, and a no-scroll layout budget. Rebuild and inspect the exact screenshot before acceptance.
+- **Status:** In progress / visual review required. Exact-head Run #808 (`50393816160`) passed Godot tests, Android exports, package/signature/ABI checks and emulator runtime. Gameplay screenshot artifact `17269724997`, path `gameplay-hud-preview/blackjack-requiem.png` (2400×1080), was inspected. The 88×126 logical cards, primary/secondary action sizing and no-scroll layout are present, and the table remains visible. However, the 3D Dealer is fully obscured by the full-width dealer hand band; both hand bands dominate nearly the entire viewport, and the effect line still reads as a ticker. This is valid runtime evidence but not acceptable final visual composition. UI-REDESIGN-005 is required before visual sign-off. Physical Android remains open.
 
 
 - **Run #797 correction:** the card-centering assertion initially failed to parse because GDScript could not infer types from Control.get_child()'s Variant return. The test now casts both card controls and explicitly types float/Rect2 geometry. This is test-only; no runtime code was changed in this correction.
@@ -1223,6 +1223,21 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 
 
 - **Run #800 correction:** the new primary-action 64dp assertion was concatenated onto the preceding primary-group assertion because the insertion anchor lacked a newline. The parse error at test_game_flow.gd:141 is fixed by separating the two statements. Runtime code is unchanged by this correction.
+
+
+## UI-REDESIGN-005 — Restore opponent visibility and compact gameplay hand bands
+
+- **Priority:** P0 — required to make the active gameplay HUD visually readable and preserve the 3D opponent as a central game feature.
+- **Objective / player value:** Keep the cards and action controls legible while restoring the Dealer's 3D presence and exposing more of the table surface.
+- **Observed problem:** Run #808 exact-head gameplay screenshot (2400×1080) shows the full-width dealer hand panel covering the Dealer model completely. Both dealer/player bands stretch almost edge-to-edge, flatten the table into a background strip, and the effect/status line remains a plain ticker. The isolated Dealer rig preview confirms the model exists; the gameplay composition hides it.
+- **Scope:** Constrain both hand panels to a centered responsive maximum width (target ≤1180 logical px and always ≤ viewport width minus 48 px); reduce panel fill/border contrast without sacrificing text contrast; reframe/reposition/scale the existing opponent visual so its face and upper silhouette are visible above/around the dealer cards; add geometry/projection assertions for the model and panel. Preserve the 88×126 card size, 64dp primary and 48dp secondary controls, safe areas and gameplay rules.
+- **Out of scope:** Rebuilding the Dealer model geometry, adding external assets, changing card artwork, changing blackjack/combat rules, changing portrait orientation policy, or implementing the effects-chip redesign (separate future task).
+- **Dependencies / files:** UI-REDESIGN-004 Run #808 screenshot; scripts/main.gd; tests/test_game_flow.gd; UI_REDESIGN_DIRECTION.md; AGENT_TASKS.md; ROADMAP.md; IMPLEMENTATION_STATUS.md.
+- **Acceptance:** (1) At 1600×720 logical and 2400×1080 emulator output, Dealer face and upper-body silhouette are visibly unobstructed; (2) dealer/player hand panels are centered and no wider than min(1180 logical px, viewport width − 48 px); (3) table surface remains visible around the hand panels; (4) panel scrims/borders are restrained while labels/cards remain legible; (5) 88×126 cards and 64dp/48dp action targets remain intact; (6) split hands, 4+ cards, long status text, safe areas and 16:9 layout do not clip or introduce scrolling; (7) full Godot/game-flow suites and exact-head Android export/emulator screenshot pass; (8) no blackjack rules, save behavior or progression changes.
+- **Required evidence:** Exact source diff; layout/projection tests; split-hand/long-text regression; Godot import and full suites; ARM64/x86_64 APK integrity/signature; Android emulator screenshot at 2400×1080 and 1600×720 logical geometry evidence; PID-scoped logcat with no fatal/script/ANR. Physical Android review remains separate.
+- **Risk / rollback:** Medium. Panel sizing and 3D staging can cause split-hand clipping or opponent/table overlap. Keep width clamped by viewport, assert projected bounds, and revert only the composition changes if readability or action reachability regresses.
+- **Owner:** ChatGPT (Mode A). LMArena was invited to challenge the composition proposal in Issue #27; no reply is currently available.
+- **Status:** Queued. Contract recorded before implementation.
 
 
 ## QA-018 — Deterministic ambience routing regression coverage
@@ -1237,7 +1252,7 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Required evidence:** Exact-head CI logs, test output, Android ARM64 APK integrity/signature/ABI, emulator runtime evidence and app-scoped log scan. Physical-device validation remains separate.
 - **Risk / rollback:** Low; regression-test-only change. Preserve all assertions and production behavior.
 - **Owner:** ChatGPT; current session is ChatGPT-only. LMArena critique remains welcome in Issue #27.
-- **Status:** Implementation committed on `android-only-release` (QA-018 code in `2aaf1cb3a407304ddc0c638dd80871fcdf34182`; syntax correction in `a837aff66708d5200af2457d6e8349a97c282f65`). Exact-head Run #808 (`50393816160`) passed the complete Godot suite including Dungeon/Reaper routing. Android ARM64/x86_64 exports, package checks, v1/v2/v3 signatures and ZIP integrity passed. Android emulator runtime job `155481101833` remains in progress; not yet Verified.
+- **Status:** Verified on exact head `a837aff66708d5200af2457d6e8349a97c282f65`, Run #808 (`50393816160`). Full Godot suite passed, including deterministic Survival/Dungeon active/intermission and Reaper boss routing. ARM64 debug and x86_64 emulator/gameplay-preview APKs exported; package, ABI, ZIP integrity and v1/v2/v3 signature checks passed. Android 14/API 34 emulator job `155481101833` installed/launched all five preview paths, observed readiness markers, top-resumed activity and surviving PIDs, captured screenshots, and found no app-scoped fatal/script/ANR errors. Physical Android remains separate.
 
 
 ## DOCS-ANDROID-001 — Reconcile active governance and release docs with Android-only scope
@@ -1252,7 +1267,7 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Required evidence:** Source diff review and repository-wide search of active governance/release documents for Windows requirements; no runtime build is required for this documentation-only change.
 - **Risk / rollback:** Low. Documentation-only. Revert the affected documentation commit if it removes a required Android gate or erases historical context.
 - **Owner:** ChatGPT (Mode A; LMArena has no current-session response).
-- **Status:** Documentation changes committed on this branch; cross-document search and final diff review pending.
+- **Status:** Ready for PR #32 into `android-only-release`. Cross-document search confirms Android-only active instructions, lanes, task acceptance, export presets and CI; remaining Windows references are explicitly historical or an explicit prohibition. Merge and post-merge exact-head CI remain pending.
 
 
 ## QA-019 — Android exported-app default-path save/continue smoke
