@@ -104,7 +104,7 @@ Preserve working behavior. Implement integrated functionality, not dead controls
 - Wait for the actual build result when a build is an acceptance gate. A queued or running workflow is not a pass.
 - While a build runs, work on independent tasks rather than repeatedly polling an unchanged run.
 - On failure, inspect the exact commit, failed job, full relevant logs, annotations, and artifacts. Fix the root cause, add a regression test where practical, and rebuild.
-- Inspect artifacts from the exact successful commit. Verify Android APK signature, package identity, ABI/native libraries, ZIP integrity, and artifact availability. Verify Android APK package integrity.
+- Inspect artifacts from the exact successful commit. Verify Android APK signature, package identity, ABI/native libraries, ZIP integrity, and artifact availability.
 - Keep evidence levels separate: source review, automated tests, CI export, Android emulator runtime, physical Android device, performance profiling, and human visual/audio approval.
 - Never claim physical-device, performance, or human review from CI-only evidence.
 - Record unperformed checks as open with the reason. Use `Verified` only when inspected evidence satisfies every applicable acceptance criterion.
