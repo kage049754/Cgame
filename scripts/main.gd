@@ -1300,6 +1300,7 @@ func _continue_run() -> void:
 		return
 	var snapshot: Dictionary = result.snapshot
 	mode = str(snapshot.mode)
+	audio.call("set_music_state", mode)
 	encounter_index = int(snapshot.encounter_index)
 	player_health = int(snapshot.player_health)
 	max_player_health = int(snapshot.max_player_health)
