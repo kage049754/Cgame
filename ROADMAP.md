@@ -826,10 +826,11 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Decision:** Accept LMArena's test concept; ChatGPT will port an isolated version onto current main. Do not merge the divergent LMArena branch.
 - **Contract:** Verify default user://active_run.json save, Continue Run menu visibility, restoration, replacement with distinguishable state, second restoration, cleanup, and a marker-gated Windows exported-runtime job.
 - **Out of scope:** Save-format or ActiveRunStore algorithm changes, process-restart claims, interactive Windows testing, Android device testing, and power-loss durability.
-- **Status:** Contract recorded in AGENT_TASKS.md; implementation not started. QA-016 is verified for the current source/workflow tree; physical power-loss remains open.
+- **Status:** Superseded by the completed QA-017 implementation and verification record below. QA-016 remains verified; physical power-loss remains open.
 
 
-## QA-017 — Windows default-path save and Continue Run integration (in progress)
-- The exported Windows app smoke exercises the production default save path, menu discovery, initial restore, replacement restore, and success-only cleanup.
-- A preflight now refuses to touch a non-empty default save/recovery namespace. An isolated regression test covers primary, temporary, and backup collisions and checks sentinel-byte preservation.
-- Acceptance remains open until exact-head Godot tests/exports, Windows runtime smoke, Android emulator regression, and package artifacts are inspected. This does not claim process-restart durability or interactive Windows gameplay.
+## QA-017 — Windows default-path save and Continue Run integration (Verified)
+- The exported Windows app smoke exercises the production default save path, menu discovery, initial restore, replacement restore, and success-only cleanup. A non-destructive preflight refuses to touch a non-empty primary/.tmp/.bak namespace.
+- Four isolated regression cases cover an empty namespace and each primary, temporary, and backup collision; sentinel bytes are compared after refusal.
+- Main Run #745 (`50366971402`) passed all three jobs on source commit `7337f69e3004e954c09869d49e89806cb063780b`. Windows runtime marker, exit code 0, 10-suite save-store test, Android five-path emulator launch evidence, APK signing, and Android/Windows artifact ZIP integrity were inspected. Artifacts: Android debug `17258481907`, Android emulator evidence `17257913081`, Windows x64 `17258921467`, Windows runtime evidence `17258980831`.
+- **Status:** Verified for automated and CI runtime scope. Process restart, interactive Windows gameplay, physical Android gameplay, and power-loss durability remain separate open checks.
