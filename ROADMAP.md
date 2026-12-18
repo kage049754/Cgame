@@ -944,3 +944,11 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Add projected-bounds/layout assertions plus split-hand, 4+ card, long-status-text, safe-area and 16:9 no-scroll regressions. Preserve 88×126 cards, 64dp primary and 48dp secondary targets, all game rules and save behavior.
 - Required evidence: full Godot suite, exact-head Android APK checks, 2400×1080 emulator screenshot and 1600×720 logical geometry. Do not accept on node visibility alone; inspect the rendered screenshot.
 
+
+
+### Run #809 — post-DOCS-ANDROID-001 exact-head re-verification
+
+- Exact head `975a6427cb1b0bc4df792d8be5cfc75b78eacad0`; workflow Run #809 (`50396720822`). Godot/export job `155488503937` and Android emulator job `155491215393` both passed.
+- Runtime artifact `17272195396`; gameplay screenshot `gameplay-hud-preview/blackjack-requiem.png` at 2400×1080. Android 14/API 34 emulator installed/launched all five paths; gameplay PID `3458` remained the same before/after screenshot; scene-ready marker was observed; app-scoped logcat contained no fatal exception, script error or ANR.
+- Screenshot correction: the Dealer is not completely absent. A very small partial face/hat is visible between the dealer cards, but the upper-body silhouette is not readable and the full-width hand bands still dominate. UI-REDESIGN-004 remains visually unaccepted; UI-REDESIGN-005 is still required.
+- Runtime used SwiftShader/TCG software rendering and only seven frames were captured (about 198 MB PSS; p50 frame duration about 473 ms; p95/max about 1000 ms). This is not a warmed-up gameplay performance baseline and is not physical-device evidence.
