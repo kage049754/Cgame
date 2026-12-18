@@ -34,12 +34,12 @@ class AndroidRuntimeTelemetryTests(unittest.TestCase):
 
     def test_gfxinfo_parses_android_profiledata_header_variant(self):
         fixture = (
-            "Applications Graphics Acceleration Info:\\n"
-            "---PROFILEDATA---\\n"
-            "Flags,FrameTimelineVsyncId,IntendedVsync,Vsync,FrameCompleted,DequeueBufferDuration\\n"
-            "0,6346,1000000000,1000000000,1016000000,1000\\n"
-            "0,6457,2000000000,2000000000,2033000000,1000\\n"
-            "---PROFILEDATA---\\n"
+            "Applications Graphics Acceleration Info:\n"
+            "---PROFILEDATA---\n"
+            "Flags,FrameTimelineVsyncId,IntendedVsync,Vsync,FrameCompleted,DequeueBufferDuration\n"
+            "0,6346,1000000000,1000000000,1016000000,1000\n"
+            "0,6457,2000000000,2000000000,2033000000,1000\n"
+            "---PROFILEDATA---\n"
         )
         result = parse_gfxinfo(fixture)
         self.assertTrue(result["supported"])
@@ -48,7 +48,7 @@ class AndroidRuntimeTelemetryTests(unittest.TestCase):
         self.assertEqual(result["frame_duration_ms_p95"], 33.0)
 
     def test_gfxinfo_preserves_aggregate_counters_without_frame_timing(self):
-        result = parse_gfxinfo("Total frames rendered: 9\\nJanky frames: 7 (77.78%)")
+        result = parse_gfxinfo("Total frames rendered: 9\nJanky frames: 7 (77.78%)")
         self.assertFalse(result["supported"])
         self.assertEqual(result["total_frames_rendered"], 9)
         self.assertEqual(result["janky_frames"], 7)
