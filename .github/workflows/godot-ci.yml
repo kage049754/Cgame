@@ -196,8 +196,15 @@ jobs:
           godot_status=${PIPESTATUS[0]}
           set -e
           if [ "$godot_status" -ne 0 ] || grep -Eq "ERROR:|SCRIPT ERROR:|WARNING: ObjectDB instances leaked|WARNING: Target object freed before starting" /tmp/game-flow.log; then
+            failure_details="$(grep -E 'GAME FLOW CHECK FAILED:|SCRIPT ERROR:|ERROR: BLACKJACK REQUIEM GAME FLOW: FAIL' /tmp/game-flow.log | tail -n 8 || true)"
+            if [ -z "$failure_details" ]; then
+              failure_details="$(tail -n 40 /tmp/game-flow.log)"
+            fi
             {
               echo "Game-flow smoke failed (Godot exit: $godot_status). Full output is in game-flow.log."
+              echo
+              echo '### Failed check details'
+              printf '%s\n' "$failure_details"
               echo
               echo '### Last 100 log lines'
               tail -n 100 /tmp/game-flow.log
@@ -205,13 +212,18 @@ jobs:
             {
               echo '### Game-flow smoke failed'
               echo "Godot exit status: $godot_status"
-              echo 'Failure excerpt (full log is attached as the game-flow-diagnostics artifact):'
+              echo 'Failed check details (full log is attached as the game-flow-diagnostics artifact):'
+              echo '```text'
+              printf '%s\n' "$failure_details"
+              echo '```'
+              echo '### Last 100 log lines'
               echo '```text'
               tail -n 100 /tmp/game-flow.log
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
-            error_excerpt="$(tail -n 40 /tmp/game-flow.log | cut -c1-300 | sed -e 's/%/%25/g' -e 's/\r/%0D/g' | awk '{printf "%s%%0A", $0}')"
-            echo "::error title=Game-flow smoke failed::Godot exit $godot_status; log tail: $error_excerpt"
+            failure_excerpt="$(printf '%s\n' "$failure_details" | tail -n 8 | cut -c1-240 | sed -e 's/%/%25/g' -e 's/\r/%0D/g' | awk '{printf "%s%%0A", $0}')"
+            error_excerpt="$(tail -n 20 /tmp/game-flow.log | cut -c1-200 | sed -e 's/%/%25/g' -e 's/\r/%0D/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Game-flow smoke failed::Godot exit $godot_status; failed checks: $failure_excerpt; log tail: $error_excerpt"
             exit 1
           fi
           printf 'Game-flow smoke passed (Godot exit: %s).\n' "$godot_status" | tee ci-diagnostics/game-flow-summary.txt
