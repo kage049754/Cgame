@@ -17,6 +17,8 @@ Use this matrix to distinguish automated checks from actual Android runtime vali
 | Package / export integrity | Android ARM64 and x86_64 APK structure, signature, ABI and ZIP checks | Install the x86_64 APK | Install ARM64 APK separately | In progress |
 | Long-session / stability | Automated soak where practical | Emulator lifecycle and stability checks | Open | Open |
 
+**Platform scope:** Android only. Any Windows references in legacy evidence records below describe retired historical checks only; they are not active test, export, runtime, or release gates. QA-019 replaces the old Windows-only app-level save smoke with Android emulator coverage.
+
 ## Evidence record template
 - **Date / commit / game version:**
 - **Platform / device / OS / hardware:**
@@ -30,14 +32,14 @@ Use this matrix to distinguish automated checks from actual Android runtime vali
 Do not invent target performance budgets. Establish provisional targets only with an explicit rationale, then replace them with measured device results. Emulator evidence never substitutes for physical-device evidence.
 
 
-## ART-012-R1 evidence — 18 December 2026
+## Archived historical record — ART-012-R1 evidence (18 December 2026; Windows checks retired)
 - **Commit / workflow:** `affc20d8f9f5e1f59354fc34a311aa58a151a33e`, Run #607 (`50238592927`). Main build/export, Windows runtime and Android emulator jobs all passed.
 - **Android artifacts:** debug `17201052067`, x86_64 `17201210975`, card-art preview `17201540835`; five emulator smoke paths passed. Runtime evidence `17201875235` contains 2400×1080 screenshots; the court portrait gallery was inspected.
 - **Windows:** executable artifact `17201615774`; headless runtime evidence `17201550930`, exit 0, 2.09 seconds.
 - **Limitations:** Android emulator is not physical-device validation; Windows headless is not interactive gameplay. Both remain open.
 
 
-## AND-012 emulator telemetry baseline — Run #608
+## Archived historical record — AND-012 emulator telemetry baseline — Run #608
 **Scope:** Android 14 / API 34 x86_64 CI emulator (`emu64x`), 1080×2400, density 420, landscape. These are emulator-only diagnostic samples, not physical-device measurements or release performance budgets.
 
 | Smoke path | PSS KB | RSS KB | Launch→ready ms | Frames | p50 ms | p95 ms | Max ms |
@@ -52,13 +54,13 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - Seven parser tests passed. Five Android emulator smoke paths and Windows headless runtime passed.
 - Frame sample counts (7–9) cover only the startup capture window; do not infer sustained FPS or set budgets from these values. Physical Android remains open.
 
-## Combined-branch verification gate — pending
+## Archived historical gate — combined-branch verification (superseded by Android-only matrix)
 - Run #611 was green but is not accepted as clean because the card-art log contained an ObjectDB audio playback leak. The new CI step now rejects this condition; verify a fresh run on the fix commit.
 - AUD-002 source evidence Run #568 is isolated branch evidence only. The combined branch must regenerate six WAVs twice with identical SHA-256 manifests and pass the AudioDirector/game-flow suites.
 - Keep Android emulator evidence separate from physical-device validation and human audio/gameplay review.
 
 
-## ART-012-ANIM verification gate — pending
+## ART-012-ANIM verification gate — Android-only
 - Game-flow assertions cover alternating initial tilt, active tween, cancellation on removal, neutral settle, active dealer reveal tween, fully face-up reveal completion, and reduced-motion immediate entrance/reveal.
 - Combined Android CI must show no Godot ERROR/SCRIPT ERROR/ObjectDB leak/target-freed warnings. Emulator checks remain separate from physical-device validation.
 
@@ -69,7 +71,7 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - Inspect Dealer/Shark/Reaper Android preview screenshots for palette identity, visible silhouette, emission clipping, and first-use shader-cache behavior. Keep physical-device profiling open.
 
 
-## AND-013 — gfxinfo timestamp validity regression
+## AND-013 — gfxinfo timestamp validity regression (Android-only)
 - Parser must validate FrameCompleted against SwapBuffers (fallback IntendedVsync if absent) before calculating frame duration percentiles.
 - Exact Run #618 Shark outlier row is a required regression fixture; report invalid sample count/reason separately from valid frame count and p50/p95/max.
 - The 60-second threshold is solely a clock-domain sanity check, not a device performance budget. Do not discard ordinary slow frames.
