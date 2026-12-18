@@ -269,6 +269,13 @@ func _run() -> void:
 			_check(five_card_panel_rect.encloses(five_card_rect), "Five-card hand visuals should remain inside the player hand panel.")
 		game.call("_render_card_visuals", preview_player_cards, original_preview_hand, false)
 		await process_frame
+	var original_effect_summary := effects.text if effects != null else ""
+	if effects != null:
+		effects.text = "EFFECTS SHIELD 3 • GUARD -1 • NEXT WIN +2 • RUN DMG +1 • TRUMP SECOND CHANCE • CLASS ABILITY READY • BOSS PRESSURE 2"
+		await process_frame
+		_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Long effect/status text should not force vertical scrolling at the landscape target.")
+		effects.text = original_effect_summary
+		await process_frame
 	_check(dealer_cards != null and dealer_cards.text.contains("[hidden card]"), "Gameplay preview should keep the dealer hole card concealed.")
 	_check((game.get("deck") as Array).size() == 48, "Gameplay preview should remove its four visible cards from the remaining deck.")
 	_check(effects != null and effects.text.contains("SHIELD 3"), "Gameplay preview should show its active shield effect.")
