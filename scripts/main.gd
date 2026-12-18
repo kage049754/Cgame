@@ -973,9 +973,9 @@ func _build_interface() -> void:
 	continue_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	continue_button.pressed.connect(_continue_run)
 	menu_box.add_child(continue_button)
+	menu_box.add_child(_label("SETTINGS", 11, Color("#8e7c68"), HORIZONTAL_ALIGNMENT_CENTER))
 	var menu_utility_row := HBoxContainer.new()
 	menu_utility_row.add_theme_constant_override("separation", 10)
-	menu_utility_row.add_child(_label("SETTINGS", 11, Color("#8e7c68"), HORIZONTAL_ALIGNMENT_CENTER))
 	menu_box.add_child(menu_utility_row)
 	audio_settings_button = _button("AUDIO", 14)
 	audio_settings_button.custom_minimum_size = Vector2(110, 44)
