@@ -67,23 +67,29 @@ func _run() -> void:
 	var audio_settings_panel := game.get("audio_settings_panel") as PanelContainer
 	_check(audio_settings_button != null and audio_settings_panel != null and not audio_settings_panel.visible, "Main menu should expose a closed audio settings panel.")
 	game.call("_show_audio_settings")
+	await process_frame
 	_check(audio_settings_panel.visible and not menu.visible, "Audio settings should open as a dedicated menu panel.")
+	_check(game.get_viewport().gui_get_focus_owner() == (game.get("music_enabled_toggle") as CheckButton), "Opening audio settings should focus the first interactive audio control.")
 	var music_slider := game.get("music_volume_slider") as HSlider
 	var effects_slider := game.get("sfx_volume_slider") as HSlider
 	var ambience_slider := game.get("ambience_volume_slider") as HSlider
 	_check(music_slider != null and effects_slider != null and ambience_slider != null, "Audio settings should expose independent music, effects, and ambience volume sliders.")
 	game.call("_close_audio_settings")
+	await process_frame
 	_check(not audio_settings_panel.visible and menu.visible, "Audio settings should return to the main menu.")
+	_check(game.get_viewport().gui_get_focus_owner() == audio_settings_button, "Closing audio settings should restore focus to its menu opener.")
 	var accessibility_button := game.get("accessibility_settings_button") as Button
 	var accessibility_panel := game.get("accessibility_settings_panel") as PanelContainer
 	_check(accessibility_button != null and accessibility_panel != null and not accessibility_panel.visible, "Main menu should expose a closed accessibility settings panel.")
 	game.call("_show_accessibility_settings")
+	await process_frame
 	_check(accessibility_panel.visible and not menu.visible, "Accessibility settings should open as a dedicated menu panel.")
 	var reduced_motion_toggle := game.find_child("ReducedMotionToggle", true, false) as CheckButton
 	var contrast_toggle := game.find_child("HighContrastToggle", true, false) as CheckButton
 	var vibration_toggle := game.find_child("VibrationToggle", true, false) as CheckButton
 	var text_scale_selector := game.find_child("TextScaleSelector", true, false) as OptionButton
 	_check(reduced_motion_toggle != null and contrast_toggle != null and vibration_toggle != null and text_scale_selector != null, "Accessibility panel should expose reduced motion, contrast, haptics, and text size controls.")
+	_check(game.get_viewport().gui_get_focus_owner() == reduced_motion_toggle, "Opening accessibility settings should focus the Reduced Motion control first.")
 	game.call("_set_accessibility_toggle", true, "reduced_motion")
 	_check(bool((game.get("accessibility_state") as Dictionary).get("reduced_motion", false)), "Reduced motion setting should apply immediately.")
 	var original_menu_style := menu.get_theme_stylebox("panel") as StyleBoxFlat
@@ -102,7 +108,9 @@ func _run() -> void:
 	game.call("_set_accessibility_text_scale", 1)
 	_check(is_equal_approx(float((game.get("accessibility_state") as Dictionary).get("text_scale", 1.0)), 1.15), "Text size selection should apply the large text preset.")
 	game.call("_close_accessibility_settings")
+	await process_frame
 	_check(not accessibility_panel.visible and menu.visible, "Accessibility settings should return to the main menu.")
+	_check(game.get_viewport().gui_get_focus_owner() == accessibility_button, "Closing accessibility settings should restore focus to its menu opener.")
 	game.call("_set_accessibility_toggle", false, "reduced_motion")
 	game.call("_set_accessibility_toggle", false, "high_contrast")
 	game.call("_set_accessibility_toggle", true, "vibration_enabled")

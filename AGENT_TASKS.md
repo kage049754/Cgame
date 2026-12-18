@@ -14,7 +14,7 @@ This evidence-backed continuation supersedes older branch snapshots below until 
 - **Operational docs:** Restored the missing `AI_COLLABORATION_PROTOCOL.md`, `AUTONOMOUS_START_PROMPT.md`, and `ARISE_COMMAND.md` from `origin/main` after full reads.
 - **Collaboration:** LMArena responded in BRQ-AI-0008 (`7850023262`) preferring “reward” for plain-language clarity; this was adopted as a text judgment, not screenshot evidence. BRQ-AI-0010 (`7850198076`) also reviewed the separate QA-017 mainline smoke source and flagged its initial destructive cleanup; no save logic or mainline QA code is changed here.
 - **UX-016 review gate:** CI `50365409823` passed; screenshot/log payload review is blocked by EOF from external results/blob hosts. Keep UX-016 at `Needs review`; make no physical-device claim.
-- **Current continuation:** UX-017 implementation and CI acceptance pass; keep it Needs review while runtime evidence is inaccessible. Preserve the save-logic boundary; next task selection must follow the full reread gate.
+- **Current continuation:** UX-017 implementation and CI acceptance pass; keep it Needs review while runtime evidence is inaccessible. UX-018 is the next bounded task for settings focus restoration; preserve the save-logic boundary.
 
 ## Current execution checkpoint — 18 December 2026
 
@@ -72,6 +72,19 @@ This coordinator snapshot supersedes older checkpoint summaries below until repl
 - **Owner / workstream:** Coordinator; Android UX + QA.
 - **Status:** Needs review. Implementation is committed at `4a947822`; `gdparse`, source/test checks, and `git diff --check` pass. Exact-head Run `50368161704` on `42939c7` passed game-flow, exports, Android emulator runtime and Windows headless runtime. Artifact/log downloads returned EOF, leaving pixel-level wrapping/readability unreviewed. UX-016 also remains Needs review.
 
+## Active task contract — UX-018: Restore keyboard focus through settings panels
+
+- **Objective / player value:** Keep keyboard/controller navigation predictable when opening and leaving audio or accessibility settings, so players do not lose their focus position after a panel switch.
+- **Observed baseline:** Menu/settings panels switch visibility, but `_show_audio_settings()`, `_close_audio_settings()`, `_show_accessibility_settings()`, and `_close_accessibility_settings()` do not assign or restore focus. Existing game-flow tests verify visibility only. Focus navigation remains an explicit accessibility gap on the roadmap.
+- **Scope:** On opening audio settings, focus the first interactive audio toggle; on closing, restore focus to the Audio Settings opener. On opening accessibility settings, focus the Reduced Motion toggle; on closing, restore focus to the Accessibility opener. Add game-flow assertions for the focus owner at each transition. Do not alter control order, options, layout, input bindings, or settings behavior.
+- **Out of scope:** Full keyboard/controller input remapping, gameplay action focus choreography, touch targets, panel redesign, accessibility claims from emulator-only evidence, and any save/gameplay changes.
+- **Dependencies / affected files:** Existing menu/settings controls and live game-flow harness. `scripts/main.gd`, `tests/test_game_flow.gd`, `AGENT_TASKS.md`, `IMPLEMENTATION_STATUS.md`, and `ROADMAP.md`.
+- **Acceptance criteria:** (1) Opening each settings panel moves focus to its specified first interactive control; (2) closing restores focus to the matching opener; (3) the focus changes work in the live game-flow and do not change visibility/setting assertions; (4) full exact-head CI passes; (5) physical controller/navigation usability remains open unless separately inspected.
+- **Required checks:** GDScript parse, game-flow tests, full validation/export/runtime workflow, review logs and available artifacts. Do not infer end-user navigation usability from focus-owner assertions alone.
+- **Risk / rollback:** Low. Focus assignment only at existing panel transitions; remove the corresponding grab-focus call if it breaks hidden-control focus or regression tests. No data or save risk.
+- **Owner / workstream:** Coordinator; Accessibility UX + QA.
+- **Status:** In progress; contract recorded before implementation. UX-016/017 visual review limitations remain separately open.
+
 ## Coordinator responsibilities
 - Read the complete `GODHOOD_MODE.md` at session start and after every task checkpoint.
 - Inspect branch/HEAD, roadmap, implementation status, tasks, commits, workflow runs, logs, and artifacts.
@@ -107,6 +120,7 @@ Tasks are added below with IDs and updated as evidence becomes available. Do not
 | UX-015 | Android UX / QA | Prioritize Continue Run and make opening ambience flow assertions deterministic | In progress | Coordinator; `scripts/main.gd`, `tests/test_game_flow.gd` | Exact-head game-flow/CI reports pass; physical layout/reachability review remains open |
 | UX-016 | UX / Gameplay / QA | Correct Dungeon route-map guidance so it describes the resource-reward choices versus the Elite encounter | Needs review | Coordinator; `scripts/main.gd`, `tests/test_game_flow.gd`, task/status docs | Exact workflow SHA `1deae78` Run `50365409823` passed all tests/game-flow and platform jobs; source/test are consistent. Runtime artifact `17258736250` is listed but inaccessible due EOF from GitHub's external blob host, so rendered/mobile readability evidence remains unreviewed. Physical-device review remains open |
 | UX-017 | Android UX / QA | Wrap Dungeon route guidance at narrow widths and supported accessible text sizes | Needs review | Coordinator; route label in `scripts/main.gd`, `tests/test_game_flow.gd`, task/status docs | Run `50368161704` passed exact workflow SHA `42939c7`: game-flow, exports, Android emulator, Windows headless. Runtime artifact IDs `17258418949` (Android) and `17259227112` (Windows); downloads/logs returned EOF, so rendered wrapping/readability remains unreviewed |
+| UX-018 | Accessibility UX / QA | Restore keyboard focus when opening and closing audio/accessibility settings | In progress | Coordinator; `scripts/main.gd`, `tests/test_game_flow.gd`, task/status docs | Focus placement/restoration and four live focus-owner assertions implemented; `gdparse` and diff checks pass. Exact-head Godot CI pending; physical controller/usability review remains separate |
 | REL-001 | QA/Security | Release gate: performance, accessibility, save/recovery edge cases, versioned release packaging | Pending | Coordinator after platform gates | Full test matrix, inspected artifacts, release notes and install instructions |
 
 ## Per-task report template

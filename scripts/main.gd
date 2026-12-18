@@ -1207,18 +1207,27 @@ func _panel_style(fill: Color, border: Color) -> StyleBoxFlat:
 func _show_audio_settings() -> void:
 	menu_panel.visible = false
 	audio_settings_panel.visible = true
+	if music_enabled_toggle != null:
+		music_enabled_toggle.grab_focus()
 
 func _close_audio_settings() -> void:
 	audio_settings_panel.visible = false
 	menu_panel.visible = true
+	if audio_settings_button != null:
+		audio_settings_button.grab_focus()
 
 func _show_accessibility_settings() -> void:
 	menu_panel.visible = false
 	accessibility_settings_panel.visible = true
+	var first_accessibility_control := accessibility_settings_panel.find_child("ReducedMotionToggle", true, false) as Control
+	if first_accessibility_control != null:
+		first_accessibility_control.grab_focus()
 
 func _close_accessibility_settings() -> void:
 	accessibility_settings_panel.visible = false
 	menu_panel.visible = true
+	if accessibility_settings_button != null:
+		accessibility_settings_button.grab_focus()
 
 func _set_accessibility_toggle(enabled: bool, setting: String) -> void:
 	accessibility_state[setting] = enabled
