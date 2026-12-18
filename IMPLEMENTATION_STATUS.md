@@ -2,14 +2,14 @@
 
 **Engine:** Godot 4.4.1 / GDScript  
 **Repository:** kage049754/Cgame  
-**Branch:** main  
-**Latest fully completed baseline:** Run #235 / commit 55d6607784356ee6fa8021f2b7ddb449a5d64912
-**Current source-code head:** 7e9a2b64b90219944f8667a4c66d6974ffd178b3 (the next checkpoint commit updates documentation only)  
+**Branch:** `main` baseline; active ART-015 branch is `manus/class-icon-polish`.
+**Latest fully completed verification baseline:** Run #645 / workflow `50340870744` on `481b9c5c30095edc92cad480561679bdc4691193`; main, Android emulator and Windows runtime jobs succeeded.
+**Current source-code head:** `481b9c5c30095edc92cad480561679bdc4691193` on main; ART-015 starts from this exact head.
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
 ## Latest verified build
 
-**Run #301** — [49627979300](https://github.com/kage049754/Cgame/actions/runs/49627979300): main validation/export and Windows runtime jobs **success**; Android emulator job **failed before boot** because qemu could not load libpulse.so.0. Run #303 is validating the host-library fix.
+**Run #645** — [50340870744](https://github.com/kage049754/Cgame/actions/runs/50340870744): exact current-main head `481b9c5c30095edc92cad480561679bdc4691193`; main import/tests/exports, Android emulator runtime and Windows headless runtime jobs all **success**. This is CI/emulator evidence, not physical Android or interactive Windows gameplay validation.
 
 The workflow completed:
 - Godot 4.4.1 project import.
@@ -20,13 +20,23 @@ The workflow completed:
 - Windows x86-64 export and PE32+ executable-type verification.
 - Artifact uploads.
 
-## Delivered artifacts
+## Delivered artifacts — Run #645 (uploaded by CI; not independently downloaded in this checkpoint)
 
-- Android debug APK archive: artifact 16850660626 (27,230,585 bytes).
-- Windows x64 archive: artifact 16850910308 (34,411,228 bytes).
-- Download from the [Run #235 Actions page](https://github.com/kage049754/Cgame/actions/runs/49478778059).
+- Android debug APK archive: artifact `17247650339`.
+- Android emulator x86_64 APK archive: artifact `17246173271`.
+- Card-art preview: artifact `17246524124`; Dealer/Shark/Reaper rig previews: `17247087066`, `17246677442`, `17247176035`.
+- Windows x64 archive: artifact `17246907661`; Android and Windows runtime evidence: `17246193782` and `17246956431`.
+- Download from the [Run #645 Actions page](https://github.com/kage049754/Cgame/actions/runs/50340870744).
 
-## Artifact inspection
+## ART-015 — existing class-selector icon polish (in progress)
+
+The active branch is `manus/class-icon-polish`, based on `481b9c5c30095edc92cad480561679bdc4691193`. Only the existing Dealer, Knight, and Rogue SVGs were refined: matched radial medallion shading and inner rims, cleaner material gradients and restrained edge highlights, with each established silhouette/emblem retained. No new game-art files or gameplay/UI files were created or changed. Exact-commit Godot 4.4.1 CI and post-change runtime visual verification are not yet available.
+
+Validation so far: all three SVGs parse as XML and retain `128×128` dimensions and `viewBox="0 0 128 128"`; local Godot 4.7.2 import completed; a targeted Godot resource check loaded each icon at 128×128. The original and refined source previews were visually compared, including the exact-size 128 px sheet at `/tmp/cgame-vis-review/class-icons/contact-128.png`. The existing local `tests/test_game_flow.gd` run loaded the class-selector resources and reached its assertions, but exited nonzero on audio-only resource/cache/player/transition checks in the Godot 4.7.2 headless sandbox; the log shows missing local SFX/music resources. The exact-main Godot 4.4.1 Run #645 passed before these icon changes, so a fresh exact-commit CI run remains required.
+
+PR #25 is the separate handoff-documentation change; its checks do not validate ART-015. ART-015 still needs an exact-commit Godot 4.4.1 CI run, Android normal-menu screenshot/runtime inspection, Windows headless runtime inspection, and recording of the actual run/artifact IDs. Physical-device and human usability checks have not been performed and remain open.
+
+## Historical artifact inspection — Run #235
 
 Both downloaded artifact archives passed ZIP integrity checks. The APK inside the Android archive also passed internal ZIP integrity.
 
