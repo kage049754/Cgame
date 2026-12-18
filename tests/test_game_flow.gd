@@ -321,6 +321,11 @@ func _run() -> void:
 	var overflow_button := game.get("effects_overflow_button") as Button
 	_check(effects_chip_row != null and effects_chip_row.get_child_count() == 9 and overflow_button != null and overflow_button.text.contains("MORE"), "The effect rail should cap at eight visible chips plus one overflow button.")
 	_check(overflow_button != null and overflow_button.custom_minimum_size.y >= 48.0, "The effect overflow control should retain a 48dp touch target.")
+	for visible_index in range(mini(8, long_effect_fixture.size())):
+		var visible_chip := effects_chip_row.get_child(visible_index) as PanelContainer
+		var visible_label := visible_chip.find_child("EffectChipLabel", true, false) as Label if visible_chip != null else null
+		_check(visible_label != null and visible_label.text.length() <= 26 and visible_label.text.ends_with("…"), "Long visible effect labels should be truncated to a bounded chip label.")
+		_check(visible_chip != null and visible_chip.tooltip_text == long_effect_fixture[visible_index], "Each truncated effect chip should preserve its complete text in the tooltip.")
 	_check(_effect_chip_row_count(effects_chip_row) <= 2, "The effect rail should wrap to no more than two rows.")
 	_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Long effect lists should not force vertical scrolling in the main HUD.")
 	if overflow_button != null:
@@ -359,6 +364,9 @@ func _run() -> void:
 	var felt_material := table_surface.material_override as StandardMaterial3D if table_surface != null else null
 	_check(felt_material != null and felt_material.albedo_color.r < 0.2 and felt_material.albedo_color.g < 0.15 and felt_material.albedo_color.b < 0.2 and felt_material.albedo_color.b > felt_material.albedo_color.g, "Table felt should use a near-black plum/charcoal material rather than green.")
 	_check(felt_material != null and felt_material.roughness >= 0.9 and felt_material.metallic <= 0.05, "Table felt should remain matte and non-metallic.")
+	var table_rim := game.find_child("TableRim", true, false) as MeshInstance3D
+	var rim_material := table_rim.material_override as StandardMaterial3D if table_rim != null else null
+	_check(rim_material != null and rim_material.metallic >= 0.4 and rim_material.albedo_color.r > rim_material.albedo_color.g and rim_material.albedo_color.g > rim_material.albedo_color.b, "The existing warm metallic table rim should remain visible around the plum felt.")
 	var preview_save := ActiveRunStore.load_run()
 	_check(not bool(preview_save.get("valid", false)), "Gameplay preview must not persist an ActiveRunStore save.")
 	game.set("gameplay_preview_mode", false)
