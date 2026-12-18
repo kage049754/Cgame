@@ -68,6 +68,17 @@ jobs:
           test "$(find assets/audio/sfx -maxdepth 1 -name '*.wav' -type f | wc -l)" -eq 12
           for asset in assets/audio/sfx/*.wav; do test -s "$asset"; done
 
+      - name: Generate and verify original adaptive music arrangements
+        run: |
+          python3 -m py_compile tools/generate_music.py
+          python3 tools/generate_music.py
+          sha256sum assets/audio/music/*.wav > /tmp/music-hashes-first.txt
+          python3 tools/generate_music.py
+          sha256sum assets/audio/music/*.wav > /tmp/music-hashes-second.txt
+          diff -u /tmp/music-hashes-first.txt /tmp/music-hashes-second.txt
+          test "$(find assets/audio/music -maxdepth 1 -name '*.wav' -type f | wc -l)" -eq 6
+          for asset in assets/audio/music/*.wav; do test -s "$asset"; done
+
       - name: Generate and validate original opponent OBJ UV mapping
         run: |
           python3 -m py_compile tools/prepare_opponent_uvs.py
@@ -156,6 +167,10 @@ jobs:
           set -o pipefail
           timeout 180s godot --headless --verbose --path . --script tests/test_card_art.gd 2>&1 | tee /tmp/card-art-tests.log
           grep -q "CARD ART TESTS: PASS" /tmp/card-art-tests.log
+          if grep -Eq "ERROR:|SCRIPT ERROR:|Resource still in use:|WARNING: ObjectDB instances leaked|Leaked instance:" /tmp/card-art-tests.log; then
+            echo "Card-art test log contains Godot errors or leaked resources." >&2
+            exit 1
+          fi
         shell: bash
 
 
