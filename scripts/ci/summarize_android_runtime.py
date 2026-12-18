@@ -11,6 +11,10 @@ import re
 from pathlib import Path
 
 
+# Parser sanity bound, not a performance budget. Larger per-frame gaps indicate mixed gfxinfo clock domains.
+MAX_TIMESTAMP_DOMAIN_SKEW_NS = 60_000_000_000
+
+
 def _number(text: str) -> int | None:
     match = re.search(r"([0-9][0-9,]*)", text)
     return int(match.group(1).replace(",", "")) if match else None
@@ -45,16 +49,30 @@ def parse_gfxinfo(text: str) -> dict:
         return {"supported": False, "reason": "gfxinfo frame timing and aggregate counters unavailable", "frame_count": 0}
     rows = csv.DictReader(lines[header_index:])
     durations_ms = []
+    invalid_reasons: dict[str, int] = {}
     for row in rows:
         try:
             intended = int(row.get("IntendedVsync", ""))
             completed = int(row.get("FrameCompleted", ""))
         except (TypeError, ValueError):
             continue
-        if intended > 0 and completed >= intended:
-            durations_ms.append((completed - intended) / 1_000_000.0)
+        if intended <= 0 or completed < intended:
+            invalid_reasons["invalid_or_reversed_vsync"] = invalid_reasons.get("invalid_or_reversed_vsync", 0) + 1
+            continue
+        try:
+            swap_buffers = int(row.get("SwapBuffers", ""))
+        except (TypeError, ValueError):
+            swap_buffers = 0
+        # Run #618 Shark evidence had SwapBuffers near 106e9 ns but
+        # FrameCompleted near 30.378e12 ns: inconsistent clock domains.
+        reference = swap_buffers if swap_buffers > 0 else intended
+        if completed < reference or completed - reference > MAX_TIMESTAMP_DOMAIN_SKEW_NS:
+            invalid_reasons["completion_timestamp_domain_mismatch"] = invalid_reasons.get("completion_timestamp_domain_mismatch", 0) + 1
+            continue
+        durations_ms.append((completed - intended) / 1_000_000.0)
+    invalid_count = sum(invalid_reasons.values())
     if not durations_ms:
-        return {"supported": False, "reason": "no completed frame samples", "frame_count": 0}
+        return {"supported": False, "reason": "no valid completed frame samples", "frame_count": 0, "invalid_sample_count": invalid_count, "invalid_sample_reasons": invalid_reasons}
     durations_ms.sort()
 
     def percentile(p: float) -> float:
@@ -67,6 +85,8 @@ def parse_gfxinfo(text: str) -> dict:
         "frame_duration_ms_p50": percentile(0.50),
         "frame_duration_ms_p95": percentile(0.95),
         "frame_duration_ms_max": round(durations_ms[-1], 3),
+        "invalid_sample_count": invalid_count,
+        "invalid_sample_reasons": invalid_reasons,
     }
 
 
