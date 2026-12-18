@@ -242,6 +242,8 @@ func _cancel_music_transition() -> void:
 func set_music_state(state: String) -> void:
 	var next_state := state if MUSIC_STATES.has(state) else "menu"
 	if music_state == next_state:
+		if ambience_state != next_state:
+			set_ambience_state(next_state)
 		return
 	music_state = next_state
 	set_ambience_state(next_state)
