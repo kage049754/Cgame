@@ -1,0 +1,57 @@
+# BLACKJACK REQUIEM — Android UI Redesign Direction
+
+**Status:** Active redesign; first lobby iteration implemented, not yet visually approved.
+
+## Reference research
+
+This direction is informed by mobile card-game and dark-fantasy interface references, especially:
+- [WSC Spades mobile game case study](https://www.designstudiouiux.com/case-study/gaming-mobile-app-design/) — restrained dark palette, premium card treatment, coherent lobby-to-match language.
+- [Mobile game UI principles](https://sunstrikestudios.com/en/blog/what-is-game-ui/) — readable hierarchy, thumb-friendly controls, safe areas and feedback.
+- [Android large-screen game guidance](https://developer.android.com/games/develop/multiplatform/letterboxing) — aspect-aware layout, safe areas and avoiding distorted camera/card proportions.
+- [Game UI design for mobile](https://www.floow.design/blog/how-to-make-a-game-app-ui) — gameplay-first screens, portrait/landscape thumb zones, and keeping the central play area clear.
+- [Asmodee art and UI guidance](https://doc.asmodee.net/art-and-ui) — define a consistent art direction and map in-game/out-of-game flows before adding decoration.
+
+These references are used for general design principles only. Do not copy protected layouts, art, icons, logos, or branded assets.
+
+## Art direction
+
+**A forbidden high-stakes table hidden inside a ruined gothic casino.**
+
+- Surfaces: near-black plum, charcoal, smoked wood and deep forest green felt.
+- Accents: restrained antique gold; parchment/ivory text; crimson reserved for danger, damage and Dungeon Run emphasis.
+- Materials: worn brass, dark lacquer, subtle etched borders, tactile cards and low-intensity candlelight.
+- Typography: one distinctive display face for game identity, highly legible sans-serif for controls and game state.
+- Motion: concise card dealing, hoverless touch feedback, clear result transitions; never delay a player action for decoration.
+- Avoid: generic app-like button stacks, flat empty panels, excessive gold borders, unreadable tiny labels, oversized paragraphs, noisy gradients, and random decorative clutter.
+
+## Screen hierarchy
+
+1. **Lobby:** game identity, class choice, two equally clear mode choices, Continue only when a run exists, settings secondary.
+2. **Mode details:** concise explanation of the selected mode and what persists between encounters.
+3. **Gameplay table:** cards are the visual hero. Keep player hand and primary actions in the lower thumb zone, dealer/opponent above, health and encounter context readable, secondary systems compact.
+4. **Decision overlays:** insurance, rewards, builds and route choices use one consistent modal/card grammar and never hide critical state.
+5. **Run results:** clear outcome, run summary and next action; distinguish permanent progression from run-only rewards.
+6. **Settings:** grouped audio and accessibility controls with consistent back/close behavior.
+
+## Android layout rules
+
+- Android phone-first; adapt to tablets and unusual aspect ratios.
+- Respect cutouts, rounded corners, system bars and the existing safe-area layout.
+- Do not stretch cards, typography, circular controls or the 3D table. Use responsive composition/camera framing.
+- Minimum touch target 48dp where practical; provide comfortable separation between destructive/irreversible actions.
+- Test portrait and landscape deliberately; do not assume one orientation fits every screen.
+- Support text scaling and high contrast without clipping or hiding controls.
+- Keep all core state visible at normal viewing distance; secondary details can be opened on demand.
+
+## Iteration and acceptance
+
+Every screen iteration must be checked in this order:
+1. Inspect source and current emulator screenshots.
+2. Implement a focused layout/style pass without changing game rules.
+3. Run the complete Godot test suite and Android export.
+4. Install/launch the exact APK in the Android emulator and capture screenshots.
+5. Inspect portrait, landscape and tablet/large-aspect screenshots for clipping, hierarchy, readability and card proportions.
+6. Fix issues from actual screenshots/logs, rebuild, and repeat.
+7. Keep physical-device validation separate until an actual phone test is performed.
+
+The initial lobby implementation is only a foundation. The active gameplay HUD, hand/card presentation, action controls, route/reward overlays, results and settings still require screenshot-led redesign and regression testing.
