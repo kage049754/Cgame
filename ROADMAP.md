@@ -745,3 +745,9 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Ported the Run #601 verified source material pass: shared UV spatial shader, cached per-opponent/per-surface ShaderMaterial profiles, explicit coverage for imported Dealer/Shark/Reaper core surfaces and Reaper weapon, and exact palette/UV regression assertions.
 - Original source verification: Run #601 / `50151994291`, source SHA `91c81b419b4c79174cc2e31083f721d34d3eafbb`; all main, Android emulator and Windows headless jobs passed.
 - Current branch requires a fresh combined CI run. Keep production sculpting, authored texture atlases, skeletal skinning, staged boss scenes, human visual sign-off, physical Android and interactive Windows validation open.
+
+
+## AND-013 — Android gfxinfo timestamp-domain validation
+- Run #618 Shark preview evidence exposed one mixed-clock gfxinfo row: intended/swap timestamps around 106e9 ns but FrameCompleted around 30.378e12 ns. The previous parser misreported it as a 30,272,077 ms frame.
+- Added a parser sanity check against SwapBuffers (fallback to IntendedVsync when missing), a 60-second timestamp-domain bound (not a performance target), explicit invalid sample counts/reasons, and a regression fixture matching the exact row. Valid slow frames below the bound remain represented.
+- Fresh combined Run #619 must pass parser tests and produce five Android summaries with valid/discarded sample counts; no emulator performance budget is inferred.
