@@ -887,3 +887,10 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Visual result:** Two compact horizontal hand bands (dealer above, player below), enlarged cards, left/right health rails, visible 3D table, a primary Hit/Stand/Double row, and a separate tactical action row. The 1600×720 flow test reports ScrollContainer content minimum 534×575 against page height 575, with no vertical scrollbar.
 - **Remaining polish:** Center the card group within each hand band (the first screenshot shows it left of the table center), reduce hand-panel opacity to reveal more felt, and shorten the dense effects line without increasing its vertical height. Re-run no-scroll and screenshot checks after these changes.
 - **Physical device:** Not yet tested. Emulator evidence does not claim physical Android performance or touch validation.
+
+
+## UI-REDESIGN-004 — Run #797 test-script parse correction
+
+- Run #797 / 50387586730 failed before scene-flow execution because the new card-centering assertion inferred untyped values from get_child().global_position and get_child().size.
+- Corrected the test by explicitly casting the card children to Control and typing their geometry as float and Rect2. No gameplay runtime code changed in this correction.
+- Rebuild and run the full flow suite before proceeding to APK export and emulator capture.

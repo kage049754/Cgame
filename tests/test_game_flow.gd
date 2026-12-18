@@ -209,10 +209,12 @@ func _run() -> void:
 	_check((game.get("dealer_hand") as Array).size() == 2, "Gameplay preview should include a two-card dealer hand.")
 	_check(preview_player_cards != null and preview_player_cards.get_child_count() == 2, "Gameplay preview should render both player cards.")
 	if preview_player_cards != null and preview_player_cards.get_child_count() == 2:
-		var card_left := preview_player_cards.get_child(0).global_position.x
-		var card_right := preview_player_cards.get_child(1).global_position.x + preview_player_cards.get_child(1).size.x
-		var card_center := (card_left + card_right) / 2.0
-		var visual_rect := preview_player_cards.get_global_rect()
+		var first_card := preview_player_cards.get_child(0) as Control
+		var second_card := preview_player_cards.get_child(1) as Control
+		var card_left: float = first_card.global_position.x
+		var card_right: float = second_card.global_position.x + second_card.size.x
+		var card_center: float = (card_left + card_right) / 2.0
+		var visual_rect: Rect2 = preview_player_cards.get_global_rect()
 		_check(absf(card_center - (visual_rect.position.x + visual_rect.size.x / 2.0)) < 24.0, "Player cards should be centered within the table hand zone.")
 	_check(preview_dealer_cards != null and preview_dealer_cards.get_child_count() == 2, "Gameplay preview should render both dealer cards.")
 	_check(dealer_cards != null and dealer_cards.text.contains("[hidden card]"), "Gameplay preview should keep the dealer hole card concealed.")

@@ -881,3 +881,6 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Run #796 passed Godot tests, all Android exports and the Android emulator job. Runtime artifact 17266047642 includes the redesigned 2400×1080 gameplay screenshot.
 - The gameplay HUD now fits at 1600×720 without vertical scrolling. Dealer/player hands are stacked in horizontal bands; the table is visible; primary and secondary actions are separated.
 - Final polish centers cards over the table, lowers hand-band opacity, and compresses the effects summary. Verify exact-head screenshot again before acceptance; physical device remains open.
+
+
+- Run #797 surfaced a GDScript test-only type inference error in the card-centering assertion. Explicit Control casts and float/Rect2 annotations are applied; rerun the complete flow suite and runtime verification.
