@@ -50,13 +50,14 @@ func _run() -> void:
 			var style := panel.get_theme_stylebox("panel") as StyleBoxTexture if panel != null else null
 			_check(style != null and style.texture != null and style.texture.resource_path == face_path, "%s of %s should use its suit-specific face." % [rank,glyph])
 	print("CARD_ART_TEST: checking all twelve suit-specific court portraits")
+	var portrait_helper := MainScript.new()
 	var portrait_paths := {}
 	for data in SUITS:
 		var glyph := str(data["glyph"])
 		var suit_key := str(data["face"]).get_file().trim_prefix("card_face_").trim_suffix(".svg")
 		for rank in ["J", "Q", "K"]:
 			var expected_path := "res://assets/art/courts/%s_%s.svg" % [rank.to_lower(), suit_key]
-			var mapped_path := str(helper.call("_court_portrait_texture_path", rank, glyph))
+			var mapped_path := str(portrait_helper.call("_court_portrait_texture_path", rank, glyph))
 			_check(mapped_path == expected_path, "%s of %s should map to its dedicated portrait." % [rank, glyph])
 			_check(not portrait_paths.has(mapped_path), "Each court card should use a unique portrait asset.")
 			portrait_paths[mapped_path] = true
@@ -71,8 +72,9 @@ func _run() -> void:
 			_check(portrait_node != null and portrait_node.texture != null and portrait_node.texture.resource_path == expected_path, "Rendered %s of %s should display its dedicated portrait." % [rank, glyph])
 			_check(suit_node != null and suit_node.texture != null and suit_node.texture.resource_path == str(data["icon"]), "Rendered %s of %s should retain its correct suit mark." % [rank, glyph])
 	_check(portrait_paths.size() == 12, "The complete court deck should contain twelve unique portraits.")
-	_check(str(helper.call("_court_portrait_texture_path", "J", "?")) == "res://assets/art/court_j.svg", "Unknown suit should retain the generic Jack portrait fallback.")
-	_check(str(helper.call("_court_portrait_texture_path", "?", "♠")) == "res://assets/art/court_k.svg", "Unknown rank should retain a safe generic court portrait fallback.")
+	_check(str(portrait_helper.call("_court_portrait_texture_path", "J", "?")) == "res://assets/art/court_j.svg", "Unknown suit should retain the generic Jack portrait fallback.")
+	_check(str(portrait_helper.call("_court_portrait_texture_path", "?", "♠")) == "res://assets/art/court_k.svg", "Unknown rank should retain a safe generic court portrait fallback.")
+	portrait_helper.free()
 	print("CARD_ART_TEST: checking Ace mark")
 	game.call("_render_card_visuals", container, [{"rank":"A","suit":"♦"}], false)
 	await process_frame
