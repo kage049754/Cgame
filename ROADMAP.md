@@ -912,7 +912,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 
 - Implementation is on `android-only-release`; Dungeon active/intermission and Reaper boss ambience assertions are present in `tests/test_game_flow.gd`.
 - Run #808 (`50393816160`) on exact head `a837aff66708d5200af2457d6e8349a97c282f65` passed all Godot suites, Android ARM64/x86_64 exports, package/signature/ABI/ZIP checks, and Android emulator runtime. The scene/mode-flow step includes QA-018. QA-018 is Verified; physical Android remains open.
-- Run #804 and Run #806 were cancelled by subsequent commits and are not acceptance evidence. Run #808 is the active exact-head gate.
+- Run #804 and Run #806 were cancelled by subsequent commits and are not acceptance evidence. Run #808 is the completed exact-head gate; QA-018 is Verified and UI-REDESIGN-004 remains open for visual correction.
 
 ## DOCS-ANDROID-001 — active Android-only governance cleanup
 
