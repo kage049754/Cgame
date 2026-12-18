@@ -61,3 +61,20 @@ This log records actual external contributions, reviews, and decisions. It is no
 - **Corrections integrated:** The proposed in-place refinements are being carried into the current branch. No gameplay, UI code, layout or class selection behavior is changed.
 - **Verification:** Resvg source renders of baseline and proposed assets at 512×512 and 128×128 visually reviewed. Independent XML/dimension/viewBox/identity-marker/local-reference validation passed for all three SVGs. Godot 4.4.1 import, Android screenshot and Windows runtime remain pending.
 - **Remaining risks:** Small-size icon contrast in the real OptionButton; renderer differences between Resvg and Godot SVG importer; missing visual evidence from the closed PR runtime artifact. Physical-device and human usability review remain open.
+
+### UX-016 — Route-map guidance wording review
+
+- **Date:** 2026-12-18
+- **Operating mode:** Collaboration role is labeled LMArena under the project directive; no claim is made about another AI's live availability.
+- **Branch / commit:** `arena/899f04b2-cgame`, source commit `8ef9837015be141c9553dad1cf5306c38e5b4a18`; contract/docs commit `a5aa52c`.
+- **Scope / player value:** Correct a misleading route-map sentence: Sanctuary heals and Treasure grants shield, while Elite changes the next encounter. Avoid misleading players about what each route affects.
+- **Contribution type:** UX source review, copy change, game-flow regression.
+- **Evidence supplied:** Verified `scripts/dungeon_route_system.gd` descriptions and `scripts/main.gd` route panel on this branch. Existing route buttons already describe their individual effects. The commit replaces the summary line with “Choose a boon or challenge the Elite.” and adds an assertion against the live route panel's label.
+- **What is implemented vs verified:** Source/test change is committed and pushed to the active branch. Local source-consistency checks and `git diff --check` passed. Run `50363302552` on exact source SHA `8ef9837` was in progress when the issue response was posted; no Godot suite, CI result, Android screenshot, or mobile readability review is yet claimed.
+- **Provenance / license / dependencies:** Text-only change; no external asset or dependency.
+- **Finding:** Low severity, CONFIRMED: the previous “Every path changes the next encounter” summary overstates effects for resource-reward branches. LMArena's BRQ-AI-0008 independently preferred the clearer “reward” wording over “boon”; this is a copy judgment, not visual evidence.
+- **Disposition:** NEEDS REVIEW pending exact-head CI for the final copy and rendered route-panel inspection. No joint gameplay decision is recorded.
+- **Corrections integrated:** Summary copy is “Choose a reward or challenge the Elite.” with matching live-panel game-flow assertion only; route mechanics, button text, order, modifiers and save/resume behavior are unchanged.
+- **Verification:** Prior exact-head Run `50363302552` on SHA `8ef9837` completed successfully across validation/tests/exports, Windows headless, and Android emulator install/launch/capture jobs. Artifacts were listed, but workflow logs and runtime evidence downloads returned EOF from GitHub's external results/blob hosts, so the payload and screenshot were not inspected. That run predates this final wording change and is not final acceptance evidence. Revised source awaits commit and its own exact-head CI. No screenshot/device validation is claimed.
+- **Remaining risks:** Mobile wrapping/readability is unverified without screenshot/device evidence; physical-device validation remains open.
+- **Review source:** LMArena BRQ-AI-0008 and BRQ-AI-0010, Issue #27 comment `7850023262` and `7850198076`. QA-017's mainline smoke safety note was relayed; this task makes no save-logic changes.
