@@ -178,7 +178,7 @@ Before ending a session, update IMPLEMENTATION_STATUS.md and AGENT_TASKS.md with
 - Test blackjack rules, combat, class abilities, progression, encounter flow, rewards, save behavior, and edge cases.
 - Verify full gameplay paths, not just script parsing.
 - Review responsive/mobile UI, safe areas, readability, animation, audio, frame time, and memory.
-- Configure and verify Android exports. CI export success is not equivalent to emulator, physical-device, or Windows runtime validation.
+- Configure and verify Android exports. CI export success is not equivalent to emulator or physical-device validation.
 - Keep emulator and physical-device checks separate; never claim a device was tested without evidence.
 
 ## Mandatory presentation, art, animation, and audio quality
