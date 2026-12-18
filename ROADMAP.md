@@ -724,7 +724,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Physical Android playtesting, human review of the deal motion, and interactive Windows gameplay remain open release checks. Do not label this feature as full 3D card physics.
 
 - [x] ART-013 — Shared UV-driven opponent surface shader and distinct Dealer/Shark/Reaper PBR surface palettes verified on Run #601: full automated suites, Android ARM64/emulator exports, five Android emulator preview/launch/screenshot paths, Windows x64 export and headless runtime. Reaper bone shading was tuned after screenshot review. This is an original procedural material pass, not final sculpted/rigged production character art; the broader production opponent presentation milestone remains open.
-- **Integration status:** Source branch verified; main integration is the next eligible task. Physical speaker/mix review and final mastering remain open.
+- **Integration status:** Combined branch passed Run #623: AudioDirector tests, card-art leak gate, five Android emulator paths, Windows headless runtime and package integrity. Procedural arrangements are integrated; human mastering, physical speaker/mix review, interactive Windows listening and ambience redesign remain open.
 
 
 ## AUD-002 — Adaptive soundtrack integration on combined branch
@@ -744,7 +744,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 ## ART-013 integration — verified source port, combined verification pending
 - Ported the Run #601 verified source material pass: shared UV spatial shader, cached per-opponent/per-surface ShaderMaterial profiles, explicit coverage for imported Dealer/Shark/Reaper core surfaces and Reaper weapon, and exact palette/UV regression assertions.
 - Original source verification: Run #601 / `50151994291`, source SHA `91c81b419b4c79174cc2e31083f721d34d3eafbb`; all main, Android emulator and Windows headless jobs passed.
-- Current branch requires a fresh combined CI run. Keep production sculpting, authored texture atlases, skeletal skinning, staged boss scenes, human visual sign-off, physical Android and interactive Windows validation open.
+- Combined branch passed Run #623: opponent visual/scene suites, all five Android emulator paths, Windows headless runtime and package integrity. Shader/material integration verified; production sculpting, authored texture atlases, skeletal skinning, fully staged boss environments, human visual sign-off, physical Android and interactive Windows validation remain open.
 
 
 ## AND-013 — Android gfxinfo timestamp-domain validation
@@ -763,3 +763,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 
 ## QA-014 — card-art test audio teardown leak
 - **Verified in Run #623:** card-art test passes after awaiting AudioDirector shutdown and two process frames; strict card-art log gate found no Godot errors or leaked resources. No leak-gate weakening was introduced.
+
+
+## ART-014 — Distinct opponent arena environments (in progress)
+- Run #623 preview screenshots revealed that Dealer, Shark and Reaper still stand in a near-black void with only small foot rings and tiny decorations. The stage helper did not provide a grounded platform or recognizable arena silhouettes.
+- Added a bounded arena floor and opponent-specific rear architecture: Dealer clockwork arch/brass columns, Shark submerged gate/reef pylons, Reaper crypt pillars/obelisk/lintel. Architecture is placed behind the model, uses low-cost primitive/custom meshes, and keeps existing rig and material systems separate.
+- Added regression assertions for grounded floor, named per-opponent architectural signatures, rear placement, mesh budget and cleanup when switching opponents. Full CI, Android five-path previews/screenshots and Windows runtime verification are pending.
+- Production sculpting/high-poly models, authored texture atlases, weighted skinning, attack cinematics and human visual approval remain separate/open.
