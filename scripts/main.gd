@@ -175,7 +175,7 @@ func _show_card_art_gallery() -> void:
 	column.add_theme_constant_override("separation", 7)
 	margins.add_child(column)
 	column.add_child(_label("BLACKJACK REQUIEM — CARD ART REVIEW", 27, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER))
-	column.add_child(_label("ALL 52 FACE VARIANTS  •  NUMERIC PIPS  •  ACE / COURT PORTRAITS  •  HOUSE BACK", 13, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER))
+	column.add_child(_label("ALL 52 FACE VARIANTS  •  12 SUIT-SPECIFIC COURT PORTRAITS  •  NUMERIC PIPS  •  HOUSE BACK", 13, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER))
 	var suit_rows := [
 		{"glyph":"♠", "name":"SPADES"},
 		{"glyph":"♥", "name":"HEARTS"},
@@ -2231,16 +2231,17 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 				court_stack.alignment = BoxContainer.ALIGNMENT_CENTER
 				court_stack.add_theme_constant_override("separation", 0)
 				var court_portrait := TextureRect.new()
-				court_portrait.texture = load("res://assets/art/court_%s.svg" % rank.to_lower())
+				court_portrait.texture = load(_court_portrait_texture_path(rank, suit))
 				court_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				court_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 				court_portrait.custom_minimum_size = Vector2(28, 28)
+				court_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				court_stack.add_child(court_portrait)
 				var court_suit := TextureRect.new()
 				court_suit.texture = suit_texture
 				court_suit.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				court_suit.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				court_suit.custom_minimum_size = Vector2(12, 12)
+				court_suit.custom_minimum_size = Vector2(10, 10)
 				court_stack.add_child(court_suit)
 				suit_center.add_child(court_stack)
 			elif rank.is_valid_int() and int(rank) >= 2 and int(rank) <= 10:
@@ -2282,7 +2283,11 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 				# A narrow horizontal profile makes the new face read as a card flip.
 				card_panel.scale = Vector2(0.035, 1.0)
 			else:
+				# ART-012: keep the tilt subtle so pip/rank readability is unchanged.
+				# Alternate a restrained clockwise/counter-clockwise tilt so a
+				# sequence of cards feels dealt rather than simply appearing.
 				card_panel.scale = Vector2(0.72, 0.72)
+				card_panel.rotation_degrees = -6.0 if index % 2 == 0 else 6.0
 				card_panel.modulate = Color(1, 1, 1, 0)
 		if has_existing_card:
 			_release_card_visual(existing_card)
@@ -2296,6 +2301,7 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 				deal_tween.tween_property(card_panel, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 			else:
 				deal_tween.tween_property(card_panel, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				deal_tween.parallel().tween_property(card_panel, "rotation_degrees", 0.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 				deal_tween.parallel().tween_property(card_panel, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	for old_index in range(existing_children.size() - 1, hand.size() - 1, -1):
 		var removed_card := existing_children[old_index] as Control
@@ -2322,6 +2328,25 @@ func _release_card_visuals(container: HFlowContainer) -> void:
 	for child in container.get_children():
 		_release_card_visual(child as Control)
 	card_visual_signatures.erase(container.get_instance_id())
+
+func _court_portrait_texture_path(rank: String, suit: String) -> String:
+	var rank_key := rank.to_lower()
+	var suit_key := ""
+	match suit:
+		"♠":
+			suit_key = "spade"
+		"♥":
+			suit_key = "heart"
+		"♦":
+			suit_key = "diamond"
+		"♣":
+			suit_key = "club"
+	if rank_key in ["j", "q", "k"]:
+		if not suit_key.is_empty():
+			return "res://assets/art/courts/%s_%s.svg" % [rank_key, suit_key]
+		return "res://assets/art/court_%s.svg" % rank_key
+	return "res://assets/art/court_k.svg"
+
 
 func _card_face_texture_path(suit: String) -> String:
 	match suit:

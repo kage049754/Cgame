@@ -215,6 +215,21 @@ func _run() -> void:
 		game.call("_render_card_visuals", dealer_visuals, game.get("dealer_hand"), false)
 		var revealed_hole_card := dealer_visuals.get_child(1) as Control
 		_check(revealed_hole_card != null and revealed_hole_card.scale.x <= 0.1 and is_equal_approx(revealed_hole_card.scale.y, 1.0), "Revealing the dealer hole card should begin a horizontal flip before opening to the full face.")
+		var hole_reveal_tween := revealed_hole_card.get_meta("deal_tween", null) as Tween if revealed_hole_card != null else null
+		_check(hole_reveal_tween != null and hole_reveal_tween.is_running(), "The dealer hole-card reveal should own an active horizontal reveal tween.")
+		await create_timer(0.24).timeout
+		_check(revealed_hole_card != null and revealed_hole_card.scale.is_equal_approx(Vector2.ONE) and revealed_hole_card.tooltip_text != "Hidden card", "The dealer hole-card reveal should settle fully face-up after its horizontal flip.")
+		var reduced_motion_reveal_cards := HFlowContainer.new()
+		game.add_child(reduced_motion_reveal_cards)
+		game.call("_render_card_visuals", reduced_motion_reveal_cards, game.get("dealer_hand"), true)
+		game.call("_set_accessibility_toggle", true, "reduced_motion")
+		game.call("_render_card_visuals", reduced_motion_reveal_cards, game.get("dealer_hand"), false)
+		var reduced_motion_revealed_card := reduced_motion_reveal_cards.get_child(1) as Control if reduced_motion_reveal_cards.get_child_count() > 1 else null
+		_check(reduced_motion_revealed_card != null and reduced_motion_revealed_card.scale.is_equal_approx(Vector2.ONE) and reduced_motion_revealed_card.tooltip_text != "Hidden card", "Reduced motion should reveal the dealer hole card immediately without a horizontal flip transition.")
+		_check(reduced_motion_revealed_card == null or not reduced_motion_revealed_card.has_meta("deal_tween"), "Reduced-motion dealer reveal should not create an animation tween.")
+		game.call("_set_accessibility_toggle", false, "reduced_motion")
+		game.call("_release_card_visuals", reduced_motion_reveal_cards)
+		reduced_motion_reveal_cards.queue_free()
 	if player_visuals != null:
 		var opening_hand: Array = (game.get("player_hand") as Array).duplicate(true)
 		var idle_card_before := player_visuals.get_child(0) as Control
@@ -229,10 +244,28 @@ func _run() -> void:
 		game.call("_render_card_visuals", player_visuals, extended_hand, false)
 		var newly_dealt_card := player_visuals.get_child(player_visuals.get_child_count() - 1) as Control
 		_check(newly_dealt_card != null and newly_dealt_card.scale.x < 1.0, "A newly added card should begin its deal animation.")
+		_check(newly_dealt_card != null and absf(newly_dealt_card.rotation_degrees) >= 5.9, "A newly dealt card should begin with a restrained alternating tilt.")
 		var new_card_tween := newly_dealt_card.get_meta("deal_tween", null) as Tween if newly_dealt_card != null else null
+		_check(new_card_tween != null and new_card_tween.is_running(), "A newly dealt card should own an active entrance tween.")
 		game.set("player_hand", opening_hand)
 		game.call("_update_ui")
 		_check(new_card_tween == null or not new_card_tween.is_running(), "Removing a card should cancel its pending entrance tween before freeing its control.")
+		game.call("_render_card_visuals", player_visuals, extended_hand, false)
+		var settling_card := player_visuals.get_child(player_visuals.get_child_count() - 1) as Control
+		await create_timer(0.32).timeout
+		_check(settling_card != null and is_equal_approx(settling_card.scale.x, 1.0) and is_zero_approx(settling_card.rotation_degrees) and is_equal_approx(settling_card.modulate.a, 1.0), "A dealt card should settle to neutral scale, rotation, and full opacity.")
+		game.set("player_hand", opening_hand)
+		game.call("_update_ui")
+		var reduced_motion_cards := HFlowContainer.new()
+		game.add_child(reduced_motion_cards)
+		game.call("_set_accessibility_toggle", true, "reduced_motion")
+		game.call("_render_card_visuals", reduced_motion_cards, [_card("A", 11, "♥")], false)
+		var reduced_motion_entrance_card := reduced_motion_cards.get_child(0) as Control
+		_check(reduced_motion_entrance_card != null and reduced_motion_entrance_card.scale.is_equal_approx(Vector2.ONE) and is_zero_approx(reduced_motion_entrance_card.rotation_degrees) and is_equal_approx(reduced_motion_entrance_card.modulate.a, 1.0), "Reduced motion should render newly dealt cards directly in their settled pose.")
+		_check(reduced_motion_entrance_card == null or not reduced_motion_entrance_card.has_meta("deal_tween"), "Reduced motion should not create a card entrance tween.")
+		game.call("_set_accessibility_toggle", false, "reduced_motion")
+		game.call("_release_card_visuals", reduced_motion_cards)
+		reduced_motion_cards.queue_free()
 	_check_fresh_run_health(game, "A new run should reset to full health before opening-hand resolution.")
 	var dungeon_reaper: Dictionary = game.call("_get_encounter_for_index", "dungeon", 2)
 	_check(int(dungeon_reaper.get("health", 0)) == 22, "Dungeon Run should preserve the authored Reaper boss health.")
@@ -254,7 +287,7 @@ func _run() -> void:
 	_check(ability_feedback.has(effects.get_instance_id()), "A shield-granting class ability should pulse the combat status display.")
 	var sound_director := game.get("audio") as Node
 	var sound_player := sound_director.get_node_or_null("SFXPlayer") as AudioStreamPlayer if sound_director != null else null
-	var music_player := sound_director.get_node_or_null("MusicPlayer") as AudioStreamPlayer if sound_director != null else null
+	var music_player := sound_director.get("music_player") as AudioStreamPlayer if sound_director != null else null
 	var ambience_player := sound_director.get_node_or_null("AmbiencePlayer") as AudioStreamPlayer if sound_director != null else null
 	var sfx_bus_index := AudioServer.get_bus_index("SFX")
 	var music_bus_index := AudioServer.get_bus_index("Music")
@@ -287,7 +320,8 @@ func _run() -> void:
 	var previous_music_data := (music_player.stream as AudioStreamWAV).data.duplicate() if music_player != null and music_player.stream is AudioStreamWAV else PackedByteArray()
 	sound_director.call("set_music_state", "boss")
 	await create_timer(0.55).timeout
-	_check(str(sound_director.get("music_state")) == "boss" and music_player != null and music_player.stream is AudioStreamWAV and (music_player.stream as AudioStreamWAV).data != previous_music_data, "Boss state should transition to its distinct procedural music loop.")
+	music_player = sound_director.get("music_player") as AudioStreamPlayer
+	_check(str(sound_director.get("music_state")) == "boss" and music_player != null and music_player.stream is AudioStreamWAV and (music_player.stream as AudioStreamWAV).data != previous_music_data, "Boss state should transition to its distinct authored music arrangement.")
 	var sfx_cache: Dictionary = sound_director.get("sfx_stream_cache") if sound_director != null else {}
 	_check(sfx_cache.size() == 12, "The audio director should build and cache all twelve designed SFX streams once at startup.")
 	var shield_stream := sound_player.stream as AudioStreamWAV if sound_player != null else null
@@ -634,21 +668,24 @@ func _run() -> void:
 	var audio_director := game.get("audio") as Node
 	var shutdown_sfx_player := audio_director.get("player") as AudioStreamPlayer if audio_director != null else null
 	var shutdown_music_player := audio_director.get("music_player") as AudioStreamPlayer if audio_director != null else null
+	var shutdown_transition_player := audio_director.get("music_transition_player") as AudioStreamPlayer if audio_director != null else null
 	var shutdown_ambience_player := audio_director.get("ambience_player") as AudioStreamPlayer if audio_director != null else null
 	var shutdown_sfx_cache: Dictionary = audio_director.get("sfx_stream_cache") if audio_director != null else {}
 	_check(shutdown_sfx_cache.size() == 12, "All twelve cached SFX streams should remain available until graceful shutdown.")
-	_check(shutdown_sfx_player != null and shutdown_music_player != null and shutdown_ambience_player != null, "Audio director should expose its SFX, music, and ambience players.")
-	if shutdown_sfx_player != null and shutdown_music_player != null and shutdown_ambience_player != null:
+	_check(shutdown_sfx_player != null and shutdown_music_player != null and shutdown_transition_player != null and shutdown_ambience_player != null, "Audio director should expose its SFX, active/transition music, and ambience players.")
+	if shutdown_sfx_player != null and shutdown_music_player != null and shutdown_transition_player != null and shutdown_ambience_player != null:
 		shutdown_sfx_player.stream = AudioStreamWAV.new()
 		shutdown_sfx_player.play()
-		audio_director.call("set_music_state", "boss")
+		var current_music_state := str(audio_director.get("music_state"))
+		var shutdown_next_state := "boss" if current_music_state != "boss" else "dungeon"
+		audio_director.call("set_music_state", shutdown_next_state)
 		var shutdown_transition := audio_director.get("music_transition_tween") as Tween
-		_check(shutdown_sfx_player.stream != null and shutdown_music_player.stream != null and shutdown_ambience_player.stream != null, "All audio players should hold their generated streams before shutdown cleanup.")
+		_check(shutdown_sfx_player.stream != null and shutdown_music_player.stream != null and shutdown_transition_player.stream != null and shutdown_ambience_player.stream != null, "All audio players should hold their generated streams before shutdown cleanup.")
 		_check(shutdown_transition != null and shutdown_transition.is_running(), "Audio state changes should retain a cancellable transition tween.")
 		var shutdown_playbacks_released: bool = await audio_director.call("shutdown_audio")
 		_check(shutdown_playbacks_released, "Audio shutdown should wait until AudioServer releases every active playback reference.")
-		_check(not is_instance_valid(shutdown_sfx_player) and not is_instance_valid(shutdown_music_player) and not is_instance_valid(shutdown_ambience_player), "Graceful audio shutdown should stop, release, and free every player after the audio server processes stopped voices.")
-		_check(audio_director.get("player") == null and audio_director.get("music_player") == null and audio_director.get("ambience_player") == null, "Audio shutdown should clear all player references.")
+		_check(not is_instance_valid(shutdown_sfx_player) and not is_instance_valid(shutdown_music_player) and not is_instance_valid(shutdown_transition_player) and not is_instance_valid(shutdown_ambience_player), "Graceful audio shutdown should stop, release, and free every player after the audio server processes stopped voices.")
+		_check(audio_director.get("player") == null and audio_director.get("music_player") == null and audio_director.get("music_transition_player") == null and audio_director.get("ambience_player") == null, "Audio shutdown should clear all player references.")
 		_check(audio_director.get("music_transition_tween") == null, "Audio shutdown should release the active transition tween.")
 		_check(shutdown_sfx_cache.is_empty(), "Audio shutdown should clear cached SFX streams after playback references are released.")
 		_check(AudioServer.get_bus_index("SFX") == -1 and AudioServer.get_bus_index("Music") == -1 and AudioServer.get_bus_index("Ambience") == -1, "Audio shutdown should remove only the runtime-created SFX, Music, and Ambience buses.")

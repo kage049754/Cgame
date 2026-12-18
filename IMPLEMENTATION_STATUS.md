@@ -613,3 +613,102 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Android artifacts:** Debug APK `17140600943`; emulator x86_64 APK `17140166833`; card-art preview `17140975423`; Dealer preview `17139857281`; Shark preview `17141065240`; Reaper preview `17138403331`. CI verified v1/v2/v3 signatures, package `org.kage049754.blackjackrequiem`, x86_64 `libgodot_android.so` and `libc++_shared.so`, and APK ZIP integrity. Reaper preview archive and internal APK ZIP were independently downloaded and integrity-checked.
 - **Windows artifacts/runtime:** Windows x64 artifact `17140336684` downloaded; ZIP integrity passed and executable identified as PE32+ GUI x86-64. Windows runtime evidence `17141355671` inspected: main scene loaded, graceful audio shutdown path ran, exit code 0, 2.25 seconds.
 - **Status:** ART-011 and ART-011-R1 are Verified for the stated CI/Android emulator/Windows headless acceptance criteria. This does not certify physical Android use, interactive Windows gameplay, human usability, performance on physical devices, or final production-quality character sculpting/weighted skinning; those remain open.
+
+
+## ART-012-R1 recovery checkpoint — 18 December 2026
+- Main branch HEAD at recovery: `b135cd0a30e5927aa04e959e022d4d64ae615280`; Run #557 (`50119697342`) passed main validation/export, Windows headless runtime, and Android emulator runtime.
+- Draft PR #14 (`art-012-suit-court-portraits`, head `30e15c6eea5c1a658f05b4a4ffe71b4c2c5db9a9`) is not mergeable and has no completed CI run for its exact head. Source review found malformed SVG path attributes in the supplied portrait files; they are not safe to merge as-is.
+- Recovery branch: `art-012-court-portraits-recovery`, created from current `main`. New bounded contract recorded in `AGENT_TASKS.md` before implementation.
+- Active task: rebuild the twelve original court portraits as valid SVGs, integrate rank+suit rendering, and add import/render regression coverage. Do not mark complete until CI logs, Android gallery screenshot, artifact integrity, and Windows runtime are inspected.
+- Physical Android, interactive Windows gameplay/audio, human usability, and physical-device performance remain open.
+
+
+## ART-012-R1 — Verified checkpoint (18 December 2026)
+- Branch `art-012-court-portraits-recovery`, verified head `affc20d8f9f5e1f59354fc34a311aa58a151a33e`, PR #16. Run #607 (`50238592927`) completed success.
+- Main build/test/export job `154945467731`: success, 46/46 steps. Windows runtime job `154947618837`: success, 5/5 steps. Android emulator job `154947618866`: success, 15/15 steps.
+- All game suites and the 12-portrait card-art regression passed. Android debug/x86_64/card-art/Dealer/Shark/Reaper APK artifacts: `17201052067`, `17201210975`, `17201540835`, `17200767067`, `17200603785`, `17201106897`. Package/signature/native-library/ZIP checks passed.
+- Android evidence artifact `17201875235` inspected: five smoke paths passed; five screenshots captured at 2400×1080; app logcats had no Godot ERROR/SCRIPT ERROR/ANR; app PIDs survived screenshots. Card-art gallery screenshot inspected; portraits fit the compact gameplay card layout.
+- Windows x64 artifact `17201615774` and runtime evidence `17201550930` inspected. ZIP passed, PE32+ x86-64 executable launched, main scene loaded, graceful shutdown, exit 0 in 2.09 s.
+- Test-only missing-SFX regression fixture emits its intentional warning; no missing production resource or app-runtime Godot warning was found. QEMU ColorBuffer warnings are emulator-host-only; app logcats are clean.
+- **Status:** ART-012-R1 Verified for automated/import/game-flow, Android export/install/emulator runtime, Windows export/headless runtime and screenshot review. Physical Android, interactive Windows, human usability, final production art polish and physical-device performance remain open.
+
+
+## AND-012 — Verified checkpoint (18 December 2026)
+- Branch `android-012-runtime-performance-telemetry`, verified head `ad1ff2dc6efa01aab4ccbd72ad5aa20c080772d2`, PR #13. Run #608 (`50238754193`) completed success.
+- Root cause from Run #560 was corrected: double-escaped regex tokens and literal-backslash newline fixtures. All seven parser tests now pass. No runtime checks or assertions were weakened.
+- Main build/test/export job `154945971808`: success, 47/47 steps. Windows runtime job `154948431842`: success, 5/5 steps. Android emulator job `154948431878`: success, 15/15 steps.
+- Android evidence artifact `17200998500` downloaded and independently checked. Five smoke folders contain raw meminfo, launch timing, device metadata, gfxinfo framestats and `runtime-metrics.json`; all raw PSS/RSS, timing and frame values matched summaries. All five smoke paths passed. App logcats had no Godot ERROR/SCRIPT ERROR/ANR.
+- Emulator: API 34 Android 14, x86_64 `emu64x`, 1080×2400, density 420, landscape. PSS 189135–195755 KB, RSS 299312–306036 KB, launch-to-ready 6605–8918 ms. Only 7–9 frame samples per path; diagnostics are not a sustained performance benchmark and must not be treated as physical-device results.
+- Windows x64 artifact `17201196258`; runtime evidence `17201252120` inspected. ZIP passed, main scene loaded, exit 0 in 2.18 s.
+- **Status:** AND-012 Verified for emulator-only instrumentation, parser, CI and Windows headless acceptance. Physical Android performance, sustained gameplay, thermals and battery remain open.
+
+## Next eligible task — AUD-002 integration
+- Recover the exact verified source checkpoint `aud-002-original-arranged-music` / `a4d068d1b414ad1fbc39e7428e028650c32ce453` and Run #568 (`50130506130`). Port only the AUD-002 task scope (not later unverified card-deal commits on the same source branch) onto the integrated main baseline.
+- Preserve original six-loop generator, AudioDirector crossfade/cache, deterministic/WAV regression tests, CI generation and error/leak gate; reconcile the audio shutdown change in the court-art test and merge the CI workflow changes carefully.
+- Rebuild and inspect all tests, Android exports/five emulator smokes, Windows export/runtime and audio artifact evidence. Keep physical speaker/mix and interactive Windows listening open.
+
+
+## Combined integration checkpoint — 18 December 2026
+- **Branch:** `integration-art012-and012`; PR #17 draft, base `main` at `b135cd0a30e5927aa04e959e022d4d64ae615280`.
+- **Current head:** `c0c0e3d9d433d9e9fbbfa89afffe1afb9699e6fa` (latest documentation commit at checkpoint).
+- **Prior combined CI:** Run #611 / `50241551903` completed success on earlier head `061b03cc4b42f8d91016e78aa65293b3d30ab10c`; main job `154955101566`, Android runtime `154956969383`, Windows runtime `154956969388` all succeeded. All gameplay/audio/card-art suites passed; five Android emulator smokes and Windows headless launch passed.
+- **Detected issue:** Run #611 main log showed an ObjectDB leak immediately after the card-art test: two AudioStreamWAV and two AudioStreamPlaybackWAV instances, plus orphaned AudioServer method StringNames. The workflow's card-art step did not yet have a leak grep gate, so the overall run still passed. Root cause: `tests/test_card_art.gd` freed the main scene after one frame without awaiting AudioDirector playback release.
+- **Fix committed:** `3910bca162f8b0aa128f80be68a48cd483058d9f` makes the card-art test await `shutdown_audio()`, asserts completion, and waits two process frames. The CI card-art step now fails on ERROR/SCRIPT ERROR/resource-in-use/ObjectDB/leaked-instance markers.
+- **AUD-002 port:** Generator `f51e5b69e8182e22f6813852e74d0f47486452a7`, AudioDirector `a1c065ea364673c11725dca038313c68c79ddcec`, audio tests `167e89f6863080090742203c6200aac634d49b8b`, game-flow audio assertions `10a87bb1fc91c592fcc0e82ed16efc3a7f6cd037`, CI generator/leak gate `b1db17da28512680da76836125d067df849b1a6b`, provenance `c0c0e3d9d433d9e9fbbfa89afffe1afb9699e6fa`.
+- **Combined verification:** Pending. A fresh PR check must run against the latest head; inspect all job logs and artifacts. Run #611 artifacts from its earlier SHA: Android debug `17201977727`, x86_64 `17201972782`, card-art preview `17202276489`, Dealer preview `17200974467`, Shark preview `17202052548`, Reaper preview `17202067444`, Android runtime evidence `17201564019`, Windows package `17201793314`, Windows runtime evidence `17202147511`.
+- **Next action:** Trigger PR checks for latest head, inspect whether card-art teardown is leak-free and all six music WAVs are generated deterministically/imported; repair any actual failures and rebuild. Then verify APK/Windows package integrity and inspect runtime evidence.
+- **Still open:** Physical Android, interactive Windows gameplay/audio, human usability, sustained physical-device performance, final mastering, advanced adaptive stems, full ambient/SFX polish, production character sculpt/rig and cinematic polish.
+
+
+## ART-012-ANIM integration checkpoint — 18 December 2026
+- **Branch:** `art012-deal-choreography-integration`, stacked on PR #17 branch `integration-art012-and012` at `170cc08eb91637786db4071b2b833886779c2308`.
+- **Implementation commits:** contract `2e5eb87fa7a96cfadf3c5b1d4f568b849e9a298a`; card tilt/settle `734d8a81b2a7e32b0726030c43e1b80e12dbe660`; game-flow assertions `abf7917a58166ab4b18dc90d459ca2ae202e0487`; duplicate-local parse correction `3f369a6d4acbdbd6bbcfb2dc4865f8cddcb5914f`.
+- **Source reference:** verified source commit `3faf706dec512bb10d3bec43179ed66176fe7cc2`; source Run #585 passed before integration. Ported only card choreography changes, not unrelated source branch changes.
+- **Current verification:** Pending. Must inspect the new branch's CI logs and exact-run artifacts. Preserve the stacked PR relationship; do not merge this branch directly into main before PR #17 is integrated.
+- **Next action:** Update task documentation, open PR targeting `integration-art012-and012`, wait for all jobs, inspect game-flow teardown warnings, Android emulator five-path evidence and Windows headless runtime, then verify package integrity.
+- **Limitations:** No physical Android or interactive Windows test; no human usability/motion review; animation is UI tween choreography, not physics simulation.
+
+
+## PR #18 CI trigger checkpoint — 18 December 2026
+- PR #18 was retargeted from the stacked integration branch to `main` so the repository's `pull_request: branches: [main]` workflow is eligible to validate the complete superset of PR #17 plus ART-012-ANIM. PR #17 remains open as the preceding integration checkpoint.
+- PR #18 head before this checkpoint: `710e10c50f651dfe510ff027c860fcdcdd90f18b`; source branch `art012-deal-choreography-integration`.
+- Trigger a fresh PR run after this documentation commit; verify the exact new head, all three jobs, card-art audio teardown gate, soundtrack generation/tests, animation game-flow assertions, Android five-path runtime and Windows headless runtime. Do not merge until exact-head evidence is inspected.
+
+
+## ART-013 integration checkpoint — 18 December 2026
+- **Branch:** `art013-opponent-surface-integration`, stacked on PR #18 superset head `cd358e5579ee4a1caf1563bdab91aab718559dee` (PR #18 targets main).
+- **Source evidence:** Run #601 / `50151994291` passed main, Android emulator and Windows headless on source SHA `91c81b419b4c79174cc2e31083f721d34d3eafbb`. Source task board marks ART-013 verified; the source status file's older ART-013 checkpoint was not up to date, so the task board and exact run evidence were used.
+- **Ported commits:** task contract `63250e75e8fe732941703f5181c4530ae708bb9d`; opponent visual integration `592e9c92779ff30f1454f05a4539c0eb00e15344`; shared shader `668ae660f2c1c0bc6b77e2fe963c08faf2e40f14`; opponent visual regression suite `fd682d9e3771a64eabfdf8bb165c0f3c433aa562`.
+- **Implementation:** `scripts/opponent_visuals.gd`, `shaders/opponent_surface.gdshader`, `tests/test_opponent_visuals.gd`. The source test includes the explicit typed `surface_format: int` correction and Reaper mesh-child palette lookup that fixed the two earlier source failures.
+- **Current status:** Source implementation verified; this integration branch is not yet built. Must run fresh full CI and inspect shader compilation, exact palette/UV coverage tests, all exports, five Android runtime paths, screenshots, Windows package and headless runtime before marking verified.
+- **Next action:** Finish provenance/technical decision/roadmap/test-matrix updates, open PR targeting main, inspect exact-head workflow. Do not merge while PR #18's superset CI is still pending.
+
+
+## AND-013 telemetry parser correction checkpoint — 18 December 2026
+- **Discovery:** Run #618 (`50269164393`) on PR #19 head `3c93441276268311616a3fec23ec6c688e09054b` passed all three jobs. Independent inspection of Android runtime artifact `17214636801` found one Shark gfxinfo row whose SwapBuffers timestamp was ~106e9 ns while FrameCompleted was ~30.378e12 ns. The prior parser emitted a nonsensical 30,272,077 ms p95 sample; this was a telemetry parser defect, not an app crash.
+- **Other Run #618 results:** Main job `155046798521` succeeded with AUDIO DIRECTOR (3 suites), OPPONENT VISUAL (3 models), OPPONENT SCENE (Dealer/Shark/Reaper), card-art leak gate, full game-flow and Android/Windows exports. Windows job `155049302723` passed: exit 0 in 2.11s, empty stderr, all six music resources loaded. Android job `155049302760` passed all five scene-ready smokes; no ANR/fatal/script errors. ARM64/x86_64 APK ZIPs and Windows package passed archive checks; package ID `org.kage049754.blackjackrequiem`, version 0.1.0, APK v1/v2/v3 signatures valid.
+- **Fix commits:** task contract `c71d6f6f6708c8e576552b8b59dc46082fdfc3a8`; parser guard `269b4b1e4f987f4fc249a25d30949370b50f1e1f`; exact malformed-row regression `936fe6d5b5668d7ee916e50bf5ae3e519a450e91`; explicit invalid-count logging/unsupported-shape output `7a87f8d1e76f5e92de97c0c9fe911ac6ddb94449`.
+- **Validation rule:** Use a 60-second timestamp-domain sanity bound only to detect inconsistent clock sources, not as a frame-time target. Preserve valid slow frame durations and report discarded counts. Run #623 passed all 8 parser tests and all five emulator telemetry summaries; see the verification record below.
+
+
+## AND-013 verification checkpoint — Run #623 (18 December 2026)
+- **Branch / tested HEAD:** `art013-opponent-surface-integration` / `2737af7b854ac240c539b382e5cdb6df410607d2`. PR #19 remains open against `main`.
+- **Workflow:** Run #623 (`50271032337`) completed successfully: main/export job `155053185187`, Windows runtime job `155055678352`, Android emulator job `155055678359`; no failed steps.
+- **Parser:** 8 unit tests passed, including `test_gfxinfo_discards_cross_clock_domain_completion_outlier` reproducing the exact Run #618 Shark mixed-clock row. The invalid-sample count and reason are present in JSON. The five emulator telemetry summaries reported invalid counts `0,0,0,0,1`; Reaper's one discarded row was `invalid_or_reversed_vsync`, not a new mixed-clock outlier. All five smoke checks passed.
+- **Android runtime:** normal + card-art + Dealer + Shark + Reaper all installed/launched, observed main-scene readiness and resumed activity, retained live process after screenshot, and passed ANR checks. App-scoped logs had no fatal exception, ANR, Godot ERROR or SCRIPT ERROR. Emulator telemetry frame counts were 7–8 only; do not infer sustained FPS/performance budgets.
+- **Windows runtime:** exported x64 executable loaded main scene, exercised graceful audio shutdown and exited code 0 in 2.01 seconds; stderr empty. Interactive Windows gameplay remains unverified.
+- **Artifacts independently downloaded and inspected:** Android debug `17215201589`, SHA-256 `847d79fc52ecbf0d5cc3aa781a94f6e23e35827b23911dc11409881db3d8d90f`; Android x86_64 `17214448484`, SHA-256 `9f81a7e24051c07a1499a5b2fb3561d6954ae449e22e24632d3076acec070cff`; Windows x64 `17215022011`; Windows runtime evidence `17215306995`; Android runtime evidence `17214878088`. All ZIPs passed `testzip`; APKs contain matching ABI libraries and six music resource imports; CI verified package `org.kage049754.blackjackrequiem`, version 0.1.0, and v2/v3 signatures.
+- **Task outcome:** AND-013 Verified for its automated parser, regression, emulator and Windows-headless criteria. Physical Android and interactive Windows validation remain open.
+- **Next eligible work:** Complete ART-013 integration merge after confirming PR #19 exact head and required checks; then select the next open presentation task (production opponent model/rig/animation quality and authored 3D assets remain major gaps).
+
+
+## ART-013 integration verification — Run #623
+- Opponent visual regression passed for all three models; scene tests passed for Dealer, Shark and Reaper. Card-art and AudioDirector suites passed, as did the complete combined main/export, Android emulator and Windows runtime jobs.
+- Android debug and x86_64 APKs plus Windows x64 package and runtime evidence were independently downloaded and ZIP-tested. Android five-path emulator evidence is recorded in the AND-013 checkpoint. Windows headless runtime exited cleanly; interactive desktop gameplay remains open.
+- Tested source head `2737af7b854ac240c539b382e5cdb6df410607d2`; subsequent branch commits update documentation only. ART-013 is Verified for its bounded integration scope; high-poly production models, texture atlases, skinning, full arenas and human art sign-off remain out of scope/open.
+
+
+## ART-012-ANIM and QA-014 verification — Run #623
+- ART-012-ANIM: `tests/test_game_flow.gd` passed in main job `155053185187`, including active hole-card flip, settled face-up state, reduced-motion immediate reveal/entrance, ±6° alternating entrance, neutral settle, and cancellation of a removed card's tween. Full game-flow emitted `BLACKJACK REQUIEM GAME FLOW: PASS`; strict ERROR/SCRIPT ERROR/ObjectDB leak/freed-target checks passed.
+- QA-014: `tests/test_card_art.gd` awaits `AudioDirector.shutdown_audio()`, asserts shutdown success, frees the game scene and waits two process frames. Run #623 card-art test passed its strict ERROR/SCRIPT ERROR/resource leak gate.
+- Both tasks are Verified for their automated and combined platform CI criteria. Human visual review and physical Android motion testing remain open.

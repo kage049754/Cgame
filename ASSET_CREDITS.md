@@ -85,3 +85,27 @@ Record every third-party asset before integrating it into a release.
 - **Third-party source / license:** None. Geometry and multi-material groups remain original project assets; no external textures or asset packs are used.
 - **Integration:** UV coordinates are embedded into editable OBJ source and validated by CI before Godot import. Existing MTL material groups remain intact.
 - **Limitations:** UVs are a base mapping layer, not finished texture atlases or painted materials. Meshes remain static and unrigged; seams, texture density, rendered appearance, and mobile performance require visual review.
+
+
+## ART-012-R1 court portraits (18 December 2026)
+- **Assets:** Twelve original SVG vector illustrations for Jack, Queen and King of Spades, Hearts, Diamonds and Clubs in `assets/art/courts/`.
+- **Creator/source:** Generated specifically for BLACKJACK REQUIEM in-repository; no third-party image, font, sample, or asset pack is embedded.
+- **License/provenance:** Original project-generated vector artwork; no external attribution required. Keep editable SVG source files in the repository.
+- **Modification:** Suit-specific palette and insignia, rank-specific crown/headwear and clothing details, parchment card frame.
+- **Redistribution:** Project-owned generated artwork; no third-party redistribution terms apply.
+
+
+## Original procedural adaptive soundtrack — AUD-002
+- **Assets:** Generated at build time by `tools/generate_music.py` into `assets/audio/music/{menu,survival,dungeon,boss,victory,defeat}.wav`.
+- **Creator/source:** Original procedural compositions and PCM rendering authored in this repository. Each loop is a four-bar, 80-BPM, 12-second mono 16-bit/22.05-kHz arrangement with layered pad, shared transposed motif, bass pulse and restrained percussion.
+- **Third-party source/license:** None. No external samples, recordings, music packs, APIs or paid services are used.
+- **Integration:** AudioDirector caches the six resources, configures forward loop points, and crossfades game-state transitions on the dedicated Music bus. Volume/mute settings and shutdown are retained.
+- **Limitations:** These are original generated arrangements, not human-performed or human-mastered recordings. Advanced adaptive stems, final mastering, physical speaker/mix review and ambient audio are still outstanding.
+
+
+## ART-013 — Original procedural opponent surface shader (18 December 2026)
+- **Assets:** `shaders/opponent_surface.gdshader`; opponent-specific surface profiles in `scripts/opponent_visuals.gd`.
+- **Creator/source:** Original project-authored procedural shader and material parameters, created for BLACKJACK REQUIEM. No third-party textures, models, images, code snippets, or sound assets are embedded by this work.
+- **License/provenance:** Original repository source; no external attribution requirement. The shader uses Godot's documented spatial shader language and built-in render outputs; the engine/runtime remains under its own license.
+- **Modification details:** Single-pass UV-driven micrograin, per-opponent base/accent colors, metallic/roughness controls and restrained edge/emission accents; no runtime texture generation or external texture dependency.
+- **Limitations:** This material pass does not complete sculpting, retopology, skeletal skinning, authored texture atlases, or final production character art. Keep those roadmap items open.
