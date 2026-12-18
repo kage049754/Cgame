@@ -667,3 +667,9 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Current verification:** Pending. Must inspect the new branch's CI logs and exact-run artifacts. Preserve the stacked PR relationship; do not merge this branch directly into main before PR #17 is integrated.
 - **Next action:** Update task documentation, open PR targeting `integration-art012-and012`, wait for all jobs, inspect game-flow teardown warnings, Android emulator five-path evidence and Windows headless runtime, then verify package integrity.
 - **Limitations:** No physical Android or interactive Windows test; no human usability/motion review; animation is UI tween choreography, not physics simulation.
+
+
+## PR #18 CI trigger checkpoint — 18 December 2026
+- PR #18 was retargeted from the stacked integration branch to `main` so the repository's `pull_request: branches: [main]` workflow is eligible to validate the complete superset of PR #17 plus ART-012-ANIM. PR #17 remains open as the preceding integration checkpoint.
+- PR #18 head before this checkpoint: `710e10c50f651dfe510ff027c860fcdcdd90f18b`; source branch `art012-deal-choreography-integration`.
+- Trigger a fresh PR run after this documentation commit; verify the exact new head, all three jobs, card-art audio teardown gate, soundtrack generation/tests, animation game-flow assertions, Android five-path runtime and Windows headless runtime. Do not merge until exact-head evidence is inspected.
