@@ -3,22 +3,22 @@
 **Engine:** Godot 4.4.1 / GDScript  
 **Repository:** kage049754/Cgame  
 **Branch:** main  
-**Current main HEAD:** `481b9c5c30095edc92cad480561679bdc4691193` (AUD-003 merge commit)
-**Latest inspected source CI/runtime:** Run #644 / [50338455638](https://github.com/kage049754/Cgame/actions/runs/50338455638), source SHA `7905a9f7487005294bfb0a6b5c25fd471015b713`, all three jobs succeeded on PR #23 before merge.
-**Post-merge main validation:** Run #645 / [50340870744](https://github.com/kage049754/Cgame/actions/runs/50340870744), exact merge SHA `481b9c5c30095edc92cad480561679bdc4691193`, **passed all three jobs**.
+**Current main HEAD:** `85ecbeb37b1a7668bc7326e70bd5361240b5dc9e` (AI collaboration governance update; docs-only after AUD-003 merge)
+**Latest inspected main CI/runtime:** Run #659 / [50347537620](https://github.com/kage049754/Cgame/actions/runs/50347537620), exact main SHA `85ecbeb37b1a7668bc7326e70bd5361240b5dc9e`, all three jobs succeeded (main tests/exports, Android emulator runtime, Windows headless runtime).
+**Latest feature PR validation:** Run #660 / [50348498017](https://github.com/kage049754/Cgame/actions/runs/50348498017), PR #24 head `b1259b86bf827ef091162db328df1d913338191b`, **passed all 13 reported suites, Android/Windows exports and Windows headless runtime evidence**. The PR workflow does not run the Android emulator job; exact-head Android runtime is pending post-merge main validation.
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 ## Current coordinator snapshot — authoritative as of 19 December 2026
 
 Older status sections below are chronological evidence records. Any old pending/in-progress label they contain describes the repository at that older commit; the current task state is summarized here.
 
-### Latest verified implementation: AUD-003 state-aware ambience
+### Latest verified implementation: mainline AUD-003 and PR #24 staged-save/Continue Run changes
 - PR #23 merged to main as `481b9c5c30095edc92cad480561679bdc4691193`.
 - Source SHA tested on PR branch: `7905a9f7487005294bfb0a6b5c25fd471015b713`; Run #644 passed all three jobs: main test/export job `155284370172`, Android emulator runtime `155287562440`, Windows runtime `155287562811`.
 - AudioDirector regression log: `AUDIO DIRECTOR TESTS: PASS (4 suites)`; full flow: `BLACKJACK REQUIEM GAME FLOW: PASS`. Generator creates seven deterministic state loops; all seven resource imports, state transitions, mute/re-enable, interrupted crossfade and shutdown checks pass.
 - Android API 34 x86_64 emulator: all five paths (normal, card-art, Dealer, Shark, Reaper) installed/launched, reached the scene-ready marker, remained top-resumed with a live PID after screenshots, and had no app-scoped fatal/script/ANR/leak markers. Runtime artifact `17244794287`; all five screenshots and app logs were downloaded and inspected.
 - Windows x64: headless executable startup and graceful audio shutdown passed; exit code 0, 2.16 seconds. Runtime artifact `17246870170`. This is not interactive Windows gameplay.
 - Export archives: Android debug `17246815115`, Android emulator x86_64 `17245463819`, Windows x64 `17245492186`, card-art preview `17245092780`, Dealer `17245817914`, Shark `17244339538`, Reaper `17246232127`. Outer ZIP integrity passed; CI verified Android package/signature and Windows export.
-- The PR validation and exact-main post-merge Run #645 are accepted for AUD-003's automated test/export, Android API34 five-path emulator and Windows headless acceptance criteria. Physical Android, interactive Windows and player usability remain separate.
+- Run #659 independently confirms the existing main baseline on exact main HEAD `85ecbeb37b1a7668bc7326e70bd5361240b5dc9e`: all three jobs passed. Run #660 confirms PR #24's new source/tests and exports; `ACTIVE RUN SAVE TESTS: PASS (9 suites)` and `BLACKJACK REQUIEM GAME FLOW: PASS`, Android debug and x86_64 APK signatures v1/v2/v3 verified, Windows x64 executable exported, and Windows runtime artifact `17250341152` reports `ExitCode=0` / 2.09 seconds. Exact-head Android emulator runtime for PR #24 remains pending after merge. Physical Android gameplay, interactive Windows, player usability and long-session validation remain separate.
 
 ### Current product maturity
 - Gameplay rules, classes, Trump Cards, Survival/Dungeon systems, encounter/route/reward flow and versioned local save/Continue Run have broad automated test coverage. Actual player-led completion, balance and long-session acceptance are still open.
@@ -33,7 +33,14 @@ Older status sections below are chronological evidence records. Any old pending/
 - **Correction:** save now writes a same-directory `.tmp` sibling, flushes and checks the write error, reads and validates the staged payload using the existing loader, then calls `DirAccess.rename_absolute` to replace the destination. Failed writes/validation/replacement clean up the staged file; an invalid snapshot is rejected before any disk write.
 - **Regression:** `tests/test_active_run_store.gd` now covers replacing a stale temp, overwrite/readback of the newest health state, rejection of an invalid replacement while preserving the last valid snapshot, and temp cleanup.
 - **Commits:** task contract `096e1e8ca9d3e244f107ec277d50d908093141f8`; implementation `e92c4ed0ad8959dfaad9f23f331a319ff2087f52`; regression `bf45ed79a14f01b20d8b42cf848b333fd231ce7a`.
-- **Verification:** Run #648 / `50342549750` on head `bf45ed79a14f01b20d8b42cf848b333fd231ce7a` was cancelled when subsequent documentation commits superseded that head. Run #651 / `50343124741` was queued on intermediate documentation head `4a817cc5fcc4384cb0d7fdca405a9be79847b3da`; the final documentation refresh below will trigger a new exact-head validation.  Do not mark QA-016 complete until the active-run suite, full game-flow, exports, Android runtime and Windows runtime jobs pass and logs/artifacts are inspected.
+- **Verification:** Run #660 / `50348498017` on PR head `b1259b86bf827ef091162db328df1d913338191b` passed `ACTIVE RUN SAVE TESTS: PASS (9 suites)`, all other reported suites, `BLACKJACK REQUIEM GAME FLOW: PASS`, Android ARM64/x86_64 and preview APK exports with v1/v2/v3 signing, Windows x64 export, and Windows headless runtime artifact `17250341152` (exit code 0, 2.09 seconds). Run #659 on main HEAD `85ecbeb37b1a7668bc7326e70bd5361240b5dc9e` separately passed the Android emulator and Windows runtime baseline. Keep QA-016 In progress until the post-merge main workflow verifies the updated save code on Android emulator and Windows runtime.
+
+### QA-017 — Deterministic opening-hand ambience regression
+- **Root cause:** Run #656 / [50345085726](https://github.com/kage049754/Cgame/actions/runs/50345085726), job `155307455921`, failed because a randomized opening deal can immediately resolve a natural blackjack. The test incorrectly required every Survival opening to remain in `table` ambience, even when `round_finished` had already returned the game to Survival intermission ambience.
+- **Correction:** The assertion now derives the expected ambience from the actual round-finished state. It preserves both intended outcomes and does not alter runtime audio behavior or weaken blackjack rules.
+- **Commits:** task contract `fdb614fab78fdc26fed96fc2f1174902dd55ade2`; corrected assertion and regression `b1259b86bf827ef091162db328df1d913338191b`.
+- **Verification:** Run #660 passed the full game-flow suite on the corrected PR head. Exact-head post-merge Android emulator runtime remains pending.
+
 
 ### Android emulator telemetry — Run #644
 API 34 x86_64 CI emulator, landscape, density 420. These are startup-only frame samples, not sustained gameplay benchmarks or physical-device metrics.
@@ -49,11 +56,10 @@ API 34 x86_64 CI emulator, landscape, density 420. These are startup-only frame 
 Do not interpret these 7–8 startup frames as steady-state FPS. The unusually high and variable startup samples warrant a real-device/desktop profile, but are not sufficient by themselves to justify rendering changes or set a performance budget.
 
 ### Next eligible work
-1. **Run #645 is verified:** exact main merge SHA `481b9c5c30095edc92cad480561679bdc4691193`; all three jobs passed and their logs/artifacts were inspected.
-2. **QA-016:** finish exact-head validation of staged save replacement and regression tests; inspect all platform jobs/logs/artifacts before marking verified.
-3. **UX-015:** source refinement committed on `godhood-roadmap-refresh`: Continue Run now immediately follows class selection and precedes new-run mode actions. The game-flow regression asserts this order. Exact-head CI is pending; physical Android scroll/reachability and Windows interactive menu checks remain open.
-4. **QA-015:** use `PLAYTEST_PROTOCOL.md` to validate full Survival/Dungeon sessions, save/recovery, settings, accessibility and long-session stability on physical Android and interactive Windows. CI does not satisfy player validation.
-5. **PERF-015:** capture representative sustained frame-time, memory and thermal/battery data on real targets; keep emulator startup telemetry separate.
+1. **QA-016 and QA-017:** PR #24 Run #660 passed the staged-save suite and corrected game-flow test, all reported suites and exports. Merge after documentation fixes, then inspect the exact post-merge main run including Android emulator runtime before marking either task verified.
+2. **UX-015:** Continue Run now immediately follows class selection and the regression asserts the order. Inspect the post-merge Android screenshot for the changed menu, then complete physical Android scroll/reachability and Windows interactive menu checks.
+3. **QA-015:** use `PLAYTEST_PROTOCOL.md` to validate full Survival/Dungeon sessions, save/recovery, settings, accessibility and long-session stability on physical Android and interactive Windows. CI does not satisfy player validation.
+4. **PERF-015:** capture representative sustained frame-time, memory and thermal/battery data on real targets; keep emulator startup telemetry separate.
   
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
