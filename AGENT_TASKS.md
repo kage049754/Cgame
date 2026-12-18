@@ -2,6 +2,55 @@
 
 **Operating model:** One AI coordinator orchestrates logical workstreams using available GitHub, research, and CI tools. These assignments do not imply separately running GPT agents. Do not claim background execution after the active session ends.
 
+## Current authoritative task board — 19 December 2026
+
+This summary overrides stale status labels in older chronological contracts below. Older entries remain useful failure history; they are not the active queue unless listed here.
+
+| ID | Lane | Current state | Next acceptance gate |
+| --- | --- | --- | --- |
+| ART-014 | Visuals / QA | **Verified** for original opponent scenes, rendered Android emulator previews, CI exports and Windows headless runtime. | Production art direction, physical-device performance and human visual approval remain future work. |
+| AUD-003 | Audio / QA | **Verified** on PR #23 source SHA 7905a9f7487005294bfb0a6b5c25fd471015b713 by Run #644; PR merged as main SHA 481b9c5c30095edc92cad480561679bdc4691193. | Inspect exact-main post-merge Run #645; then retain physical audio review as open. |
+| QA-015 | QA / Gameplay / Android / Windows | **Pending player validation** | Run PLAYTEST_PROTOCOL.md on a physical Android device and interactive Windows desktop; capture scenarios, defects and evidence. |
+| UX-015 | Android / UX / QA | **In progress — source audit next** | Inspect first-launch landscape menu, scroll reachability, safe areas, text scaling and touch-target geometry; implement only confirmed issues and regression tests. |
+| PERF-015 | Android / Windows / QA | **Pending representative target measurements** | Collect sustained frame pacing, memory and thermal/stability observations on actual targets. Do not infer FPS budgets from startup samples. |
+| ART-015 | Visuals | **Queued after UX/performance blockers** | Improve coherent stylized opponent/card presentation; art quality is judged by readability and cohesion, not polygon count. |
+| AUD-004 | Audio | **Queued for human review** | Review procedural SFX/music/ambience coverage, mix, transitions and loop perception on actual speakers/headphones. |
+
+## QA-015 — Player-facing vertical-slice acceptance
+
+- **Objective / value:** Prove the current game is understandable, completable and reliable for a player, rather than relying solely on internal-method tests and headless startup.
+- **Scope:** Fresh install and first launch; class selection; Survival; Dungeon Run; blackjack decisions; Trump Cards; encounter/reward/route progression; Reaper; run-end/restart; save/Continue Run/recovery; audio/accessibility settings; interruptions and a 10–15 minute session. Use PLAYTEST_PROTOCOL.md.
+- **Out of scope:** Adding new modes/currency/progression systems, changing balance before observations are recorded, or treating CI emulator/headless checks as human playtests.
+- **Dependencies / files:** Run #645 merge validation; PLAYTEST_PROTOCOL.md, TEST_MATRIX.md, RELEASE_CHECKLIST.md, affected gameplay/save/UI files only when a reproducible defect is found.
+- **Acceptance criteria:** (1) Both Survival and Dungeon can be completed through their intended loops; (2) tested blackjack actions and displayed outcomes agree; (3) route/reward/Continue Run restore the correct state; (4) no crash, softlock, duplicated reward or valid-save loss; (5) main controls remain reachable/readable; (6) audio/settings/accessibility behave as expected; (7) exact device/desktop, OS, build, scenario and results are recorded; (8) each failure is filed with reproducible steps and severity.
+- **Required tests:** Automated regression suites remain green; physical Android install and play session; interactive Windows play session; save/relaunch/restore; interruption and stability checks.
+- **Owner / risk:** QA coordinator with a human tester using actual targets. High player-impact risk. Hardware/manual play is an explicit dependency, not something the coordinator can claim from CI.
+- **Rollback:** No code change is required to execute the protocol. Any fixes are isolated by defect, with a new regression test and normal Godhood build loop.
+- **Status:** Pending human/physical-target evidence. The protocol is prepared; no player acceptance is claimed.
+
+## UX-015 — First-launch landscape menu and responsive layout audit
+
+- **Objective / value:** Ensure a new player can discover and reach class, mode, settings and accessibility controls on actual phones/tablets and Windows window sizes.
+- **Current observation:** Run #644's 2400×1080 main-menu screenshot shows a tall scrollable central panel, visible scrollbar and additional controls below the initial viewport. This is a review finding, not yet a confirmed bug; the correct solution may be scroll affordance or layout adjustment.
+- **Scope:** Inspect menu construction, anchors/containers, safe-area insets, scroll direction/discoverability, touch target size, text scaling and lower-fold controls across supported aspect ratios.
+- **Out of scope:** Redesigning the whole visual theme or shrinking all UI indiscriminately; do not hide secondary settings or reduce accessibility.
+- **Files / dependencies:** scripts/main.gd, safe-area/layout/accessibility tests, existing Android preview capture workflow; Run #644 screenshot and current project.godot viewport settings.
+- **Acceptance criteria:** (1) Every primary action is reachable without clipping or system-bar obstruction; (2) scroll affordance is obvious where content exceeds the viewport; (3) class and mode actions remain visually prioritized; (4) text scale/high-contrast/reduced-motion settings do not break layout; (5) alternate aspect-ratio and inset regressions are automated where practical; (6) Android/Windows preview evidence is inspected.
+- **Tests:** Existing safe-area and accessibility suites plus new geometry/visibility checks for confirmed defects; five-path Android emulator smoke and Windows headless runtime; physical-device visual check remains required.
+- **Owner / risk:** Android UX + QA coordinator; medium risk, high first-impression impact.
+- **Rollback:** Keep changes localized to menu layout/containers and preserve the prior layout behind a reversible commit.
+- **Status:** Source audit queued/in progress; no UI defect or fix is claimed yet.
+
+## PERF-015 — Sustained Android and Windows performance profile
+
+- **Objective / value:** Establish representative performance evidence before rendering/asset optimization.
+- **Current evidence:** Run #644 captured only 7–8 startup frames per Android emulator path. Startup p50 ranged roughly 385–630 ms and p95 roughly 735–1,002 ms, with ~192–198 MB PSS and ~303–308 MB RSS. These tiny startup windows are diagnostic and are not steady-state FPS benchmarks or physical-device measurements.
+- **Scope:** Measure ordinary hands, card animation, opponent transitions, boss encounter and menu/navigation during sustained sessions on an actual Android device and interactive Windows desktop.
+- **Acceptance criteria:** (1) Device/OS/GPU/resolution/renderer/build are recorded; (2) 10–15 minute runs capture stable frame-time distribution and memory trend; (3) worst-case encounter and transition samples are included; (4) thermal/battery notes are recorded on mobile where available; (5) no performance budgets are declared until measurements repeat on target hardware; (6) optimizations are supported by a reproducible profile and retain visual/test quality.
+- **Owner / risk:** Android + Windows + QA; high release risk. Requires actual target hardware and representative interactive gameplay.
+- **Rollback:** Keep each optimization isolated and compare before/after using the same scene, settings and target.
+- **Status:** Pending target measurements. Do not optimize solely from emulator startup samples.
+
 ## Coordinator responsibilities
 - Read the complete `GODHOOD_MODE.md` at session start and after every task checkpoint.
 - Inspect branch/HEAD, roadmap, implementation status, tasks, commits, workflow runs, logs, and artifacts.
