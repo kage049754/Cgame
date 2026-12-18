@@ -81,3 +81,10 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - Invalid sample totals by path: normal 0, card-art 0, Dealer 0, Shark 0, Reaper 1 (`invalid_or_reversed_vsync`). No mixed-clock outlier recurred in these five runs.
 - Five emulator paths passed install/launch/scene-ready/resumed-activity/PID-after-screenshot/no-ANR checks. Emulator only; frame samples (7–8 per path) are startup diagnostics, not performance benchmarks.
 - Windows headless runtime passed, exit code 0; interactive desktop testing remains open.
+
+
+## AUD-003 — state-aware ambience regression (pending)
+- CI must run `tools/generate_ambience.py` twice and compare SHA-256 manifests for seven generated state loops.
+- Verify each WAV RIFF/WAVE mono 22050-Hz 16-bit PCM, 7.9–8.1-second duration, peak 0.14–0.17, RMS 0.035–0.08, mean/DC offset <=0.01 and endpoint difference <=8 PCM units; all seven PCM buffers must be distinct.
+- AudioDirector must cache all seven loops and configure forward loop bounds; `set_music_state` must crossfade matching ambience. Verify interruption replacement, independent ambience mute/re-enable, latest-state restoration and graceful release of both Ambience-bus players.
+- Full import, all audio/game-flow tests, Android five-path install/scene-ready/no-ANR runtime and Windows headless runtime are required. Human mastering and physical speaker/mix review remain open.
