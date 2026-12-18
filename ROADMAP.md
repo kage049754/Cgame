@@ -765,12 +765,21 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Verified in Run #623:** card-art test passes after awaiting AudioDirector shutdown and two process frames; strict card-art log gate found no Godot errors or leaked resources. No leak-gate weakening was introduced.
 
 
-## ART-014 — Distinct opponent arena environments (in progress)
-- Run #623 preview screenshots revealed that Dealer, Shark and Reaper still stand in a near-black void with only small foot rings and tiny decorations. The stage helper did not provide a grounded platform or recognizable arena silhouettes.
-- Added a bounded arena floor and opponent-specific rear architecture: Dealer clockwork arch/brass columns, Shark submerged gate/reef pylons, Reaper crypt pillars/obelisk/lintel. Architecture is placed behind the model, uses low-cost primitive/custom meshes, and keeps existing rig and material systems separate.
-- Added regression assertions for grounded floor, named per-opponent architectural signatures, rear placement, mesh budget and cleanup when switching opponents. Full CI, Android five-path previews/screenshots and Windows runtime verification are pending.
-- Production sculpting/high-poly models, authored texture atlases, weighted skinning, attack cinematics and human visual approval remain separate/open.
+## ART-014 — Distinct opponent arena environments (verified)
+- Dealer now has a readable clockwork arch/brass columns; Shark has a cyan pressure-gate ring and reef pylons; Reaper has crypt pillars, crimson obelisks and lintel. All three sit behind the model on a grounded bounded arena platform.
+- Run #634 exposed a rendering defect missed by node-presence tests. Added `BossArenaBackdrop` with restrained palette-matched emission and explicit visibility/material assertions; the arena mesh budget is 11.
+- **Verified in Run #637** (`50332434573`): all main, Android emulator and Windows runtime jobs passed; all three 2400×1080 screenshots were independently inspected and show the intended distinct architecture. Android five-path launch/no-ANR and Windows headless smoke passed. APK/Windows packages passed integrity checks.
+- **Still open:** high-poly/sculpted production models, authored texture atlases, weighted skinning, fully staged boss environments, human art-direction review, physical Android and interactive Windows gameplay.
 
-- **Run #634 visual-review finding:** all three jobs passed (main `155083847957`, Windows `155086339308`, Android `155086339402`), and five emulator paths launched. However, direct inspection of Dealer/Shark/Reaper screenshots from Android runtime artifact `17220256011` showed only opponent rigs and floor rings; the new rear architecture was not visually legible. Source tests checked node presence/placement but did not catch rendered visibility. ART-014 therefore remains **In progress** despite green CI.
-- **Correction:** added `BossArenaBackdrop`, a bounded palette-matched emissive rear panel behind the architecture, and expanded `_check_arena` to assert the backdrop is visible, behind the scene and uses restrained emission. Existing arena mesh budget increased by exactly one mesh (maximum 11); no lights or rig changes added. Commits: visibility correction `474ec94377bcb14cbfe3b2a3aca83e5ac72e7067`; regression assertion `40fe120f2ef4d37d2bf45c01a1e0c216d3ec10ed`.
-- **Run #635:** queued for PR validation on commit `40fe120f2ef4d37d2bf45c01a1e0c216d3ec10ed`; result not yet available. Next: inspect all three new screenshots from the exact successful run; if architecture still fails to render, instrument preview node visibility/world transforms and correct the actual rendering cause before acceptance.
+## AUD-003 — Original layered state-aware ambience (in progress)
+- The current AudioDirector had one generic six-second low-drone loop for every state; music changed context but ambience did not.
+- Added an offline deterministic Python generator for seven original 8-second loops (menu, table, Survival, Dungeon, boss, victory, defeat). Each combines quiet detuned room-tone, low-passed deterministic air texture and a restrained state-specific tonal detail. Generated WAVs are build outputs; no third-party samples or paid tools.
+- AudioDirector caches the seven resources and crossfades a dedicated second Ambience-bus player when `set_music_state` changes. Ambience mute/re-enable selects the latest state; interrupted crossfades replace the incoming stream; missing generated resources log a warning and use the old low-drone fallback.
+- Regression coverage checks determinism, WAV format, duration, peak/RMS, DC offset, loop seam, distinctness, loop bounds, state transitions, mute/re-enable, interrupted transitions and shutdown. Full CI/runtime verification pending.
+- Final human sound design, physical speaker/mix review, authored/recorded Foley and spatial/3D ambience remain open.
+
+
+## AUD-003 implementation update
+- Seven deterministic state-aware ambience WAVs are generated offline by `tools/generate_ambience.py`; CI now generates twice and compares SHA-256 manifests. AudioDirector caches and crossfades the dedicated Ambience-bus player with state changes; mute/re-enable and interrupted-transition handling are covered by new tests. Exact-head CI/runtime verification is pending.
+
+- **Saved-run integration:** `_continue_run()` now restores the audio state from the saved Survival/Dungeon mode. Game-flow tests assert both music and ambience states on resume; this closes a contextual-audio gap in the real continue path.
