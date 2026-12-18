@@ -12,6 +12,19 @@ const ActiveRunStore = preload("res://scripts/active_run_store.gd")
 const DungeonRouteSystem = preload("res://scripts/dungeon_route_system.gd")
 const SafeAreaLayout = preload("res://scripts/safe_area_layout.gd")
 const AccessibilityStore = preload("res://scripts/accessibility_settings.gd")
+const RequiemEmblem = preload("res://assets/icon.svg")
+
+const UI_INK := Color("#100d13")
+const UI_PANEL := Color("#1b1720")
+const UI_PANEL_RAISED := Color("#27212b")
+const UI_PAPER := Color("#f2eadb")
+const UI_MUTED := Color("#b8adb2")
+const UI_BRASS := Color("#d7b56d")
+const UI_OXBLOOD := Color("#a94a54")
+const UI_DANGER_TEXT := Color("#e28d91")
+const UI_VERDIGRIS := Color("#6ca58a")
+const UI_LINE := Color("#514550")
+
 const DealerOpponentScene = preload("res://scenes/opponents/dealer.tscn")
 const SharkOpponentScene = preload("res://scenes/opponents/shark.tscn")
 const ReaperOpponentScene = preload("res://scenes/opponents/reaper.tscn")
@@ -81,6 +94,9 @@ var active_run_save_error_reported := false
 
 var root_ui: Control
 var menu_panel: PanelContainer
+var menu_brand_column: VBoxContainer
+var menu_actions_column: VBoxContainer
+var menu_columns: HBoxContainer
 var audio_settings_panel: PanelContainer
 var audio_settings_button: Button
 var accessibility_settings_panel: PanelContainer
@@ -623,9 +639,14 @@ func _apply_responsive_layout() -> void:
 	var usable_width := maxf(200.0, viewport_size.x - safe_left - safe_right)
 	var usable_height := maxf(280.0, viewport_size.y - safe_top - safe_bottom)
 	var safe_center_offset := Vector2((safe_left - safe_right) * 0.5, (safe_top - safe_bottom) * 0.5)
-	var menu_width := minf(600.0, maxf(200.0, usable_width - 24.0))
-	var menu_height := minf(600.0, maxf(280.0, usable_height - 24.0))
+	var menu_width := minf(960.0, maxf(240.0, usable_width - 32.0))
+	var menu_height := minf(680.0, maxf(300.0, usable_height - 32.0))
 	_set_centered_panel_layout(menu_panel, Vector2(menu_width, menu_height), safe_center_offset)
+	var show_menu_brand := usable_width >= 700.0
+	if menu_brand_column != null:
+		menu_brand_column.visible = show_menu_brand
+	if menu_columns != null:
+		menu_columns.add_theme_constant_override("separation", 28 if show_menu_brand else 0)
 	if audio_settings_panel != null:
 		var settings_size := Vector2(minf(520.0, maxf(240.0, usable_width - 24.0)), minf(560.0, maxf(300.0, usable_height - 24.0)))
 		_set_centered_panel_layout(audio_settings_panel, settings_size, safe_center_offset)
@@ -633,7 +654,16 @@ func _apply_responsive_layout() -> void:
 		var accessibility_size := Vector2(minf(520.0, maxf(240.0, usable_width - 24.0)), minf(560.0, maxf(300.0, usable_height - 24.0)))
 		_set_centered_panel_layout(accessibility_settings_panel, accessibility_size, safe_center_offset)
 	if class_selector != null:
-		class_selector.custom_minimum_size = Vector2(maxf(200.0, menu_width - 48.0), 46.0)
+		var class_width := minf(340.0, maxf(150.0, menu_width - (470.0 if show_menu_brand else 48.0)))
+		class_selector.custom_minimum_size = Vector2(class_width, 56.0)
+	if menu_actions_column != null:
+		menu_actions_column.size_flags_stretch_ratio = 1.18 if usable_width >= 700.0 else 1.0
+	var primary_actions := root_ui.find_child("PrimaryActionRow", true, false) as HBoxContainer
+	if primary_actions != null:
+		var primary_width := clampf((usable_width - 120.0) / 3.0, 88.0, 168.0)
+		for action in primary_actions.get_children():
+			if action is Button:
+				action.custom_minimum_size = Vector2(primary_width, 60.0)
 	var horizontal_margin := minf(28.0, viewport_size.x * 0.04)
 	var vertical_margin := minf(22.0, viewport_size.y * 0.025)
 	game_panel.offset_left = safe_left + horizontal_margin
@@ -860,9 +890,9 @@ func _build_interface() -> void:
 
 	menu_panel = PanelContainer.new()
 	menu_panel.set_anchors_preset(Control.PRESET_CENTER)
-	menu_panel.position = Vector2(-300, -225)
-	menu_panel.size = Vector2(600, 450)
-	menu_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.035, 0.025, 0.03, 0.94), Color(0.55, 0.34, 0.16)))
+	menu_panel.position = Vector2(-450, -310)
+	menu_panel.size = Vector2(900, 620)
+	menu_panel.add_theme_stylebox_override("panel", _ui_panel_style("hero"))
 	root_ui.add_child(menu_panel)
 
 	var menu_scroll := ScrollContainer.new()
@@ -872,42 +902,98 @@ func _build_interface() -> void:
 	menu_panel.add_child(menu_scroll)
 	var menu_box := VBoxContainer.new()
 	menu_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	menu_box.add_theme_constant_override("separation", 14)
-	menu_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	menu_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	menu_box.add_theme_constant_override("separation", 18)
 	menu_scroll.add_child(menu_box)
-	menu_box.add_child(_label("BLACKJACK REQUIEM", 38, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER))
-	menu_box.add_child(_label("EVERY HAND HAS A PRICE", 15, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER))
-	menu_box.add_child(HSeparator.new())
-	menu_box.add_child(_label("A dark-fantasy blackjack survival game.", 17, Color(0.86, 0.83, 0.78), HORIZONTAL_ALIGNMENT_CENTER))
-	menu_box.add_child(_label("CHOOSE YOUR CLASS", 13, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER))
+	menu_columns = HBoxContainer.new()
+	menu_columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	menu_columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	menu_columns.add_theme_constant_override("separation", 28)
+	menu_box.add_child(menu_columns)
+
+	menu_brand_column = VBoxContainer.new()
+	menu_brand_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	menu_brand_column.size_flags_stretch_ratio = 0.82
+	menu_brand_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	menu_brand_column.alignment = BoxContainer.ALIGNMENT_CENTER
+	menu_brand_column.add_theme_constant_override("separation", 16)
+	menu_columns.add_child(menu_brand_column)
+	menu_brand_column.add_child(_label("THE HOUSE\nALWAYS WATCHES", 13, UI_BRASS, HORIZONTAL_ALIGNMENT_LEFT))
+	var emblem := TextureRect.new()
+	emblem.name = "MenuEmblem"
+	emblem.texture = RequiemEmblem
+	emblem.custom_minimum_size = Vector2(96, 96)
+	emblem.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	menu_brand_column.add_child(emblem)
+	var menu_wordmark := _label("BLACKJACK\nREQUIEM", 42, UI_PAPER, HORIZONTAL_ALIGNMENT_LEFT)
+	menu_wordmark.name = "MenuWordmark"
+	menu_brand_column.add_child(menu_wordmark)
+	var brand_rule := ColorRect.new()
+	brand_rule.color = UI_BRASS.darkened(0.25)
+	brand_rule.custom_minimum_size = Vector2(0, 2)
+	menu_brand_column.add_child(brand_rule)
+	var menu_pitch := _label("A wager against the House.\nA descent into the dark.", 19, UI_MUTED, HORIZONTAL_ALIGNMENT_LEFT)
+	menu_pitch.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	menu_brand_column.add_child(menu_pitch)
+	menu_brand_column.add_child(_label("SURVIVE THE TABLE.\nCHOOSE WHAT YOU BECOME.", 13, UI_BRASS, HORIZONTAL_ALIGNMENT_LEFT))
+
+	menu_actions_column = VBoxContainer.new()
+	menu_actions_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	menu_actions_column.size_flags_stretch_ratio = 1.18
+	menu_actions_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	menu_actions_column.alignment = BoxContainer.ALIGNMENT_CENTER
+	menu_actions_column.add_theme_constant_override("separation", 10)
+	menu_columns.add_child(menu_actions_column)
+	menu_actions_column.add_child(_label("YOUR NEXT HAND", 13, UI_MUTED, HORIZONTAL_ALIGNMENT_LEFT))
+	menu_actions_column.add_child(_label("CHOOSE YOUR CLASS", 14, UI_BRASS, HORIZONTAL_ALIGNMENT_LEFT))
 	class_selector = OptionButton.new()
-	class_selector.custom_minimum_size = Vector2(360, 46)
+	class_selector.name = "ClassSelector"
+	class_selector.custom_minimum_size = Vector2(300, 56)
+	class_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	class_selector.add_theme_font_size_override("font_size", 18)
+	class_selector.add_theme_color_override("font_color", UI_PAPER)
+	class_selector.add_theme_stylebox_override("normal", _button_style("secondary", "normal"))
+	class_selector.add_theme_stylebox_override("hover", _button_style("secondary", "hover"))
+	class_selector.add_theme_stylebox_override("pressed", _button_style("secondary", "pressed"))
+	class_selector.add_theme_stylebox_override("focus", _button_style("secondary", "focus"))
 	class_selector.item_selected.connect(_on_class_selected)
-	menu_box.add_child(class_selector)
+	menu_actions_column.add_child(class_selector)
 	_refresh_class_selector()
-	# Keep Continue Run close to class selection and ahead of new-run choices.
-	continue_button = _button("CONTINUE RUN", 18)
+
+	# Continue is the featured action only when a validated local run exists.
+	continue_button = _button("CONTINUE RUN", 18, "primary")
+	continue_button.custom_minimum_size.y = 62
 	continue_button.pressed.connect(_continue_run)
-	menu_box.add_child(continue_button)
-	var survival := _button("SURVIVAL  —  Endure the table", 21)
+	menu_actions_column.add_child(continue_button)
+	var survival := _button("SURVIVAL  ·  ENDLESS TABLE", 17, "primary")
+	survival.custom_minimum_size.y = 64
 	survival.pressed.connect(func(): _start_game("survival"))
-	menu_box.add_child(survival)
-	var dungeon := _button("DUNGEON RUN  —  Descend through encounters", 21)
+	menu_actions_column.add_child(survival)
+	menu_actions_column.add_child(_label("Outlast an endless run of rising stakes.", 13, UI_MUTED, HORIZONTAL_ALIGNMENT_LEFT))
+	var dungeon := _button("DUNGEON RUN  ·  DESCENT", 17, "secondary")
+	dungeon.custom_minimum_size.y = 64
 	dungeon.pressed.connect(func(): _start_game("dungeon"))
-	menu_box.add_child(dungeon)
-	audio_settings_button = _button("AUDIO SETTINGS", 16)
+	menu_actions_column.add_child(dungeon)
+	menu_actions_column.add_child(_label("Choose your route. Face the Reaper.", 13, UI_MUTED, HORIZONTAL_ALIGNMENT_LEFT))
+	var utility_row := HBoxContainer.new()
+	utility_row.add_theme_constant_override("separation", 10)
+	menu_actions_column.add_child(utility_row)
+	audio_settings_button = _button("AUDIO SETTINGS", 14, "quiet")
+	audio_settings_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	audio_settings_button.pressed.connect(_show_audio_settings)
-	menu_box.add_child(audio_settings_button)
-	accessibility_settings_button = _button("ACCESSIBILITY", 16)
+	utility_row.add_child(audio_settings_button)
+	accessibility_settings_button = _button("ACCESSIBILITY", 14, "quiet")
+	accessibility_settings_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	accessibility_settings_button.pressed.connect(_show_accessibility_settings)
-	menu_box.add_child(accessibility_settings_button)
-	menu_box.add_child(_label("Offline • Single-player • Local progression", 13, Color(0.58, 0.56, 0.53), HORIZONTAL_ALIGNMENT_CENTER))
+	utility_row.add_child(accessibility_settings_button)
+	menu_actions_column.add_child(_label("Offline  ·  Single-player  ·  Progress saved locally", 12, UI_MUTED, HORIZONTAL_ALIGNMENT_CENTER))
 
 	audio_settings_panel = PanelContainer.new()
 	audio_settings_panel.set_anchors_preset(Control.PRESET_CENTER)
 	audio_settings_panel.size = Vector2(520, 560)
 	audio_settings_panel.position = Vector2(-260, -280)
-	audio_settings_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.035, 0.025, 0.03, 0.98), Color(0.55, 0.34, 0.16)))
+	audio_settings_panel.add_theme_stylebox_override("panel", _ui_panel_style("surface"))
 	audio_settings_panel.visible = false
 	root_ui.add_child(audio_settings_panel)
 	var audio_scroll := ScrollContainer.new()
@@ -935,7 +1021,7 @@ func _build_interface() -> void:
 	accessibility_settings_panel.set_anchors_preset(Control.PRESET_CENTER)
 	accessibility_settings_panel.size = Vector2(520, 560)
 	accessibility_settings_panel.position = Vector2(-260, -280)
-	accessibility_settings_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.035, 0.025, 0.03, 0.98), Color(0.55, 0.34, 0.16)))
+	accessibility_settings_panel.add_theme_stylebox_override("panel", _ui_panel_style("surface"))
 	accessibility_settings_panel.visible = false
 	root_ui.add_child(accessibility_settings_panel)
 	var accessibility_scroll := ScrollContainer.new()
@@ -958,6 +1044,14 @@ func _build_interface() -> void:
 	accessibility_box.add_child(scale_label)
 	var text_scale_selector := OptionButton.new()
 	text_scale_selector.name = "TextScaleSelector"
+	text_scale_selector.custom_minimum_size = Vector2(200, 56)
+	text_scale_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_scale_selector.add_theme_font_size_override("font_size", 16)
+	text_scale_selector.add_theme_color_override("font_color", UI_PAPER)
+	text_scale_selector.add_theme_stylebox_override("normal", _button_style("secondary", "normal"))
+	text_scale_selector.add_theme_stylebox_override("hover", _button_style("secondary", "hover"))
+	text_scale_selector.add_theme_stylebox_override("pressed", _button_style("secondary", "pressed"))
+	text_scale_selector.add_theme_stylebox_override("focus", _button_style("secondary", "focus"))
 	text_scale_selector.add_item("100% — Standard", 100)
 	text_scale_selector.add_item("115% — Large", 115)
 	text_scale_selector.add_item("130% — Extra Large", 130)
@@ -975,7 +1069,7 @@ func _build_interface() -> void:
 	game_panel.offset_top = 22
 	game_panel.offset_right = -28
 	game_panel.offset_bottom = -22
-	game_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.025, 0.022, 0.025, 0.88), Color(0.34, 0.25, 0.17)))
+	game_panel.add_theme_stylebox_override("panel", _ui_panel_style("table"))
 	root_ui.add_child(game_panel)
 
 	var content := VBoxContainer.new()
@@ -1003,14 +1097,15 @@ func _build_interface() -> void:
 	subtitle_label = _label("THE HOUSE ALWAYS WATCHES", 16, Color(0.78, 0.42, 0.31), HORIZONTAL_ALIGNMENT_CENTER)
 	content.add_child(subtitle_label)
 	var stats := HBoxContainer.new()
+	stats.name = "CombatVitals"
 	stats.alignment = BoxContainer.ALIGNMENT_CENTER
-	stats.add_theme_constant_override("separation", 34)
+	stats.add_theme_constant_override("separation", 12)
 	content.add_child(stats)
-	player_health_label = _label("YOU  ♥ 20", 17, Color(0.80, 0.85, 0.75))
-	stats.add_child(player_health_label)
-	enemy_health_label = _label("OPPONENT  ♥ 12", 17, Color(0.88, 0.55, 0.48))
-	stats.add_child(enemy_health_label)
-	effects_label = _label("COMBAT STATUS: CLEAR", 13, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER)
+	player_health_label = _health_chip(stats, "YOUR VITALITY", "♥ 20", UI_VERDIGRIS)
+	enemy_health_label = _health_chip(stats, "THE HOUSE", "♥ 12", UI_DANGER_TEXT)
+	effects_label = _label("NO EFFECTS", 13, UI_MUTED, HORIZONTAL_ALIGNMENT_CENTER)
+	effects_label.name = "CombatEffects"
+	effects_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(effects_label)
 
 	var hands := HBoxContainer.new()
@@ -1028,19 +1123,48 @@ func _build_interface() -> void:
 	player_card_visuals = player_box.get_node("Content/Visuals") as HFlowContainer
 	player_score_label = player_box.get_node("Content/Score") as Label
 
-	status_label = _label("Choose your action.", 17, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER)
-	content.add_child(status_label)
+	var status_surface := PanelContainer.new()
+	status_surface.name = "ActionPromptSurface"
+	status_surface.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	status_surface.add_theme_stylebox_override("panel", _ui_panel_style("status"))
+	status_label = _label("Choose your action.", 17, UI_PAPER, HORIZONTAL_ALIGNMENT_CENTER)
+	status_label.name = "ActionPrompt"
+	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status_surface.add_child(status_label)
+	content.add_child(status_surface)
+
 	insurance_controls = HBoxContainer.new()
+	insurance_controls.name = "InsuranceChoices"
 	insurance_controls.alignment = BoxContainer.ALIGNMENT_CENTER
 	insurance_controls.add_theme_constant_override("separation", 12)
-	insurance_button = _button("TAKE INSURANCE (1 HP)", 14)
+	insurance_button = _button("TAKE INSURANCE  ·  1 HP", 14, "primary")
 	insurance_button.pressed.connect(_take_insurance)
 	insurance_controls.add_child(insurance_button)
-	decline_insurance_button = _button("DECLINE", 14)
+	decline_insurance_button = _button("DECLINE", 14, "quiet")
 	decline_insurance_button.pressed.connect(_decline_insurance)
 	insurance_controls.add_child(decline_insurance_button)
 	insurance_controls.visible = false
 	content.add_child(insurance_controls)
+
+	var primary_actions := HBoxContainer.new()
+	primary_actions.name = "PrimaryActionRow"
+	primary_actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	primary_actions.add_theme_constant_override("separation", 12)
+	primary_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_child(primary_actions)
+	hit_button = _button("HIT", 18, "primary")
+	hit_button.pressed.connect(_hit)
+	primary_actions.add_child(hit_button)
+	stand_button = _button("STAND", 18, "secondary")
+	stand_button.pressed.connect(_stand)
+	primary_actions.add_child(stand_button)
+	double_button = _button("DOUBLE", 18, "secondary")
+	double_button.pressed.connect(_double_down)
+	primary_actions.add_child(double_button)
+	for primary_button in [hit_button, stand_button, double_button]:
+		primary_button.custom_minimum_size = Vector2(120, 60)
+		primary_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
 	var controls := HFlowContainer.new()
 	controls.name = "ActionControls"
 	controls.alignment = FlowContainer.ALIGNMENT_CENTER
@@ -1048,40 +1172,31 @@ func _build_interface() -> void:
 	controls.add_theme_constant_override("v_separation", 8)
 	controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_child(controls)
-	hit_button = _button("HIT", 18)
-	hit_button.pressed.connect(_hit)
-	controls.add_child(hit_button)
-	stand_button = _button("STAND", 18)
-	stand_button.pressed.connect(_stand)
-	controls.add_child(stand_button)
-	double_button = _button("DOUBLE", 18)
-	double_button.pressed.connect(_double_down)
-	controls.add_child(double_button)
-	split_button = _button("SPLIT", 16)
+	split_button = _button("SPLIT", 15, "secondary")
 	split_button.pressed.connect(_split_hand)
 	controls.add_child(split_button)
-	surrender_button = _button("SURRENDER", 14)
+	surrender_button = _button("SURRENDER", 14, "danger")
 	surrender_button.pressed.connect(_surrender)
 	controls.add_child(surrender_button)
-	class_ability_button = _button("CLASS ABILITY", 14)
+	class_ability_button = _button("CLASS ABILITY", 14, "secondary")
 	class_ability_button.pressed.connect(_use_class_ability)
 	controls.add_child(class_ability_button)
-	trump_button = _button("TRUMP: SECOND CHANCE", 16)
+	trump_button = _button("TRUMP: SECOND CHANCE", 15, "accent")
 	trump_button.pressed.connect(_use_trump)
 	controls.add_child(trump_button)
-	trump_cycle_button = _button("NEXT TRUMP", 14)
+	trump_cycle_button = _button("NEXT TRUMP", 14, "quiet")
 	trump_cycle_button.pressed.connect(_cycle_trump_card)
 	controls.add_child(trump_cycle_button)
-	next_button = _button("NEXT HAND", 17)
+	next_button = _button("NEXT HAND", 16, "primary")
 	next_button.pressed.connect(_next_hand)
 	controls.add_child(next_button)
-	content.add_child(_label("TRUMP CARDS  •  PASSIVES  •  CLASS ABILITIES", 12, Color(0.57, 0.54, 0.50), HORIZONTAL_ALIGNMENT_CENTER))
+	content.add_child(_label("TRUMP CARDS  ·  PASSIVES  ·  CLASS ABILITIES", 12, UI_MUTED, HORIZONTAL_ALIGNMENT_CENTER))
 
 	upgrade_panel = PanelContainer.new()
 	upgrade_panel.set_anchors_preset(Control.PRESET_CENTER)
 	upgrade_panel.position = Vector2(-310, -220)
 	upgrade_panel.size = Vector2(620, 440)
-	upgrade_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.035, 0.025, 0.03, 0.98), Color(0.78, 0.55, 0.25)))
+	upgrade_panel.add_theme_stylebox_override("panel", _ui_panel_style("reward"))
 	var reward_box := VBoxContainer.new()
 	reward_box.add_theme_constant_override("separation", 12)
 	reward_box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1102,7 +1217,7 @@ func _build_interface() -> void:
 	route_panel.set_anchors_preset(Control.PRESET_CENTER)
 	route_panel.position = Vector2(-310, -220)
 	route_panel.size = Vector2(620, 440)
-	route_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.035, 0.025, 0.03, 0.98), Color(0.58, 0.28, 0.24)))
+	route_panel.add_theme_stylebox_override("panel", _ui_panel_style("route"))
 	var route_box := VBoxContainer.new()
 	route_box.add_theme_constant_override("separation", 12)
 	route_box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1127,7 +1242,7 @@ func _build_interface() -> void:
 	run_summary_panel.set_anchors_preset(Control.PRESET_CENTER)
 	run_summary_panel.position = Vector2(-310, -220)
 	run_summary_panel.size = Vector2(620, 440)
-	run_summary_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.035, 0.025, 0.03, 0.99), Color(0.78, 0.55, 0.25)))
+	run_summary_panel.add_theme_stylebox_override("panel", _ui_panel_style("reward"))
 	var summary_box := VBoxContainer.new()
 	summary_box.add_theme_constant_override("separation", 18)
 	summary_box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1147,7 +1262,7 @@ func _build_interface() -> void:
 func _hand_box(heading: String) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", _panel_style(Color(0.08, 0.065, 0.06, 0.92), Color(0.30, 0.24, 0.18)))
+	panel.add_theme_stylebox_override("panel", _ui_panel_style("hand"))
 	var box := VBoxContainer.new()
 	box.name = "Content"
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1170,6 +1285,21 @@ func _hand_box(heading: String) -> PanelContainer:
 	box.add_child(score)
 	return panel
 
+func _health_chip(parent: HBoxContainer, heading: String, value: String, accent: Color) -> Label:
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(172, 68)
+	panel.add_theme_stylebox_override("panel", _ui_panel_style("hand"))
+	parent.add_child(panel)
+	var stack := VBoxContainer.new()
+	stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	stack.add_theme_constant_override("separation", 2)
+	panel.add_child(stack)
+	stack.add_child(_label(heading, 11, UI_MUTED, HORIZONTAL_ALIGNMENT_CENTER))
+	var health := _label(value, 20, accent, HORIZONTAL_ALIGNMENT_CENTER)
+	health.name = heading.replace(" ", "")
+	stack.add_child(health)
+	return health
+
 func _label(value: String, font_size: int, color: Color, alignment: int = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var label := Label.new()
 	label.text = value
@@ -1180,17 +1310,108 @@ func _label(value: String, font_size: int, color: Color, alignment: int = HORIZO
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return label
 
-func _button(value: String, font_size: int) -> Button:
+func _button(value: String, font_size: int, variant: String = "secondary") -> Button:
 	var button := Button.new()
+	button.name = value.to_pascal_case().replace(" ", "")
+	button.set_meta("ui_variant", variant)
 	button.pressed.connect(_trigger_haptic_feedback)
 	button.text = value
-	button.custom_minimum_size = Vector2(130, 48)
+	button.custom_minimum_size = Vector2(130, 56)
 	button.add_theme_font_size_override("font_size", font_size)
-	button.add_theme_color_override("font_color", Color(0.94, 0.87, 0.74))
-	button.add_theme_stylebox_override("normal", _panel_style(Color(0.16, 0.095, 0.07), Color(0.52, 0.33, 0.16)))
-	button.add_theme_stylebox_override("hover", _panel_style(Color(0.27, 0.14, 0.09), Color(0.78, 0.55, 0.25)))
-	button.add_theme_stylebox_override("pressed", _panel_style(Color(0.08, 0.06, 0.05), Color(0.78, 0.55, 0.25)))
+	button.add_theme_color_override("font_color", _button_text_color(variant))
+	button.add_theme_color_override("font_hover_color", _button_text_color(variant))
+	button.add_theme_color_override("font_pressed_color", _button_text_color(variant))
+	button.add_theme_color_override("font_focus_color", _button_text_color(variant))
+	button.add_theme_color_override("font_disabled_color", UI_MUTED.darkened(0.18))
+	button.add_theme_stylebox_override("normal", _button_style(variant, "normal"))
+	button.add_theme_stylebox_override("hover", _button_style(variant, "hover"))
+	button.add_theme_stylebox_override("pressed", _button_style(variant, "pressed"))
+	button.add_theme_stylebox_override("focus", _button_style(variant, "focus"))
+	button.add_theme_stylebox_override("disabled", _button_style(variant, "disabled"))
 	return button
+
+func _button_text_color(variant: String) -> Color:
+	return UI_INK if variant == "primary" else UI_PAPER
+
+func _button_style(variant: String, state: String) -> StyleBoxFlat:
+	var fill := UI_PANEL_RAISED
+	var border := UI_LINE
+	match variant:
+		"primary":
+			fill = UI_BRASS
+			border = UI_BRASS.lightened(0.12)
+		"danger":
+			fill = Color("#57252d")
+			border = UI_OXBLOOD.lightened(0.08)
+		"accent":
+			fill = Color("#20372f")
+			border = UI_VERDIGRIS.darkened(0.12)
+		"quiet":
+			fill = Color(0.0, 0.0, 0.0, 0.0)
+			border = UI_LINE
+	if state == "hover":
+		fill = fill.lightened(0.12)
+		border = UI_BRASS
+	elif state == "pressed":
+		fill = fill.darkened(0.16)
+	elif state == "disabled":
+		fill = UI_PANEL.darkened(0.04)
+		border = UI_LINE.darkened(0.28)
+	elif state == "focus":
+		border = UI_BRASS.lightened(0.12)
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(2 if state == "focus" else 1)
+	style.set_corner_radius_all(12)
+	style.content_margin_left = 18
+	style.content_margin_right = 18
+	style.content_margin_top = 12
+	style.content_margin_bottom = 12
+	return style
+
+func _ui_panel_style(role: String) -> StyleBoxFlat:
+	var fill := UI_PANEL
+	var border := UI_LINE
+	var margins := 18.0
+	match role:
+		"hero":
+			fill = UI_INK
+			border = UI_BRASS.darkened(0.3)
+			margins = 24.0
+		"table":
+			fill = Color("#111018").lerp(UI_PANEL, 0.72)
+			border = Color("#3b323c")
+			margins = 18.0
+		"hand":
+			fill = UI_PANEL_RAISED
+			border = UI_LINE
+			margins = 14.0
+		"reward":
+			fill = UI_PANEL
+			border = UI_BRASS.darkened(0.14)
+			margins = 22.0
+		"route":
+			fill = UI_PANEL
+			border = UI_OXBLOOD
+			margins = 22.0
+		"status":
+			fill = Color("#211c25")
+			border = UI_BRASS.darkened(0.36)
+			margins = 14.0
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(14)
+	style.content_margin_left = margins
+	style.content_margin_right = margins
+	style.content_margin_top = margins * 0.72
+	style.content_margin_bottom = margins * 0.72
+	style.shadow_color = Color(0.0, 0.0, 0.0, 0.28)
+	style.shadow_size = 8
+	style.shadow_offset = Vector2(0, 3)
+	return style
 
 func _panel_style(fill: Color, border: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -1297,22 +1518,29 @@ func _trigger_haptic_feedback() -> void:
 
 func _audio_toggle(parent: VBoxContainer, title: String, enabled: bool, callback: Callable) -> CheckButton:
 	var toggle := CheckButton.new()
+	toggle.name = title.to_pascal_case().replace(" ", "")
 	toggle.text = title
 	toggle.button_pressed = enabled
-	toggle.add_theme_color_override("font_color", Color(0.86, 0.83, 0.78))
+	toggle.custom_minimum_size = Vector2(0, 56)
+	toggle.add_theme_font_size_override("font_size", 15)
+	toggle.add_theme_color_override("font_color", UI_PAPER)
+	toggle.add_theme_color_override("font_hover_color", UI_PAPER)
+	toggle.add_theme_stylebox_override("normal", _button_style("quiet", "normal"))
+	toggle.add_theme_stylebox_override("hover", _button_style("quiet", "hover"))
+	toggle.add_theme_stylebox_override("focus", _button_style("quiet", "focus"))
 	toggle.toggled.connect(callback)
 	parent.add_child(toggle)
 	return toggle
 
 func _audio_slider(parent: VBoxContainer, title: String, value: float, callback: Callable) -> HSlider:
-	var label := _label(title, 13, Color(0.78, 0.72, 0.64))
+	var label := _label(title, 13, UI_MUTED)
 	parent.add_child(label)
 	var slider := HSlider.new()
 	slider.min_value = 0.0
 	slider.max_value = 1.0
 	slider.step = 0.01
 	slider.value = value
-	slider.custom_minimum_size = Vector2(180, 30)
+	slider.custom_minimum_size = Vector2(180, 56)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.value_changed.connect(callback)
 	parent.add_child(slider)
@@ -2496,11 +2724,11 @@ func _update_ui() -> void:
 	_render_card_visuals(player_card_visuals, player_hand, false)
 	dealer_score_label.text = "TOTAL  %s" % ("?" if not round_finished else str(EngineRules.hand_value(dealer_hand)))
 	player_score_label.text = "TOTAL  %d" % EngineRules.hand_value(player_hand)
-	player_health_label.text = "YOU  ♥ %d/%d" % [player_health, max_player_health]
+	player_health_label.text = "♥ %d/%d" % [player_health, max_player_health]
 	var current_encounter := _get_encounter_for_index(mode, encounter_index)
 	if current_encounter.is_empty():
 		current_encounter = EncounterDirectorScript.get_encounter("dungeon", EncounterDirectorScript.encounter_count() - 1)
-	enemy_health_label.text = "%s  ♥ %d/%d" % [str(current_encounter.get("name", "OPPONENT")), enemy_health, maxi(enemy_max_health, enemy_health)]
+	enemy_health_label.text = "♥ %d/%d" % [enemy_health, maxi(enemy_max_health, enemy_health)]
 	status_label.text = status_message
 	var class_definition := ClassSystem.get_class_definition(selected_class_id)
 	class_ability_button.text = str(class_definition.get("ability_name", "CLASS ABILITY")).to_upper()

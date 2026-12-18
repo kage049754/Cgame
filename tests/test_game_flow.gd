@@ -130,8 +130,49 @@ func _run() -> void:
 		_check(audio_panel_for_layout.get_global_rect().get_center().distance_to(visible_rect.get_center()) <= 2.0, "Audio settings panel should be centered in the visible viewport.")
 	if accessibility_panel_for_layout != null:
 		_check(accessibility_panel_for_layout.get_global_rect().get_center().distance_to(visible_rect.get_center()) <= 2.0, "Accessibility settings panel should be centered in the visible viewport.")
+	var ui_viewport := game.get_viewport()
+	var original_viewport_size := ui_viewport.size
+	ui_viewport.size = Vector2i(640, 360)
+	await process_frame
+	game.call("_apply_responsive_layout")
+	await process_frame
+	var compact_visible_rect := ui_viewport.get_visible_rect()
+	var menu_brand_column := game.get("menu_brand_column") as Control
+	_check(compact_visible_rect.encloses(menu.get_global_rect()), "Compact 640x360 menu should remain fully inside its viewport.")
+	_check(menu_brand_column != null and not menu_brand_column.visible, "The decorative brand column should collapse on compact widths while actions stay available.")
+	for panel_name in ["audio_settings_panel", "accessibility_settings_panel", "game_panel", "upgrade_panel", "route_panel", "run_summary_panel"]:
+		var compact_panel := game.get(panel_name) as Control
+		_check(compact_panel != null and compact_visible_rect.encloses(compact_panel.get_global_rect()), "%s should remain within the compact viewport." % panel_name)
+	ui_viewport.size = Vector2i(1600, 900)
+	await process_frame
+	game.call("_apply_responsive_layout")
+	await process_frame
+	var wide_visible_rect := ui_viewport.get_visible_rect()
+	_check(wide_visible_rect.encloses(menu.get_global_rect()), "Wide 1600x900 menu should remain fully inside its viewport.")
+	_check(menu_brand_column != null and menu_brand_column.visible, "The full brand composition should return on wide layouts.")
+	ui_viewport.size = original_viewport_size
+	await process_frame
+	game.call("_apply_responsive_layout")
+	await process_frame
+	var menu_emblem := game.find_child("MenuEmblem", true, false) as TextureRect
+	_check(menu_emblem != null and menu_emblem.texture != null, "The redesigned title surface should display the original BLACKJACK REQUIEM emblem.")
 	var action_controls := game.find_child("ActionControls", true, false) as HFlowContainer
-	_check(action_controls != null, "Gameplay actions should use wrapping controls for narrow screens.")
+	_check(action_controls != null, "Contextual gameplay actions should wrap on narrow screens.")
+	var primary_action_row := game.find_child("PrimaryActionRow", true, false) as HBoxContainer
+	_check(primary_action_row != null and primary_action_row.get_child_count() == 3, "Hit, Stand, and Double should occupy a distinct primary action row.")
+	if primary_action_row != null:
+		_check(primary_action_row.get_child(0) == game.get("hit_button") and primary_action_row.get_child(1) == game.get("stand_button") and primary_action_row.get_child(2) == game.get("double_button"), "The three primary blackjack decisions should appear in stable, predictable order.")
+	if action_controls != null:
+		_check(not action_controls.get_children().has(game.get("hit_button")) and not action_controls.get_children().has(game.get("stand_button")) and not action_controls.get_children().has(game.get("double_button")), "Primary hand decisions must not be mixed into the contextual-action flow.")
+	var root_ui := game.get("root_ui") as Control
+	if root_ui != null:
+		_check_touch_targets(root_ui)
+	var hit_style := (game.get("hit_button") as Button).get_theme_stylebox("normal") as StyleBoxFlat
+	var stand_style := (game.get("stand_button") as Button).get_theme_stylebox("normal") as StyleBoxFlat
+	_check(hit_style != null and stand_style != null and _contrast_ratio(Color("#100d13"), hit_style.bg_color) >= 4.5, "Primary action label should meet normal-text contrast against its surface.")
+	_check(stand_style != null and _contrast_ratio(Color("#f2eadb"), stand_style.bg_color) >= 4.5, "Secondary action label should meet normal-text contrast against its surface.")
+	var enemy_health_color := enemy_health_display.get_theme_color("font_color") if enemy_health_display != null else Color.BLACK
+	_check(enemy_health_display != null and _contrast_ratio(enemy_health_color, Color("#27212b")) >= 4.5, "Enemy health text should remain distinguishable from the raised health-chip surface.")
 	_check(class_selector != null and class_selector.item_count == 3, "Class selector should list Knight, Rogue, and Dealer.")
 	_check(class_ability_button != null, "Class ability button should exist.")
 	_check(str(game.get("selected_class_id")) == "knight", "Knight should be the default unlocked class.")
@@ -760,6 +801,26 @@ func _run() -> void:
 	else:
 		push_error("BLACKJACK REQUIEM GAME FLOW: FAIL (%d checks)" % failures)
 	quit(1 if failures > 0 else 0)
+
+func _linear_luminance(color: Color) -> float:
+	var red := color.r / 12.92 if color.r <= 0.04045 else pow((color.r + 0.055) / 1.055, 2.4)
+	var green := color.g / 12.92 if color.g <= 0.04045 else pow((color.g + 0.055) / 1.055, 2.4)
+	var blue := color.b / 12.92 if color.b <= 0.04045 else pow((color.b + 0.055) / 1.055, 2.4)
+	return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+func _contrast_ratio(first_color: Color, second_color: Color) -> float:
+	var first := _linear_luminance(first_color)
+	var second := _linear_luminance(second_color)
+	return (maxf(first, second) + 0.05) / (minf(first, second) + 0.05)
+
+func _check_touch_targets(control: Control) -> void:
+	if control is Button or control is HSlider:
+		_check(control.custom_minimum_size.y >= 56.0, "%s should expose at least 56 Godot design units of touch height." % control.name)
+	if control is Button:
+		_check(control.get_theme_stylebox("focus") != null, "%s should have a visible keyboard/controller focus style." % control.name)
+	for child in control.get_children():
+		if child is Control:
+			_check_touch_targets(child)
 
 func _has_imported_core(parent: Node, node_name: String) -> bool:
 	if parent == null:
