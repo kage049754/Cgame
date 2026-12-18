@@ -887,3 +887,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 
 
 - Run #798 confirmed no-scroll geometry and card centering, but two legacy test strings no longer matched the compact effects copy. Updated assertions to verify SHIELD 5 + GUARD -1 and NEXT WIN +3; no game rules changed. Rerun.
+
+
+## UI-REDESIGN-004 — Run #799 visual acceptance candidate
+
+- Run #799 passed the flow suite, landscape no-scroll, card-centering, Android exports and emulator runtime screenshot.
+- Evidence artifact 17267427504 shows the redesigned table-first HUD with compact hand bands, visible 3D table, readable effects and separate action hierarchy.
+- Final refinement raises card faces to 88×126 logical and primary actions to 64 logical high, while lowering overlay opacity and preserving the 1600×720 no-scroll test. Rebuild and inspect exact-head evidence before acceptance.

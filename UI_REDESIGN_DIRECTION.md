@@ -75,3 +75,8 @@ The first stacked layout overflowed because each hand zone still used a vertical
 ## Gameplay HUD Run #796 review
 
 The first compact-band screenshot is structurally better: the table is visible, dealer and player hands are stacked, cards are larger, health is split to opposing edges, and primary actions are separated from tactical actions. The card group still sits left of the table center; center the Visuals HFlow by allowing it to be the only expanding child between fixed-width identity and score columns. Reduce hand-band opacity to 42% and shorten effect names to compact chips while preserving the same underlying values. Do not increase vertical content height; the 1600×720 viewport currently fits exactly.
+
+
+## Final size and contrast refinement
+
+Run #799's 2400×1080 screenshot confirms the centered hand bands and table visibility. The next iteration increases card faces from 76×110 to 88×126 logical, raises Hit/Stand/Double touch targets to 64 logical pixels, keeps tactical controls at 48, and lowers the full-screen and hand-band scrims. Preserve the 1600×720 no-scroll acceptance gate.

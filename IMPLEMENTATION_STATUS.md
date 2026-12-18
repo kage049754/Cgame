@@ -902,3 +902,12 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - The flow test then failed two old copy assertions expecting “IRON VEIL SHIELD 5” and “NEXT WIN +3 DAMAGE”. The new HUD deliberately shortens these to “SHIELD 5”, “GUARD -1”, and “NEXT WIN +3”.
 - Updated the assertions to verify the same shield amount, Knight guard effect, and primed damage value using the compact labels. Game mechanics and values are unchanged.
 - Rebuild and continue to APK/runtime verification.
+
+
+## UI-REDESIGN-004 — Run #799 visual review and size/contrast refinement
+
+- **Run:** #799 / 50388981935 passed both jobs on exact tested head b5cedf5616c29f489119a1f8a9f76ac05c587e08. Godot flow tests, 1600×720 no-scroll and card-centering checks passed; all six Android packages exported; emulator smoke and screenshot capture passed.
+- **Runtime evidence:** artifact 17267427504. 2400×1080 gameplay preview on Android 14/API 34 x86_64. App remained alive after screenshot capture; no app-scoped SCRIPT ERROR, fatal exception, ANR or resource-leak markers.
+- **Visual review:** The dealer/player bands are now centered, card faces are readable, the 3D table is visible, health rails oppose one another, the effects line is compact, and primary/secondary actions have separate hierarchy.
+- **Final refinement:** Increase cards from 76×110 to 88×126 logical; increase Hit/Stand/Double to 64 logical height while keeping secondary controls at 48; reduce outer/hand scrim opacity and vertical spacing. The existing exact no-scroll assertion must continue to pass at 1600×720.
+- **Physical-device testing:** Not yet performed; emulator evidence is not a substitute for installing and testing on the user's phone.
