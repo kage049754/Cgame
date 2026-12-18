@@ -995,7 +995,9 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Required evidence:** Exact combined-branch CI run and SHA, opponent visual/scene/game-flow logs, all Android/Windows exports and runtime evidence, APK signature/package/ABI/ZIP checks, Windows PE/runtime checks, emulator screenshots and artifact IDs.
 - **Risk / rollback:** Medium; shader/material overrides can wash out details or break imported surfaces. Retain prior surface material assignment and revert ART-013-only overrides/shader if visual or import regression occurs.
 - **Owner / workstreams:** Visuals coordinator; QA, Android and Windows verification lanes.
-- **Status:** In progress; source implementation is verified, but this integration branch requires fresh combined CI and artifact inspection.
+- **Verification — Run #623 (`50271032337`), tested source HEAD `2737af7b854ac240c539b382e5cdb6df410607d2`:** all three jobs passed; opponent visual tests passed for all three models; opponent scene tests passed for Dealer, Shark and Reaper; card-art and AudioDirector suites passed; five Android emulator preview/normal paths passed; Windows headless runtime passed. APK/Windows artifacts were independently ZIP-tested and inspected. The only later commits on this branch after the tested source HEAD are documentation-only evidence updates.
+- **Limitations:** Shader/material implementation and automated preview/runtime acceptance are verified. Production sculpting/high-poly models, authored texture atlases, skeletal skinning, staged boss environments, human art-direction review, physical Android and interactive Windows play remain open.
+- **Status:** Verified for ART-013 integration acceptance criteria; PR #19 is ready to merge after checking its latest required status.
 
 
 ## AND-013 — Reject invalid Android gfxinfo timestamp-domain samples
@@ -1005,7 +1007,7 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Out of scope:** Setting device performance budgets, discarding ordinary slow frames, suppressing Android warnings, changing app code, or claiming physical-device measurements.
 - **Dependencies / files:** AND-012 parser and CI fixture suite; scripts/ci/summarize_android_runtime.py, tests/ci/test_android_runtime_telemetry.py, TEST_MATRIX.md, IMPLEMENTATION_STATUS.md, AGENT_TASKS.md.
 - **Acceptance criteria:** (1) Exact outlier fixture is identified as invalid clock-domain data; (2) valid frame rows retain correct p50/p95/max; (3) invalid sample count is explicit in JSON and logs; (4) missing optional columns remain handled; (5) all parser tests and full game/Android/Windows CI pass; (6) no performance budgets are inferred from emulator samples.
-- **Required evidence:** Unit tests for valid/invalid timestamp domains, exact Run #619 logs and artifacts, five Android runtime telemetry summaries with sample counts and invalid-sample counts, package/runtime integrity checks.
+- **Required evidence:** Unit tests for valid/invalid timestamp domains, exact Run #623 logs and artifacts, five Android runtime telemetry summaries with sample counts and invalid-sample counts, package/runtime integrity checks.
 - **Risk / rollback:** Low; parser and tests only. Revert parser validation if valid Android variants are rejected, but preserve explicit invalid-sample reporting and the regression fixture.
 - **Owner / workstreams:** QA + Android telemetry.
 - **Implementation:** Parser now checks completion timestamps against SwapBuffers (or IntendedVsync when SwapBuffers is absent), rejects gross clock-domain mismatches using a documented 60-second parser sanity bound, and emits invalid sample counts/reasons. Added a regression fixture with the exact Run #618 Shark row.
