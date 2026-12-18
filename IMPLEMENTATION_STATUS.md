@@ -3,8 +3,8 @@
 **Engine:** Godot 4.4.1 / GDScript  
 **Repository:** kage049754/Cgame  
 **Branch:** main  
-**Latest fully completed baseline:** Run #235 / commit 55d6607784356ee6fa8021f2b7ddb449a5d64912
-**Current source-code head:** 7e9a2b64b90219944f8667a4c66d6974ffd178b3 (the next checkpoint commit updates documentation only)  
+**Latest verified baseline before QA-016:** mainline Run #659 / commit `85ecbeb37b1a7668bc7326e70bd5361240b5dc9e` (all three jobs passed at that checkpoint).  
+**QA-016 code/test checkpoint:** `ed3dececf992e0048263fd2f34d48aa8b8a7b43a` on `main`; exact-head full CI/runtime verification pending.  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
 ## AI operating mode
@@ -772,3 +772,12 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Root-cause fix:** commit `5caa26afb5c515fe05f98306903edaa606e29243` adds the explicit preload to `tests/test_game_flow.gd`. The diff is one line; no assertions or CI gates were changed. Latest branch file inspection confirms the declaration at line 8 before the test use at line 631.
 - **Run #640 generator evidence:** `python3 -m py_compile tools/generate_ambience.py`, two generator executions, identical SHA-256 manifests, exactly seven non-empty 8-second WAVs all passed. Godot imported all seven ambience WAV resources before encountering the test parse error.
 - **Downstream:** Android emulator and Windows jobs were skipped due to main-job failure. No platform/runtime pass is claimed. Documentation-only commits followed the source fix; no exact corrected-head full CI result was available at checkpoint. Next action: trigger/inspect a fresh PR validation from the corrected head, then fix any further root cause from actual logs.
+## QA-016 current checkpoint — staged active-run save recovery (19 December 2026)
+- **Code/test checkpoint:** main commit `ed3dececf992e0048263fd2f34d48aa8b8a7b43a`.
+- **Files:** `scripts/active_run_store.gd`, `tests/test_active_run_store.gd`.
+- **Implementation:** JSON is written to a same-directory `.tmp`, flushed and parsed before replacement. The current primary is moved to `.bak`; the staged file is moved to the now-absent primary path. Failed replacement attempts restore the backup; `load_run()` restores a valid backup if the primary is missing or corrupt. A valid backup is retained if recovery cannot restore it.
+- **Review correction:** Direct rename-over-existing was rejected after inspecting Godot 4.4.1 Windows `DirAccessWindows::rename()` source: the Windows implementation removes a different existing destination before `MoveFileW`. The current two-step backup flow avoids that destructive destination-overwrite path and has explicit recovery.
+- **Regression coverage added:** Existing save validation/round-trip tests plus valid overwrite, invalid replacement preservation, stale `.tmp` cleanup, missing-primary backup recovery and corrupt-primary backup recovery. Automated results are pending; source presence is not test completion.
+- **Workflow:** The previous Godot CI Run #709 (`50355801562`) was cancelled by subsequent commits while still in progress. The first exact-code run was also superseded during sequential commits. A fresh full run is expected for the documentation-complete HEAD; inspect its exact run/jobs/logs before acceptance.
+- **Still open:** Android emulator runtime and Windows headless runtime for the exact commit; APK/Windows artifact integrity; physical storage interruption/power-loss testing; physical Android and interactive Windows gameplay.
+- **Status:** In progress — implementation and regression tests committed; no QA-016 acceptance criterion is yet marked verified.
