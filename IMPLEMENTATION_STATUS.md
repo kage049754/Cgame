@@ -943,7 +943,7 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Uploaded artifact ZIP SHA-256:** debug `2f2ef6907799942bc340a4e1160606057fdbd334fb1a36192477ae556aaa2950`; emulator `67d575b1618398faed766b1f72c19c5396f117e42ffdb54e3cb833630423e947`; gameplay preview `3a5befa757854fbf4de457cfa2c47a2f5b3ea2f426525da565fbac3f4b2e948c`.
 - **Visual review:** Run #799 artifact `17267427504` was inspected as the pre-refinement baseline. Exact-head gameplay screenshot `gameplay-hud-preview/blackjack-requiem.png` from runtime artifact `17269724997` was inspected at 2400×1080. The Dealer model is fully hidden behind the full-width dealer band; the hand bands dominate the table. UI-REDESIGN-004 is not visually accepted; UI-REDESIGN-005 is queued.
 - **Prior canceled runs:** #804 (`50393109425`) and #806 (`50393352128`) were canceled by later commits and are not acceptance evidence.
-- **Next:** QA-018 is Verified and DOCS-ANDROID-001 is merged. UI-REDESIGN-005 is now in implementation on `ui005-opponent-staging`; complete the test/diff review, open PR #33 into `android-only-release`, Run #809 has now passed and its runtime artifact/screenshot have been inspected; create PR #33 into `android-only-release`, merge after diff review, then verify the new exact-head CI screenshot from the resulting run. Physical Android testing remains open.
+- **Next:** QA-018 is Verified and DOCS-ANDROID-001 is merged. UI-REDESIGN-005 is in progress on `ui005-opponent-staging`; PR #33 is open for review. Run #809 passed and its runtime artifact/screenshot were inspected. After PR #33 review, merge into `android-only-release`, then verify the resulting exact-head CI APK, logs and screenshot. Physical Android testing remains open.
 
 ## DOCS-ANDROID-001 checkpoint
 
@@ -967,7 +967,7 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 
 ## UI-REDESIGN-005 implementation checkpoint — 19 December 2026
 
-- **Active branch:** `ui005-opponent-staging` (feature branch from `android-only-release`). Base branch commit: `975a6427cb1b0bc4df792d8be5cfc75b78eacad0` (PR #32 docs merge). Feature branch HEAD before this checkpoint update: `32f1c63c16e2cfd2f0afaeb86180325d5c27cac1`.
+- **Active branch:** `ui005-opponent-staging` (feature branch from `android-only-release`). Base branch commit: `975a6427cb1b0bc4df792d8be5cfc75b78eacad0` (PR #32 docs merge). Feature branch HEAD at PR #33 creation: `a69780e35985f356de5cff9c601a62d64702c39a`.
 - **Implementation:** `scripts/main.gd` changes the gameplay camera pitch to −39°, moves the opponent stage to z=−3.85 and scales it to 0.66, constrains both hand panels to a centered responsive maximum of 1180 logical px (or available content width), and reduces panel fill/border alpha to 0.22/0.52.
 - **Regression coverage:** `tests/test_game_flow.gd` now checks two hand panels, width cap and centering, panel alpha, active opponent/model visibility, projected Dealer-face position above the dealer panel, five-card visual bounds, split-hand status/active-hand rendering, 1280×720/1920×720 alternate landscape widths, and long status text without vertical scrolling.
 - **Design/test documentation:** `UI_REDESIGN_DIRECTION.md` records the Run #808 screenshot findings and UI-REDESIGN-005 approach. `TEST_MATRIX.md` now records the automated and runtime acceptance checks. `AGENT_TASKS.md` marks UI-REDESIGN-005 In progress and DOCS-ANDROID-001 Verified/merged.
