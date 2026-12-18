@@ -1133,18 +1133,25 @@ func _build_interface() -> void:
 	controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_child(controls)
 	hit_button = _button("HIT", 18)
+	hit_button.custom_minimum_size = Vector2(142, 56)
+	_set_button_palette(hit_button, "#173c31", "#245744", "#67977b")
 	hit_button.pressed.connect(_hit)
 	controls.add_child(hit_button)
 	stand_button = _button("STAND", 18)
+	stand_button.custom_minimum_size = Vector2(142, 56)
+	_set_button_palette(stand_button, "#59451f", "#80652e", "#b3914c")
 	stand_button.pressed.connect(_stand)
 	controls.add_child(stand_button)
 	double_button = _button("DOUBLE", 18)
+	double_button.custom_minimum_size = Vector2(142, 56)
+	_set_button_palette(double_button, "#4b3024", "#70452f", "#a97850")
 	double_button.pressed.connect(_double_down)
 	controls.add_child(double_button)
 	split_button = _button("SPLIT", 16)
 	split_button.pressed.connect(_split_hand)
 	controls.add_child(split_button)
 	surrender_button = _button("SURRENDER", 14)
+	_set_button_palette(surrender_button, "#431f29", "#652d3b", "#995263")
 	surrender_button.pressed.connect(_surrender)
 	controls.add_child(surrender_button)
 	class_ability_button = _button("CLASS ABILITY", 14)
@@ -1229,13 +1236,13 @@ func _build_interface() -> void:
 func _hand_box(heading: String) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", _panel_style(Color(0.08, 0.065, 0.06, 0.92), Color(0.30, 0.24, 0.18)))
+	panel.add_theme_stylebox_override("panel", _hand_panel_style())
 	var box := VBoxContainer.new()
 	box.name = "Content"
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 16)
+	box.add_theme_constant_override("separation", 12)
 	panel.add_child(box)
-	box.add_child(_label(heading, 14, Color(0.68, 0.60, 0.48), HORIZONTAL_ALIGNMENT_CENTER))
+	box.add_child(_label(heading, 13, Color("#c7a66f"), HORIZONTAL_ALIGNMENT_CENTER))
 	var visuals := HFlowContainer.new()
 	visuals.name = "Visuals"
 	visuals.alignment = FlowContainer.ALIGNMENT_CENTER
@@ -1247,7 +1254,7 @@ func _hand_box(heading: String) -> PanelContainer:
 	cards.name = "Cards"
 	cards.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(cards)
-	var score := _label("TOTAL  —", 17, Color(0.82, 0.76, 0.65), HORIZONTAL_ALIGNMENT_CENTER)
+	var score := _label("TOTAL  —", 20, Color("#f0e2c9"), HORIZONTAL_ALIGNMENT_CENTER)
 	score.name = "Score"
 	box.add_child(score)
 	return panel
@@ -1273,6 +1280,26 @@ func _button(value: String, font_size: int) -> Button:
 	button.add_theme_stylebox_override("hover", _panel_style(Color(0.27, 0.14, 0.09), Color(0.78, 0.55, 0.25)))
 	button.add_theme_stylebox_override("pressed", _panel_style(Color(0.08, 0.06, 0.05), Color(0.78, 0.55, 0.25)))
 	return button
+
+func _hand_panel_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.025, 0.075, 0.060, 0.94)
+	style.border_color = Color("#765b38")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(14)
+	style.shadow_color = Color(0.0, 0.0, 0.0, 0.32)
+	style.shadow_size = 7
+	style.shadow_offset = Vector2(0, 3)
+	style.content_margin_left = 14
+	style.content_margin_right = 14
+	style.content_margin_top = 14
+	style.content_margin_bottom = 14
+	return style
+
+func _set_button_palette(button: Button, normal_color: String, hover_color: String, border_color: String) -> void:
+	button.add_theme_stylebox_override("normal", _panel_style(Color(normal_color), Color(border_color)))
+	button.add_theme_stylebox_override("hover", _panel_style(Color(hover_color), Color(border_color)))
+	button.add_theme_stylebox_override("pressed", _panel_style(Color("#151014"), Color(border_color)))
 
 func _menu_panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
