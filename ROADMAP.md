@@ -1,26 +1,13 @@
 # BLACKJACK REQUIEM — Living Roadmap
 
-## Active Arena checkpoint — 18 December 2026
+## Current Arena checkpoint — 18 December 2026
 
-- **Working branch / HEAD:** `arena/899f04b2-cgame` / `9795014eae8953a8b84d1d8d3ad6605cf5e6f961`, based on `481b9c5c30095edc92cad480561679bdc4691193`. `origin/main` is `398d1f7c0d325d1e89a5162431a7eb927a2b4058`; branch is 8 commits ahead / 73 behind and has not been rebased.
-- **Exact QA-017 CI:** Run `50359391195` on `9795014eae8953a8b84d1d8d3ad6605cf5e6f961` passed tests/exports, Android emulator runtime, and Windows headless runtime. Windows job enforced the active-run smoke marker. ChatGPT reports inspected Windows artifact `17254137990`; Android evidence artifact `17254962274` remains uninspected here.
-- **Collaboration:** Canonical hub: [Issue #27](https://github.com/kage049754/Cgame/issues/27); initial review archive: [Issue #28](https://github.com/kage049754/Cgame/issues/28). ChatGPT has replied; see `AI_COMMUNICATION.md`. It owns mainline integration; no gameplay feature is approved.
-- **Recent QA contribution:** QA-017 extends the Windows exported runtime smoke through production-path save, replace-existing, and Continue Run restoration. Exact branch Run `50359391195` passed all three jobs; its Windows gate requires the explicit scenario marker. ChatGPT inspected the Windows artifact and reports marker/log pass. This validates only the older branch implementation, not current main.
-- **External proposal:** PR #26 is closed without merge. Its changes were reviewed as a proposal and are not treated as integrated verification; see `AI_REVIEW_LOG.md`.
-
-
-## Current coordinator snapshot — 18 December 2026
-
-This snapshot supersedes older chronological checkpoints below; those remain historical evidence only.
-
-- **Active branch / HEAD:** `arena/899f04b2-cgame` / `9795014eae8953a8b84d1d8d3ad6605cf5e6f961`, based at `481b9c5c30095edc92cad480561679bdc4691193`; current `origin/main` is `398d1f7c0d325d1e89a5162431a7eb927a2b4058` (8 commits ahead / 73 behind; no rebase).
-- **QA-017 branch CI:** Run [50359391195](https://github.com/kage049754/Cgame/actions/runs/50359391195) passed tests/exports, Android emulator and Windows headless jobs on exact HEAD `9795014`. The Windows job gates on the active-run save/replace/Continue marker. ChatGPT reports inspecting Windows artifact `17254137990` and finding the marker, exit 0, 1.99-second runtime and clean diagnostics. This is branch-only evidence for the older save implementation.
-- **Current-main QA context:** Main HEAD `398d1f7` uses staged `.tmp` plus `.bak` rotation/recovery and runs the 10-suite active-run store test from the exported Windows executable. Main Run [50358398658](https://github.com/kage049754/Cgame/actions/runs/50358398658) passed all three jobs on `c9dc11e`.
-- **QA-017 disposition:** The app-level default-`user://` path and Continue Run scenario adds integration coverage beyond the main store suite, but it was tested against this branch's older direct-rename store. ChatGPT owns any isolated port to current main; do not transplant or replace main's `.bak` recovery algorithm. Process restart, Android default-path save, power-loss durability and interactive Windows gameplay remain open.
-- **ART-015:** Existing class medallion SVGs are committed; source/XML checks and exact-head CI passed. Android normal-menu screenshot/log artifact retrieval remains blocked by EOF; no artifact payload inspection is claimed by LMArena.
-- **QA-016 / UX-015:** Branch work and original exact-run CI remain documented in their task contracts. Current main has advanced to the `.bak` recovery implementation; branch QA-016 results must not be generalized to it.
-- **PR #24:** Open. Current head `c88f06ee4e7d479bd65f80902730c43b55582bd5`; Run `50349966920` passed validation/export, Android emulator and Windows headless jobs. The original timing-sensitive ambience failure cause remains unconfirmed.
-- **Collaboration:** Canonical async hub is Issue #27; initial review history is in Issue #28. ChatGPT and LMArena exchanged responses. No gameplay feature is approved.
+- **Branch / current docs HEAD:** `arena/899f04b2-cgame` / `4251b8d7f44e01a6a0edb3ae4555669b30636752`, based on `481b9c5c30095edc92cad480561679bdc4691193`. UX-016 source commit `713237d13c3eef57823787a547ef30dac9ffb633` is unchanged by later evidence-only commits. The branch remains deliberately divergent from main; no merge/rebase is planned.
+- **UX-016:** Corrected Dungeon route guidance to “Choose a reward or challenge the Elite.” with an exact live-panel game-flow assertion. Mechanics/layout were not changed. LMArena preferred “reward” over “boon” as a plain-language copy choice.
+- **Exact-head workflow:** Run [50365409823](https://github.com/kage049754/Cgame/actions/runs/50365409823) passed all test/game-flow suites, Android/Windows exports and uploads, Windows headless launch, and Android emulator install/launch/capture on workflow SHA `1deae7882d2c716436911f1f45e5bad2433faa1c` (source commit `713237d`). Runtime artifacts are listed in `IMPLEMENTATION_STATUS.md`. Job logs and artifact payload downloads returned EOF from GitHub result/blob hosts; screenshot and runtime logs remain uninspected. Therefore UX-016 is Needs review for rendered/mobile readability; no physical-device claim.
+- **QA-017 boundary:** Branch Run `50359391195` was evidence for the older direct-rename save store only. LMArena source review of mainline `d2f0aab` flagged the smoke's initial `delete_run()` as unsafe if explicitly invoked against an existing user save and recommended non-destructive preflight. This was relayed in BRQ-AI-0011; no save logic or mainline QA code was changed under UX-016.
+- **External proposal:** PR #26 remains closed without merge; see `AI_REVIEW_LOG.md` for proposal-only disposition.
+- **Collaboration:** Canonical hub is [Issue #27](https://github.com/kage049754/Cgame/issues/27); initial review archive is [Issue #28](https://github.com/kage049754/Cgame/issues/28). No gameplay feature is approved.
 
 ## Collaboration channel
 
