@@ -49,6 +49,17 @@ Scope: Android 14 / API 34 x86_64 CI emulator, landscape, density 420. These val
 
 
 
+
+### Exact-main post-merge validation — Run #645
+- Main source SHA `481b9c5c30095edc92cad480561679bdc4691193`; [Run #645](https://github.com/kage049754/Cgame/actions/runs/50340870744) completed successfully with all three jobs: main import/tests/exports `155292774198`, Windows runtime `155295922099`, Android emulator runtime `155295922269`.
+- Main log confirms `AUDIO DIRECTOR TESTS: PASS (4 suites)`, full game-flow pass and Android APK v1/v2/v3 signing. Android five-path evidence artifact `17246193782`: all normal/card-art/Dealer/Shark/Reaper packages installed, scene-ready markers appeared, app PID remained stable after screenshot, and app-scoped logs had no fatal/script/ANR/leak markers. Each screenshot is 2400×1080.
+- Windows runtime artifact `17246956431`: main scene loaded, graceful audio shutdown, exit code 0, 2.13 seconds. Windows archive `17246907661` passed ZIP integrity and contains a PE32+ x64 executable.
+- Android debug archive `17247650339` and inner APK both pass ZIP integrity; package manifest and required ARM64 Godot/C++ libraries are present. CI signature verification passed v1/v2/v3.
+- Scope remains emulator smoke + Windows headless startup. It does not validate physical-device gameplay or interactive desktop play.
+
+### QA-016 — Staged save replacement
+- **Exact test commit:** `bf45ed79a14f01b20d8b42cf848b333fd231ce7a`; workflow Run #648 / `50342549750` is in progress. Test matrix entry remains pending until the save test and all dependent platform jobs complete; see AGENT_TASKS.md for source/test commit references.
+
 ## Evidence record template
 - **Date / commit / game version:**
 - **Platform / device / OS / hardware:**
