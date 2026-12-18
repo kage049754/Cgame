@@ -732,8 +732,8 @@ func _run() -> void:
 	game.call("_on_upgrade_selected", "vitality")
 	var route_overlay := game.get("route_panel") as Control
 	_check(route_overlay != null and route_overlay.visible, "Dungeon upgrade selection should lead to a visible route map.")
-	var route_box := route_overlay.get_child(0) as VBoxContainer if route_overlay != null and route_overlay.get_child_count() > 0 else null
-	var route_guidance := route_box.get_child(1) as Label if route_box != null and route_box.get_child_count() > 1 else null
+	var route_box := route_overlay.get_node_or_null("RouteContent") as Control if route_overlay != null else null
+	var route_guidance := route_box.get_node_or_null("RouteGuidance") as Label if route_box != null else null
 	_check(route_guidance != null and route_guidance.text == "Choose a reward or challenge the Elite.", "Dungeon route guidance should distinguish the reward choices from the Elite challenge.")
 	_check(route_guidance != null and route_guidance.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART, "Dungeon route guidance should wrap at word boundaries when space is constrained.")
 	_check(route_guidance != null and (route_guidance.size_flags_horizontal & Control.SIZE_EXPAND_FILL) == Control.SIZE_EXPAND_FILL, "Dungeon route guidance should expand with its route-panel parent.")

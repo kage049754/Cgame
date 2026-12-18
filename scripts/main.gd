@@ -1239,6 +1239,8 @@ func _build_interface() -> void:
 	route_title.offset_bottom = 38.0
 	route_box.add_child(route_title)
 	var route_guidance := _label("Choose a reward or challenge the Elite.", 15, Color(0.78, 0.72, 0.64), HORIZONTAL_ALIGNMENT_CENTER)
+	route_guidance.name = "RouteGuidance"
+	route_guidance.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	route_guidance.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	route_guidance.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	route_guidance.offset_top = 42.0
