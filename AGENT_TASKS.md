@@ -1080,3 +1080,16 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - Main job `155280065108` failed at `tests/test_game_flow.gd:631`: `Identifier "EncounterDirectorScript" not declared in the current scope`. This was a test-script scope defect, not an ambience generator/runtime failure. The test referenced the main script's preload constant, which is not in scope in a separate SceneTree test script.
 - Corrected in commit `5caa26afb5c515fe05f98306903edaa606e29243` by explicitly preloading `res://scripts/encounter_director.gd` in `tests/test_game_flow.gd`. Reviewed the exact commit diff and confirmed the test file now declares the constant before using `EncounterDirectorScript.encounter_count()`.
 - Run #640's Android and Windows jobs were skipped because the main validation job failed. Do not count Run #640 as a platform pass. Exact-head rerun after the correction is still required; latest branch head when recorded: `40c8f93895ad3d1e0dca926480984dec2fa8ca1d` (documentation-only descendants after the code fix).
+
+## QA-016 — Protect active-run saves with staged replacement (ChatGPT session, 19 December 2026)
+
+- **Priority:** P0 data-integrity hardening.
+- **Objective / player value:** Preserve the last valid active-run save if a replacement write is interrupted or fails after the save path is opened.
+- **Scope:** Stage JSON into a same-directory `.tmp` sibling, flush and inspect write status, reopen and validate the staged payload using the existing loader, then replace the destination. Clean up the temporary file on handled failure. Preserve the public API, schema, validation rules and return-code semantics.
+- **Out of scope:** Cloud sync, save slots, schema migration, backup history, changes to save format or UX.
+- **Dependencies:** Godot 4.4.1 FileAccess/DirAccess behavior; existing active-run store and save/recovery tests.
+- **Affected files:** `scripts/active_run_store.gd`, `tests/test_active_run_store.gd`, `TECHNICAL_DECISIONS.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, this task board.
+- **Acceptance criteria:** (1) New valid payload is staged and validated before replacement; (2) replacing an existing save yields a complete readable new payload; (3) invalid snapshot rejection leaves prior valid save unchanged; (4) stale temporary sibling is safely replaced; (5) no temporary file remains after success or handled failure; (6) meaningful regression tests cover overwrite, invalid replacement preservation and cleanup; (7) full Godot suites, Android/Windows exports, Android emulator and Windows headless runtime remain green on the exact commit; (8) no resource/file-handle leak or data-loss regression.
+- **Required tests/evidence:** Active-run save suite; full game-flow and all existing suites; exact-head CI logs; Android emulator runtime artifact; Windows runtime artifact; APK/Windows package integrity. Physical storage-interruption testing remains open and cannot be inferred from CI.
+- **Risk / rollback:** Medium data-integrity risk. If rename/replace semantics differ on a supported platform, revert this isolated change; never fall back to truncating the prior save.
+- **Status:** Contract created before implementation. Current main still writes directly to the destination and can truncate the previous save on write failure.
