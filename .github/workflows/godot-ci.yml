@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   validate-and-export:
-    name: Import, rules, game flow, Android and Windows exports
+    name: Import, rules, game flow and Android exports
     runs-on: ubuntu-latest
     timeout-minutes: 20
     container:
@@ -261,13 +261,6 @@ jobs:
           unzip -l build/BlackjackRequiem-reaper-rig-preview.apk | grep -q "lib/x86_64/"
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/BlackjackRequiem-reaper-rig-preview.apk | grep "package: name='org.kage049754.blackjackrequiem'"
 
-      - name: Export Windows desktop build
-        run: |
-          mkdir -p build/windows
-          godot --headless --path . --export-release "Windows Desktop" build/windows/BlackjackRequiem.exe
-          test -s build/windows/BlackjackRequiem.exe
-          file build/windows/BlackjackRequiem.exe | grep -q "PE32+ executable.*x86-64"
-
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
@@ -311,14 +304,6 @@ jobs:
         with:
           name: blackjack-requiem-reaper-rig-preview
           path: build/BlackjackRequiem-reaper-rig-preview.apk
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Upload Windows build
-        uses: actions/upload-artifact@v4
-        with:
-          name: blackjack-requiem-windows-x64
-          path: build/windows/
           if-no-files-found: error
           retention-days: 14
 
@@ -485,73 +470,3 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  windows-runtime-smoke:
-    name: Launch Windows executable
-    needs: validate-and-export
-    runs-on: windows-latest
-    timeout-minutes: 10
-    steps:
-      - name: Download Windows x64 build
-        uses: actions/download-artifact@v4
-        with:
-          name: blackjack-requiem-windows-x64
-          path: build/windows
-
-      - name: Launch exported game in Windows headless runtime
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          New-Item -ItemType Directory -Force -Path runtime-evidence | Out-Null
-          $exe = (Resolve-Path "build/windows/BlackjackRequiem.exe").Path
-          $evidenceDir = (Resolve-Path "runtime-evidence").Path
-          $stdoutPath = Join-Path $evidenceDir "windows-runtime.stdout.log"
-          $stderrPath = Join-Path $evidenceDir "windows-runtime.stderr.log"
-          $startedAt = Get-Date
-          $process = Start-Process -FilePath $exe -ArgumentList @("--headless", "--verbose", "--", "--blackjack-runtime-smoke") -PassThru -Wait -WindowStyle Hidden -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
-          $duration = (Get-Date) - $startedAt
-          $stdout = if (Test-Path $stdoutPath) { Get-Content $stdoutPath -Raw } else { "" }
-          $stderr = if (Test-Path $stderrPath) { Get-Content $stderrPath -Raw } else { "" }
-          $combinedLog = $stdout + [Environment]::NewLine + $stderr
-          $combinedLog | Out-File -FilePath "runtime-evidence/windows-runtime.log" -Encoding utf8
-          @("ExitCode=$($process.ExitCode)", "DurationSeconds=$([math]::Round($duration.TotalSeconds, 2))", "Executable=$exe") | Set-Content "runtime-evidence/process-result.txt"
-          if ($process.ExitCode -ne 0) {
-            throw "Windows Godot runtime exited with code $($process.ExitCode)."
-          }
-          if ($combinedLog -match "SCRIPT ERROR:|ERROR: Failed to load script|FATAL:|ObjectDB instances leaked|Leaked instance:") {
-            throw "Windows runtime log contains a fatal engine error or leaked audio/resource instances."
-          }
-          if ($combinedLog -notmatch "ACTIVE_RUN_RUNTIME_SMOKE: PASS") {
-            throw "Windows runtime did not complete the default-path save, replacement, and Continue Run smoke."
-          }
-          if ($duration.TotalSeconds -lt 1.0) {
-            throw "Windows runtime exited too quickly to establish successful scene startup."
-          }
-          "WINDOWS RUNTIME SMOKE: PASS (default-path active-run save/replace/Continue Run and graceful shutdown completed)." | Set-Content "runtime-evidence/result.txt"
-          Write-Host "WINDOWS RUNTIME SMOKE: PASS"
-          $saveTestStdout = Join-Path $evidenceDir "active-run-save-tests.stdout.log"
-          $saveTestStderr = Join-Path $evidenceDir "active-run-save-tests.stderr.log"
-          $saveTest = Start-Process -FilePath $exe -ArgumentList @("--headless", "--verbose", "--script", "res://tests/test_active_run_store.gd") -PassThru -Wait -WindowStyle Hidden -RedirectStandardOutput $saveTestStdout -RedirectStandardError $saveTestStderr
-          $saveTestOut = if (Test-Path $saveTestStdout) { Get-Content $saveTestStdout -Raw } else { "" }
-          $saveTestErr = if (Test-Path $saveTestStderr) { Get-Content $saveTestStderr -Raw } else { "" }
-          $saveTestLog = $saveTestOut + [Environment]::NewLine + $saveTestErr
-          $saveTestLog | Out-File -FilePath "runtime-evidence/active-run-save-tests.log" -Encoding utf8
-          if ($saveTest.ExitCode -ne 0) {
-            throw "Windows active-run save-store tests exited with code $($saveTest.ExitCode)."
-          }
-          if ($saveTestLog -notmatch "ACTIVE RUN SAVE TESTS: PASS \(10 suites\)") {
-            throw "Windows active-run save-store suite did not emit its 10-suite pass marker."
-          }
-          if ($saveTestLog -match "SCRIPT ERROR:|ERROR: Failed to load script|FATAL:|ObjectDB instances leaked|Leaked instance:") {
-            throw "Windows active-run save-store test log contains a fatal engine or resource-leak diagnostic."
-          }
-          "WINDOWS ACTIVE-RUN SAVE TESTS: PASS (10 suites; backup/replace/recovery exercised on Windows filesystem)." | Set-Content "runtime-evidence/active-run-save-tests-result.txt"
-          Write-Host "WINDOWS ACTIVE-RUN SAVE TESTS: PASS"
-
-      - name: Upload Windows runtime evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: blackjack-requiem-windows-runtime-evidence
-          path: runtime-evidence/
-          if-no-files-found: warn
-          retention-days: 14
