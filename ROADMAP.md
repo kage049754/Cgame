@@ -940,7 +940,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 
 ## UI-REDESIGN-005 — Restore opponent visibility and compact gameplay hand bands
 
-- Task contract recorded in `AGENT_TASKS.md`. Implementation is in progress on `ui005-opponent-staging`: gameplay camera pitch adjusted to −39°, opponent stage moved to z=−3.85 and scaled to 0.66, hand panels now shrink/center with a responsive 1180px maximum, and scrim/border alpha is reduced to 0.22/0.52. `test_game_flow.gd` now asserts panel width/centering, projected Dealer-face position, five-card bounds, alternate landscape widths and long-status no-scroll. Exact CI/runtime screenshot verification is pending; no local Godot binary is installed.
+- Task contract recorded in `AGENT_TASKS.md`. Implementation is in progress on `ui005-opponent-staging`: gameplay camera pitch adjusted to −39°, opponent stage moved to z=−3.85 and scaled to 0.66, hand panels now shrink/center with a responsive 1180px maximum, and scrim/border alpha is reduced to 0.22/0.52. `test_game_flow.gd` now asserts panel width/centering, projected Dealer-face position, five-card bounds, split-hand status/active-hand rendering, alternate landscape widths and long-status no-scroll. Exact CI/runtime screenshot verification is pending; no local Godot binary is installed.
 - Add projected-bounds/layout assertions plus split-hand, 4+ card, long-status-text, safe-area and 16:9 no-scroll regressions. Preserve 88×126 cards, 64dp primary and 48dp secondary targets, all game rules and save behavior.
 - Required evidence: full Godot suite, exact-head Android APK checks, 2400×1080 emulator screenshot and 1600×720 logical geometry. Do not accept on node visibility alone; inspect the rendered screenshot.
 
