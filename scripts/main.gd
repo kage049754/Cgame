@@ -2283,7 +2283,11 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 				# A narrow horizontal profile makes the new face read as a card flip.
 				card_panel.scale = Vector2(0.035, 1.0)
 			else:
+				# ART-012: keep the tilt subtle so pip/rank readability is unchanged.
+				# Alternate a restrained clockwise/counter-clockwise tilt so a
+				# sequence of cards feels dealt rather than simply appearing.
 				card_panel.scale = Vector2(0.72, 0.72)
+				card_panel.rotation_degrees = -6.0 if index % 2 == 0 else 6.0
 				card_panel.modulate = Color(1, 1, 1, 0)
 		if has_existing_card:
 			_release_card_visual(existing_card)
@@ -2297,6 +2301,7 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 				deal_tween.tween_property(card_panel, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 			else:
 				deal_tween.tween_property(card_panel, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				deal_tween.parallel().tween_property(card_panel, "rotation_degrees", 0.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 				deal_tween.parallel().tween_property(card_panel, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	for old_index in range(existing_children.size() - 1, hand.size() - 1, -1):
 		var removed_card := existing_children[old_index] as Control
