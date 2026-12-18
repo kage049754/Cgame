@@ -114,3 +114,15 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - **Limitations:** Same-process app-level restore only; not process restart, interactive UI, Android device, or power-loss coverage.
 - **Verification record — Run #745 (`50366971402`), source commit `7337f69e3004e954c09869d49e89806cb063780b`:** four-case preflight regression passed; all Godot suites and game-flow passed; Android/Windows exports passed; Windows runtime emitted `ACTIVE_RUN_RUNTIME_SMOKE: PASS`, exited 0, and Windows active-run store tests passed 10 suites. Android emulator five-path install/launch/screenshot/PID/no-fatal/no-ANR checks passed. Artifacts: Android debug `17258481907`, Android emulator runtime evidence `17257913081`, Windows x64 `17258921467`, Windows runtime evidence `17258980831`. APK v1/v2/v3 signing verification and ZIP integrity checks passed.
 - **Status:** Verified for automated and CI runtime scope. Same-process Windows save/replace/Continue only; process restart, physical storage interruption/power loss, interactive Windows gameplay, and physical Android gameplay remain open.
+
+
+## Android-only platform matrix (19 December 2026)
+
+| Area | Required evidence | Status rule |
+|---|---|---|
+| Godot source/import and rules | Headless import plus all engine/rules/game-flow/save tests | Must pass on exact release SHA |
+| Android ARM64 package | APK ZIP integrity, package ID, signature, ARM64 libraries | Must pass; release APK |
+| Android emulator package | x86_64 APK integrity and package checks | Must pass |
+| Emulator runtime | Install, launch, process survival, logcat, gameplay markers and screenshots | Must pass; emulator only |
+| Physical Android | Install, launch, touch play, lifecycle, visual/performance review | Separate mandatory release sign-off; never infer from emulator |
+| Windows | No supported package or runtime | Out of scope |
