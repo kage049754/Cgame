@@ -1236,7 +1236,7 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Required evidence:** Exact-head CI logs, test output, Android ARM64 APK integrity/signature/ABI, emulator runtime evidence and app-scoped log scan. Physical-device validation remains separate.
 - **Risk / rollback:** Low; regression-test-only change. Preserve all assertions and production behavior.
 - **Owner:** ChatGPT; current session is ChatGPT-only. LMArena critique remains welcome in Issue #27.
-- **Status:** In progress. Survival RNG guard exists; Dungeon/Reaper assertions are being added.
+- **Status:** Implementation committed on `android-only-release` (QA-018 code in `2aaf1cb3a407304ddc0c638dd80871fcdf34182`; syntax correction in `a837aff66708d5200af2457d6e8349a97c282f65`). Exact-head Run #808 (`50393816160`) has passed scene/mode-flow tests, including the new Dungeon/Reaper assertions; Android exports and emulator runtime remain pending.
 
 
 ## DOCS-ANDROID-001 — Reconcile active governance and release docs with Android-only scope
@@ -1251,7 +1251,7 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Required evidence:** Source diff review and repository-wide search of active governance/release documents for Windows requirements; no runtime build is required for this documentation-only change.
 - **Risk / rollback:** Low. Documentation-only. Revert the affected documentation commit if it removes a required Android gate or erases historical context.
 - **Owner:** ChatGPT (Mode A; LMArena has no current-session response).
-- **Status:** In progress. Task contract recorded before documentation changes.
+- **Status:** Documentation changes committed on this branch; cross-document search and final diff review pending.
 
 
 ## QA-019 — Android exported-app default-path save/continue smoke
