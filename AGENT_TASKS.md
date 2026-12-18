@@ -11,7 +11,7 @@ This summary overrides stale status labels in older chronological contracts belo
 | ART-014 | Visuals / QA | **Verified** for original opponent scenes, rendered Android emulator previews, CI exports and Windows headless runtime. | Production art direction, physical-device performance and human visual approval remain future work. |
 | AUD-003 | Audio / QA | **Verified** on PR #23 source SHA 7905a9f7487005294bfb0a6b5c25fd471015b713 by Run #644; PR merged as main SHA 481b9c5c30095edc92cad480561679bdc4691193. | Inspect exact-main post-merge Run #645; then retain physical audio review as open. |
 | QA-015 | QA / Gameplay / Android / Windows | **Pending player validation** | Run PLAYTEST_PROTOCOL.md on a physical Android device and interactive Windows desktop; capture scenarios, defects and evidence. |
-| UX-015 | Android / UX / QA | **In progress — source audit next** | Inspect first-launch landscape menu, scroll reachability, safe areas, text scaling and touch-target geometry; implement only confirmed issues and regression tests. |
+| UX-015 | Android / UX / QA | **In progress — Continue Run priority implemented; CI pending** | Test that Continue Run immediately follows class selection, then inspect scroll reachability, safe areas, text scaling and touch-target geometry; validate on physical targets. |
 | PERF-015 | Android / Windows / QA | **Pending representative target measurements** | Collect sustained frame pacing, memory and thermal/stability observations on actual targets. Do not infer FPS budgets from startup samples. |
 | ART-015 | Visuals | **Queued after UX/performance blockers** | Improve coherent stylized opponent/card presentation; art quality is judged by readability and cohesion, not polygon count. |
 | AUD-004 | Audio | **Queued for human review** | Review procedural SFX/music/ambience coverage, mix, transitions and loop perception on actual speakers/headphones. |
@@ -40,6 +40,14 @@ This summary overrides stale status labels in older chronological contracts belo
 - **Owner / risk:** Android UX + QA coordinator; medium risk, high first-impression impact.
 - **Rollback:** Keep changes localized to menu layout/containers and preserve the prior layout behind a reversible commit.
 - **Status:** Source audit queued/in progress; no UI defect or fix is claimed yet.
+
+
+### UX-015 implementation checkpoint — Continue Run priority
+- **Source change:** `scripts/main.gd` now inserts the Continue Run button immediately after the class selector and before Survival/Dungeon actions. It remains hidden when no valid saved run exists, so the fresh-player menu layout does not gain an empty control.
+- **Regression:** `tests/test_game_flow.gd` asserts that a valid saved run exposes Continue Run and that its parent/order places it directly after the class selector.
+- **Commits:** source `ea635db35035d370ad476a69326991ce092e1e10`; regression test `3d036cac5e542ad0102d72bcdc3855fedcde5867`.
+- **Verification:** Not yet verified. Await the PR validation for this exact branch head; do not mark UX-015 complete from source inspection alone.
+- **Remaining:** physical Android first-launch/Continue Run review, scroll discoverability, safe-area/aspect-ratio/text-scale audit and Windows interactive menu review.
 
 ## PERF-015 — Sustained Android and Windows performance profile
 
