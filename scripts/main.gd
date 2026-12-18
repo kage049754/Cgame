@@ -80,6 +80,8 @@ var shutdown_in_progress := false
 
 var root_ui: Control
 var menu_panel: PanelContainer
+var menu_title_label: Label
+var menu_subtitle_label: Label
 var audio_settings_panel: PanelContainer
 var audio_settings_button: Button
 var accessibility_settings_panel: PanelContainer
@@ -665,9 +667,13 @@ func _apply_responsive_layout() -> void:
 	var usable_width := maxf(200.0, viewport_size.x - safe_left - safe_right)
 	var usable_height := maxf(280.0, viewport_size.y - safe_top - safe_bottom)
 	var safe_center_offset := Vector2((safe_left - safe_right) * 0.5, (safe_top - safe_bottom) * 0.5)
-	var menu_width := minf(600.0, maxf(200.0, usable_width - 24.0))
-	var menu_height := minf(600.0, maxf(280.0, usable_height - 24.0))
+	var menu_width := minf(560.0, maxf(280.0, usable_width - 28.0))
+	var menu_height := minf(680.0, maxf(360.0, usable_height - 28.0))
 	_set_centered_panel_layout(menu_panel, Vector2(menu_width, menu_height), safe_center_offset)
+	if menu_title_label != null:
+		_set_accessibility_font_size(menu_title_label, 29 if viewport_size.x < 520.0 else 36)
+	if menu_subtitle_label != null:
+		_set_accessibility_font_size(menu_subtitle_label, 12 if viewport_size.x < 520.0 else 14)
 	if audio_settings_panel != null:
 		var settings_size := Vector2(minf(520.0, maxf(240.0, usable_width - 24.0)), minf(560.0, maxf(300.0, usable_height - 24.0)))
 		_set_centered_panel_layout(audio_settings_panel, settings_size, safe_center_offset)
@@ -902,9 +908,7 @@ func _build_interface() -> void:
 
 	menu_panel = PanelContainer.new()
 	menu_panel.set_anchors_preset(Control.PRESET_CENTER)
-	menu_panel.position = Vector2(-300, -225)
-	menu_panel.size = Vector2(600, 450)
-	menu_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.035, 0.025, 0.03, 0.94), Color(0.55, 0.34, 0.16)))
+	menu_panel.add_theme_stylebox_override("panel", _menu_panel_style())
 	root_ui.add_child(menu_panel)
 
 	var menu_scroll := ScrollContainer.new()
@@ -914,36 +918,69 @@ func _build_interface() -> void:
 	menu_panel.add_child(menu_scroll)
 	var menu_box := VBoxContainer.new()
 	menu_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	menu_box.add_theme_constant_override("separation", 14)
+	menu_box.add_theme_constant_override("separation", 12)
 	menu_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	menu_scroll.add_child(menu_box)
-	menu_box.add_child(_label("BLACKJACK REQUIEM", 38, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER))
-	menu_box.add_child(_label("EVERY HAND HAS A PRICE", 15, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER))
-	menu_box.add_child(HSeparator.new())
-	menu_box.add_child(_label("A dark-fantasy blackjack survival game.", 17, Color(0.86, 0.83, 0.78), HORIZONTAL_ALIGNMENT_CENTER))
-	menu_box.add_child(_label("CHOOSE YOUR CLASS", 13, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER))
+
+	menu_box.add_child(_label("A GAME OF CHANCE. A FIGHT FOR SURVIVAL.", 11, Color("#c5a46b"), HORIZONTAL_ALIGNMENT_CENTER))
+	menu_title_label = _label("BLACKJACK\nREQUIEM", 36, Color("#f1e2c7"), HORIZONTAL_ALIGNMENT_CENTER)
+	menu_title_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.72))
+	menu_title_label.add_theme_constant_override("shadow_offset_x", 0)
+	menu_title_label.add_theme_constant_override("shadow_offset_y", 2)
+	menu_box.add_child(menu_title_label)
+	menu_subtitle_label = _label("EVERY HAND HAS A PRICE", 14, Color("#b99a72"), HORIZONTAL_ALIGNMENT_CENTER)
+	menu_box.add_child(menu_subtitle_label)
+	var menu_divider := HSeparator.new()
+	menu_divider.add_theme_color_override("separator", Color("#60452f"))
+	menu_box.add_child(menu_divider)
+	menu_box.add_child(_label("CHOOSE YOUR CLASS", 12, Color("#d0b88f"), HORIZONTAL_ALIGNMENT_CENTER))
 	class_selector = OptionButton.new()
-	class_selector.custom_minimum_size = Vector2(360, 46)
+	class_selector.custom_minimum_size = Vector2(360, 50)
+	class_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	class_selector.item_selected.connect(_on_class_selected)
 	menu_box.add_child(class_selector)
 	_refresh_class_selector()
-	var survival := _button("SURVIVAL  —  Endure the table", 21)
+
+	menu_box.add_child(_label("CHOOSE YOUR DESCENT", 12, Color("#d0b88f"), HORIZONTAL_ALIGNMENT_CENTER))
+	var survival := _button("SURVIVAL", 21)
+	survival.custom_minimum_size = Vector2(130, 64)
+	survival.add_theme_color_override("font_color", Color("#f5e7ce"))
 	survival.pressed.connect(func(): _start_game("survival"))
 	menu_box.add_child(survival)
-	var dungeon := _button("DUNGEON RUN  —  Descend through encounters", 21)
+	var survival_hint := _label("Endure the table. Build your deck. Outlast the house.", 12, Color("#a99b8b"), HORIZONTAL_ALIGNMENT_CENTER)
+	survival_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	menu_box.add_child(survival_hint)
+	var dungeon := _button("DUNGEON RUN", 21)
+	dungeon.custom_minimum_size = Vector2(130, 64)
+	dungeon.add_theme_color_override("font_color", Color("#f0d8d0"))
+	dungeon.add_theme_stylebox_override("normal", _panel_style(Color("#281b20"), Color("#8c5147")))
+	dungeon.add_theme_stylebox_override("hover", _panel_style(Color("#3b242b"), Color("#bd7563")))
+	dungeon.add_theme_stylebox_override("pressed", _panel_style(Color("#1a1216"), Color("#bd7563")))
 	dungeon.pressed.connect(func(): _start_game("dungeon"))
 	menu_box.add_child(dungeon)
-	continue_button = _button("CONTINUE RUN", 18)
+	var dungeon_hint := _label("Descend through hostile encounters and claim your way out.", 12, Color("#a99b8b"), HORIZONTAL_ALIGNMENT_CENTER)
+	dungeon_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	menu_box.add_child(dungeon_hint)
+
+	continue_button = _button("CONTINUE RUN", 17)
+	continue_button.custom_minimum_size = Vector2(130, 54)
 	continue_button.pressed.connect(_continue_run)
 	menu_box.add_child(continue_button)
-	audio_settings_button = _button("AUDIO SETTINGS", 16)
+	var menu_utility_row := HBoxContainer.new()
+	menu_utility_row.add_theme_constant_override("separation", 10)
+	menu_utility_row.add_child(_label("SETTINGS", 11, Color("#8e7c68"), HORIZONTAL_ALIGNMENT_CENTER))
+	menu_box.add_child(menu_utility_row)
+	audio_settings_button = _button("AUDIO", 14)
+	audio_settings_button.custom_minimum_size = Vector2(110, 44)
+	audio_settings_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	audio_settings_button.pressed.connect(_show_audio_settings)
-	menu_box.add_child(audio_settings_button)
-	accessibility_settings_button = _button("ACCESSIBILITY", 16)
+	menu_utility_row.add_child(audio_settings_button)
+	accessibility_settings_button = _button("ACCESSIBILITY", 14)
+	accessibility_settings_button.custom_minimum_size = Vector2(110, 44)
+	accessibility_settings_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	accessibility_settings_button.pressed.connect(_show_accessibility_settings)
-	menu_box.add_child(accessibility_settings_button)
-	menu_box.add_child(_label("Offline • Single-player • Local progression", 13, Color(0.58, 0.56, 0.53), HORIZONTAL_ALIGNMENT_CENTER))
-
+	menu_utility_row.add_child(accessibility_settings_button)
+	menu_box.add_child(_label("A DARK-FANTASY BLACKJACK ROGUELIKE", 10, Color("#786b5e"), HORIZONTAL_ALIGNMENT_CENTER))
 	audio_settings_panel = PanelContainer.new()
 	audio_settings_panel.set_anchors_preset(Control.PRESET_CENTER)
 	audio_settings_panel.size = Vector2(520, 560)
@@ -1230,6 +1267,21 @@ func _button(value: String, font_size: int) -> Button:
 	button.add_theme_stylebox_override("hover", _panel_style(Color(0.27, 0.14, 0.09), Color(0.78, 0.55, 0.25)))
 	button.add_theme_stylebox_override("pressed", _panel_style(Color(0.08, 0.06, 0.05), Color(0.78, 0.55, 0.25)))
 	return button
+
+func _menu_panel_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.035, 0.027, 0.035, 0.97)
+	style.border_color = Color("#87633c")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(22)
+	style.shadow_color = Color(0.0, 0.0, 0.0, 0.58)
+	style.shadow_size = 18
+	style.shadow_offset = Vector2(0, 7)
+	style.content_margin_left = 24
+	style.content_margin_right = 24
+	style.content_margin_top = 24
+	style.content_margin_bottom = 24
+	return style
 
 func _panel_style(fill: Color, border: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
