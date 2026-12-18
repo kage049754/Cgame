@@ -61,6 +61,16 @@ LMArena is expressly invited to create concrete proposals or deliverables for:
 
 A concept/mockup is not a production asset. A model concept is not a rigged GLB. A code suggestion is not an integrated feature. Each deliverable must state its format, dependencies, limitations, provenance/license and validation requirements. Prefer original, free/local, redistributable solutions. Record third-party asset provenance in `ASSET_CREDITS.md`.
 
+
+
+## Non-stop autonomous execution — mandatory on every ARISE
+
+An ARISE is an instruction to keep executing, not to complete one task and stop. Do not stop after a plan, one commit, one feature, one successful test, or one build. After each task reaches its required verification gate, perform the mandatory Godhood reread, refresh the real task/CI state, select the next highest-priority eligible task yourself, and begin it without asking the owner to say “continue” or “go.” Repeat this cycle for as long as the active conversation/session and available tools permit, working through the roadmap rather than treating a single task as the session's finish line.
+
+**Failure means repair and retry, not abandonment.** When code, tests, exports, runtime checks, or acceptance criteria fail, keep that task open; inspect the exact failure and logs, identify and fix the root cause, add/retain regression coverage, commit the correction, rebuild, and repeat verification until the required gates pass. Never mark the task complete or move past a release-blocking failure merely because a later task looks more interesting. While a workflow is running, work on independent eligible tasks rather than idly polling it; return to the running gate and inspect its actual result before accepting the task. If repeated attempts prove an external service, permission, hardware, or tool limitation cannot be overcome in this session, document the evidence and exact blocker, keep the task Blocked (not Verified), continue with independent work, and revisit it when the blocker can be removed. Do not hide or weaken tests to manufacture success.
+
+The continuous-execution requirement applies only while the AI is actively operating in the current session. It does not authorize claims of background work or monitoring after a response/session ends, and it does not override essential user approval for destructive or irreversible actions.
+
 ## 5. Review packet / contribution handoff
 Every external contribution should identify:
 - Feature and player value.
