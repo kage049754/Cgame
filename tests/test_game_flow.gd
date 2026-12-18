@@ -132,23 +132,26 @@ func _run() -> void:
 	if accessibility_panel_for_layout != null:
 		_check(accessibility_panel_for_layout.get_global_rect().get_center().distance_to(visible_rect.get_center()) <= 2.0, "Accessibility settings panel should be centered in the visible viewport.")
 	var ui_viewport := game.get_viewport()
-	var original_viewport_size: Vector2i = ui_viewport.size
-	ui_viewport.size = Vector2i(640, 360)
+	var ui_window: Window = game.get_window()
+	var original_window_size: Vector2i = ui_window.size
+	ui_window.size = Vector2i(640, 360)
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
 	var compact_visible_rect := ui_viewport.get_visible_rect()
+	_check(compact_visible_rect.size == Vector2(640, 360), "Compact layout test should resize the root viewport to 640x360 (actual=%s)." % compact_visible_rect.size)
 	var menu_brand_column := game.get("menu_brand_column") as Control
 	_check(compact_visible_rect.encloses(menu.get_global_rect()), "Compact 640x360 menu should remain fully inside its viewport.")
 	_check(menu_brand_column != null and not menu_brand_column.visible, "The decorative brand column should collapse on compact widths while actions stay available (visible=%s, viewport=%s)." % [str(menu_brand_column.visible if menu_brand_column != null else false), compact_visible_rect])
 	for panel_name in ["audio_settings_panel", "accessibility_settings_panel", "game_panel", "upgrade_panel", "route_panel", "run_summary_panel"]:
 		var compact_panel := game.get(panel_name) as Control
 		_check(compact_panel != null and compact_visible_rect.encloses(compact_panel.get_global_rect()), "%s should remain within the compact viewport (panel=%s, viewport=%s)." % [panel_name, compact_panel.get_global_rect() if compact_panel != null else "missing", compact_visible_rect])
-	ui_viewport.size = Vector2i(1600, 900)
+	ui_window.size = Vector2i(1600, 900)
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
 	var wide_visible_rect := ui_viewport.get_visible_rect()
+	_check(wide_visible_rect.size == Vector2(1600, 900), "Wide layout test should resize the root viewport to 1600x900 (actual=%s)." % wide_visible_rect.size)
 	_check(wide_visible_rect.encloses(menu.get_global_rect()), "Wide 1600x900 menu should remain fully inside its viewport.")
 	_check(menu_brand_column != null and menu_brand_column.visible, "The full brand composition should return on wide layouts.")
 	for panel_name in ["audio_settings_panel", "accessibility_settings_panel", "game_panel", "upgrade_panel", "route_panel", "run_summary_panel"]:
@@ -157,7 +160,7 @@ func _run() -> void:
 	for panel_name in ["audio_settings_panel", "accessibility_settings_panel", "upgrade_panel", "route_panel", "run_summary_panel"]:
 		var wide_overlay := game.get(panel_name) as Control
 		_check(wide_overlay != null and wide_overlay.get_global_rect().get_center().distance_to(wide_visible_rect.get_center()) <= 2.0, "%s should remain centered in the wide viewport (panel=%s, viewport_center=%s)." % [panel_name, wide_overlay.get_global_rect() if wide_overlay != null else "missing", wide_visible_rect.get_center()])
-	ui_viewport.size = original_viewport_size
+	ui_window.size = original_window_size
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
