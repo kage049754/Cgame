@@ -7,6 +7,17 @@
 **Current source-code head:** 7e9a2b64b90219944f8667a4c66d6974ffd178b3 (the next checkpoint commit updates documentation only)  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
+## AI collaboration model
+
+**ChatGPT builds. LMArena challenges. ChatGPT improves and verifies.**
+
+- ChatGPT is the sole project lead, primary developer, implementation owner, integrator, and final verifier.
+- LMArena is an independent external reviewer. It challenges concrete work and provides evidence-based recommendations; it does not implement or approve repository changes.
+- LMArena is not directly connected to GitHub. Reviews must be marked accurately as NOT REQUESTED, WAITING FOR USER-SUPPLIED REVIEW, RECEIVED, or UNAVAILABLE.
+- Gameplay, Visuals, Audio, Android, Windows, QA/Security, and Research are engineering categories owned by ChatGPT, not separate AI agents.
+- Review findings and ChatGPT decisions are recorded in [AI_REVIEW_LOG.md](AI_REVIEW_LOG.md).
+- See [AI_COLLABORATION_PROTOCOL.md](AI_COLLABORATION_PROTOCOL.md).
+
 ## Latest verified build
 
 **Run #301** — [49627979300](https://github.com/kage049754/Cgame/actions/runs/49627979300): main validation/export and Windows runtime jobs **success**; Android emulator job **failed before boot** because qemu could not load libpulse.so.0. Run #303 is validating the host-library fix.
