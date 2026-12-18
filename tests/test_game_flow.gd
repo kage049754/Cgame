@@ -125,6 +125,7 @@ func _run() -> void:
 	var action_controls := game.find_child("ActionControls", true, false) as HFlowContainer
 	_check(action_controls != null, "Gameplay actions should use wrapping controls for narrow screens.")
 	_check(class_selector != null and class_selector.item_count == 3, "Class selector should list Knight, Rogue, and Dealer.")
+	_check(class_selector.icon_max_width == 44, "Class selector portraits should remain compact and not dominate the lobby layout.")
 	_check(class_ability_button != null, "Class ability button should exist.")
 	_check(str(game.get("selected_class_id")) == "knight", "Knight should be the default unlocked class.")
 	_check(effects != null, "Combat status label should be present.")
