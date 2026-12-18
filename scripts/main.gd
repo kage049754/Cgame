@@ -616,9 +616,11 @@ func _run_headless_runtime_smoke() -> void:
 	await _shutdown_before_exit()
 
 static func _runtime_smoke_paths_are_clear(base_path: String) -> bool:
-	return not FileAccess.file_exists(base_path) \
-		and not FileAccess.file_exists(base_path + ".tmp") \
+	return (
+		not FileAccess.file_exists(base_path)
+		and not FileAccess.file_exists(base_path + ".tmp")
 		and not FileAccess.file_exists(base_path + ".bak")
+	)
 
 
 func _runtime_smoke_check(condition: bool, message: String) -> bool:
