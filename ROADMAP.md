@@ -49,7 +49,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Encounter director unit tests for rotation, scaling, finite Dungeon bounds, and invalid indices (CI step added; verification pending).
 - [x] Distinct opponent mechanics: Shark's Debt Collector punishes doubled losses; Reaper's Soul Toll increases loss damage and drains health on pushes.
 - [x] Branching Dungeon route choices and encounter modifiers; Sanctuary restores up to 4 health, Treasure Vault grants 4 shield, and Elite Table adds +4 next-opponent health in exchange for +2 run damage (Run #76 route tests and game-flow integration passed).
-- [x] Active-run save/resume with versioned JSON snapshots, Continue Run, route-state persistence, and recovery validation (Run #76 save/recovery tests passed).
+- [~] Active-run save/resume with versioned JSON snapshots, Continue Run, route-state persistence, and recovery validation. QA-016 adds staged writes and recoverable backup replacement; exact-head CI/runtime verification is pending.
 - [x] Verify the follow-up regression test that resumes directly into a pending Dungeon route selection (Run #135 passed).
 - [x] Run-end summary and persistent personal records (Run #99 passed); replay/restart polish remains open.
 
@@ -813,3 +813,8 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Run #640 failed in full game-flow parse because the separate test script referenced `EncounterDirectorScript` without declaring its own preload. Added `const EncounterDirectorScript = preload("res://scripts/encounter_director.gd")` to `tests/test_game_flow.gd` in `5caa26afb5c515fe05f98306903edaa606e29243`.
 - Generator compilation, deterministic double-generation/hash comparison and all seven WAV resource imports passed before the parse failure. Android and Windows runtime jobs were skipped as downstream dependencies.
 - Rebuild the corrected branch head; keep AUD-003 In progress until all main/audio/game-flow tests, Android five-path runtime, Windows headless runtime and artifacts pass.
+
+## QA-016 — Active-run save integrity hardening (19 December 2026)
+- **Implemented:** Save writes are staged and validated before the current save is moved aside. A `.bak` recovery path protects the last known-good snapshot across the two-step replacement used to accommodate Godot 4.4.1 Windows rename semantics. Missing/corrupt primary saves recover from a valid backup.
+- **Regression coverage:** Existing round-trip and validation suites plus overwrite, invalid replacement preservation, stale temporary cleanup, missing-primary recovery and corrupt-primary recovery.
+- **Status:** Implementation committed on main; exact-head Godot tests, Android/Windows exports, emulator runtime and Windows runtime evidence are pending. Physical power-loss/storage-interruption behavior remains open.
