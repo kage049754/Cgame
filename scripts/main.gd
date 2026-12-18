@@ -175,7 +175,7 @@ func _show_card_art_gallery() -> void:
 	column.add_theme_constant_override("separation", 7)
 	margins.add_child(column)
 	column.add_child(_label("BLACKJACK REQUIEM — CARD ART REVIEW", 27, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER))
-	column.add_child(_label("ALL 52 FACE VARIANTS  •  NUMERIC PIPS  •  ACE / COURT PORTRAITS  •  HOUSE BACK", 13, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER))
+	column.add_child(_label("ALL 52 FACE VARIANTS  •  12 SUIT-SPECIFIC COURT PORTRAITS  •  NUMERIC PIPS  •  HOUSE BACK", 13, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER))
 	var suit_rows := [
 		{"glyph":"♠", "name":"SPADES"},
 		{"glyph":"♥", "name":"HEARTS"},
@@ -2231,10 +2231,11 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 				court_stack.alignment = BoxContainer.ALIGNMENT_CENTER
 				court_stack.add_theme_constant_override("separation", 0)
 				var court_portrait := TextureRect.new()
-				court_portrait.texture = load("res://assets/art/court_%s.svg" % rank.to_lower())
+				court_portrait.texture = load(_court_portrait_texture_path(rank, suit))
 				court_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				court_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				court_portrait.custom_minimum_size = Vector2(28, 28)
+				court_portrait.custom_minimum_size = Vector2(30, 38)
+				court_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				court_stack.add_child(court_portrait)
 				var court_suit := TextureRect.new()
 				court_suit.texture = suit_texture
@@ -2322,6 +2323,25 @@ func _release_card_visuals(container: HFlowContainer) -> void:
 	for child in container.get_children():
 		_release_card_visual(child as Control)
 	card_visual_signatures.erase(container.get_instance_id())
+
+func _court_portrait_texture_path(rank: String, suit: String) -> String:
+	var rank_key := rank.to_lower()
+	var suit_key := ""
+	match suit:
+		"♠":
+			suit_key = "spade"
+		"♥":
+			suit_key = "heart"
+		"♦":
+			suit_key = "diamond"
+		"♣":
+			suit_key = "club"
+	if rank_key in ["j", "q", "k"]:
+		if not suit_key.is_empty():
+			return "res://assets/art/courts/%s_%s.svg" % [rank_key, suit_key]
+		return "res://assets/art/court_%s.svg" % rank_key
+	return "res://assets/art/court_k.svg"
+
 
 func _card_face_texture_path(suit: String) -> String:
 	match suit:
