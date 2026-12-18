@@ -58,7 +58,7 @@ Scope: Android 14 / API 34 x86_64 CI emulator, landscape, density 420. These val
 - Scope remains emulator smoke + Windows headless startup. It does not validate physical-device gameplay or interactive desktop play.
 
 ### QA-016 — Staged save replacement
-- **Exact test commit:** `bf45ed79a14f01b20d8b42cf848b333fd231ce7a`; workflow Run #648 / `50342549750` is in progress. Test matrix entry remains pending until the save test and all dependent platform jobs complete; see AGENT_TASKS.md for source/test commit references.
+- **Exact test commit:** `bf45ed79a14f01b20d8b42cf848b333fd231ce7a`; Run #648 / `50342549750` was cancelled after subsequent documentation commits superseded its head; Run #651 / `50343124741` was queued on an intermediate documentation head and will be superseded by this final documentation refresh. The final PR head must pass its full save and platform jobs before QA-016 is verified. See AGENT_TASKS.md for source/test commit references.
 
 ## Evidence record template
 - **Date / commit / game version:**
