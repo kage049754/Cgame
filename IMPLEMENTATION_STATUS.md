@@ -33,7 +33,7 @@ Older status sections below are chronological evidence records. Any old pending/
 - **Correction:** save now writes a same-directory `.tmp` sibling, flushes and checks the write error, reads and validates the staged payload using the existing loader, then calls `DirAccess.rename_absolute` to replace the destination. Failed writes/validation/replacement clean up the staged file; an invalid snapshot is rejected before any disk write.
 - **Regression:** `tests/test_active_run_store.gd` now covers replacing a stale temp, overwrite/readback of the newest health state, rejection of an invalid replacement while preserving the last valid snapshot, and temp cleanup.
 - **Commits:** task contract `096e1e8ca9d3e244f107ec277d50d908093141f8`; implementation `e92c4ed0ad8959dfaad9f23f331a319ff2087f52`; regression `bf45ed79a14f01b20d8b42cf848b333fd231ce7a`.
-- **Verification:** Run #648 / `50342549750` on head `bf45ed79a14f01b20d8b42cf848b333fd231ce7a` is in progress. Do not mark QA-016 complete until the active-run suite, full game-flow, exports, Android runtime and Windows runtime jobs pass and logs/artifacts are inspected.
+- **Verification:** Run #648 / `50342549750` on head `bf45ed79a14f01b20d8b42cf848b333fd231ce7a` was cancelled when subsequent documentation commits superseded that head. Run #651 / `50343124741` was queued on intermediate documentation head `4a817cc5fcc4384cb0d7fdca405a9be79847b3da`; the final documentation refresh below will trigger a new exact-head validation.  Do not mark QA-016 complete until the active-run suite, full game-flow, exports, Android runtime and Windows runtime jobs pass and logs/artifacts are inspected.
 
 ### Android emulator telemetry — Run #644
 API 34 x86_64 CI emulator, landscape, density 420. These are startup-only frame samples, not sustained gameplay benchmarks or physical-device metrics.
@@ -49,10 +49,11 @@ API 34 x86_64 CI emulator, landscape, density 420. These are startup-only frame 
 Do not interpret these 7–8 startup frames as steady-state FPS. The unusually high and variable startup samples warrant a real-device/desktop profile, but are not sufficient by themselves to justify rendering changes or set a performance budget.
 
 ### Next eligible work
-1. **Inspect Run #645** on exact main merge SHA `481b9c5c30095edc92cad480561679bdc4691193`; when complete, inspect every job and artifact before marking post-merge validation green.
-2. **UX-015:** source refinement committed on `godhood-roadmap-refresh`: Continue Run now immediately follows class selection and precedes new-run mode actions. The game-flow regression asserts this order. Exact-head CI is pending; physical Android scroll/reachability and Windows interactive menu checks remain open.
-3. **QA-015:** use `PLAYTEST_PROTOCOL.md` to validate full Survival/Dungeon sessions, save/recovery, settings, accessibility and long-session stability on physical Android and interactive Windows. CI does not satisfy player validation.
-4. **PERF-015:** capture representative sustained frame-time, memory and thermal/battery data on real targets; keep emulator startup telemetry separate.
+1. **Run #645 is verified:** exact main merge SHA `481b9c5c30095edc92cad480561679bdc4691193`; all three jobs passed and their logs/artifacts were inspected.
+2. **QA-016:** finish exact-head validation of staged save replacement and regression tests; inspect all platform jobs/logs/artifacts before marking verified.
+3. **UX-015:** source refinement committed on `godhood-roadmap-refresh`: Continue Run now immediately follows class selection and precedes new-run mode actions. The game-flow regression asserts this order. Exact-head CI is pending; physical Android scroll/reachability and Windows interactive menu checks remain open.
+4. **QA-015:** use `PLAYTEST_PROTOCOL.md` to validate full Survival/Dungeon sessions, save/recovery, settings, accessibility and long-session stability on physical Android and interactive Windows. CI does not satisfy player validation.
+5. **PERF-015:** capture representative sustained frame-time, memory and thermal/battery data on real targets; keep emulator startup telemetry separate.
   
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
