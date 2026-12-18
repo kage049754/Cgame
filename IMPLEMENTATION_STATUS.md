@@ -712,3 +712,22 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - ART-012-ANIM: `tests/test_game_flow.gd` passed in main job `155053185187`, including active hole-card flip, settled face-up state, reduced-motion immediate reveal/entrance, ±6° alternating entrance, neutral settle, and cancellation of a removed card's tween. Full game-flow emitted `BLACKJACK REQUIEM GAME FLOW: PASS`; strict ERROR/SCRIPT ERROR/ObjectDB leak/freed-target checks passed.
 - QA-014: `tests/test_card_art.gd` awaits `AudioDirector.shutdown_audio()`, asserts shutdown success, frees the game scene and waits two process frames. Run #623 card-art test passed its strict ERROR/SCRIPT ERROR/resource leak gate.
 - Both tasks are Verified for their automated and combined platform CI criteria. Human visual review and physical Android motion testing remain open.
+
+
+## AUD-003 implementation checkpoint — 18 December 2026
+- **Branch:** `aud003-layered-state-aware-ambience`, based on the verified ART-013/AND-013 branch head `59d5a767b00ef16d4c0f3d2298d3c788a3c1d1aa`.
+- **Discovery:** Existing AudioDirector had one generic six-second sine drone on the Ambience bus; all game states shared it, and music state transitions did not change ambience.
+- **Changes:** Added deterministic Python-standard-library generator `tools/generate_ambience.py` for seven 8-second loops: menu, table, survival, dungeon, boss, victory and defeat. Added CI generation and SHA-256 reproducibility checks. AudioDirector now caches the resources and uses two Ambience-bus players for 0.72-second crossfades synchronized with music state; muted state changes are remembered and selected immediately on re-enable; interrupted transitions are cancelled safely. A visible-warning low-drone fallback remains only when generated WAV resources are missing. Added resource/PCM and transition regression tests.
+- **Local generator check:** Independently ran the generator algorithm twice; seven WAVs are distinct, deterministic, 22050-Hz mono 16-bit, 8 seconds, peak 0.16, RMS 0.0478–0.0729, and first/last samples differ by at most 2/32767. The exact GitHub generator and full Godot test remain pending CI.
+- **Verification:** No Godot import/audio test, APK export, Android emulator runtime or Windows runtime has yet been accepted for AUD-003. Do not mark complete until exact-head CI and artifacts are inspected.
+
+
+
+### AUD-003 implementation checkpoint — 18 December 2026
+- **Source files:** `tools/generate_ambience.py`, `scripts/audio_director.gd`, `tests/test_audio_director.gd`, `.github/workflows/godot-ci.yml`, `ASSET_CREDITS.md`, `TECHNICAL_DECISIONS.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, `TEST_MATRIX.md`.
+- **Commits:** contract `72c1acf1111b930735d7ffda604a5603cbedd449`; generator `471a29dc58afbd573c32ba705f0f2eaa18fad91c`; cache/crossfade implementation `2018f1862d38439fe68fb098c5214271d126751e`; mute/re-enable correction `f534b11d156645552c4bee6befd45f886b8d8fa5`; CI generation/hash checks `2cfe01acebe5907e8643f5beb9a195ab7f8f5d3d`; resource/transition tests `16f555483fefb42fbb71f3e4e293ec6ba64c4937`; repeated-state sync fix `6ab7025c0f439c27aa9de9b2da9ba9c9cc10a5e4`; repeated-state regression `84c76b869a428adaa04f8a7b5b0cd6f5bebb5c0e`.
+- **Generator measurements:** seven distinct 8-second mono 22050-Hz 16-bit loops; deterministic hashes across two local runs; peak 0.16, RMS 0.0478–0.0729, first/last sample difference 0–2 PCM units. These are signal-integrity checks, not a human sound-quality assessment.
+- **Runtime design:** AudioDirector has a separate ambience stream cache and second Ambience-bus player, 0.72-second sine crossfade, matching state selection from music state, cancellation of interrupted transitions, remembered state while muted, and immediate latest-state selection on re-enable. Both players/tweens are included in graceful shutdown and fallback logs missing generated resources.
+- **Verification state:** Static review and local generator algorithm check only. Full exact-HEAD Python determinism, Godot import/audio tests, Android five-path emulator and Windows runtime are pending. Keep AUD-003 In progress until all logs/artifacts pass inspection.
+
+- **Saved-run integration:** `scripts/main.gd::_continue_run()` now calls `set_music_state(mode)` after restoring the snapshot; `tests/test_game_flow.gd` asserts Survival and Dungeon resumes restore matching music and ambience state. Full game-flow validation is pending Run #631.
