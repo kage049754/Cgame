@@ -833,3 +833,9 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - The exported Windows app smoke exercises the production default save path, menu discovery, initial restore, replacement restore, and success-only cleanup.
 - A preflight now refuses to touch a non-empty default save/recovery namespace. An isolated regression test covers primary, temporary, and backup collisions and checks sentinel-byte preservation.
 - Acceptance remains open until exact-head Godot tests/exports, Windows runtime smoke, Android emulator regression, and package artifacts are inspected. This does not claim process-restart durability or interactive Windows gameplay.
+
+
+## UX-016 — Dungeon route guidance clarity (in progress)
+- Correct the route panel headline so it distinguishes resource rewards from the Elite challenge. The new text is “Choose a reward or challenge the Elite.”
+- A game-flow regression checks the actual route-panel label; no route effects or progression behavior change.
+- CI and mobile rendered-layout review are pending. Do not claim readability verification without a route-panel capture.
