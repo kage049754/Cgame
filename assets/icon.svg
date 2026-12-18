@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#21151b"/>
+      <stop offset="1" stop-color="#08090d"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f1d49a"/>
+      <stop offset="1" stop-color="#8f5c2e"/>
+    </linearGradient>
+  </defs>
+  <rect x="18" y="18" width="476" height="476" rx="88" fill="url(#bg)" stroke="#a8753e" stroke-width="10"/>
+  <rect x="49" y="49" width="414" height="414" rx="62" fill="none" stroke="#5e3d2b" stroke-width="3"/>
+  <path d="M256 82 L279 133 L334 115 L317 170 L367 194 L314 219 L326 277 L270 256 L256 311 L242 256 L186 277 L198 219 L145 194 L195 170 L178 115 L233 133 Z" fill="none" stroke="url(#gold)" stroke-width="5" opacity=".85"/>
+  <path d="M256 145 C229 180 178 216 178 263 C178 300 207 322 237 309 C247 305 253 296 256 286 C259 296 265 305 275 309 C305 322 334 300 334 263 C334 216 283 180 256 145 Z" fill="url(#gold)"/>
+  <path d="M256 286 C245 324 226 346 204 366 L308 366 C286 346 267 324 256 286 Z" fill="#a36a35"/>
+  <path d="M165 390 H347" stroke="#d7b77d" stroke-width="7" stroke-linecap="round"/>
+  <text x="256" y="432" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="bold" letter-spacing="8" fill="#ead3a7">REQUIEM</text>
+  <circle cx="96" cy="96" r="7" fill="#a8753e"/>
+  <circle cx="416" cy="96" r="7" fill="#a8753e"/>
+  <circle cx="96" cy="416" r="7" fill="#a8753e"/>
+  <circle cx="416" cy="416" r="7" fill="#a8753e"/>
+</svg>

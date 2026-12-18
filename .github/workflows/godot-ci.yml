@@ -1,0 +1,546 @@
+name: Godot CI
+# Regression gate includes active-run route recovery and branching Dungeon integration.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Prevent documentation/source commits from piling up competing Android emulators.
+# The newest commit on a branch is the only one that should consume the runtime runner.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-export:
+    name: Import, rules, game flow, Android and Windows exports
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: barichello/godot-ci:4.4.1
+    env:
+      ANDROID_HOME: /usr/lib/android-sdk
+      ANDROID_SDK_ROOT: /usr/lib/android-sdk
+      JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate Android smoke script syntax
+        run: bash -n scripts/ci/android_emulator_smoke.sh
+
+
+      - name: Install Android build dependencies
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          for attempt in 1 2 3; do
+            if apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "APT package index update failed after three attempts." >&2
+              exit 1
+            fi
+            rm -rf /var/lib/apt/lists/*
+            sleep $((attempt * 10))
+          done
+          apt-get install -y --no-install-recommends openjdk-17-jdk-headless unzip curl file python3
+          set +o pipefail
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
+          set -o pipefail
+          sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "build-tools;34.0.0" "platforms;android-34" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+
+      - name: Run Android runtime telemetry parser tests
+        run: |
+          python3 -m py_compile scripts/ci/summarize_android_runtime.py tests/ci/test_android_runtime_telemetry.py
+          python3 tests/ci/test_android_runtime_telemetry.py
+
+      - name: Generate original gameplay SFX WAV assets
+        run: |
+          python3 --version
+          python3 -m py_compile tools/generate_sfx.py
+          python3 tools/generate_sfx.py
+          test "$(find assets/audio/sfx -maxdepth 1 -name '*.wav' -type f | wc -l)" -eq 12
+          for asset in assets/audio/sfx/*.wav; do test -s "$asset"; done
+
+      - name: Generate and verify original adaptive music arrangements
+        run: |
+          python3 -m py_compile tools/generate_music.py
+          python3 tools/generate_music.py
+          sha256sum assets/audio/music/*.wav > /tmp/music-hashes-first.txt
+          python3 tools/generate_music.py
+          sha256sum assets/audio/music/*.wav > /tmp/music-hashes-second.txt
+          diff -u /tmp/music-hashes-first.txt /tmp/music-hashes-second.txt
+          test "$(find assets/audio/music -maxdepth 1 -name '*.wav' -type f | wc -l)" -eq 6
+          for asset in assets/audio/music/*.wav; do test -s "$asset"; done
+
+      - name: Generate and verify original state-aware ambience loops
+        run: |
+          python3 -m py_compile tools/generate_ambience.py
+          python3 tools/generate_ambience.py
+          sha256sum assets/audio/ambience/*.wav > /tmp/ambience-hashes-first.txt
+          python3 tools/generate_ambience.py
+          sha256sum assets/audio/ambience/*.wav > /tmp/ambience-hashes-second.txt
+          diff -u /tmp/ambience-hashes-first.txt /tmp/ambience-hashes-second.txt
+          test "$(find assets/audio/ambience -maxdepth 1 -name '*.wav' -type f | wc -l)" -eq 7
+          for asset in assets/audio/ambience/*.wav; do test -s "$asset"; done
+      - name: Generate and validate original opponent OBJ UV mapping
+        run: |
+          python3 -m py_compile tools/prepare_opponent_uvs.py
+          python3 tools/prepare_opponent_uvs.py --write
+          python3 tools/prepare_opponent_uvs.py
+
+      - name: Install matching Godot export templates
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          curl --fail --location --retry 3 --retry-all-errors --retry-delay 5 --retry-max-time 240 --connect-timeout 30 --max-time 300 "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz" -o /tmp/godot-templates.tpz
+          mkdir -p /tmp/godot-templates
+          unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
+          cp /tmp/godot-templates/templates/* "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+
+      - name: Configure Godot 4.4 Android editor settings
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "/usr/lib/android-sdk"
+          export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+          test -f "$HOME/.config/godot/editor_settings-4.4.tres"
+          test -x "$JAVA_HOME/bin/java"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          test -x "$ANDROID_HOME/build-tools/34.0.0/aapt"
+          test -x "$ANDROID_HOME/build-tools/34.0.0/apksigner"
+          test -f "$HOME/.android/debug.keystore"
+          test -f "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk"
+
+      - name: Godot version
+        run: godot --version
+
+      - name: Import project
+        run: godot --headless --path . --import
+
+      - name: Run blackjack rule tests
+        run: godot --headless --path . --script tests/test_blackjack.gd
+
+      - name: Run Trump Card effect tests
+        run: godot --headless --path . --script tests/test_trump_cards.gd
+
+      - name: Run class system tests
+        run: godot --headless --path . --script tests/test_class_system.gd
+
+      - name: Run progression tests
+        run: godot --headless --path . --script tests/test_progression.gd
+
+      - name: Run build system tests
+        run: godot --headless --path . --script tests/test_build_system.gd
+
+      - name: Run active-run save and recovery tests
+        run: godot --headless --path . --script tests/test_active_run_store.gd
+
+      - name: Run encounter director tests
+        run: godot --headless --path . --script tests/test_encounter_director.gd
+
+      - name: Run Dungeon route tests
+        run: godot --headless --path . --script tests/test_dungeon_route_system.gd
+
+      - name: Run safe-area layout tests
+        run: godot --headless --path . --script tests/test_safe_area_layout.gd
+
+      - name: Run accessibility settings tests
+        run: godot --headless --path . --script tests/test_accessibility_settings.gd
+
+      - name: Run audio director tests
+        run: godot --headless --path . --script tests/test_audio_director.gd
+
+      - name: Run opponent system tests
+        run: godot --headless --path . --script tests/test_opponent_system.gd
+
+      - name: Run opponent visual tests
+        run: godot --headless --path . --script tests/test_opponent_visuals.gd
+
+      - name: Run opponent scene tests
+        run: godot --headless --path . --script tests/test_opponent_scenes.gd
+
+      - name: Run card art tests
+        run: |
+          set -o pipefail
+          timeout 180s godot --headless --verbose --path . --script tests/test_card_art.gd 2>&1 | tee /tmp/card-art-tests.log
+          grep -q "CARD ART TESTS: PASS" /tmp/card-art-tests.log
+          if grep -Eq "ERROR:|SCRIPT ERROR:|Resource still in use:|WARNING: ObjectDB instances leaked|Leaked instance:" /tmp/card-art-tests.log; then
+            echo "Card-art test log contains Godot errors or leaked resources." >&2
+            exit 1
+          fi
+        shell: bash
+
+
+
+
+      - name: Run scene and mode-flow smoke tests
+        run: |
+          godot --headless --verbose --path . --quit-after 600 --script tests/test_game_flow.gd 2>&1 | tee /tmp/game-flow.log
+          if grep -Eq "ERROR:|SCRIPT ERROR:|WARNING: ObjectDB instances leaked|WARNING: Target object freed before starting" /tmp/game-flow.log; then exit 1; fi
+
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          godot --headless --verbose --path . --export-debug "Android" build/BlackjackRequiem-debug.apk
+
+      - name: Verify Android APK structure
+        run: |
+          test -s build/BlackjackRequiem-debug.apk
+          unzip -tq build/BlackjackRequiem-debug.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs build/BlackjackRequiem-debug.apk
+          unzip -l build/BlackjackRequiem-debug.apk | grep -q "lib/arm64-v8a/"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/BlackjackRequiem-debug.apk | grep "package: name='org.kage049754.blackjackrequiem'"
+
+      - name: Export Android emulator x86_64 APK
+        run: |
+          godot --headless --verbose --path . --export-debug "Android Emulator x86_64" build/BlackjackRequiem-emulator-x86_64.apk
+          test -s build/BlackjackRequiem-emulator-x86_64.apk
+
+      - name: Verify Android emulator APK
+        run: |
+          unzip -tq build/BlackjackRequiem-emulator-x86_64.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs build/BlackjackRequiem-emulator-x86_64.apk
+          unzip -l build/BlackjackRequiem-emulator-x86_64.apk | grep -q "lib/x86_64/"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/BlackjackRequiem-emulator-x86_64.apk | grep "package: name='org.kage049754.blackjackrequiem'"
+
+      - name: Export Android card-art preview APK
+        run: |
+          godot --headless --verbose --path . --export-debug "Android Card Art Preview x86_64" build/BlackjackRequiem-card-art-preview.apk
+          test -s build/BlackjackRequiem-card-art-preview.apk
+          unzip -tq build/BlackjackRequiem-card-art-preview.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs build/BlackjackRequiem-card-art-preview.apk
+          unzip -l build/BlackjackRequiem-card-art-preview.apk | grep -q "lib/x86_64/"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/BlackjackRequiem-card-art-preview.apk | grep "package: name='org.kage049754.blackjackrequiem'"
+      - name: Export Android Dealer rig preview APK
+        run: |
+          godot --headless --verbose --path . --export-debug "Android Dealer Rig Preview x86_64" build/BlackjackRequiem-dealer-rig-preview.apk
+          test -s build/BlackjackRequiem-dealer-rig-preview.apk
+          unzip -tq build/BlackjackRequiem-dealer-rig-preview.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs build/BlackjackRequiem-dealer-rig-preview.apk
+          unzip -l build/BlackjackRequiem-dealer-rig-preview.apk | grep -q "lib/x86_64/"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/BlackjackRequiem-dealer-rig-preview.apk | grep "package: name='org.kage049754.blackjackrequiem'"
+      - name: Export Android Shark rig preview APK
+        run: |
+          godot --headless --verbose --path . --export-debug "Android Shark Rig Preview x86_64" build/BlackjackRequiem-shark-rig-preview.apk
+          test -s build/BlackjackRequiem-shark-rig-preview.apk
+          unzip -tq build/BlackjackRequiem-shark-rig-preview.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs build/BlackjackRequiem-shark-rig-preview.apk
+          unzip -l build/BlackjackRequiem-shark-rig-preview.apk | grep -q "lib/x86_64/"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/BlackjackRequiem-shark-rig-preview.apk | grep "package: name='org.kage049754.blackjackrequiem'"
+
+      - name: Export Android Reaper rig preview APK
+        run: |
+          godot --headless --verbose --path . --export-debug "Android Reaper Rig Preview x86_64" build/BlackjackRequiem-reaper-rig-preview.apk
+          test -s build/BlackjackRequiem-reaper-rig-preview.apk
+          unzip -tq build/BlackjackRequiem-reaper-rig-preview.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs build/BlackjackRequiem-reaper-rig-preview.apk
+          unzip -l build/BlackjackRequiem-reaper-rig-preview.apk | grep -q "lib/x86_64/"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/BlackjackRequiem-reaper-rig-preview.apk | grep "package: name='org.kage049754.blackjackrequiem'"
+
+      - name: Export Windows desktop build
+        run: |
+          mkdir -p build/windows
+          godot --headless --path . --export-release "Windows Desktop" build/windows/BlackjackRequiem.exe
+          test -s build/windows/BlackjackRequiem.exe
+          file build/windows/BlackjackRequiem.exe | grep -q "PE32+ executable.*x86-64"
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackjack-requiem-android-debug
+          path: build/BlackjackRequiem-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Android emulator APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackjack-requiem-android-emulator-x86_64
+          path: build/BlackjackRequiem-emulator-x86_64.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Android card-art preview APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackjack-requiem-card-art-preview
+          path: build/BlackjackRequiem-card-art-preview.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload Android Dealer rig preview APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackjack-requiem-dealer-rig-preview
+          path: build/BlackjackRequiem-dealer-rig-preview.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload Android Shark rig preview APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackjack-requiem-shark-rig-preview
+          path: build/BlackjackRequiem-shark-rig-preview.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Android Reaper rig preview APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackjack-requiem-reaper-rig-preview
+          path: build/BlackjackRequiem-reaper-rig-preview.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackjack-requiem-windows-x64
+          path: build/windows/
+          if-no-files-found: error
+          retention-days: 14
+
+  android-emulator-smoke:
+    name: Install and launch on Android emulator
+    needs: validate-and-export
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - name: Checkout Android smoke script
+        uses: actions/checkout@v4
+
+      - name: Download x86_64 Android emulator APK
+        uses: actions/download-artifact@v4
+        with:
+          name: blackjack-requiem-android-emulator-x86_64
+          path: build
+
+      - name: Download Android card-art preview APK
+        uses: actions/download-artifact@v4
+        with:
+          name: blackjack-requiem-card-art-preview
+          path: build
+      - name: Download Android Dealer rig preview APK
+        uses: actions/download-artifact@v4
+        with:
+          name: blackjack-requiem-dealer-rig-preview
+          path: build
+      - name: Download Android Shark rig preview APK
+        uses: actions/download-artifact@v4
+        with:
+          name: blackjack-requiem-shark-rig-preview
+          path: build
+
+      - name: Download Android Reaper rig preview APK
+        uses: actions/download-artifact@v4
+        with:
+          name: blackjack-requiem-reaper-rig-preview
+          path: build
+
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: 15859902
+          packages: ''
+
+      - name: Preinstall Android emulator SDK packages with bounded retries
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p runtime-evidence
+          echo "ANDROID_HOME=$ANDROID_HOME" | tee runtime-evidence/sdkmanager-environment.txt
+          SDKMANAGER="$(command -v sdkmanager)"
+          echo "SDKMANAGER=$SDKMANAGER" | tee -a runtime-evidence/sdkmanager-environment.txt
+          "$SDKMANAGER" --version | tee runtime-evidence/sdkmanager-version.txt
+          CMDLINE_TOOLS_DIR="$(dirname "$(dirname "$SDKMANAGER")")"
+          if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            rm -rf "$ANDROID_HOME/cmdline-tools/latest"
+            ln -s "$CMDLINE_TOOLS_DIR" "$ANDROID_HOME/cmdline-tools/latest"
+          fi
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          for attempt in 1 2 3; do
+            log="runtime-evidence/sdkmanager-android-packages-attempt-${attempt}.log"
+            set +e
+            "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "build-tools;37.0.0" platform-tools "platforms;android-34" emulator "system-images;android-34;default;x86_64" --channel=0 --verbose > "$log" 2>&1
+            install_status=$?
+            set -e
+            cat "$log"
+            if [ "$install_status" -eq 0 ] && [ -x "$ANDROID_HOME/emulator/emulator" ] && [ -x "$ANDROID_HOME/platform-tools/adb" ]; then
+              stat -c '%n %s bytes' "$ANDROID_HOME/emulator/emulator" | tee runtime-evidence/emulator-binary.txt
+              "$ANDROID_HOME/platform-tools/adb" version | tee runtime-evidence/adb-version.txt
+              printf 'ANDROID_EMULATOR_SDK_INSTALL: PASS (attempt %s)\n' "$attempt" | tee runtime-evidence/sdkmanager-android-packages-result.txt
+              exit 0
+            fi
+            printf 'Attempt %s failed (sdkmanager exit %s; emulator binary present: %s)\n' "$attempt" "$install_status" "$([ -x "$ANDROID_HOME/emulator/emulator" ] && echo yes || echo no)" | tee -a runtime-evidence/sdkmanager-android-packages-result.txt
+            if [ "$attempt" -lt 3 ]; then
+              rm -rf "$ANDROID_HOME/temp" "$ANDROID_HOME/.temp"
+              mkdir -p "$ANDROID_HOME/temp"
+              sleep $((attempt * 10))
+            fi
+          done
+          echo 'Android SDK package installation failed after three attempts; inspect runtime-evidence/sdkmanager-android-packages-attempt-*.log.' >&2
+          exit 1
+      - name: Install Android emulator host libraries and verify qemu dependencies
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p runtime-evidence
+          for attempt in 1 2 3; do
+            if sudo apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo 'apt-get update failed after three attempts.' >&2
+              exit 1
+            fi
+            sleep $((attempt * 10))
+          done
+          sudo apt-get install -y libpulse0
+          dpkg-query -W -f='${Version}\n' libpulse0 | tee runtime-evidence/libpulse0-version.txt
+          EMULATOR_LIBRARY_PATH="$ANDROID_HOME/emulator/lib64:$ANDROID_HOME/emulator/lib64/qt/lib:$ANDROID_HOME/emulator/lib64/gles_swiftshader"
+          for binary in "$ANDROID_HOME/emulator/emulator" "$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64"; do
+            log="runtime-evidence/$(basename "$binary").ldd.txt"
+            LD_LIBRARY_PATH="$EMULATOR_LIBRARY_PATH${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ldd "$binary" | tee "$log"
+            if grep -q 'not found' "$log"; then
+              echo "Unresolved shared-library dependency for $binary; see $log." >&2
+              exit 1
+            fi
+          done
+          LD_LIBRARY_PATH="$EMULATOR_LIBRARY_PATH${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$ANDROID_HOME/emulator/emulator" -version | tee runtime-evidence/emulator-sdk-version.txt
+          echo 'ANDROID_EMULATOR_HOST_LIBRARIES: PASS' | tee runtime-evidence/emulator-host-libraries-result.txt
+
+      - name: Enable KVM acceleration when available
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p runtime-evidence
+          if [[ -e /dev/kvm ]]; then
+            sudo chmod 666 /dev/kvm
+          fi
+          if [[ -r /dev/kvm && -w /dev/kvm ]] && "$ANDROID_HOME/emulator/emulator" -accel-check > runtime-evidence/kvm-accel-check.txt 2>&1; then
+            echo "KVM_AVAILABLE=true" | tee runtime-evidence/kvm-availability.txt
+            cat runtime-evidence/kvm-accel-check.txt
+          else
+            echo "KVM_AVAILABLE=false; falling back to Android Emulator TCG mode." | tee runtime-evidence/kvm-availability.txt
+            echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
+            "$ANDROID_HOME/emulator/emulator" -accel-check > runtime-evidence/kvm-accel-check.txt 2>&1 || true
+            cat runtime-evidence/kvm-accel-check.txt
+          fi
+          ls -l /dev/kvm > runtime-evidence/kvm-device.txt 2>&1 || true
+
+      - name: Install, launch, and capture runtime evidence
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          cores: 2
+          emulator-boot-timeout: 900
+          disable-linux-hw-accel: auto
+          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu software -noaudio -no-boot-anim -camera-back none -camera-front none -memory 4096
+          # Avoid post-boot settings-service mutations; the emulator image can
+          # restart system services under CI memory pressure.
+          disable-animations: false
+          script: |
+            bash scripts/ci/android_emulator_smoke.sh
+            APK_PATH=build/BlackjackRequiem-card-art-preview.apk EVIDENCE_DIR=runtime-evidence/card-art-preview EXPECTED_READY_MARKER=BLACKJACK_REQUIEM_CARD_ART_PREVIEW_READY bash scripts/ci/android_emulator_smoke.sh
+            APK_PATH=build/BlackjackRequiem-dealer-rig-preview.apk EVIDENCE_DIR=runtime-evidence/dealer-rig-preview EXPECTED_READY_MARKER=BLACKJACK_REQUIEM_DEALER_RIG_PREVIEW_READY bash scripts/ci/android_emulator_smoke.sh
+            APK_PATH=build/BlackjackRequiem-shark-rig-preview.apk EVIDENCE_DIR=runtime-evidence/shark-rig-preview EXPECTED_READY_MARKER=BLACKJACK_REQUIEM_SHARK_RIG_PREVIEW_READY bash scripts/ci/android_emulator_smoke.sh
+            APK_PATH=build/BlackjackRequiem-reaper-rig-preview.apk EVIDENCE_DIR=runtime-evidence/reaper-rig-preview EXPECTED_READY_MARKER=BLACKJACK_REQUIEM_REAPER_RIG_PREVIEW_READY bash scripts/ci/android_emulator_smoke.sh
+
+
+      - name: Upload Android emulator runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackjack-requiem-android-emulator-runtime-evidence
+          path: runtime-evidence/
+          if-no-files-found: warn
+          retention-days: 14
+
+  windows-runtime-smoke:
+    name: Launch Windows executable
+    needs: validate-and-export
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download Windows x64 build
+        uses: actions/download-artifact@v4
+        with:
+          name: blackjack-requiem-windows-x64
+          path: build/windows
+
+      - name: Launch exported game in Windows headless runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path runtime-evidence | Out-Null
+          $exe = (Resolve-Path "build/windows/BlackjackRequiem.exe").Path
+          $evidenceDir = (Resolve-Path "runtime-evidence").Path
+          $stdoutPath = Join-Path $evidenceDir "windows-runtime.stdout.log"
+          $stderrPath = Join-Path $evidenceDir "windows-runtime.stderr.log"
+          $startedAt = Get-Date
+          $process = Start-Process -FilePath $exe -ArgumentList @("--headless", "--verbose", "--", "--blackjack-runtime-smoke") -PassThru -Wait -WindowStyle Hidden -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
+          $duration = (Get-Date) - $startedAt
+          $stdout = if (Test-Path $stdoutPath) { Get-Content $stdoutPath -Raw } else { "" }
+          $stderr = if (Test-Path $stderrPath) { Get-Content $stderrPath -Raw } else { "" }
+          $combinedLog = $stdout + [Environment]::NewLine + $stderr
+          $combinedLog | Out-File -FilePath "runtime-evidence/windows-runtime.log" -Encoding utf8
+          @("ExitCode=$($process.ExitCode)", "DurationSeconds=$([math]::Round($duration.TotalSeconds, 2))", "Executable=$exe") | Set-Content "runtime-evidence/process-result.txt"
+          if ($process.ExitCode -ne 0) {
+            throw "Windows Godot runtime exited with code $($process.ExitCode)."
+          }
+          if ($combinedLog -match "SCRIPT ERROR:|ERROR: Failed to load script|FATAL:|ObjectDB instances leaked|Leaked instance:") {
+            throw "Windows runtime log contains a fatal engine error or leaked audio/resource instances."
+          }
+          if ($combinedLog -notmatch "ACTIVE_RUN_RUNTIME_SMOKE: PASS") {
+            throw "Windows runtime did not complete the default-path save, replacement, and Continue Run smoke."
+          }
+          if ($duration.TotalSeconds -lt 1.0) {
+            throw "Windows runtime exited too quickly to establish successful scene startup."
+          }
+          "WINDOWS RUNTIME SMOKE: PASS (default-path active-run save/replace/Continue Run and graceful shutdown completed)." | Set-Content "runtime-evidence/result.txt"
+          Write-Host "WINDOWS RUNTIME SMOKE: PASS"
+          $saveTestStdout = Join-Path $evidenceDir "active-run-save-tests.stdout.log"
+          $saveTestStderr = Join-Path $evidenceDir "active-run-save-tests.stderr.log"
+          $saveTest = Start-Process -FilePath $exe -ArgumentList @("--headless", "--verbose", "--script", "res://tests/test_active_run_store.gd") -PassThru -Wait -WindowStyle Hidden -RedirectStandardOutput $saveTestStdout -RedirectStandardError $saveTestStderr
+          $saveTestOut = if (Test-Path $saveTestStdout) { Get-Content $saveTestStdout -Raw } else { "" }
+          $saveTestErr = if (Test-Path $saveTestStderr) { Get-Content $saveTestStderr -Raw } else { "" }
+          $saveTestLog = $saveTestOut + [Environment]::NewLine + $saveTestErr
+          $saveTestLog | Out-File -FilePath "runtime-evidence/active-run-save-tests.log" -Encoding utf8
+          if ($saveTest.ExitCode -ne 0) {
+            throw "Windows active-run save-store tests exited with code $($saveTest.ExitCode)."
+          }
+          if ($saveTestLog -notmatch "ACTIVE RUN SAVE TESTS: PASS \(10 suites\)") {
+            throw "Windows active-run save-store suite did not emit its 10-suite pass marker."
+          }
+          if ($saveTestLog -match "SCRIPT ERROR:|ERROR: Failed to load script|FATAL:|ObjectDB instances leaked|Leaked instance:") {
+            throw "Windows active-run save-store test log contains a fatal engine or resource-leak diagnostic."
+          }
+          "WINDOWS ACTIVE-RUN SAVE TESTS: PASS (10 suites; backup/replace/recovery exercised on Windows filesystem)." | Set-Content "runtime-evidence/active-run-save-tests-result.txt"
+          Write-Host "WINDOWS ACTIVE-RUN SAVE TESTS: PASS"
+
+      - name: Upload Windows runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackjack-requiem-windows-runtime-evidence
+          path: runtime-evidence/
+          if-no-files-found: warn
+          retention-days: 14
