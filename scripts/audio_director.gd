@@ -4,14 +4,19 @@ var player: AudioStreamPlayer
 var music_player: AudioStreamPlayer
 var music_transition_player: AudioStreamPlayer
 var ambience_player: AudioStreamPlayer
+var ambience_transition_player: AudioStreamPlayer
+var ambience_state := "menu"
 var music_state := "menu"
 var music_transition_tween: Tween
+var ambience_transition_tween: Tween
 var owned_audio_buses: Array[String] = []
 var shutdown_started := false
 var sfx_stream_cache: Dictionary = {}
 var music_stream_cache: Dictionary = {}
+var ambience_stream_cache: Dictionary = {}
 var missing_sfx_resources: Dictionary = {}
 var missing_music_resources: Dictionary = {}
+var missing_ambience_resources: Dictionary = {}
 const SFX_EFFECTS: Array[String] = ["card_draw", "select", "win", "lose", "reward", "route", "boss_intro", "victory", "defeat", "attack", "shield", "heal"]
 const SETTINGS_PATH := "user://audio_settings.cfg"
 const SFX_BUS := "SFX"
@@ -19,7 +24,9 @@ const MUSIC_BUS := "Music"
 const AMBIENCE_BUS := "Ambience"
 const SFX_RESOURCE_ROOT := "res://assets/audio/sfx/"
 const MUSIC_RESOURCE_ROOT := "res://assets/audio/music/"
+const AMBIENCE_RESOURCE_ROOT := "res://assets/audio/ambience/"
 const MUSIC_STATES: Array[String] = ["menu", "survival", "dungeon", "boss", "victory", "defeat"]
+const AMBIENCE_STATES: Array[String] = ["menu", "table", "survival", "dungeon", "boss", "victory", "defeat"]
 const SAMPLE_RATE := 22050
 
 var music_volume := 0.48
@@ -40,6 +47,9 @@ func shutdown_audio() -> bool:
 	if music_transition_tween != null and music_transition_tween.is_running():
 		music_transition_tween.kill()
 	music_transition_tween = null
+	if ambience_transition_tween != null and ambience_transition_tween.is_running():
+		ambience_transition_tween.kill()
+	ambience_transition_tween = null
 
 	var players_to_release := _collect_audio_players()
 	var playback_refs := _stop_and_detach_audio_players(players_to_release)
@@ -52,8 +62,10 @@ func shutdown_audio() -> bool:
 	music_player = null
 	music_transition_player = null
 	ambience_player = null
+	ambience_transition_player = null
 	sfx_stream_cache.clear()
 	music_stream_cache.clear()
+	ambience_stream_cache.clear()
 	await get_tree().process_frame
 	_remove_owned_audio_buses()
 	await get_tree().process_frame
@@ -87,7 +99,7 @@ func _wait_for_audio_playbacks(playback_refs: Array[WeakRef]) -> bool:
 
 func _collect_audio_players() -> Array[AudioStreamPlayer]:
 	var players_to_release: Array[AudioStreamPlayer] = []
-	for candidate in [player, music_player, music_transition_player, ambience_player]:
+	for candidate in [player, music_player, music_transition_player, ambience_player, ambience_transition_player]:
 		var audio_player := candidate as AudioStreamPlayer
 		if audio_player != null and is_instance_valid(audio_player):
 			players_to_release.append(audio_player)
@@ -111,6 +123,10 @@ func _release_audio_resources() -> void:
 		if music_transition_tween.is_running():
 			music_transition_tween.kill()
 		music_transition_tween = null
+	if ambience_transition_tween != null:
+		if ambience_transition_tween.is_running():
+			ambience_transition_tween.kill()
+		ambience_transition_tween = null
 	var players_to_release := _collect_audio_players()
 	for audio_player in players_to_release:
 		audio_player.stop()
@@ -120,8 +136,10 @@ func _release_audio_resources() -> void:
 	music_player = null
 	music_transition_player = null
 	ambience_player = null
+	ambience_transition_player = null
 	sfx_stream_cache.clear()
 	music_stream_cache.clear()
+	ambience_stream_cache.clear()
 	_remove_owned_audio_buses()
 
 func _ready() -> void:
@@ -145,11 +163,17 @@ func _ready() -> void:
 	music_transition_player.bus = MUSIC_BUS
 	music_transition_player.volume_db = -80.0
 	add_child(music_transition_player)
+	_build_ambience_stream_cache()
 	ambience_player = AudioStreamPlayer.new()
 	ambience_player.name = "AmbiencePlayer"
 	ambience_player.bus = AMBIENCE_BUS
-	ambience_player.stream = _build_ambience_loop()
+	ambience_player.stream = _load_ambience_resource(ambience_state)
 	add_child(ambience_player)
+	ambience_transition_player = AudioStreamPlayer.new()
+	ambience_transition_player.name = "AmbienceTransitionPlayer"
+	ambience_transition_player.bus = AMBIENCE_BUS
+	ambience_transition_player.volume_db = -80.0
+	add_child(ambience_transition_player)
 	_apply_volumes()
 	if music_enabled:
 		music_player.play()
@@ -220,6 +244,7 @@ func set_music_state(state: String) -> void:
 	if music_state == next_state:
 		return
 	music_state = next_state
+	set_ambience_state(next_state)
 	if music_player == null or music_transition_player == null or not music_enabled or shutdown_started:
 		return
 	var next_stream := _load_music_resource(next_state)
@@ -244,15 +269,85 @@ func set_music_state(state: String) -> void:
 		music_transition_tween = null
 	)
 
-func _build_ambience_loop() -> AudioStreamWAV:
+func _build_ambience_stream_cache() -> void:
+	ambience_stream_cache.clear()
+	missing_ambience_resources.clear()
+	for state in AMBIENCE_STATES:
+		var stream := _load_ambience_resource(state)
+		if stream != null and not stream.data.is_empty():
+			ambience_stream_cache[state] = stream
+
+func _load_ambience_resource(state: String) -> AudioStreamWAV:
+	if not AMBIENCE_STATES.has(state):
+		return null
+	if ambience_stream_cache.has(state):
+		return ambience_stream_cache[state] as AudioStreamWAV
+	var resource_path := AMBIENCE_RESOURCE_ROOT + state + ".wav"
+	if not ResourceLoader.exists(resource_path):
+		if not missing_ambience_resources.has(state):
+			missing_ambience_resources[state] = true
+			push_warning("Missing original ambience resource; using logged low-drone fallback: " + resource_path)
+		return _build_ambience_fallback()
+	var stream := load(resource_path) as AudioStreamWAV
+	if stream == null or stream.data.is_empty():
+		if not missing_ambience_resources.has(state):
+			missing_ambience_resources[state] = true
+			push_warning("Invalid ambience resource; using logged low-drone fallback: " + resource_path)
+		return _build_ambience_fallback()
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_begin = 0
+	stream.loop_end = int(stream.data.size() / 2)
+	ambience_stream_cache[state] = stream
+	return stream
+
+func _cancel_ambience_transition() -> void:
+	if ambience_transition_tween != null and ambience_transition_tween.is_running():
+		ambience_transition_tween.kill()
+	ambience_transition_tween = null
+	if ambience_transition_player != null:
+		ambience_transition_player.stop()
+		ambience_transition_player.stream = null
+		ambience_transition_player.volume_db = -80.0
+	if ambience_player != null:
+		ambience_player.volume_db = 0.0
+
+func set_ambience_state(state: String) -> void:
+	var next_state := state if AMBIENCE_STATES.has(state) else "table"
+	if ambience_state == next_state:
+		return
+	ambience_state = next_state
+	if ambience_player == null or ambience_transition_player == null or not ambience_enabled or shutdown_started:
+		return
+	var next_stream := _load_ambience_resource(next_state)
+	if next_stream == null:
+		return
+	_cancel_ambience_transition()
+	ambience_transition_player.stream = next_stream
+	ambience_transition_player.play()
+	ambience_transition_tween = create_tween()
+	ambience_transition_tween.parallel().tween_property(ambience_player, "volume_db", -80.0, 0.72).set_trans(Tween.TRANS_SINE)
+	ambience_transition_tween.parallel().tween_property(ambience_transition_player, "volume_db", 0.0, 0.72).set_trans(Tween.TRANS_SINE)
+	ambience_transition_tween.tween_callback(func() -> void:
+		if ambience_player != null and is_instance_valid(ambience_player):
+			ambience_player.stop()
+			ambience_player.stream = null
+			ambience_player.volume_db = 0.0
+		var previous_player := ambience_player
+		ambience_player = ambience_transition_player
+		ambience_transition_player = previous_player
+		if ambience_transition_player != null:
+			ambience_transition_player.volume_db = -80.0
+		ambience_transition_tween = null
+	)
+
+func _build_ambience_fallback() -> AudioStreamWAV:
+	# Visible-warning fallback only; normal CI/export runs generate seven authored loops.
 	var frames := SAMPLE_RATE * 6
 	var bytes := PackedByteArray()
 	bytes.resize(frames * 2)
 	for frame in range(frames):
 		var time := float(frame) / float(SAMPLE_RATE)
-		var low_drone := sin(TAU * 49.0 * time) * 0.48
-		low_drone += sin(TAU * 73.42 * time) * 0.24
-		low_drone += sin(TAU * 98.0 * time) * 0.12
+		var low_drone := sin(TAU * 49.0 * time) * 0.48 + sin(TAU * 73.42 * time) * 0.24 + sin(TAU * 98.0 * time) * 0.12
 		var slow_wind := sin(TAU * 0.17 * time) * 0.5 + 0.5
 		var sample := low_drone * (0.55 + slow_wind * 0.25) * 0.035
 		bytes.encode_s16(frame * 2, int(clampf(sample, -1.0, 1.0) * 32767.0))
