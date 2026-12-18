@@ -10,6 +10,9 @@ const EncounterDirectorScript = preload("res://scripts/encounter_director.gd")
 var failures := 0
 
 func _initialize() -> void:
+	# The no-scrollbar regression targets the landscape lobby. Headless CI
+	# otherwise starts with a square viewport, which exercises portrait rules.
+	root.size = Vector2i(1280, 720)
 	call_deferred("_run")
 
 func _run() -> void:
