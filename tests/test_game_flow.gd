@@ -216,7 +216,8 @@ func _run() -> void:
 		var card_right: float = second_card.global_position.x + second_card.size.x
 		var card_center: float = (card_left + card_right) / 2.0
 		var visual_rect: Rect2 = preview_player_cards.get_global_rect()
-		_check(absf(card_center - (visual_rect.position.x + visual_rect.size.x / 2.0)) < 24.0, "Player cards should be centered within the table hand zone.")		_check(first_card.custom_minimum_size.x >= 88.0 and first_card.custom_minimum_size.y >= 126.0, "Gameplay cards should meet the enlarged 88×126 logical size target.")
+		_check(absf(card_center - (visual_rect.position.x + visual_rect.size.x / 2.0)) < 24.0, "Player cards should be centered within the table hand zone.")
+		_check(first_card.custom_minimum_size.x >= 88.0 and first_card.custom_minimum_size.y >= 126.0, "Gameplay cards should meet the enlarged 88×126 logical size target.")
 	_check(preview_dealer_cards != null and preview_dealer_cards.get_child_count() == 2, "Gameplay preview should render both dealer cards.")
 	_check(dealer_cards != null and dealer_cards.text.contains("[hidden card]"), "Gameplay preview should keep the dealer hole card concealed.")
 	_check((game.get("deck") as Array).size() == 48, "Gameplay preview should remove its four visible cards from the remaining deck.")
