@@ -9,6 +9,7 @@ const TEST_PATH := "user://test_active_run.json"
 func _initialize() -> void:
 	_test_valid_round_trip()
 	_test_safe_replacement()
+	_test_backup_recovery()
 	_test_missing_save()
 	_test_outdated_schema()
 	_test_corrupt_json()
@@ -86,6 +87,7 @@ func _test_safe_replacement() -> void:
 	var replaced := Store.load_run(TEST_PATH)
 	_check(bool(replaced.get("valid", false)), "The replacement save should remain readable.")
 	_check(int(replaced.get("snapshot", {}).get("player_health", 0)) == 13, "The replacement snapshot should contain the newest health value.")
+	_check(not FileAccess.file_exists(TEST_PATH + ".bak"), "A successful replacement should remove its obsolete backup.")
 	var invalid := replacement.duplicate(true)
 	invalid["player_health"] = 0
 	_check(Store.save_run(invalid, TEST_PATH) == ERR_INVALID_DATA, "An invalid replacement should be rejected.")
@@ -147,3 +149,35 @@ func _test_invalid_route_state() -> void:
 	invalid = _valid_snapshot()
 	invalid["enemy_max_health"] = 8
 	_check(not Store.validate_snapshot(invalid), "Opponent maximum health below current health should be rejected.")
+
+
+func _test_backup_recovery() -> void:
+	_begin_suite()
+	Store.delete_run(TEST_PATH)
+	var snapshot := _valid_snapshot()
+	_check(Store.save_run(snapshot, TEST_PATH) == OK, "A valid save should exist before simulating an interrupted replacement.")
+	var backup_path := TEST_PATH + ".bak"
+	var backup_error := DirAccess.rename_absolute(
+		ProjectSettings.globalize_path(TEST_PATH),
+		ProjectSettings.globalize_path(backup_path)
+	)
+	_check(backup_error == OK, "The interruption fixture should move the last good save into its backup slot.")
+	var recovered := Store.load_run(TEST_PATH)
+	_check(bool(recovered.get("valid", false)), "A missing primary should recover from the valid backup.")
+	_check(int(recovered.get("snapshot", {}).get("player_health", 0)) == 17, "Backup recovery should preserve the original snapshot.")
+	_check(FileAccess.file_exists(TEST_PATH), "Backup recovery should restore the primary save path.")
+	_check(not FileAccess.file_exists(backup_path), "Successful backup recovery should consume the backup file.")
+
+	# A corrupt primary must not shadow a valid last-known-good backup.
+	_check(Store.save_run(snapshot, TEST_PATH) == OK, "The recovered save should remain writable.")
+	backup_error = DirAccess.rename_absolute(
+		ProjectSettings.globalize_path(TEST_PATH),
+		ProjectSettings.globalize_path(backup_path)
+	)
+	_check(backup_error == OK, "The second interruption fixture should create a backup.")
+	_write_raw("{ interrupted replacement")
+	recovered = Store.load_run(TEST_PATH)
+	_check(bool(recovered.get("valid", false)), "A corrupt primary should recover from the valid backup.")
+	_check(int(recovered.get("snapshot", {}).get("player_health", 0)) == 17, "Corrupt-primary recovery should retain the last good health value.")
+	_check(not FileAccess.file_exists(backup_path), "Corrupt-primary recovery should restore and consume the backup.")
+	Store.delete_run(TEST_PATH)
