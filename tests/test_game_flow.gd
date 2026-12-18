@@ -244,9 +244,6 @@ func _run() -> void:
 		game.call("_render_card_visuals", player_visuals, extended_hand, false)
 		var newly_dealt_card := player_visuals.get_child(player_visuals.get_child_count() - 1) as Control
 		_check(newly_dealt_card != null and newly_dealt_card.scale.x < 1.0, "A newly added card should begin its deal animation.")
-		var new_card_tween := newly_dealt_card.get_meta("deal_tween", null) as Tween if newly_dealt_card != null else null
-		game.set("player_hand", opening_hand)
-		game.call("_update_ui")
 		_check(newly_dealt_card != null and absf(newly_dealt_card.rotation_degrees) >= 5.9, "A newly dealt card should begin with a restrained alternating tilt.")
 		var new_card_tween := newly_dealt_card.get_meta("deal_tween", null) as Tween if newly_dealt_card != null else null
 		_check(new_card_tween != null and new_card_tween.is_running(), "A newly dealt card should own an active entrance tween.")
