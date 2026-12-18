@@ -320,3 +320,33 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Rationale:** The owner has explicitly identified this as an Android game. Windows build maintenance is not part of the product scope.
 - **Coverage preserved:** `tests/test_active_run_store.gd` remains in the primary Godot headless validation path. The Windows-specific wrapper's extra default-path smoke is historical and not sufficient reason to ship a Windows build. Any unique app-level save/continue invariant must be ported to a platform-neutral Godot harness or Android runtime smoke before being considered closed.
 - **Acceptance:** Android ARM64 APK package/signature/ABI checks, Android x86_64 emulator package checks, install/launch/runtime smoke, visual evidence, and separately reported physical-device validation.
+
+
+## UI-REDESIGN-006 — semantic effect chips and plum-charcoal felt (19 December 2026)
+
+### Context and evidence
+
+- Run #809 screenshot `17272195396` shows the effect state as one long `EFFECTS • ...` ticker and the table surface as dark green. The UI-REDESIGN-006 contract targets those two visual issues without changing gameplay effect data or the UI-005 hand-panel/camera geometry.
+- HUD guidance recommends keeping the central focal area clear, moving persistent buffs/debuffs to a secondary band, using shape-coded indicators plus numbers, and not relying on color alone: https://github.com/duanbox/skills/blob/master/game-ui-designer/references/hud.md (checked 2026-12-19).
+- A current status-effect design article recommends small, distinct silhouettes, separating buff/debuff meaning by shape as well as color, keeping stack/turn numbers in UI text, limiting crowded phone status rows, and checking at actual display size: https://gameiconpack.com/blog/common-rpg-status-effects (published 2026-12-07; checked 2026-12-19). No icons or paid assets from this page are adopted.
+- A card-game palette reference uses dark felt `#1A1612`, gold `#C8A050`, and cream `#F2EAD8`; its contrast table also shows gold on cream is insufficient for small text, so gold is reserved for borders/markers on dark surfaces: https://everyhexcode.com/palettes/card-battler-deck-frame (checked 2026-12-19).
+- A separate dark card-game style reference supports a near-black canvas, bright card faces, and restrained accent outlines rather than filling large areas with saturated colors: https://geoffreymanda.github.io/design-atlas/styles/cards-against-humanity.html (checked 2026-12-19). This is a principle reference only; do not copy its layout, typography, branding or assets.
+
+### Decision
+
+- Replace the plain ticker with an `EFFECTS` header and an `HFlowContainer` status rail. Show at most eight individual chips plus a `N MORE` button. The button opens a compact touch-friendly overlay listing every remaining effect; tooltips are supplemental, not the only way to read overflow.
+- Each chip uses a marker and text as well as a semantic tone: `+` for beneficial, `!` for harmful, `•` for neutral. Default unknown effects to neutral. Use a maximum of two rows in the main HUD; truncate long visible labels with an ellipsis while preserving the full text in the overlay/tooltip. Show a `CLEAR` chip when no effects are active.
+- Keep the main rail visually secondary: small uppercase `EFFECTS` header, compact 12px labels, modest spacing, restrained charcoal/plum panels, antique-gold outline for beneficial state, deep crimson only for harmful state, and parchment text. Do not use color as the sole signal.
+- Shift the table felt from green to deep plum-charcoal `#1B151F` (Godot `Color("#1B151F")`), roughness 0.92 and metallic 0.02. Preserve the existing gold rim, stage details and lighting; do not add a texture/shader in this task.
+- No external image/icon assets are needed. Build chips from native Godot controls and text markers so the result stays original, free, and easy to maintain.
+
+### Alternatives and trade-offs
+
+- Rejected: another single-line ticker (still hard to scan); icon-only dots (ambiguous); color-only buff/debuff coding (poor accessibility); placing every effect permanently on screen (clutter); tooltip-only overflow (not reliable on touch); pure black felt (risks losing table depth); new procedural shader/texture (unnecessary scope and Android rendering risk).
+- The overflow overlay adds a small interaction path, but keeps the main HUD height bounded and makes the complete state readable on touch.
+- The felt color is intentionally a proposal until the exact Android screenshot is reviewed. If table edges, cards or Dealer contrast are crushed, adjust toward a lighter plum-charcoal or revert only the felt material.
+
+### Revisit triggers
+
+- Revisit chip count/spacing if more than two rows appear at 1600×720, 1280×720 or 1920×720; if the overlay obscures the hand/actions; if text is not readable at 2400×1080 screenshot scale; or if the table becomes too dark under Android lighting.
+- Final acceptance requires automated layout tests, Android emulator screenshot review, and separate physical-device touch/safe-area review.
