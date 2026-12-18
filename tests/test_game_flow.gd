@@ -599,6 +599,7 @@ func _run() -> void:
 	game.call("_show_menu")
 	var continue_button := game.get("continue_button") as Button
 	_check(continue_button != null and continue_button.visible, "A valid autosaved run should expose Continue Run on the menu.")
+	_check(class_selector != null and continue_button.get_parent() == class_selector.get_parent() and continue_button.get_index() == class_selector.get_index() + 1, "Continue Run should immediately follow class selection so saved progress is prioritized above new-run mode actions.")
 	game.set("player_health", 3)
 	game.set("enemy_health", 1)
 	game.call("_continue_run")
