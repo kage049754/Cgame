@@ -26,11 +26,12 @@
 | 3D / Animation / VFX | Opponents, bosses, environments, meshes, materials, UVs, rigs, animation, shaders, cinematics | Imported/integrated assets, in-engine playback, runtime screenshots, platform and performance checks |
 | Audio | Music, SFX, ambience, routing, mix, accessibility | Audio integration tests, state-transition checks, runtime evidence |
 | Android | Mobile UX, touch, safe areas, performance, APK, emulator/device | APK signature/package/ABI/integrity checks plus separate install/launch/gameplay evidence |
-| Windows | Desktop UX, controls, export, runtime | Export/package checks plus actual executable launch and gameplay evidence |
 | QA/Security | Independent regression, save integrity, crash/leak, security, release | Reproducible test results, inspected logs, documented findings |
 | Research | Current docs, technical comparisons, risks and recommendations | Source links, date checked where relevant, clear fact/hypothesis distinction |
 
 ## Task board
+
+**Current platform scope: Android only.** Windows references in verified legacy task records are historical evidence, not active requirements. No current task, engineering lane, export, runtime, or release gate may require a Windows build. New and still-open task contracts must require Android ARM64/x86_64, emulator evidence, and separate physical Android validation as applicable.
 
 Tasks are added below with IDs and updated as evidence becomes available. Do not mark a task complete based only on a workstream report.
 
@@ -38,9 +39,9 @@ Tasks are added below with IDs and updated as evidence becomes available. Do not
 |---|---|---|---|---|---|
 | QA-001 | QA/Security | Fix Run #285 AudioStreamWAV / AudioStreamPlaybackWAV / custom AudioServer bus shutdown leaks | Verified | ChatGPT; `scripts/audio_director.gd`, `tests/test_game_flow.gd`, task/status docs | Run #290 game-flow and all suites passed; audio playback WeakRefs cleared; no audio ObjectDB/resource/bus-name leaks; Android ARM64/x86_64 and Windows exports passed; Windows runtime exited 0 |
 | AND-001 | Android | Stabilize API 35 emulator SDK installation after SDK Manager Premature EOF; then verify install, launch, process survival, screenshot and logcat | In progress | Android lane; `.github/workflows/godot-ci.yml`, `scripts/ci/android_emulator_smoke.sh` | Runs #300/#301 preinstalled emulator + API 35 system image, then failed because qemu lacked libpulse.so.0; Run #303 adds libpulse0 and ldd checks; prove actual install, launch, surviving process, screenshot/logcat |
-| WIN-001 | Windows | Reconfirm strict Windows headless runtime and document interactive gameplay boundary | Verified (headless only) | Windows lane | Run #290 Windows runtime evidence artifact 16920477681: exit code 0, 2.33 seconds, no fatal/resource-leak diagnostics; interactive desktop gameplay remains open |
-| AND-005 | Android | Resolve Godot Android activity recreation during cold startup and verify landscape-first runtime | In progress | Android lane; `export_presets.cfg`, `scripts/ci/android_emulator_smoke.sh`, Android CI workflow | Correct landscape orientation for the 16:9 table; non-blocking launch; no activity re-entry/duplicate Godot singletons; scene-ready marker, clean app log, resumed activity and rendered menu screenshot; Android/Windows regression build |
-| ART-006 | Visuals | Integrate original imported Dealer/Shark/Reaper core meshes, then advance them toward production-ready rigged characters | In progress | Visual lane; `assets/models/opponents/`, `scripts/opponent_visuals.gd`, opponent visual tests, `ASSET_CREDITS.md` | Each opponent loads its OBJ/MTL core below `OpponentModel`; material surfaces and non-trivial bounds asserted; boss stages/attack props/game flow remain intact; Godot import, visual/scene/game-flow tests and Android/Windows export regression pass; provenance recorded. Final rigs, UV textures, animation clips, rendered review and mobile performance still required |
+| WIN-001 | Retired (historical) | Legacy Windows headless runtime check | Retired | Historical evidence only; no supported Windows target | No current acceptance gate |
+| AND-005 | Android | Resolve Godot Android activity recreation during cold startup and verify landscape-first runtime | In progress | Android lane; `export_presets.cfg`, `scripts/ci/android_emulator_smoke.sh`, Android CI workflow | Correct landscape orientation for the 16:9 table; non-blocking launch; no activity re-entry/duplicate Godot singletons; scene-ready marker, clean app log, resumed activity and rendered menu screenshot; Android regression build |
+| ART-006 | Visuals | Integrate original imported Dealer/Shark/Reaper core meshes, then advance them toward production-ready rigged characters | In progress | Visual lane; `assets/models/opponents/`, `scripts/opponent_visuals.gd`, opponent visual tests, `ASSET_CREDITS.md` | Each opponent loads its OBJ/MTL core below `OpponentModel`; material surfaces and non-trivial bounds asserted; boss stages/attack props/game flow remain intact; Godot import, visual/scene/game-flow tests and Android export regression pass; provenance recorded. Final rigs, UV textures, animation clips, rendered review and mobile performance still required |
 | ART-001 | Visuals | Continue production opponent/card/environment art and complete animation gaps | Pending | Visual lane; assets/scenes ownership | Integrated in-game assets and visual/runtime evidence |
 | AUD-001 | Audio | Build a cached original procedural SFX bank for all core card, UI, combat, reward and result cues; keep final recorded/licensed music and ambience work separate | Verified | Audio lane; `scripts/audio_director.gd`, `tests/test_game_flow.gd` | Run #300 game-flow and all suites passed; all twelve cues reuse distinct cached AudioStreamWAV resources; shutdown clears cache; Android/Windows exports and Windows runtime passed. Final recorded audio remains open |
 | REL-001 | QA/Security | Release gate: performance, accessibility, save/recovery edge cases, versioned release packaging | Pending | ChatGPT after platform gates | Full test matrix, inspected artifacts, release notes and install instructions |
@@ -65,7 +66,7 @@ For each task, record:
 - `Verified`: acceptance criteria passed and evidence was inspected.
 - `Deferred`: deliberately postponed with a documented reason.
 
-Never convert a failed or skipped check into a pass. CI export is not device/runtime gameplay verification. Physical Android testing is separate from emulator testing. Windows headless startup is separate from interactive Windows gameplay.
+Never convert a failed or skipped check into a pass. CI export is not device/runtime gameplay verification. Physical Android testing is separate from emulator testing; there is no Windows target.
 
 ## Task contract template
 
@@ -95,7 +96,7 @@ Never mark running/queued builds as passed. On failure, record the first causal 
 
 ## Evidence policy
 
-A workstream report is a claim, not evidence. ChatGPT review must inspect diffs, test output, workflow logs, artifact metadata and (where required) runtime evidence. Distinguish source/import checks, automated tests, CI exports, emulator runtime, physical-device runtime, Windows headless runtime, and interactive Windows gameplay.
+A workstream report is a claim, not evidence. ChatGPT review must inspect diffs, test output, workflow logs, artifact metadata and (where required) runtime evidence. Distinguish source/import checks, automated tests, CI exports, emulator runtime, physical-device runtime, physical Android runtime and human visual/audio review.
 
 
 ## Active task contract — QA-001
@@ -1103,7 +1104,7 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Status:** Verified for the current main source/workflow tree by Run #730 (50358398658): all three jobs passed; Windows active-run store suite passed 10 suites; Android main/card-art/Dealer/Shark/Reaper emulator install-launch-scene-ready/screenshot checks passed; Windows exported executable launched and exited cleanly. Tested commit c9dc11eae7206515e7dac64262080d2a34ad1dd0; current main HEAD ad2f2d693024c433fc74faf6ec12e9e57d56a5dc includes only documentation and generated AI_ACTIVITY.md changes after the tested source/workflow commit. Physical storage interruption/power-loss validation remains open and is not claimed from CI.
 
 
-## Active QA task contract — QA-017: Windows exported-app default-path save/continue smoke
+## Retired QA task contract — QA-017: Windows exported-app default-path save/continue smoke (historical; replaced by QA-019)
 
 - **Priority:** P1 — platform-specific save/resume confidence.
 - **Objective / player value:** Verify that the exported Windows application can save, discover, replace, and restore an active run through the production default user-data path, not only through the isolated store-test path.
@@ -1117,7 +1118,7 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Implementation:** Mainline QA-017 positive-path smoke is implemented in `scripts/main.gd`; the non-destructive preflight refuses if the production primary, `.tmp`, or `.bak` exists. It does not call `delete_run()` until both Continue Run restores pass. `scripts/active_run_store.gd` remains unchanged.
 - **Safety regression:** Added `tests/test_runtime_smoke_preflight.gd` to exercise an empty directory plus primary, `.tmp`, and `.bak` collision cases. Each collision uses an isolated sentinel and asserts the preflight refuses while preserving the exact bytes. CI runs this test before exports.
 - **Current verification:** Main Run #745 (`50366971402`) passed all three jobs on source commit `7337f69e3004e954c09869d49e89806cb063780b`. The four-case preflight regression passed; all Godot suites and game-flow passed; Android/Windows exports passed; Windows exported runtime emitted `ACTIVE_RUN_RUNTIME_SMOKE: PASS`, exited 0, and its active-run store suite passed 10 suites. Android API 34 emulator installed/launched all five app/preview paths, each reached its expected scene/preview marker, retained the same PID after screenshot capture, and had no fatal app exception or active ANR. Android debug artifact `17258481907`, Android emulator evidence `17257913081`, Windows x64 artifact `17258921467`, and Windows runtime evidence `17258980831` were downloaded; ZIP integrity passed. CI apksigner verified v1/v2/v3 schemes. The current main HEAD `5daeffdc51302c8cbbd1ef565c3bc5fc4dfdd9ac` is a documentation/activity-only descendant of the tested source commit.
-- **Status:** Verified for automated tests, exports, Android emulator launch smoke, and Windows exported-app default-path save/replace/Continue smoke. Still open: physical Android gameplay, interactive Windows gameplay, process-restart/power-loss durability, and visual/human usability review.
+- **Status:** Retired. Historical Windows verification is not an Android release gate. Android exported-app save/continue coverage is tracked by QA-019; physical Android gameplay and process-restart/power-loss durability remain open.
 
 
 ## ANDROID-ONLY-001 — Android-only scope and deterministic Android release gate (ChatGPT, 19 December 2026)
