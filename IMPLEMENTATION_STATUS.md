@@ -706,3 +706,9 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Opponent visual regression passed for all three models; scene tests passed for Dealer, Shark and Reaper. Card-art and AudioDirector suites passed, as did the complete combined main/export, Android emulator and Windows runtime jobs.
 - Android debug and x86_64 APKs plus Windows x64 package and runtime evidence were independently downloaded and ZIP-tested. Android five-path emulator evidence is recorded in the AND-013 checkpoint. Windows headless runtime exited cleanly; interactive desktop gameplay remains open.
 - Tested source head `2737af7b854ac240c539b382e5cdb6df410607d2`; subsequent branch commits update documentation only. ART-013 is Verified for its bounded integration scope; high-poly production models, texture atlases, skinning, full arenas and human art sign-off remain out of scope/open.
+
+
+## ART-012-ANIM and QA-014 verification — Run #623
+- ART-012-ANIM: `tests/test_game_flow.gd` passed in main job `155053185187`, including active hole-card flip, settled face-up state, reduced-motion immediate reveal/entrance, ±6° alternating entrance, neutral settle, and cancellation of a removed card's tween. Full game-flow emitted `BLACKJACK REQUIEM GAME FLOW: PASS`; strict ERROR/SCRIPT ERROR/ObjectDB leak/freed-target checks passed.
+- QA-014: `tests/test_card_art.gd` awaits `AudioDirector.shutdown_audio()`, asserts shutdown success, frees the game scene and waits two process frames. Run #623 card-art test passed its strict ERROR/SCRIPT ERROR/resource leak gate.
+- Both tasks are Verified for their automated and combined platform CI criteria. Human visual review and physical Android motion testing remain open.
