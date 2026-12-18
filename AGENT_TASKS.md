@@ -2,6 +2,79 @@
 
 **Operating model:** One AI coordinator orchestrates logical workstreams using available GitHub, research, and CI tools. These assignments do not imply separately running GPT agents. Do not claim background execution after the active session ends.
 
+## Current authoritative task board — 19 December 2026
+
+This summary overrides stale status labels in older chronological contracts below. Older entries remain useful failure history; they are not the active queue unless listed here.
+
+| ID | Lane | Current state | Next acceptance gate |
+| --- | --- | --- | --- |
+| ART-014 | Visuals / QA | **Verified** for original opponent scenes, rendered Android emulator previews, CI exports and Windows headless runtime. | Production art direction, physical-device performance and human visual approval remain future work. |
+| AUD-003 | Audio / QA | **Verified** on PR #23 source SHA 7905a9f7487005294bfb0a6b5c25fd471015b713 by Run #644 and exact-main Run #645; PR merged as main SHA 481b9c5c30095edc92cad480561679bdc4691193. | Physical audio review remains open. |
+| QA-016 | QA / Save integrity | **In progress — Run #660 passed save tests and exports; awaiting exact-head Android emulator runtime after merge** | Verify post-merge main workflow, inspect Android runtime evidence and confirm Windows runtime evidence. |
+| QA-015 | QA / Gameplay / Android / Windows | **Pending player validation** | Run PLAYTEST_PROTOCOL.md on a physical Android device and interactive Windows desktop; capture scenarios, defects and evidence. |
+| QA-017 | QA / Test reliability | **In progress — random-opening-hand ambience assertion corrected; Run #660 game-flow passed** | Verify the corrected test on the post-merge main workflow; retain both valid ambience outcomes. |
+| UX-015 | Android / UX / QA | **In progress — Continue Run priority implemented; Run #660 tests/exports passed** | Inspect exact-head Android emulator screenshot and scroll reachability after merge; safe areas, text scaling and physical-target checks remain open. |
+| ART-015 | Visuals | **Queued after UX/performance blockers** | Improve coherent stylized opponent/card presentation; art quality is judged by readability and cohesion, not polygon count. |
+| AUD-004 | Audio | **Queued for human review** | Review procedural SFX/music/ambience coverage, mix, transitions and loop perception on actual speakers/headphones. |
+
+## QA-015 — Player-facing vertical-slice acceptance
+
+- **Objective / value:** Prove the current game is understandable, completable and reliable for a player, rather than relying solely on internal-method tests and headless startup.
+- **Scope:** Fresh install and first launch; class selection; Survival; Dungeon Run; blackjack decisions; Trump Cards; encounter/reward/route progression; Reaper; run-end/restart; save/Continue Run/recovery; audio/accessibility settings; interruptions and a 10–15 minute session. Use PLAYTEST_PROTOCOL.md.
+- **Out of scope:** Adding new modes/currency/progression systems, changing balance before observations are recorded, or treating CI emulator/headless checks as human playtests.
+- **Dependencies / files:** Run #645 merge validation; PLAYTEST_PROTOCOL.md, TEST_MATRIX.md, RELEASE_CHECKLIST.md, affected gameplay/save/UI files only when a reproducible defect is found.
+- **Acceptance criteria:** (1) Both Survival and Dungeon can be completed through their intended loops; (2) tested blackjack actions and displayed outcomes agree; (3) route/reward/Continue Run restore the correct state; (4) no crash, softlock, duplicated reward or valid-save loss; (5) main controls remain reachable/readable; (6) audio/settings/accessibility behave as expected; (7) exact device/desktop, OS, build, scenario and results are recorded; (8) each failure is filed with reproducible steps and severity.
+- **Required tests:** Automated regression suites remain green; physical Android install and play session; interactive Windows play session; save/relaunch/restore; interruption and stability checks.
+- **Owner / risk:** QA coordinator with a human tester using actual targets. High player-impact risk. Hardware/manual play is an explicit dependency, not something the coordinator can claim from CI.
+- **Rollback:** No code change is required to execute the protocol. Any fixes are isolated by defect, with a new regression test and normal Godhood build loop.
+- **Status:** Pending human/physical-target evidence. The protocol is prepared; no player acceptance is claimed.
+
+## UX-015 — First-launch landscape menu and responsive layout audit
+
+- **Objective / value:** Ensure a new player can discover and reach class, mode, settings and accessibility controls on actual phones/tablets and Windows window sizes.
+- **Current observation:** Run #644's 2400×1080 main-menu screenshot shows a tall scrollable central panel, visible scrollbar and additional controls below the initial viewport. This is a review finding, not yet a confirmed bug; the correct solution may be scroll affordance or layout adjustment.
+- **Scope:** Inspect menu construction, anchors/containers, safe-area insets, scroll direction/discoverability, touch target size, text scaling and lower-fold controls across supported aspect ratios.
+- **Out of scope:** Redesigning the whole visual theme or shrinking all UI indiscriminately; do not hide secondary settings or reduce accessibility.
+- **Files / dependencies:** scripts/main.gd, safe-area/layout/accessibility tests, existing Android preview capture workflow; Run #644 screenshot and current project.godot viewport settings.
+- **Acceptance criteria:** (1) Every primary action is reachable without clipping or system-bar obstruction; (2) scroll affordance is obvious where content exceeds the viewport; (3) class and mode actions remain visually prioritized; (4) text scale/high-contrast/reduced-motion settings do not break layout; (5) alternate aspect-ratio and inset regressions are automated where practical; (6) Android/Windows preview evidence is inspected.
+- **Tests:** Existing safe-area and accessibility suites plus new geometry/visibility checks for confirmed defects; five-path Android emulator smoke and Windows headless runtime; physical-device visual check remains required.
+- **Owner / risk:** Android UX + QA coordinator; medium risk, high first-impression impact.
+- **Rollback:** Keep changes localized to menu layout/containers and preserve the prior layout behind a reversible commit.
+- **Status:** In progress — Continue Run order refinement committed; exact-head CI pending. No physical-device acceptance or overall layout completion is claimed.
+
+
+### UX-015 implementation checkpoint — Continue Run priority
+- **Source change:** `scripts/main.gd` now inserts the Continue Run button immediately after the class selector and before Survival/Dungeon actions. It remains hidden when no valid saved run exists, so the fresh-player menu layout does not gain an empty control.
+- **Regression:** `tests/test_game_flow.gd` asserts that a valid saved run exposes Continue Run and that its parent/order places it directly after the class selector.
+- **Commits:** source `ea635db35035d370ad476a69326991ce092e1e10`; regression test `3d036cac5e542ad0102d72bcdc3855fedcde5867`.
+- **Verification:** Run #660 / `50348498017` passed all automated suites and Android/Windows exports on PR head `b1259b86bf827ef091162db328df1d913338191b`; Windows headless runtime evidence artifact `17250341152` reports exit code 0. Exact-head Android emulator screenshot/runtime remains pending the post-merge main workflow.
+- **Remaining:** physical Android first-launch/Continue Run review, scroll discoverability, safe-area/aspect-ratio/text-scale audit and Windows interactive menu review.
+
+## QA-016 — Protect active-run saves with staged replacement
+
+- **Objective / player value:** Prevent a normal save update from truncating the last known-good active run before the replacement payload has been fully written. Reduce the risk of losing a player's current run after a write failure or process interruption.
+- **Current-state evidence:** `scripts/active_run_store.gd::save_run()` opens the final save path with `FileAccess.WRITE` directly. That mode truncates the current save before the new JSON payload has been fully stored. The method validates the snapshot first and flushes/checks write errors, but a failure after opening the target can still destroy the older save.
+- **Scope:** Write the new JSON to a same-directory temporary sibling file; flush and inspect write status; re-open and validate the staged payload; replace the destination using `DirAccess.rename_absolute`; clean up the temporary file on every failed path. Preserve the current schema, path API, return codes and load validation semantics.
+- **Out of scope:** Cloud sync, multiple save slots, schema migration, backup-history UX or a new save format.
+- **Dependencies / files:** Godot 4.4.1 FileAccess/DirAccess APIs; `scripts/active_run_store.gd`, `tests/test_active_run_store.gd`, `TECHNICAL_DECISIONS.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, `AGENT_TASKS.md`.
+- **Acceptance criteria:** (1) Valid save writes and loads a staged payload then replaces the active file; (2) replacing an existing valid save leaves the new complete payload readable; (3) invalid snapshots are rejected before touching the previous valid save; (4) stale temporary files are overwritten/cleaned; (5) no temp sibling remains after success or handled failure; (6) test verifies the previous save remains readable after invalid replacement attempt; (7) full rules/system/save/game-flow suites, Android and Windows exports/runtime jobs remain green; (8) no resource/file-handle leak or data-loss regression.
+- **Required tests:** Extend the active-run store tests for overwrite, invalid replacement preserving prior payload, stale temp cleanup and temp absence. Run the full CI workflow and inspect logs/artifacts on the tested SHA. Physical-device storage interruption remains a separate player/platform check.
+- **Owner / risk:** QA/Security + Gameplay coordinator; high data-integrity risk, low-to-medium implementation risk.
+- **Rollback:** Isolate the implementation in the active feature branch. If replacement semantics differ on a supported platform, revert the change rather than deleting the previous save as a fallback.
+- **Implementation:** `scripts/active_run_store.gd` now writes to a sibling `.tmp`, flushes/checks the write, verifies the staged JSON via `load_run()`, then replaces the destination with `DirAccess.rename_absolute`. Temporary files are cleaned up on handled failure. `tests/test_active_run_store.gd` covers stale temp replacement, overwrite/readback, invalid replacement preservation and cleanup.
+- **Commits:** contract `096e1e8ca9d3e244f107ec277d50d908093141f8`; implementation `e92c4ed0ad8959dfaad9f23f331a319ff2087f52`; regression `bf45ed79a14f01b20d8b42cf848b333fd231ce7a`.
+- **Verification:** Run #660 / `50348498017` on PR head `b1259b86bf827ef091162db328df1d913338191b` passed all 13 reported test suites, including `ACTIVE RUN SAVE TESTS: PASS (9 suites)` and `BLACKJACK REQUIEM GAME FLOW: PASS`; Android ARM64/x86_64 and preview APK exports, APK ZIP/signature checks, Windows x64 export and Windows headless runtime evidence artifact `17250341152` passed. Exact-head Android emulator runtime is not part of the PR workflow; keep QA-016 In progress until the post-merge main workflow and its Android runtime artifact are inspected.
+
+## PERF-015 — Sustained Android and Windows performance profile
+
+- **Objective / value:** Establish representative performance evidence before rendering/asset optimization.
+- **Current evidence:** Run #644 captured only 7–8 startup frames per Android emulator path. Startup p50 ranged roughly 385–630 ms and p95 roughly 735–1,002 ms, with ~192–198 MB PSS and ~303–308 MB RSS. These tiny startup windows are diagnostic and are not steady-state FPS benchmarks or physical-device measurements.
+- **Scope:** Measure ordinary hands, card animation, opponent transitions, boss encounter and menu/navigation during sustained sessions on an actual Android device and interactive Windows desktop.
+- **Acceptance criteria:** (1) Device/OS/GPU/resolution/renderer/build are recorded; (2) 10–15 minute runs capture stable frame-time distribution and memory trend; (3) worst-case encounter and transition samples are included; (4) thermal/battery notes are recorded on mobile where available; (5) no performance budgets are declared until measurements repeat on target hardware; (6) optimizations are supported by a reproducible profile and retain visual/test quality.
+- **Owner / risk:** Android + Windows + QA; high release risk. Requires actual target hardware and representative interactive gameplay.
+- **Rollback:** Keep each optimization isolated and compare before/after using the same scene, settings and target.
+- **Status:** Pending target measurements. Do not optimize solely from emulator startup samples.
+
 ## Coordinator responsibilities
 - Read the complete `GODHOOD_MODE.md` at session start and after every task checkpoint.
 - Inspect branch/HEAD, roadmap, implementation status, tasks, commits, workflow runs, logs, and artifacts.
@@ -1076,3 +1149,17 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - Main job `155280065108` failed at `tests/test_game_flow.gd:631`: `Identifier "EncounterDirectorScript" not declared in the current scope`. This was a test-script scope defect, not an ambience generator/runtime failure. The test referenced the main script's preload constant, which is not in scope in a separate SceneTree test script.
 - Corrected in commit `5caa26afb5c515fe05f98306903edaa606e29243` by explicitly preloading `res://scripts/encounter_director.gd` in `tests/test_game_flow.gd`. Reviewed the exact commit diff and confirmed the test file now declares the constant before using `EncounterDirectorScript.encounter_count()`.
 - Run #640's Android and Windows jobs were skipped because the main validation job failed. Do not count Run #640 as a platform pass. Exact-head rerun after the correction is still required; latest branch head when recorded: `40c8f93895ad3d1e0dca926480984dec2fa8ca1d` (documentation-only descendants after the code fix).
+
+
+## QA-017 — Deterministic opening-hand ambience regression
+
+- **Objective / player value:** Keep the game-flow suite reliable while preserving the intended ambience rules for active hands and automatically resolved opening blackjacks.
+- **Observed failure:** PR #24 workflow Run #656 ([50345085726](https://github.com/kage049754/Cgame/actions/runs/50345085726)), main job `155307455921`, failed at the assertion that every newly started Survival run must be in `table` ambience. The failure log reports `GAME FLOW CHECK FAILED: Active Survival blackjack hands should use the distinct table ambience loop.` The opening deal is randomized; a natural blackjack for either side can resolve the hand immediately, correctly returning ambience to the Survival intermission state before the assertion executes.
+- **Scope:** Correct the game-flow expectation to derive the expected ambience from the actual opening-hand state (`round_finished`), matching the existing Dungeon next-hand assertion. Preserve the runtime ambience dispatch and all gameplay assertions.
+- **Out of scope:** Changing blackjack odds, deck generation, ambience transitions, or suppressing the opening blackjack resolution.
+- **Files:** `tests/test_game_flow.gd`, `AGENT_TASKS.md`, `IMPLEMENTATION_STATUS.md`, `ROADMAP.md` only if the active queue snapshot requires it.
+- **Acceptance criteria:** (1) An active opening Survival hand expects `table`; (2) an opening hand that resolves immediately expects `survival`; (3) the test is deterministic with respect to both outcomes and does not weaken game-flow coverage; (4) full main, Android emulator and Windows runtime workflow passes on the final PR head; (5) logs contain no game-flow failure or resource-leak diagnostics.
+- **Verification:** Run #640 is failure evidence only; its Android and Windows jobs were skipped. The corrected test must pass on a fresh exact-head workflow before this task is marked VERIFIED.
+- **Owner / status:** ChatGPT / TESTING. The corrected test passed in PR Run #660; exact-head Android emulator runtime remains pending after merge.
+- **Rollback:** Revert only the assertion change if it does not accurately reflect `_resolve_dealer_peek()` and `_resolve_round()`; do not alter runtime behavior to satisfy a flaky assertion.
+- **Next action:** Merge only after documentation corrections and final PR validation; inspect the exact post-merge main workflow, including Android emulator runtime, then update the checkpoint.

@@ -8,6 +8,7 @@ const TEST_PATH := "user://test_active_run.json"
 
 func _initialize() -> void:
 	_test_valid_round_trip()
+	_test_safe_replacement()
 	_test_missing_save()
 	_test_outdated_schema()
 	_test_corrupt_json()
@@ -117,3 +118,33 @@ func _test_invalid_route_state() -> void:
 	invalid = _valid_snapshot()
 	invalid["enemy_max_health"] = 8
 	_check(not Store.validate_snapshot(invalid), "Opponent maximum health below current health should be rejected.")
+
+
+func _test_safe_replacement() -> void:
+	_begin_suite()
+	Store.delete_run(TEST_PATH)
+	Store.delete_run(TEST_PATH + ".tmp")
+	# Simulate a stale temporary file left by an interrupted previous write.
+	var stale_file := FileAccess.open(TEST_PATH + ".tmp", FileAccess.WRITE)
+	_check(stale_file != null, "A stale temporary-file fixture should be writable.")
+	if stale_file != null:
+		stale_file.store_string("{ interrupted write")
+		stale_file.close()
+	var initial := _valid_snapshot()
+	_check(Store.save_run(initial, TEST_PATH) == OK, "A valid snapshot should replace a stale temporary file.")
+	_check(not FileAccess.file_exists(TEST_PATH + ".tmp"), "A successful save should not leave its temporary sibling behind.")
+	var replacement := initial.duplicate(true)
+	replacement["player_health"] = 13
+	_check(Store.save_run(replacement, TEST_PATH) == OK, "A second valid snapshot should replace the existing save.")
+	var replaced := Store.load_run(TEST_PATH)
+	_check(bool(replaced.get("valid", false)), "The replacement save should remain readable.")
+	_check(int(replaced.get("snapshot", {}).get("player_health", 0)) == 13, "The replacement snapshot should contain the newest health value.")
+	var invalid := replacement.duplicate(true)
+	invalid["player_health"] = 0
+	_check(Store.save_run(invalid, TEST_PATH) == ERR_INVALID_DATA, "An invalid replacement should be rejected.")
+	var retained := Store.load_run(TEST_PATH)
+	_check(bool(retained.get("valid", false)), "Rejecting an invalid replacement must preserve the last valid save.")
+	_check(int(retained.get("snapshot", {}).get("player_health", 0)) == 13, "The last valid save contents must remain unchanged after rejection.")
+	_check(not FileAccess.file_exists(TEST_PATH + ".tmp"), "No temporary sibling should remain after a rejected replacement.")
+	Store.delete_run(TEST_PATH)
+	Store.delete_run(TEST_PATH + ".tmp")

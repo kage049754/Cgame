@@ -532,7 +532,8 @@ func _run() -> void:
 
 	game.call("_start_game", "survival")
 	var ambience_director := game.get("audio") as Node
-	_check(ambience_director != null and str(ambience_director.get("ambience_state")) == "table", "Active Survival blackjack hands should use the distinct table ambience loop.")
+	var expected_opening_survival_ambience := "survival" if bool(game.get("round_finished")) else "table"
+	_check(ambience_director != null and str(ambience_director.get("ambience_state")) == expected_opening_survival_ambience, "An active Survival hand should use table ambience; an opening blackjack that resolves immediately should return to Survival ambience.")
 	game.set("enemy_health", 0)
 	game.set("player_health", 14)
 	game.call("_record_encounter_victory")
@@ -599,6 +600,7 @@ func _run() -> void:
 	game.call("_show_menu")
 	var continue_button := game.get("continue_button") as Button
 	_check(continue_button != null and continue_button.visible, "A valid autosaved run should expose Continue Run on the menu.")
+	_check(class_selector != null and continue_button.get_parent() == class_selector.get_parent() and continue_button.get_index() == class_selector.get_index() + 1, "Continue Run should immediately follow class selection so saved progress is prioritized above new-run mode actions.")
 	game.set("player_health", 3)
 	game.set("enemy_health", 1)
 	game.call("_continue_run")
@@ -656,7 +658,8 @@ func _run() -> void:
 	_check(not bool(game.get("route_pending")) and int(game.get("next_encounter_health_bonus")) == 4, "Elite route should apply its next-encounter health modifier.")
 	_check(int(game.get("run_damage_bonus")) == 2, "Elite route should grant +2 run damage.")
 	game.call("_next_hand")
-	_check(resumed_audio != null and str(resumed_audio.get("ambience_state")) == "table", "Entering the next Dungeon hand should select table ambience.")
+	var expected_next_hand_ambience := "dungeon" if bool(game.get("round_finished")) else "table"
+	_check(resumed_audio != null and str(resumed_audio.get("ambience_state")) == expected_next_hand_ambience, "Entering the next Dungeon hand should use table ambience while active and return to Dungeon ambience if the opening dealer peek immediately resolves it.")
 	var resumed_enemy_health := int(game.get("enemy_health"))
 	var resumed_enemy_max_health := int(game.get("enemy_max_health"))
 	var resumed_encounter_index := int(game.get("encounter_index"))
