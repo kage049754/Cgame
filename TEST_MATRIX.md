@@ -20,7 +20,7 @@ Use this matrix to distinguish automated checks from actual platform/runtime val
 ## QA-016 — Active-run save replacement and restore-state integrity
 
 - **Scope:** staged same-directory replacement, readback validation, invalid-replacement preservation, temporary-file cleanup, card identity/duplicate rejection, split-state validation and split-hand resume/advance.
-- **Source state:** implementation and regressions are present in the active worktree on branch `arena/899f04b2-cgame`; no commit SHA exists for these edits yet.
+- **Source state:** implementation and regressions are committed as `4fb10d750e0c6c0bc4e9f7669e009139c9f26dce` on branch `arena/899f04b2-cgame`.
 - **Static checks:** GDScript parser checks passed for `scripts/active_run_store.gd`, `scripts/main.gd`, `tests/test_active_run_store.gd`, and `tests/test_game_flow.gd`; `git diff --check` passed.
 - **Engine / platform evidence:** Pending. Godot is unavailable in this workspace. No engine suite, export, emulator install/launch, Windows runtime, or target-device save interruption was executed for these edits.
 - **Status:** In progress; do not mark the save row verified until an exact-head CI run and its test output, exports, Android/Windows runtime jobs and artifacts are inspected. Physical storage interruption remains a separate gate.
