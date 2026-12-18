@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-<defs><linearGradient id="ruby" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff8b81"/><stop offset=".45" stop-color="#bb3545"/><stop offset="1" stop-color="#58162b"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f3d99a"/><stop offset="1" stop-color="#946331"/></linearGradient></defs>
-<path d="M32 5 56 32 32 59 8 32Z" fill="url(#ruby)" stroke="url(#gold)" stroke-width="3" stroke-linejoin="round"/>
-<path d="M32 12 47 32 32 52 17 32Z" fill="none" stroke="#ffd5a0" stroke-opacity=".56" stroke-width="1.5"/>
-<path d="M32 13 32 51M17 32h30" stroke="#f7d7a0" stroke-opacity=".4" stroke-width="1.2"/>
-<path d="M32 16 42 32 32 48 22 32Z" fill="#f5b16f" fill-opacity=".24"/>
-</svg>

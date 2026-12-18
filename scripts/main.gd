@@ -524,7 +524,17 @@ func _run_headless_runtime_smoke() -> void:
 	# Exercise the production default-path save and Continue Run flow on the
 	# exported host. Store-level tests use a separate test path; this smoke
 	# validates the app integration and Windows user:// filesystem behavior.
-	ActiveRunStore.delete_run()
+	# Never let a manually invoked smoke overwrite a player's save or recovery files.
+	# CI receives a fresh user:// directory; a non-empty one is a hard refusal.
+	if not _runtime_smoke_check(
+		not FileAccess.file_exists(ActiveRunStore.DEFAULT_PATH)
+		and not FileAccess.file_exists(ActiveRunStore.DEFAULT_PATH + ".tmp")
+		and not FileAccess.file_exists(ActiveRunStore.DEFAULT_PATH + ".bak"),
+		"Refusing runtime smoke because the default save, temporary file, or recovery backup already exists."
+	):
+		await _shutdown_before_exit(1)
+		return
+
 	_start_game("survival")
 	player_health = 18
 	_save_active_run()
