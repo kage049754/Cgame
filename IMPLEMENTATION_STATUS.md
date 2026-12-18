@@ -793,3 +793,11 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Artifacts inspected: Android debug `17258481907`; Android emulator evidence `17257913081`; Windows x64 `17258921467`; Windows runtime evidence `17258980831`. APK v1/v2/v3 signing verification and ZIP integrity checks passed.
 - **Status:** Verified for automated and CI runtime acceptance. Not claimed: physical Android gameplay, interactive Windows gameplay, process-restart durability, physical storage interruption/power-loss durability, or human usability approval.
 
+
+
+## Current owner direction — Android-only and UI redesign (19 December 2026)
+
+- **Platform:** Android only. Windows exports and Windows runtime CI have been removed on the `android-only-release` work branch. Godot headless save/recovery tests remain in the Linux validation job; Android emulator runtime remains the platform smoke gate.
+- **Current UI implementation:** Initial main-menu redesign committed on this branch: responsive premium dark-fantasy panel, improved title hierarchy, clearer Survival/Dungeon Run choices, concise mode descriptions, and grouped audio/accessibility controls. This is an initial implementation pending CI and screenshot review, not a claim that the full UI is finished.
+- **Immediate known blocker:** Mainline Run #752 failed at the Survival ambience game-flow assertion on `a1cc6cb9331d9362406c20ba632b437b8db3be3f`. Branch includes a deterministic test adjustment that explicitly validates both active-table and resolved-survival ambience states.
+- **Verification state:** Branch changes have not yet passed a new build. Wait for the actual PR workflow result, inspect logs, fix any failures, rebuild, inspect APK artifacts, and only then report verified status. Physical Android device validation remains open.
