@@ -45,8 +45,10 @@ def parse_gfxinfo(text: str) -> dict:
                 "total_frames_rendered": int(total.group(1).replace(",", "")),
                 "janky_frames": int(janky.group(1).replace(",", "")) if janky else None,
                 "janky_percentage": float(janky.group(2)) if janky and janky.group(2) else None,
+                "invalid_sample_count": 0,
+                "invalid_sample_reasons": {},
             }
-        return {"supported": False, "reason": "gfxinfo frame timing and aggregate counters unavailable", "frame_count": 0}
+        return {"supported": False, "reason": "gfxinfo frame timing and aggregate counters unavailable", "frame_count": 0, "invalid_sample_count": 0, "invalid_sample_reasons": {}}
     rows = csv.DictReader(lines[header_index:])
     durations_ms = []
     invalid_reasons: dict[str, int] = {}
@@ -129,6 +131,7 @@ def main() -> None:
     out = args.evidence_dir / "runtime-metrics.json"
     out.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"ANDROID EMULATOR TELEMETRY: PASS ({summary['memory']['total_pss_kb']} KB PSS; {summary['launch_to_scene_ready_ms']} ms launch-to-ready; gfxinfo supported={summary['graphics_frame_stats']['supported']})")
+    print("GFXINFO INVALID TIMESTAMP SAMPLES: " + str(summary["graphics_frame_stats"].get("invalid_sample_count", 0)))
 
 
 if __name__ == "__main__":
