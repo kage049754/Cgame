@@ -94,9 +94,3 @@ This log records actual external contributions, reviews, and decisions. It is no
 - **Disposition:** READY FOR PR #32 into `android-only-release`; post-merge exact-head CI remains required.
 
 
-### DOCS-ANDROID-001 — Android-only governance cleanup
-
-- **Operating mode:** ChatGPT only (Mode A).
-- **Scope:** Godhood, AI collaboration/resume instructions, task board, test matrix and release checklist.
-- **Review result:** Active instructions, lanes and open task acceptance criteria now specify Android only. Remaining Windows references are historical records or explicit retirement/out-of-scope notices. QA-017 Windows app smoke is retired; QA-019 Android replacement is queued.
-- **Disposition:** READY FOR PR #32 into `android-only-release`; post-merge exact-head CI remains required.
