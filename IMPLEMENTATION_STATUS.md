@@ -673,3 +673,12 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - PR #18 was retargeted from the stacked integration branch to `main` so the repository's `pull_request: branches: [main]` workflow is eligible to validate the complete superset of PR #17 plus ART-012-ANIM. PR #17 remains open as the preceding integration checkpoint.
 - PR #18 head before this checkpoint: `710e10c50f651dfe510ff027c860fcdcdd90f18b`; source branch `art012-deal-choreography-integration`.
 - Trigger a fresh PR run after this documentation commit; verify the exact new head, all three jobs, card-art audio teardown gate, soundtrack generation/tests, animation game-flow assertions, Android five-path runtime and Windows headless runtime. Do not merge until exact-head evidence is inspected.
+
+
+## ART-013 integration checkpoint — 18 December 2026
+- **Branch:** `art013-opponent-surface-integration`, stacked on PR #18 superset head `cd358e5579ee4a1caf1563bdab91aab718559dee` (PR #18 targets main).
+- **Source evidence:** Run #601 / `50151994291` passed main, Android emulator and Windows headless on source SHA `91c81b419b4c79174cc2e31083f721d34d3eafbb`. Source task board marks ART-013 verified; the source status file's older ART-013 checkpoint was not up to date, so the task board and exact run evidence were used.
+- **Ported commits:** task contract `63250e75e8fe732941703f5181c4530ae708bb9d`; opponent visual integration `592e9c92779ff30f1454f05a4539c0eb00e15344`; shared shader `668ae660f2c1c0bc6b77e2fe963c08faf2e40f14`; opponent visual regression suite `fd682d9e3771a64eabfdf8bb165c0f3c433aa562`.
+- **Implementation:** `scripts/opponent_visuals.gd`, `shaders/opponent_surface.gdshader`, `tests/test_opponent_visuals.gd`. The source test includes the explicit typed `surface_format: int` correction and Reaper mesh-child palette lookup that fixed the two earlier source failures.
+- **Current status:** Source implementation verified; this integration branch is not yet built. Must run fresh full CI and inspect shader compilation, exact palette/UV coverage tests, all exports, five Android runtime paths, screenshots, Windows package and headless runtime before marking verified.
+- **Next action:** Finish provenance/technical decision/roadmap/test-matrix updates, open PR targeting main, inspect exact-head workflow. Do not merge while PR #18's superset CI is still pending.
