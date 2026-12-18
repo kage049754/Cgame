@@ -690,7 +690,7 @@ func _apply_responsive_layout() -> void:
 	else:
 		_set_centered_panel_layout(menu_panel, Vector2(menu_width, menu_height), safe_center_offset)
 	if menu_title_label != null:
-		_set_accessibility_font_size(menu_title_label, 27 if is_landscape else (29 if viewport_size.x < 520.0 else 36))
+		_set_accessibility_font_size(menu_title_label, 25 if is_landscape else (29 if viewport_size.x < 520.0 else 36))
 	if menu_subtitle_label != null:
 		_set_accessibility_font_size(menu_subtitle_label, 12 if viewport_size.x < 520.0 else 14)
 	if audio_settings_panel != null:
@@ -934,13 +934,14 @@ func _build_interface() -> void:
 	root_ui.add_child(menu_panel)
 
 	var menu_scroll := ScrollContainer.new()
+	menu_scroll.name = "MenuScroll"
 	menu_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	menu_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	menu_panel.add_child(menu_scroll)
 	var menu_box := VBoxContainer.new()
 	menu_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	menu_box.add_theme_constant_override("separation", 12)
+	menu_box.add_theme_constant_override("separation", 8)
 	menu_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	menu_scroll.add_child(menu_box)
 
@@ -965,7 +966,7 @@ func _build_interface() -> void:
 
 	menu_box.add_child(_label("CHOOSE YOUR DESCENT", 12, Color("#d0b88f"), HORIZONTAL_ALIGNMENT_CENTER))
 	var survival := _button("SURVIVAL", 21)
-	survival.custom_minimum_size = Vector2(130, 64)
+	survival.custom_minimum_size = Vector2(130, 56)
 	survival.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	survival.add_theme_color_override("font_color", Color("#f5e7ce"))
 	survival.pressed.connect(func(): _start_game("survival"))
@@ -974,7 +975,7 @@ func _build_interface() -> void:
 	survival_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	menu_box.add_child(survival_hint)
 	var dungeon := _button("DUNGEON RUN", 21)
-	dungeon.custom_minimum_size = Vector2(130, 64)
+	dungeon.custom_minimum_size = Vector2(130, 56)
 	dungeon.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dungeon.add_theme_color_override("font_color", Color("#f0d8d0"))
 	dungeon.add_theme_stylebox_override("normal", _panel_style(Color("#281b20"), Color("#8c5147")))

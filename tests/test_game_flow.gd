@@ -108,6 +108,10 @@ func _run() -> void:
 	game.call("_set_accessibility_toggle", true, "vibration_enabled")
 	game.call("_set_accessibility_text_scale", 0)
 	game.call("_apply_responsive_layout")
+	await process_frame
+	var menu_scroll := game.find_child("MenuScroll", true, false) as ScrollContainer
+	_check(menu_scroll != null, "Main menu should expose its scroll container for overflow regression checks.")
+	_check(menu_scroll != null and not menu_scroll.get_v_scroll_bar().visible, "Main menu content should fit without a vertical scrollbar at the tested viewport.")
 	var viewport_size := game.get_viewport().get_visible_rect().size
 	_check(menu.size.x <= viewport_size.x and menu.size.y <= viewport_size.y, "Main menu should fit inside the current viewport (menu %.0fx%.0f, viewport %.0fx%.0f)." % [menu.size.x, menu.size.y, viewport_size.x, viewport_size.y])
 	var menu_rect := menu.get_global_rect()
