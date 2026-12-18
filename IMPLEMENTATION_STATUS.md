@@ -41,9 +41,10 @@ API 34 x86_64 CI emulator, landscape, density 420. These are startup-only frame 
 Do not interpret these 7–8 startup frames as steady-state FPS. The unusually high and variable startup samples warrant a real-device/desktop profile, but are not sufficient by themselves to justify rendering changes or set a performance budget.
 
 ### Next eligible work
-1. **QA-015:** execute the player-facing vertical-slice protocol on physical Android and interactive Windows; validate complete gameplay, save/recovery, settings and long-session stability. Hardware/player testing is not satisfied by CI.
-2. **UX-015:** audit the first-launch landscape menu and lower-fold controls. Run #644's 2400×1080 startup capture shows a tall scrollable menu panel with lower controls below the initial viewport; confirm discoverability/reachability on actual devices before changing layout.
-3. **PERF-015:** capture representative sustained frame-time, memory and thermal/battery data on real targets; keep emulator startup telemetry separate.
+1. **Inspect Run #645** on exact main merge SHA `481b9c5c30095edc92cad480561679bdc4691193`; when complete, inspect every job and artifact before marking post-merge validation green.
+2. **UX-015:** source refinement committed on `godhood-roadmap-refresh`: Continue Run now immediately follows class selection and precedes new-run mode actions. The game-flow regression asserts this order. Exact-head CI is pending; physical Android scroll/reachability and Windows interactive menu checks remain open.
+3. **QA-015:** use `PLAYTEST_PROTOCOL.md` to validate full Survival/Dungeon sessions, save/recovery, settings, accessibility and long-session stability on physical Android and interactive Windows. CI does not satisfy player validation.
+4. **PERF-015:** capture representative sustained frame-time, memory and thermal/battery data on real targets; keep emulator startup telemetry separate.
   
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
