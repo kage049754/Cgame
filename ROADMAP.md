@@ -251,7 +251,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 ## Engineering governance and release-quality system
 
 - [x] Mandatory AI startup read and per-task full Godhood reread gate.
-- [x] Coordinator-led logical workstreams with explicit limits on claims about independent agents and background execution.
+- [x] Two-AI collaboration model: ChatGPT builds, LMArena challenges, ChatGPT improves and verifies.
 - [x] Task contracts, dependency-aware prioritization, and automatic next-task selection rules.
 - [x] No-false-completion verification ladder and evidence-based task acceptance.
 - [x] Build failure root-cause investigation, regression coverage, bounded retries, and artifact verification policy.
@@ -775,7 +775,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Correction:** added `BossArenaBackdrop`, a bounded palette-matched emissive rear panel behind the architecture, and expanded `_check_arena` to assert the backdrop is visible, behind the scene and uses restrained emission. Existing arena mesh budget increased by exactly one mesh (maximum 11); no lights or rig changes added. Commits: visibility correction `474ec94377bcb14cbfe3b2a3aca83e5ac72e7067`; regression assertion `40fe120f2ef4d37d2bf45c01a1e0c216d3ec10ed`.
 - **Run #635:** queued for PR validation on commit `40fe120f2ef4d37d2bf45c01a1e0c216d3ec10ed`; result not yet available. Next: inspect all three new screenshots from the exact successful run; if architecture still fails to render, instrument preview node visibility/world transforms and correct the actual rendering cause before acceptance.
 
-## Coordinator verification — ART-014 completed on main (19 December 2026)
+## ChatGPT verification — ART-014 completed on main (19 December 2026)
 - **Current main HEAD at verification:** `f1daeb49cdc3b4c266883d2ddd6da610f3b5ff17`; PR #20 merged this exact ART-014 implementation into main. The follow-up main push workflow Run #638 (`50334799036`) tested the merged HEAD and completed successfully.
 - **CI jobs:** main/import/rules/game-flow/Android+Windows exports job `155271669243` passed; Android emulator job `155275107838` passed; Windows headless runtime job `155275107758` passed. Opponent visual suite logged `OPPONENT VISUAL TESTS: PASS (3 opponent models)`; full flow logged `BLACKJACK REQUIEM GAME FLOW: PASS`. The full workflow had all three jobs successful.
 - **Rendered evidence independently inspected:** Android runtime artifact `17244940374` from Run #638 contains five captures (normal, card-art, Dealer, Shark, Reaper). Dealer, Shark and Reaper screenshots visibly render their distinct rear silhouettes and palette accents against the added bounded backdrop, with the opponent models and floor platforms unobscured. All five paths reached scene-ready and retained a live PID after screenshot. App logcat scan found no SCRIPT ERROR, fatal load, ObjectDB leak or leaked-instance markers.
