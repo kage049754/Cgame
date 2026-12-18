@@ -1231,24 +1231,24 @@ func _build_interface() -> void:
 	route_panel.position = Vector2(-310, -220)
 	route_panel.size = Vector2(620, 440)
 	route_panel.add_theme_stylebox_override("panel", _ui_panel_style("route"))
-	var route_box := VBoxContainer.new()
-	route_box.add_theme_constant_override("separation", 12)
-	route_box.add_child(_label("CHOOSE YOUR DESCENT", 27, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER))
+	var route_box := Control.new()
+	route_box.name = "RouteContent"
+	route_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var route_title := _label("CHOOSE YOUR DESCENT", 27, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER)
+	route_title.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	route_title.offset_bottom = 38.0
+	route_box.add_child(route_title)
 	var route_guidance := _label("Choose a reward or challenge the Elite.", 15, Color(0.78, 0.72, 0.64), HORIZONTAL_ALIGNMENT_CENTER)
 	route_guidance.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	route_guidance.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	route_guidance.offset_top = 42.0
+	route_guidance.offset_bottom = 66.0
 	route_box.add_child(route_guidance)
 	var route_scroll := ScrollContainer.new()
 	route_scroll.name = "RouteOptionsScroll"
-	route_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	route_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	route_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var route_scroll_frame := Control.new()
-	route_scroll_frame.name = "RouteOptionsFrame"
-	route_scroll_frame.clip_contents = true
-	route_scroll_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	route_scroll_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	route_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	route_scroll_frame.add_child(route_scroll)
+	route_scroll.offset_top = 76.0
+	route_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var route_options := VBoxContainer.new()
 	route_options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	route_options.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1263,7 +1263,7 @@ func _build_interface() -> void:
 		route_options.add_child(route_button)
 		route_buttons.append(route_button)
 	route_scroll.add_child(route_options)
-	route_box.add_child(route_scroll_frame)
+	route_box.add_child(route_scroll)
 	route_panel.add_child(route_box)
 	route_panel.visible = false
 	root_ui.add_child(route_panel)
