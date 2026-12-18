@@ -514,6 +514,22 @@ jobs:
           }
           "WINDOWS RUNTIME SMOKE: PASS (exported executable loaded the main scene, ran the graceful audio shutdown path, and exited cleanly)." | Set-Content "runtime-evidence/result.txt"
           Write-Host "WINDOWS RUNTIME SMOKE: PASS"
+          $saveTestStdout = Join-Path $evidenceDir "active-run-save-tests.stdout.log"
+          $saveTestStderr = Join-Path $evidenceDir "active-run-save-tests.stderr.log"
+          $saveTest = Start-Process -FilePath $exe -ArgumentList @("--headless", "--verbose", "--script", "res://tests/test_active_run_store.gd") -PassThru -Wait -WindowStyle Hidden -RedirectStandardOutput $saveTestStdout -RedirectStandardError $saveTestStderr
+          $saveTestLog = (if (Test-Path $saveTestStdout) { Get-Content $saveTestStdout -Raw } else { "" }) + [Environment]::NewLine + (if (Test-Path $saveTestStderr) { Get-Content $saveTestStderr -Raw } else { "" })
+          $saveTestLog | Out-File -FilePath "runtime-evidence/active-run-save-tests.log" -Encoding utf8
+          if ($saveTest.ExitCode -ne 0) {
+            throw "Windows active-run save-store tests exited with code $($saveTest.ExitCode)."
+          }
+          if ($saveTestLog -notmatch "ACTIVE RUN SAVE TESTS: PASS \(10 suites\)") {
+            throw "Windows active-run save-store suite did not emit its 10-suite pass marker."
+          }
+          if ($saveTestLog -match "SCRIPT ERROR:|ERROR: Failed to load script|FATAL:|ObjectDB instances leaked|Leaked instance:") {
+            throw "Windows active-run save-store test log contains a fatal engine or resource-leak diagnostic."
+          }
+          "WINDOWS ACTIVE-RUN SAVE TESTS: PASS (10 suites; backup/replace/recovery exercised on Windows filesystem)." | Set-Content "runtime-evidence/active-run-save-tests-result.txt"
+          Write-Host "WINDOWS ACTIVE-RUN SAVE TESTS: PASS"
 
       - name: Upload Windows runtime evidence
         if: always()
