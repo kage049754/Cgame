@@ -232,6 +232,8 @@ func _run() -> void:
 			var dealer_panel_rect := (preview_hand_panels[0] as Control).get_global_rect()
 			_check(dealer_face_screen.y < dealer_panel_rect.position.y - 4.0, "Dealer face should project above the dealer hand panel rather than be obscured by it.")
 	var preview_window_size := root.size
+	game.call("_render_effect_chips", long_effect_fixture)
+	await process_frame
 	for target_viewport_size in [Vector2i(1280, 720), Vector2i(1920, 720)]:
 		root.size = target_viewport_size
 		await process_frame
@@ -244,9 +246,13 @@ func _run() -> void:
 			var resized_rect := resized_panel.get_global_rect()
 			_check(resized_rect.size.x <= resized_expected_width + 1.0, "Responsive hand width should clamp at alternate landscape aspect ratios.")
 			_check(absf(resized_rect.get_center().x - (float(target_viewport_size.x) * 0.5)) < 3.0, "Responsive hand panels should stay centered at alternate landscape aspect ratios.")
+		_check(_effect_chip_row_count(effects_chip_row) <= 2, "Long effect rails should stay within two rows at alternate landscape widths.")
+		_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Long effect rails should not force vertical scrolling at alternate landscape widths.")
 	root.size = preview_window_size
 	await process_frame
 	game.call("_apply_responsive_layout")
+	await process_frame
+	game.call("_update_ui")
 	await process_frame
 	_check(bool((game.get("hands_container") as BoxContainer).vertical), "Landscape gameplay should stack dealer and player hands around the table center.")
 	_check((game.get("player_hand") as Array).size() == 2 and Rules.hand_value(game.get("player_hand")) == 18, "Gameplay preview should use the deterministic A-spade/7-heart player hand.")
@@ -321,6 +327,8 @@ func _run() -> void:
 		overflow_button.emit_signal("pressed")
 		await process_frame
 		_check(effects_overflow_popup != null and effects_overflow_popup.visible, "The MORE control should open the touch-friendly effects overlay.")
+		var popup_viewport_rect := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size)
+		_check(effects_overflow_popup != null and popup_viewport_rect.encloses(effects_overflow_popup.get_global_rect()), "The effects overlay should remain inside the viewport safe bounds.")
 		_check(effects_overflow_list != null and effects_overflow_list.get_child_count() == 4, "The effects overlay should list every overflow effect.")
 		var overflow_text := ""
 		if effects_overflow_list != null:
@@ -347,6 +355,10 @@ func _run() -> void:
 	_check(preview_player_health != null and preview_player_health.text.contains("16/20"), "Gameplay preview should show player health.")
 	_check(preview_enemy_health != null and preview_enemy_health.text.contains("14/18"), "Gameplay preview should show opponent health.")
 	_check(effects_panel != null and effects_chip_row != null and effects_panel.get_global_rect().encloses(effects_chip_row.get_global_rect()), "Combat effects should remain in a compact, bounded chip rail.")
+	var table_surface := game.find_child("TableSurface", true, false) as MeshInstance3D
+	var felt_material := table_surface.material_override as StandardMaterial3D if table_surface != null else null
+	_check(felt_material != null and felt_material.albedo_color.r < 0.2 and felt_material.albedo_color.g < 0.15 and felt_material.albedo_color.b < 0.2 and felt_material.albedo_color.b > felt_material.albedo_color.g, "Table felt should use a near-black plum/charcoal material rather than green.")
+	_check(felt_material != null and felt_material.roughness >= 0.9 and felt_material.metallic <= 0.05, "Table felt should remain matte and non-metallic.")
 	var preview_save := ActiveRunStore.load_run()
 	_check(not bool(preview_save.get("valid", false)), "Gameplay preview must not persist an ActiveRunStore save.")
 	game.set("gameplay_preview_mode", false)
