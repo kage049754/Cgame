@@ -993,3 +993,12 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Pending workflow:** Run #811 (`50399722264`) was pending on that exact head at the last inspection. Run #810 (`50399605710`) was on the merge commit but was superseded by the newer task-board checkpoint; do not treat it as final evidence.
 - **Acceptance still open:** inspect full Godot/game-flow suite, Android exports and APK integrity, emulator install/launch/logcat, then inspect the new 2400×1080 gameplay screenshot. The projected Dealer-face assertion must pass and the rendered face/upper-body must be visibly readable; node visibility alone is insufficient.
 - **Physical checks:** no physical Android device validation, touch reachability, cutout/safe-area review, or sustained performance baseline has been performed. Keep those open.
+
+
+## UI-REDESIGN-006 contract checkpoint — 19 December 2026
+
+- **Active work branch:** `ui006-effects-table`, based on `ui005-postmerge-status` so the merged UI-005 source and current status documentation are present.
+- **Contract/design recorded before code:** `AGENT_TASKS.md`, `TECHNICAL_DECISIONS.md`, `UI_REDESIGN_DIRECTION.md`, `TEST_MATRIX.md`, `ROADMAP.md`, `AI_COMMUNICATION.md` and `AI_REVIEW_LOG.md` now define the effect-chip rail, touch-friendly overflow overlay, and plum-charcoal felt proposal.
+- **Source status:** No UI-006 source changes have started. The planned changes are limited to the effects display and 3D table felt; UI-005 camera/hand-panel geometry remains untouched.
+- **Parallel prerequisite:** UI-REDESIGN-005 is merged as PR #33 commit `a417d0b508c86664ba32705d2a13e0fc463e04c3`; Run #811 (`50399722264`) remains pending on base head `7b0d4bbd1c814d9beb6c0e95ef2d5d21737fdf1d`. If it fails, repair UI-005 before merging UI-006.
+- **Next:** Implement semantic chips and overflow overlay, recolor felt, add automated tests, then review the exact Android screenshot. Do not merge UI-006 until UI-005 exact-head CI and screenshot acceptance are resolved.
