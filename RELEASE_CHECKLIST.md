@@ -5,7 +5,7 @@
 The automated baseline is stronger than the older historical checkboxes suggest: Run #644 passed all three CI jobs on the AUD-003 PR source SHA, including five Android emulator smoke paths and Windows headless startup/shutdown. PR #23 is merged as main commit 481b9c5c30095edc92cad480561679bdc4691193. Post-merge Run #645 passed all three jobs on main SHA `481b9c5c30095edc92cad480561679bdc4691193` (main validation, Android emulator runtime and Windows headless runtime). This does **not** make the game release-ready.
 
 **Release decision: Not ready.
-- **Current pending verification:** QA-016 staged active-run replacement commit `bf45ed79a14f01b20d8b42cf848b333fd231ce7a`, Run #648 / `50342549750`. Keep release blocked until save regression, all exports and Android/Windows runtime jobs are inspected.
+- **Current pending verification:** QA-016 staged active-run replacement source/test commit `bf45ed79a14f01b20d8b42cf848b333fd231ce7a`; the initial Run #648 was cancelled by later documentation commits. The final PR-head CI run must pass. Keep release blocked until save regression, all exports and Android/Windows runtime jobs are inspected.
 ** Physical Android installation/gameplay, interactive Windows gameplay, human playtesting, representative sustained performance/thermal measurements, balance review, and final visual/audio art-direction review remain open. Use PLAYTEST_PROTOCOL.md and TEST_MATRIX.md to record those gates separately. Keep export success, emulator startup and headless desktop startup distinct from player acceptance.
 
 
