@@ -93,3 +93,11 @@ Record every third-party asset before integrating it into a release.
 - **License/provenance:** Original project-generated vector artwork; no external attribution required. Keep editable SVG source files in the repository.
 - **Modification:** Suit-specific palette and insignia, rank-specific crown/headwear and clothing details, parchment card frame.
 - **Redistribution:** Project-owned generated artwork; no third-party redistribution terms apply.
+
+
+## Original procedural adaptive soundtrack — AUD-002
+- **Assets:** Generated at build time by `tools/generate_music.py` into `assets/audio/music/{menu,survival,dungeon,boss,victory,defeat}.wav`.
+- **Creator/source:** Original procedural compositions and PCM rendering authored in this repository. Each loop is a four-bar, 80-BPM, 12-second mono 16-bit/22.05-kHz arrangement with layered pad, shared transposed motif, bass pulse and restrained percussion.
+- **Third-party source/license:** None. No external samples, recordings, music packs, APIs or paid services are used.
+- **Integration:** AudioDirector caches the six resources, configures forward loop points, and crossfades game-state transitions on the dedicated Music bus. Volume/mute settings and shutdown are retained.
+- **Limitations:** These are original generated arrangements, not human-performed or human-mastered recordings. Advanced adaptive stems, final mastering, physical speaker/mix review and ambient audio are still outstanding.
