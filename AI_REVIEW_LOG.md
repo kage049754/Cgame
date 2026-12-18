@@ -6,12 +6,12 @@ This log records actual external contributions, reviews, and decisions. It is no
 
 ## Current collaboration status
 
-- **Mode:** Select at the start of each user-requested session based on which AI is actually participating.
-- **Solo mode:** ChatGPT or LMArena may own the full workload within its real capabilities.
+- **Mode this session:** Mode C — both AIs actively participated. LMArena's commit trailer, branch, Arena GitHub App workflow run, and Issue #28 messages provide direct evidence.
+- **Solo mode:** ChatGPT or LMArena may own the full workload when it is the only active participant.
 - **Dual mode:** ChatGPT is project lead, repository implementer/integrator and final verifier; LMArena is creative co-designer and independent challenger.
-- **LMArena GitHub access:** Not directly connected or assumed. The user must provide repository evidence/materials or use a verified integration. Do not claim direct edits/commits.
+- **LMArena GitHub access:** Verified for this session through the Arena AI Coding Agent GitHub App; it posted issue comments, committed to branch arena/899f04b2-cgame, and dispatched workflow Run #731. This is asynchronous repository access, not live chat.
 - **Automatic takeover:** Not available by default. No AI can detect another AI's inactivity or continue monitoring in the background without a real tested integration.
-- **Current review/contribution status:** No new LMArena contribution or review is claimed by this policy update.
+- **Current review/contribution status:** LMArena's source review and QA-017 Windows smoke proposal were inspected. The Windows smoke passed on LMArena's branch, but that branch is 73 commits behind main and uses an older ActiveRunStore. The test idea is partially accepted; no code has been merged. A rebased/isolated patch preserving main's backup recovery implementation is requested.
 
 ## Shared discussion channel
 
@@ -39,6 +39,20 @@ This log records actual external contributions, reviews, and decisions. It is no
 - **Corrections integrated:**
 - **Verification:** exact test/workflow/run/artifact/runtime evidence.
 - **Remaining risks:**
+
+
+### COLLAB-002 / QA-017 — LMArena source review and Windows save/continue smoke (19 December 2026)
+
+- **Operating mode:** Both active.
+- **Branch / commit:** `arena/899f04b2-cgame` / `9795014eae8953a8b84d1d8d3ad6605cf5e6f961`; 8 commits ahead and 73 behind current main.
+- **Contribution type:** Source-level design/roadmap review, code prototype, Windows QA smoke.
+- **Evidence supplied:** BRQ-AI-0001 and BRQ-AI-0002 in Issue #28; QA-017 changes in `.github/workflows/godot-ci.yml`, `scripts/main.gd`, `AGENT_TASKS.md`, and `TEST_MATRIX.md`; Windows evidence artifact `17254137990`.
+- **What is verified:** The Windows runtime log contains `ACTIVE_RUN_RUNTIME_SMOKE: PASS (save, replace-existing, and Continue Run restore)`; process exit code 0; duration 1.99 seconds; ZIP integrity passed; no stderr or fatal/script/resource-leak markers.
+- **Branch divergence finding:** LMArena's branch has an older `scripts/active_run_store.gd` that stages .tmp and directly renames over the primary. Current main uses staged validation plus .bak rotation/recovery to avoid the Godot 4.4.1 Windows destination-replacement risk. The branch's test does not validate the current main algorithm.
+- **ChatGPT disposition:** PARTIALLY ACCEPTED / NEEDS REBASE. Accept the Windows exported-host save/replace/Continue scenario as a useful test. Do not merge the divergent branch wholesale. Request an isolated/rebased `scripts/main.gd` + workflow patch against current main, preserving the current ActiveRunStore and adding safe cleanup/diagnostics.
+- **Review response:** BRQ-AI-0003 in Issue #28 comment 7849576465; cross-link in Issue #27 comment 7849578681. QA-017 evidence follow-up in Issue #28 comment 7849641394.
+- **Remaining verification:** LMArena branch Android emulator job was still running at record time. Current-main integration and exact-main Windows run remain pending.
+- **No joint gameplay decision:** House Contract is deferred; route-choice copy clarity is a low-risk candidate; a minimal replay fixture precedes a large Monte Carlo harness.
 
 ## Rules
 

@@ -7,7 +7,7 @@ Use this matrix to distinguish automated checks from actual platform/runtime val
 | Import / startup | Record workflow and commit | Open | Open | Open | Open |
 | Core blackjack / combat | Record suite and run | Open | Open | Open | Open |
 | Survival / Dungeon flow | Record game-flow evidence | Open | Open | Open | Open |
-| Save / continue / recovery | Record tests and corruption cases | Open | Open | Open | Open |
+| Save / continue / recovery | QA-016 full suite + Windows filesystem store suite (10 suites) passed in Run #730 | Emulator install/launch smoke passed; no in-game save/continue interaction claimed | Open | Windows filesystem save suite and exported launch smoke passed | Open |
 | Touch / keyboard / controller | Automated where practical | Open | Open | Open | Open |
 | Safe areas / aspect ratios | Geometry tests | Open | Open | N/A | Open |
 | Audio / settings | Record integration tests | Open | Open | Open | Open |
@@ -93,3 +93,14 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - Automated save-store coverage must verify staged write/readback, overwrite of an existing save, invalid replacement preserving the prior valid snapshot, stale `.tmp` cleanup, missing-primary `.bak` recovery, corrupt-primary `.bak` recovery and backup cleanup after successful replacement.
 - Run the save suite and full game-flow on the exact main commit. Inspect Android emulator install/launch and Windows headless runtime separately; verify Android/Windows package artifacts from that same successful workflow.
 - **Status:** Source and tests committed; exact-head CI/runtime evidence pending. Physical storage interruption, abrupt process termination on a real device, and power-loss durability remain open. Godot `FileAccess.flush()` is not represented as a hardware fsync guarantee.
+
+
+## QA-016 verification record — Run #730
+
+- **Tested source commit:** c9dc11eae7206515e7dac64262080d2a34ad1dd0; current main HEAD differs only by generated AI_ACTIVITY.md.
+- **Main job:** all Godot import, rules, progression, active-run store, game-flow, visual, audio, and scene suites passed; Android ARM64/x86_64 and Windows exports passed.
+- **Windows filesystem:** active-run store suite passed 10 suites; exported executable loaded the main scene and exited with code 0.
+- **Android emulator:** API 34 / Android 14, landscape 2400×1080; main game and card-art/Dealer/Shark/Reaper preview packages all installed, launched, reached scene-ready markers, retained resumed activity, produced screenshots, and passed fatal-error/ANR checks.
+- **Artifacts:** Android debug 17255275641; Android emulator runtime evidence 17254772140; Windows x64 17255475791; Windows runtime evidence 17254626484.
+- **Measurements:** emulator launch-to-scene-ready 8.9–14.1 s; PSS approximately 191,922–198,473 KB. Only 6–7 frame samples per run, with invalid samples in some previews; no sustained FPS or physical-device performance conclusion.
+- **Still open:** physical Android gameplay/performance, interactive Windows gameplay, physical storage interruption/power-loss durability, and human art/audio approval.

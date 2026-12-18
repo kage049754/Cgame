@@ -49,7 +49,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Encounter director unit tests for rotation, scaling, finite Dungeon bounds, and invalid indices (CI step added; verification pending).
 - [x] Distinct opponent mechanics: Shark's Debt Collector punishes doubled losses; Reaper's Soul Toll increases loss damage and drains health on pushes.
 - [x] Branching Dungeon route choices and encounter modifiers; Sanctuary restores up to 4 health, Treasure Vault grants 4 shield, and Elite Table adds +4 next-opponent health in exchange for +2 run damage (Run #76 route tests and game-flow integration passed).
-- [~] Active-run save/resume with versioned JSON snapshots, Continue Run, route-state persistence, and recovery validation. QA-016 adds staged writes and recoverable backup replacement; exact-head CI/runtime verification is pending.
+- [x] Active-run save/resume with versioned JSON snapshots, Continue Run, route-state persistence, and recoverable backup replacement. QA-016 passed all Godot suites, Windows filesystem save tests (10 suites), Android five-package emulator launch/screenshot checks, Windows runtime launch, and artifact inspection in Run #730. Physical power-loss durability and physical-device gameplay remain open.
 - [x] Verify the follow-up regression test that resumes directly into a pending Dungeon route selection (Run #135 passed).
 - [x] Run-end summary and persistent personal records (Run #99 passed); replay/restart polish remains open.
 
@@ -817,4 +817,4 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 ## QA-016 — Active-run save integrity hardening (19 December 2026)
 - **Implemented:** Save writes are staged and validated before the current save is moved aside. A `.bak` recovery path protects the last known-good snapshot across the two-step replacement used to accommodate Godot 4.4.1 Windows rename semantics. Missing/corrupt primary saves recover from a valid backup.
 - **Regression coverage:** Existing round-trip and validation suites plus overwrite, invalid replacement preservation, stale temporary cleanup, missing-primary recovery and corrupt-primary recovery.
-- **Status:** Implementation committed on main; exact-head Godot tests, Android/Windows exports, emulator runtime and Windows runtime evidence are pending. Physical power-loss/storage-interruption behavior remains open.
+- **Status:** Verified for the current main source/workflow tree in Run #730 (all three jobs passed). The run's tested commit is c9dc11e; current main HEAD differs only in generated AI_ACTIVITY.md. Physical power-loss/storage-interruption behavior remains open.

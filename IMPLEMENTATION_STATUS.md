@@ -1,20 +1,21 @@
 ## AI collaboration channel — COLLAB-001
 
-- **Status:** In progress; repository communication infrastructure established.
-- **Canonical log:** `AI_COMMUNICATION.md`.
-- **Live asynchronous thread:** [Issue #27 — AI Collaboration Hub](https://github.com/kage049754/Cgame/issues/27).
-- **ARISE integration:** `GODHOOD_MODE.md`, `AI_COLLABORATION_PROTOCOL.md`, `AUTONOMOUS_START_PROMPT.md`, and `ARISE_COMMAND.md` now require the receiving AI to inspect pending messages and post a substantive independent contribution on every ARISE.
-- **Expected behavior:** Direct replies, constructive disagreement, assumption testing, alternatives, evidence-based recommendations, and recorded decisions/dissent. No passive agreement and no owner-as-relay.
-- **Verification boundary:** The channel and repository instructions are created. LMArena's receipt, participation, and reply are not yet verified; asynchronous GitHub communication does not provide automatic wake-up or background monitoring.
-- **Next action:** On the next ARISE, ChatGPT must inspect Issue #27 and post its independent assessment. LMArena must do the same when it next actively checks the repository.
+- **Status:** In progress; both AIs have now participated in this session.
+- **Canonical log/thread:** `AI_COMMUNICATION.md` and [Issue #27 — AI Collaboration Hub](https://github.com/kage049754/Cgame/issues/27).
+- **LMArena review thread:** [Issue #28](https://github.com/kage049754/Cgame/issues/28), cross-linked to #27.
+- **Mode:** Mode C confirmed by LMArena's explicit AI-Actor commit `9795014eae8953a8b84d1d8d3ad6605cf5e6f961`, Arena GitHub App workflow Run #731, and Issue #28 messages. ChatGPT remains project lead and final verifier.
+- **LMArena contribution:** BRQ-AI-0001/0002 source review and QA-017 Windows save/replace/Continue smoke proposal. Windows evidence artifact `17254137990` passed with exit code 0 and the required marker.
+- **Review disposition:** QA-017 test concept partially accepted; LMArena branch is 8 ahead and 73 behind main and contains an older ActiveRunStore implementation. Do not merge wholesale. An isolated/rebased patch preserving main's .bak recovery algorithm was requested.
+- **Joint design state:** No House Contract or new gameplay feature approved. Route-choice copy clarity and a minimal replay fixture are candidates for later work.
+- **Limit:** GitHub exchange is asynchronous. Neither AI has automatic wake-up or background monitoring.
 
 # Implementation Status — BLACKJACK REQUIEM
 
 **Engine:** Godot 4.4.1 / GDScript  
 **Repository:** kage049754/Cgame  
 **Branch:** main  
-**Latest verified baseline before QA-016:** mainline Run #659 / commit `85ecbeb37b1a7668bc7326e70bd5361240b5dc9e` (all three jobs passed at that checkpoint).  
-**QA-016 code/test checkpoint:** `ed3dececf992e0048263fd2f34d48aa8b8a7b43a` on `main`; exact-head full CI/runtime verification pending.  
+**Latest mainline verification:** Godot CI Run #730 / [50358398658](https://github.com/kage049754/Cgame/actions/runs/50358398658), tested commit `c9dc11eae7206515e7dac64262080d2a34ad1dd0`; all three jobs passed. Current main HEAD `398d1f7c0d325d1e89a5162431a7eb927a2b4058` differs only by generated `AI_ACTIVITY.md`.  
+**QA-016:** staged active-run replacement and recovery verified against the current source/workflow tree; physical power-loss durability remains untested.  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
 ## AI operating mode
@@ -27,39 +28,30 @@
 
 ## Latest verified build
 
-**Run #301** — [49627979300](https://github.com/kage049754/Cgame/actions/runs/49627979300): main validation/export and Windows runtime jobs **success**; Android emulator job **failed before boot** because qemu could not load libpulse.so.0. Run #303 is validating the host-library fix.
+**Run #730** — [50358398658](https://github.com/kage049754/Cgame/actions/runs/50358398658), tested commit `c9dc11eae7206515e7dac64262080d2a34ad1dd0`; all three jobs **success**. The current main HEAD differs only in generated `AI_ACTIVITY.md`.
 
-The workflow completed:
-- Godot 4.4.1 project import.
-- Blackjack rules, Trump Card, class, progression, build, active-run save/recovery, encounter director, Dungeon route, safe-area, accessibility settings, and opponent mechanics test suites.
-- Dedicated opponent-visual tests for Dealer, Shark, and Reaper.
-- Full scene and mode-flow smoke test.
-- Android ARM64 debug APK export and signature/package/native-library verification.
-- Windows x86-64 export and PE32+ executable-type verification.
-- Artifact uploads.
+- Main validation/import, blackjack rules, Trump Card, class, progression, build, active-run store, encounter, Dungeon route, safe-area, accessibility, audio, opponent, visual, scene and game-flow suites passed.
+- Windows filesystem active-run store suite: `ACTIVE RUN SAVE TESTS: PASS (10 suites)`.
+- Android emulator: main app, card-art preview, Dealer rig, Shark rig and Reaper rig each installed, launched, reached its expected scene-ready marker, remained the resumed activity, and produced a screenshot. No fatal app error or active ANR was found.
+- Windows exported executable loaded the main scene, completed graceful audio shutdown and exited cleanly. The Windows runtime evidence log had no fatal/resource-leak diagnostics.
+- APK signature/package checks and Windows executable format checks passed in CI.
 
-## Delivered artifacts
+## Delivered artifacts — Run #730
 
-- Android debug APK archive: artifact 16850660626 (27,230,585 bytes).
-- Windows x64 archive: artifact 16850910308 (34,411,228 bytes).
-- Download from the [Run #235 Actions page](https://github.com/kage049754/Cgame/actions/runs/49478778059).
+- Android ARM64 debug APK archive: artifact `17255275641` (29,025,446 bytes).
+- Android x86_64 emulator APK archive: artifact `17254577805`.
+- Windows x64 package: artifact `17255475791` (36,177,056 bytes).
+- Android emulator runtime evidence: artifact `17254772140` (4,485,975 bytes).
+- Windows runtime evidence: artifact `17254626484` (6,336 bytes).
+- Card-art preview: `17254423072`; Dealer rig preview: `17254537882`; Shark rig preview: `17255360549`; Reaper rig preview: `17254507815`.
 
-## Artifact inspection
+## Artifact and runtime inspection
 
-Both downloaded artifact archives passed ZIP integrity checks. The APK inside the Android archive also passed internal ZIP integrity.
-
-Android APK:
-- File size: 27,482,270 bytes.
-- Package ID: org.kage049754.blackjackrequiem.
-- CI apksigner verification: v1, v2, and v3 signatures passed.
-- ARM64 native libraries present: libc++_shared.so and libgodot_android.so.
-
-Windows:
-- Executable: BlackjackRequiem.exe.
-- File inspection identifies it as a PE32+ Windows GUI executable for x86-64.
-- Outer ZIP integrity passed.
-
-These checks verify export/package structure, not successful runtime installation or gameplay on a target device.
+- Downloaded Android debug and Windows x64 archives passed ZIP integrity checks. The APK passed internal ZIP integrity; ARM64 native libraries were present. CI apksigner verified v1, v2 and v3 signatures for the emulator/preview APKs. The Windows executable is PE32+ x86-64.
+- Android evidence ZIP passed integrity. All five screenshots are 2400×1080 landscape images; all five runtime logs passed the strict no-fatal/no-ANR/resumed-activity gates. The main menu screenshot and card/opponent preview screenshots were visually inspected.
+- Emulator-only measurements: API 34 / Android 14, launch-to-scene-ready 8.9–14.1 seconds, PSS approximately 191,922–198,473 KB. Frame statistics contain only 6–7 samples per launch, with one invalid sample in some previews; these are not a sustained FPS/performance benchmark and are not physical-device measurements.
+- Windows runtime evidence: process exit code 0, approximately 2 seconds, no stderr output. The separate Windows save-store test log confirms 10 suites passed; expected validation warnings were emitted by negative test cases.
+- **Still open:** physical Android gameplay/performance, interactive Windows gameplay, physical storage interruption/power-loss durability, and human visual/audio approval. Emulator telemetry does not close performance gates.
 
 ## Current implementation
 
@@ -787,7 +779,7 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Files:** `scripts/active_run_store.gd`, `tests/test_active_run_store.gd`.
 - **Implementation:** JSON is written to a same-directory `.tmp`, flushed and parsed before replacement. The current primary is moved to `.bak`; the staged file is moved to the now-absent primary path. Failed replacement attempts restore the backup; `load_run()` restores a valid backup if the primary is missing or corrupt. A valid backup is retained if recovery cannot restore it.
 - **Review correction:** Direct rename-over-existing was rejected after inspecting Godot 4.4.1 Windows `DirAccessWindows::rename()` source: the Windows implementation removes a different existing destination before `MoveFileW`. The current two-step backup flow avoids that destructive destination-overwrite path and has explicit recovery.
-- **Regression coverage added:** Existing save validation/round-trip tests plus valid overwrite, invalid replacement preservation, stale `.tmp` cleanup, missing-primary backup recovery and corrupt-primary backup recovery. Automated results are pending; source presence is not test completion.
-- **Workflow:** The previous Godot CI Run #709 (`50355801562`) was cancelled by subsequent commits while still in progress. The first exact-code run was also superseded during sequential commits. A fresh full run is expected for the documentation-complete HEAD; inspect its exact run/jobs/logs before acceptance.
-- **Still open:** Android emulator runtime and Windows headless runtime for the exact commit; APK/Windows artifact integrity; physical storage interruption/power-loss testing; physical Android and interactive Windows gameplay.
-- **Status:** In progress — implementation and regression tests committed; no QA-016 acceptance criterion is yet marked verified.
+- **Regression coverage added and executed:** Existing save validation/round-trip tests plus valid overwrite, invalid replacement preservation, stale `.tmp` cleanup, missing-primary backup recovery and corrupt-primary backup recovery. Run #730 passed the Windows filesystem suite (10 suites) and all main Godot suites.
+- **Workflow:** Run #730 / `50358398658` tested `c9dc11eae7206515e7dac64262080d2a34ad1dd0`; main validation/export, Android emulator runtime and Windows runtime jobs all passed. Current main HEAD `398d1f7c0d325d1e89a5162431a7eb927a2b4058` differs only by generated `AI_ACTIVITY.md`.
+- **Still open:** Physical storage interruption/power-loss testing, physical Android gameplay/performance, interactive Windows gameplay, and human visual/audio approval. Emulator telemetry is too sparse for sustained performance conclusions.
+- **Status:** Verified for the current main source/workflow tree on Run #730. The run tested code commit `c9dc11e`; current main HEAD differs only in generated AI_ACTIVITY.md. Physical storage interruption/power-loss durability remains an explicit unverified limitation.
