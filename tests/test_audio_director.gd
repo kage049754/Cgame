@@ -253,6 +253,10 @@ func _test_audio_director_dispatch_and_shutdown() -> void:
 	_check(director.ambience_transition_player.stream == director.ambience_stream_cache.get("table"), "Interrupted ambience transition replaces the incoming stream with the newest state.")
 	await create_timer(0.82).timeout
 	_check(director.ambience_player.stream == director.ambience_stream_cache.get("table"), "Table ambience becomes active after its crossfade.")
+	director.call("set_music_state", "victory")
+	_check(director.ambience_state == "victory" and director.ambience_transition_player.playing, "Repeated music state call resynchronizes ambience when its state was independently changed.")
+	await create_timer(0.82).timeout
+	_check(director.ambience_player.stream == director.ambience_stream_cache.get("victory"), "Repeated music state restores the matching ambience loop.")
 	var shutdown_complete: bool = await director.shutdown_audio()
 	_check(shutdown_complete, "Audio playback references are released during graceful shutdown.")
 	director.queue_free()
