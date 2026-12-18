@@ -688,8 +688,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 
 
 ## ART-012-R1 — Suit-specific illustrated court portraits
-- [ ] Add twelve validated original Jack/Queen/King SVG portraits across all four suits.
-- [ ] Integrate deterministic rank+suit mapping into rendered cards and the 52-card review gallery.
-- [ ] Verify SVG XML/import dimensions, unique mapping, face-card rendering, numeric pips, Ace and House back.
-- [ ] Run full tests, Android/Windows exports, five Android emulator smokes, Windows headless runtime, and inspect the gallery screenshot.
-- [ ] Record exact CI and artifact evidence; keep physical-device readability open.
+- [x] Add twelve validated original Jack/Queen/King SVG portraits across all four suits.
+- [x] Integrate deterministic rank+suit mapping into rendered cards and the 52-card review gallery.
+- [x] Verify SVG import dimensions, unique mapping, face-card rendering, numeric pips, Ace and House back.
+- [x] Run full tests, Android/Windows exports, five Android emulator smokes, Windows headless runtime, and inspect the gallery screenshot.
+- [x] Record exact CI and artifact evidence; keep physical-device readability open.
+- **Verification:** Run #607 / `50238592927`, commit `affc20d8f9f5e1f59354fc34a311aa58a151a33e`; all three jobs passed. Android runtime evidence `17201875235`, card-art preview `17201540835`, Windows runtime evidence `17201550930`.
+- **Residual scope:** Physical-device readability, interactive Windows play and final production art polish remain open. The overall custom-card-art roadmap item is still partial; this task delivers the first original court-portrait set.
