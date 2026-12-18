@@ -756,3 +756,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 ## AND-013 — Android gfxinfo timestamp-domain validation
 - **Verified in Run #623** (`50271032337`, head `2737af7b854ac240c539b382e5cdb6df410607d2`): exact mixed-clock regression passes; all eight parser tests pass; five Android emulator paths report invalid sample counts/reasons; Windows headless runtime and all build jobs pass. This parser correction is complete.
 - The 60-second bound is a clock-domain sanity check, not a performance budget. Five startup windows produced only 7–8 frame samples each; do not treat them as sustained performance benchmarks.
+
+
+## ART-012-ANIM — card entrance and dealer reveal choreography
+- **Verified in Run #623:** full game-flow test passed with assertions for alternating ±6° card entrance tilt, settle to neutral transform/opacity, cancellation on removal, active dealer hole-card horizontal reveal, and immediate reduced-motion paths without tweens. Android five-path emulator and Windows headless checks passed. Physical-device animation quality remains open.
+
+## QA-014 — card-art test audio teardown leak
+- **Verified in Run #623:** card-art test passes after awaiting AudioDirector shutdown and two process frames; strict card-art log gate found no Godot errors or leaked resources. No leak-gate weakening was introduced.
