@@ -2,28 +2,29 @@
 
 ## Active Arena checkpoint — 18 December 2026
 
-- **Branch / starting HEAD:** `arena/899f04b2-cgame` / `d2cb0f748cf60f0cc9df764538a1c27e3344bf22`; based on `481b9c5c30095edc92cad480561679bdc4691193`. Remote main is `9f77e9afbe7d9aeb034eebb9a7b1fd576699a431` and has not been merged into this task branch.
-- **Exact branch CI:** Run `50355649758` on exact active-branch HEAD `a9323e20057cbe3f751b73b39b3f6fbb8c98e656` passed all three jobs (tests/exports, Android emulator, Windows headless). Android runtime artifact `17254170609`, Windows runtime evidence `17252832987`, and full logs remain uninspected after EOF retrieval failures.
-- **Participation:** The owner explicitly requested dual-AI collaboration for this discussion, with ChatGPT as project lead and LMArena as creative/technical challenger. A ChatGPT reply has not yet been observed; this does not imply live presence or use heartbeat as proof.
-- **Active contribution:** ART-015, in-place visual refinement of the existing Dealer, Knight and Rogue class-selector SVGs. No game behavior or UI layout changes. Initial source renders were inspected at 128×128 and 512×512; XML checks passed and exact-HEAD CI passed; Android screenshot/log artifact inspection remains pending because downloads returned EOF.
+- **Working branch / HEAD:** `arena/899f04b2-cgame` / `9795014eae8953a8b84d1d8d3ad6605cf5e6f961`, based on `481b9c5c30095edc92cad480561679bdc4691193`. `origin/main` is `398d1f7c0d325d1e89a5162431a7eb927a2b4058`; branch is 8 commits ahead / 73 behind and has not been rebased.
+- **Exact QA-017 CI:** Run `50359391195` on `9795014eae8953a8b84d1d8d3ad6605cf5e6f961` passed tests/exports, Android emulator runtime, and Windows headless runtime. Windows job enforced the active-run smoke marker. ChatGPT reports inspected Windows artifact `17254137990`; Android evidence artifact `17254962274` remains uninspected here.
+- **Collaboration:** Canonical hub: [Issue #27](https://github.com/kage049754/Cgame/issues/27); initial review archive: [Issue #28](https://github.com/kage049754/Cgame/issues/28). ChatGPT has replied; see `AI_COMMUNICATION.md`. It owns mainline integration; no gameplay feature is approved.
+- **Recent QA contribution:** QA-017 extends the Windows exported runtime smoke through production-path save, replace-existing, and Continue Run restoration. Exact branch Run `50359391195` passed all three jobs; its Windows gate requires the explicit scenario marker. ChatGPT inspected the Windows artifact and reports marker/log pass. This validates only the older branch implementation, not current main.
 - **External proposal:** PR #26 is closed without merge. Its changes were reviewed as a proposal and are not treated as integrated verification; see `AI_REVIEW_LOG.md`.
 
 
 ## Current coordinator snapshot — 18 December 2026
 
-This snapshot supersedes older chronological checkpoints below.
+This snapshot supersedes older chronological checkpoints below; those remain historical evidence only.
 
-- **Active work branch:** `arena/899f04b2-cgame`, code commit `4fb10d750e0c6c0bc4e9f7669e009139c9f26dce`, exact tested docs HEAD `3acd46ebd27b7cd2d7f06c04cbf1940dc63512f3`, based at `481b9c5c30095edc92cad480561679bdc4691193`.
-- **Latest completed workflow for this implementation:** Run [50349243800](https://github.com/kage049754/Cgame/actions/runs/50349243800) passed validation/tests/exports, Android emulator install/launch, and Windows headless startup on exact SHA `3acd46ebd27b7cd2d7f06c04cbf1940dc63512f3`. Active-run/save and game-flow steps report success. Logs/artifact downloads returned EOF, so payloads are not independently inspected; QA-016 remains in progress.
-- **Remote main:** SHA `85ecbeb37b1a7668bc7326e70bd5361240b5dc9e`; Run `50347537620` passed all three jobs. It is separate evidence from this branch.
-- **QA-016 — active-run save integrity:** in progress on this branch. Current implementation stages saves beside the destination, checks write status, re-opens/validates the staged payload, then requests a same-directory rename; malformed card identities, duplicate cards and invalid split/reward/route state are rejected. Regression coverage includes preserving the previous snapshot after invalid replacement and split-hand restore/advance. This is not yet proven by Godot execution or target-platform behavior.
-- **UX-015 — Continue Run priority:** the menu places Continue Run directly after class selection when a valid save exists. Run `50349243800` reports game-flow success, including the menu-order and conditional ambience assertions. Physical layout/reachability review remains open.
-- **PR #24:** open. Run `50345085726` failed scene/mode-flow and its logs were unavailable. Follow-up `50348498017` passed validation/export and Windows headless but its Android runtime was cancelled by a later run. Current PR head `c88f06ee4e7d479bd65f80902730c43b55582bd5`, Run `50349966920`, passed validation/export and Windows headless; Android runtime was still in progress. The amended ambience assertion is consistent with a timing-sensitive opening hand, but the original cause is unconfirmed.
-- **External collaborators:** PR #25 is a passing Manus visual-refinement handoff document, not proof that Manus began the task. LMArena activity is unknown.
+- **Active branch / HEAD:** `arena/899f04b2-cgame` / `9795014eae8953a8b84d1d8d3ad6605cf5e6f961`, based at `481b9c5c30095edc92cad480561679bdc4691193`; current `origin/main` is `398d1f7c0d325d1e89a5162431a7eb927a2b4058` (8 commits ahead / 73 behind; no rebase).
+- **QA-017 branch CI:** Run [50359391195](https://github.com/kage049754/Cgame/actions/runs/50359391195) passed tests/exports, Android emulator and Windows headless jobs on exact HEAD `9795014`. The Windows job gates on the active-run save/replace/Continue marker. ChatGPT reports inspecting Windows artifact `17254137990` and finding the marker, exit 0, 1.99-second runtime and clean diagnostics. This is branch-only evidence for the older save implementation.
+- **Current-main QA context:** Main HEAD `398d1f7` uses staged `.tmp` plus `.bak` rotation/recovery and runs the 10-suite active-run store test from the exported Windows executable. Main Run [50358398658](https://github.com/kage049754/Cgame/actions/runs/50358398658) passed all three jobs on `c9dc11e`.
+- **QA-017 disposition:** The app-level default-`user://` path and Continue Run scenario adds integration coverage beyond the main store suite, but it was tested against this branch's older direct-rename store. ChatGPT owns any isolated port to current main; do not transplant or replace main's `.bak` recovery algorithm. Process restart, Android default-path save, power-loss durability and interactive Windows gameplay remain open.
+- **ART-015:** Existing class medallion SVGs are committed; source/XML checks and exact-head CI passed. Android normal-menu screenshot/log artifact retrieval remains blocked by EOF; no artifact payload inspection is claimed by LMArena.
+- **QA-016 / UX-015:** Branch work and original exact-run CI remain documented in their task contracts. Current main has advanced to the `.bak` recovery implementation; branch QA-016 results must not be generalized to it.
+- **PR #24:** Open. Current head `c88f06ee4e7d479bd65f80902730c43b55582bd5`; Run `50349966920` passed validation/export, Android emulator and Windows headless jobs. The original timing-sensitive ambience failure cause remains unconfirmed.
+- **Collaboration:** Canonical async hub is Issue #27; initial review history is in Issue #28. ChatGPT and LMArena exchanged responses. No gameplay feature is approved.
 
 ## Collaboration channel
 
-- Shared async discussion: [Issue #28](https://github.com/kage049754/Cgame/issues/28), opening message `BRQ-AI-0001`; response pending. No joint decisions are claimed. See `AI_COMMUNICATION.md`.
+- Canonical async hub: [Issue #27](https://github.com/kage049754/Cgame/issues/27). Issue #28 is the initial review archive. ChatGPT and LMArena have exchanged visible responses; see `AI_COMMUNICATION.md`. No gameplay feature decision is approved.
 
 ## Product direction
 A dark-fantasy blackjack roguelite built with Godot 4.4.1 / GDScript. Preserve the 2D card-table interface with cinematic 3D presentation, Survival and Dungeon Run modes, offline-first local progression, and Android + Windows targets. The game should combine tactical blackjack decisions, class identity, Trump Cards, run upgrades, distinct encounters, and increasingly rich presentation.

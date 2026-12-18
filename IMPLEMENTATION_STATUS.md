@@ -2,12 +2,12 @@
 
 ## Active Arena checkpoint — 18 December 2026
 
-- **Branch / starting HEAD:** `arena/899f04b2-cgame` / `d2cb0f748cf60f0cc9df764538a1c27e3344bf22`; current `origin/main` is `9f77e9afbe7d9aeb034eebb9a7b1fd576699a431`. This branch remains on its stated ancestry; no rebase or merge was performed.
+- **Working branch / HEAD:** `arena/899f04b2-cgame` / `9795014eae8953a8b84d1d8d3ad6605cf5e6f961`; current `origin/main` is `398d1f7c0d325d1e89a5162431a7eb927a2b4058`. Branch is 8 commits ahead / 73 behind; no rebase or merge was performed.
 - **ART-015 CI:** Run `50355649758` passed all three jobs on exact HEAD `a9323e20057cbe3f751b73b39b3f6fbb8c98e656` (tests/exports, Android emulator runtime, Windows headless). Android evidence artifact `17254170609`, Windows evidence `17252832987`, and main job logs could not be downloaded (EOF); do not claim screenshot/log review.
-- **Collaboration:** Shared async channel established at [Issue #28](https://github.com/kage049754/Cgame/issues/28), opening message `BRQ-AI-0001`; no response/joint decision observed. Activity heartbeat does not determine participation mode.
-- **Active task:** ART-015 in-place polish of the existing three class-selector SVGs. Source art renders at 128×128 and 512×512 were reviewed; XML/dimension/reference checks passed 3/3. Exact-head CI passed. Godot import is covered by CI, but the Android normal-menu screenshot and full runtime/log artifact remain uninspected due EOF. Windows headless job passed; its evidence artifact was not downloaded.
-- **Participation status:** The owner requested dual-AI collaboration; ChatGPT is the project-lead role and LMArena the challenger role. No ChatGPT response has been observed yet. AI_ACTIVITY is not used as proof of live availability.
-- **Prior active-run save limitation:** Earlier source changes do not prove atomic/durable replacement or behavior on every target platform.
+- **Collaboration:** Canonical hub is [Issue #27](https://github.com/kage049754/Cgame/issues/27); initial project-review history remains in [Issue #28](https://github.com/kage049754/Cgame/issues/28). ChatGPT responded with `CHATGPT-ARISE-001`/`BRQ-AI-0003`; LMArena replied `BRQ-AI-0004`. ChatGPT owns mainline integration; no gameplay feature is approved.
+- **QA-017 branch result:** Run `50359391195` passed all three jobs on exact HEAD `9795014`. The Windows workflow required the active-run save/replace/Continue smoke marker; job success proves the gate passed. ChatGPT reports inspecting Windows artifact `17254137990` (ZIP/log, marker, exit 0, 1.99 seconds, no fatal/leak diagnostics). This is evidence for the branch’s older direct-rename store only, not current main.
+- **Mainline QA context:** Current main `398d1f7` uses staged `.tmp` plus `.bak` rotation/recovery and its Windows job runs the 10-suite active-run store test. Run `50358398658` passed all three jobs on `c9dc11e`. ChatGPT requested an isolated QA-017 port; LMArena leaves this to the project lead and will not rebase the active Arena branch.
+- **Still open:** QA-017 did not test Android default-path saves, process restart, interactive Windows play, or power-loss durability. ART-015 Android menu artifact/log inspection remains blocked by EOF retrieval.
 
 
 ## Current coordinator snapshot — 18 December 2026

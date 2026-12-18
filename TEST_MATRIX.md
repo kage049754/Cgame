@@ -7,7 +7,7 @@ Use this matrix to distinguish automated checks from actual platform/runtime val
 | Import / startup | Record workflow and commit | Open | Open | Open | Open |
 | Core blackjack / combat | Record suite and run | Open | Open | Open | Open |
 | Survival / Dungeon flow | UX-015 opening ambience and QA-016 split-resume assertions added; Godot execution pending | Open | Open | Open | Open |
-| Save / continue / recovery | QA-016 validation/replacement/card/split regressions; exact-head Godot result must be recorded | Open | Open | QA-017 exported-host save/replace/Continue smoke pending CI | Open |
+| Save / continue / recovery | QA-016 tests pass on branch Run 50359391195; current main also runs 10-suite store tests on Windows (Run 50358398658) | Open | Open | QA-017 app-level default-path save/replace/Continue smoke passed on old branch; mainline port pending | Open |
 | Touch / keyboard / controller | Automated where practical | Open | Open | Open | Open |
 | Safe areas / aspect ratios | Geometry tests | Open | Open | N/A | Open |
 | Audio / settings | Record integration tests | Open | Open | Open | Open |
@@ -111,4 +111,4 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - **Scenario:** Run the existing `--blackjack-runtime-smoke` entry point in the exported Windows executable. Start a Survival run, save to the production default `user://` path, reload via Continue Run, replace the existing save with a different health value, and continue again to verify the replacement is what restores.
 - **Acceptance marker:** The process must emit `ACTIVE_RUN_RUNTIME_SMOKE: PASS` only after every assertion. The Windows workflow fails if the marker is absent, the process exits nonzero, or fatal/leak diagnostics appear.
 - **Limitations:** This tests Windows host semantics in CI, not interactive UI usability, Android rename semantics, power-loss durability, or a physical device. Inspect the exact-run log/artifact before declaring the runtime evidence reviewed.
-- **Status:** Source/workflow change present; exact-head CI pending.
+- **Status:** Branch Run [50359391195](https://github.com/kage049754/Cgame/actions/runs/50359391195) passed; Windows job enforces the success marker. ChatGPT inspected artifact `17254137990` and reports ZIP/log checks passed. Treat as branch-only evidence; it used the old direct-rename ActiveRunStore and does not verify current main. Mainline smoke port remains with ChatGPT. Android and durability gates remain open.
