@@ -530,6 +530,8 @@ func _run() -> void:
 	_check(int(game.get("player_health")) == 18, "Knight Iron Resolve should reduce incoming damage by one.")
 
 	game.call("_start_game", "survival")
+	var ambience_director := game.get("audio") as Node
+	_check(ambience_director != null and str(ambience_director.get("ambience_state")) == "table", "Active Survival blackjack hands should use the distinct table ambience loop.")
 	game.set("enemy_health", 0)
 	game.set("player_health", 14)
 	game.call("_record_encounter_victory")
@@ -559,6 +561,7 @@ func _run() -> void:
 	game.set("round_finished", false)
 	game.set("shield", 0)
 	game.call("_resolve_round")
+	_check(ambience_director != null and str(ambience_director.get("ambience_state")) == "survival", "After a hand resolves, Survival run ambience should return between hands.")
 	_check(int(game.get("player_health")) == 13, "Shark should add two damage to a doubled loss before Knight mitigation.")
 	var feedback_after_damage: Dictionary = game.get("combat_feedback_tweens")
 	_check(player_health_display != null and feedback_after_damage.has(player_health_display.get_instance_id()), "Player health should pulse when the player takes damage.")
@@ -600,7 +603,7 @@ func _run() -> void:
 	game.call("_continue_run")
 	_check(bool(game.get("game_active")) and str(game.get("mode")) == "survival", "Continue Run should restore the active mode.")
 	var resumed_audio := game.get("audio") as Node
-	_check(resumed_audio != null and str(resumed_audio.get("music_state")) == "survival" and str(resumed_audio.get("ambience_state")) == "survival", "Continue Run should restore the saved Survival music and ambience state.")
+	_check(resumed_audio != null and str(resumed_audio.get("music_state")) == "survival" and str(resumed_audio.get("ambience_state")) == "table", "Continue Run should restore Survival music and the active-hand table ambience state.")
 	_check(int(game.get("player_health")) == 15 and int(game.get("max_player_health")) == 24, "Continue Run should restore player health and upgrades.")
 	_check(int(game.get("enemy_health")) == 8 and int(game.get("encounter_index")) == 1, "Continue Run should restore encounter progress.")
 	_check((game.get("deck") as Array).size() == 2 and (game.get("player_hand") as Array).size() == 2, "Continue Run should restore the exact remaining cards.")
@@ -644,6 +647,7 @@ func _run() -> void:
 	_check(not bool(game.get("route_pending")) and int(game.get("next_encounter_health_bonus")) == 4, "Elite route should apply its next-encounter health modifier.")
 	_check(int(game.get("run_damage_bonus")) == 2, "Elite route should grant +2 run damage.")
 	game.call("_next_hand")
+	_check(resumed_audio != null and str(resumed_audio.get("ambience_state")) == "table", "Entering the next Dungeon hand should select table ambience.")
 	var resumed_enemy_health := int(game.get("enemy_health"))
 	var resumed_enemy_max_health := int(game.get("enemy_max_health"))
 	var resumed_encounter_index := int(game.get("encounter_index"))
