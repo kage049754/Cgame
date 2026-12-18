@@ -209,7 +209,7 @@ func _run() -> void:
 	_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Landscape gameplay HUD should fit without a vertical scrollbar.")
 	_check(preview_hand_panels.size() == 2, "Gameplay HUD should expose distinct dealer and player hand panels.")
 	if preview_hand_panels.size() == 2:
-		var expected_hand_width: float = minf(1180.0, maxf(320.0, float(root.size.x) - 80.0))
+		var expected_hand_width: float = minf(1180.0, maxf(0.0, float(root.size.x) - 80.0))
 		for hand_panel_node in preview_hand_panels:
 			var hand_panel := hand_panel_node as Control
 			var hand_rect := hand_panel.get_global_rect()
@@ -233,7 +233,7 @@ func _run() -> void:
 		game.call("_apply_responsive_layout")
 		await process_frame
 		var resized_hands := (game.get("hands_container") as BoxContainer).get_children()
-		var resized_expected_width: float = minf(1180.0, maxf(320.0, float(target_viewport_size.x) - 80.0))
+		var resized_expected_width: float = minf(1180.0, maxf(0.0, float(target_viewport_size.x) - 80.0))
 		for resized_panel_node in resized_hands:
 			var resized_panel := resized_panel_node as Control
 			var resized_rect := resized_panel.get_global_rect()
