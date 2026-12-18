@@ -83,8 +83,21 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - Windows headless runtime passed, exit code 0; interactive desktop testing remains open.
 
 
-## ART-014 — opponent arena environment regression (pending)
-- Every opponent must include a grounded CylinderMesh arena floor with shadow casting disabled and an outer trim ring.
-- Dealer clockwork arch/columns, Shark pressure gate/reef pylons, and Reaper crypt pillars/obelisk/lintel must exist as named meshes behind the opponent (`z < -1`), with at least five arena meshes total.
-- Switching opponents must remove previous arena architecture; existing ring, accent-light, shader palette and rig tests remain intact.
-- CI must pass full opponent/game-flow/card/audio suites, Android five-path install/launch/screenshot/no-ANR checks, and Windows headless runtime. Inspect all three opponent screenshots for clipping and readability; CI screenshots do not replace human art review or physical-device profiling.
+## ART-014 — opponent arena environment regression (verified)
+- Every opponent includes a grounded bounded arena platform, rear backdrop, and distinct readable architecture: Dealer clockwork arch/brass columns; Shark cyan pressure gate/reef pylons; Reaper crypt pillars/crimson obelisk/lintel.
+- Backdrop must be visible, behind the architecture and palette-emissive; mesh count cap 11. Switching opponents removes prior arena architecture; existing rig/shader/ring tests remain intact.
+- Run #637 (`50332434573`) passed all main, Android five-path and Windows runtime jobs. Dealer/Shark/Reaper 2400×1080 screenshots were independently inspected and show the distinct silhouettes without covering the models. Physical device and human review remain open.
+
+## AUD-003 — state-aware ambience regression (pending)
+- CI must run `tools/generate_ambience.py` twice and compare SHA-256 manifests for seven generated state loops.
+- Verify each WAV RIFF/WAVE mono 22050-Hz 16-bit PCM, 7.9–8.1-second duration, peak 0.14–0.17, RMS 0.035–0.08, mean/DC offset <=0.01 and endpoint difference <=8 PCM units; all seven PCM buffers must be distinct.
+- AudioDirector must cache all seven loops and configure forward loop bounds; `set_music_state` must crossfade matching ambience. Verify interruption replacement, independent ambience mute/re-enable, latest-state restoration and graceful release of both Ambience-bus players.
+- Full import, all audio/game-flow tests, Android five-path install/scene-ready/no-ANR runtime and Windows headless runtime are required. Human mastering and physical speaker/mix review remain open.
+
+
+## AUD-003 test implementation status
+- Added deterministic generator/CI hash checks and Godot resource assertions for all seven states, WAV format/duration, peak/RMS/DC offset, loop seam, distinct PCM, import format and forward loop bounds.
+- Added AudioDirector tests for bus routing, state crossfade, mute/re-enable, interrupted transitions, repeated music-state resynchronization and shutdown of both Ambience players.
+- Exact-head CI and Android/Windows runtime evidence are pending; human mix/physical speaker review remains open.
+
+- Game-flow must verify that Continue Run restores both `music_state` and `ambience_state` to the saved Survival/Dungeon mode after returning to menu; test both modes.
