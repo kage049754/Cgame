@@ -613,3 +613,16 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Android artifacts:** Debug APK `17140600943`; emulator x86_64 APK `17140166833`; card-art preview `17140975423`; Dealer preview `17139857281`; Shark preview `17141065240`; Reaper preview `17138403331`. CI verified v1/v2/v3 signatures, package `org.kage049754.blackjackrequiem`, x86_64 `libgodot_android.so` and `libc++_shared.so`, and APK ZIP integrity. Reaper preview archive and internal APK ZIP were independently downloaded and integrity-checked.
 - **Windows artifacts/runtime:** Windows x64 artifact `17140336684` downloaded; ZIP integrity passed and executable identified as PE32+ GUI x86-64. Windows runtime evidence `17141355671` inspected: main scene loaded, graceful audio shutdown path ran, exit code 0, 2.25 seconds.
 - **Status:** ART-011 and ART-011-R1 are Verified for the stated CI/Android emulator/Windows headless acceptance criteria. This does not certify physical Android use, interactive Windows gameplay, human usability, performance on physical devices, or final production-quality character sculpting/weighted skinning; those remain open.
+
+
+## AND-012 — Verified checkpoint (18 December 2026)
+- Branch `android-012-runtime-performance-telemetry`, verified head `ad1ff2dc6efa01aab4ccbd72ad5aa20c080772d2`, PR #13. Run #608 (`50238754193`) completed success.
+- Root cause from Run #560 was corrected: double-escaped regex tokens and literal-backslash newline fixtures. All seven parser tests now pass. No runtime checks or assertions were weakened.
+- Main build/test/export job `154945971808`: success, 47/47 steps. Windows runtime job `154948431842`: success, 5/5 steps. Android emulator job `154948431878`: success, 15/15 steps.
+- Android evidence artifact `17200998500` downloaded and independently checked. Five smoke folders contain raw meminfo, launch timing, device metadata, gfxinfo framestats and `runtime-metrics.json`; all raw PSS/RSS, timing and frame values matched summaries. All five smoke paths passed. App logcats had no Godot ERROR/SCRIPT ERROR/ANR.
+- Emulator: API 34 Android 14, x86_64 `emu64x`, 1080×2400, density 420, landscape. PSS 189135–195755 KB, RSS 299312–306036 KB, launch-to-ready 6605–8918 ms. Only 7–9 frame samples per path; diagnostics are not a sustained performance benchmark and must not be treated as physical-device results.
+- Windows x64 artifact `17201196258`; runtime evidence `17201252120` inspected. ZIP passed, main scene loaded, exit 0 in 2.18 s.
+- **Status:** AND-012 Verified for emulator-only instrumentation, parser, CI and Windows headless acceptance. Physical Android performance, sustained gameplay, thermals and battery remain open.
+
+## Next eligible task
+- Review and integrate the verified ART-012-R1 and AND-012 changes into `main` after their documentation commits receive final CI. Then recover the next eligible task from the current main task board; preserve physical-device and interactive Windows release gates as open.

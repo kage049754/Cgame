@@ -55,6 +55,11 @@ jobs:
           mkdir -p "$HOME/.android"
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
 
+      - name: Run Android runtime telemetry parser tests
+        run: |
+          python3 -m py_compile scripts/ci/summarize_android_runtime.py tests/ci/test_android_runtime_telemetry.py
+          python3 tests/ci/test_android_runtime_telemetry.py
+
       - name: Generate original gameplay SFX WAV assets
         run: |
           python3 --version

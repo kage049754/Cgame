@@ -685,3 +685,14 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Android artifacts:** Debug APK `17140600943`; emulator x86_64 APK `17140166833`; card-art preview `17140975423`; Dealer preview `17139857281`; Shark preview `17141065240`; Reaper preview `17138403331`. CI verified v1/v2/v3 signatures, package `org.kage049754.blackjackrequiem`, x86_64 `libgodot_android.so` and `libc++_shared.so`, and APK ZIP integrity. Reaper preview archive and internal APK ZIP were independently downloaded and integrity-checked.
 - **Windows artifacts/runtime:** Windows x64 artifact `17140336684` downloaded; ZIP integrity passed and executable identified as PE32+ GUI x86-64. Windows runtime evidence `17141355671` inspected: main scene loaded, graceful audio shutdown path ran, exit code 0, 2.25 seconds.
 - **Status:** ART-011 and ART-011-R1 are Verified for the stated CI/Android emulator/Windows headless acceptance criteria. This does not certify physical Android use, interactive Windows gameplay, human usability, performance on physical devices, or final production-quality character sculpting/weighted skinning; those remain open.
+
+
+## AND-012 — Android emulator runtime performance telemetry
+- [x] Capture launch-to-scene-ready timing, process identity and emulator build/display metadata for all five smoke paths.
+- [x] Capture raw meminfo and gfxinfo frame stats; represent unsupported stats explicitly.
+- [x] Add and pass seven parser/summary fixture tests without weakening app error or ANR gates.
+- [x] Run all game tests, Android/Windows exports, five Android emulator smokes and Windows headless runtime.
+- [x] Independently compare raw PSS/RSS, launch timestamps and frame samples against all five generated JSON summaries.
+- **Verification:** Run #608 / `50238754193`; all three jobs passed. Android runtime evidence `17200998500`, Windows runtime evidence `17201252120`.
+- **Measured baseline:** API 34 x86_64 CI emulator only; PSS 189–196 MB, RSS 299–306 MB, launch-to-ready 6.6–8.9 s. Frame-stat samples are only 7–9 startup frames and are not a sustained FPS benchmark. No performance budget is inferred.
+- **Residual:** Physical Android performance, thermals, battery and long-session behavior remain open.
