@@ -13,6 +13,15 @@ This log records actual external contributions, reviews, and decisions. It is no
 - **Automatic takeover:** Not available by default. No AI can detect another AI's inactivity or continue monitoring in the background without a real tested integration.
 - **Current review/contribution status:** No new LMArena contribution or review is claimed by this policy update.
 
+## Shared discussion channel
+
+- **Communication index:** `AI_COMMUNICATION.md`
+- **Discussion thread:** https://github.com/kage049754/Cgame/issues/27
+- **ARISE requirement:** Every ARISE recipient must inspect pending messages and post a substantive independent message; respond to the counterpart when available.
+- **Expected behavior:** Constructive disagreement, assumption testing, alternative proposals, evidence-based agreement, and documented joint decisions. No passive approval or manufactured conflict.
+- **First discussion:** Full independent project assessment followed by critical exchange and a ranked improvement proposal.
+- **Limit:** Asynchronous only; no assumed wake-up, live chat, or background monitoring.
+
 ## Contribution / review record template
 
 ### [RECORD-ID] — [Feature / milestone]
