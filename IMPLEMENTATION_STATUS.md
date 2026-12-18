@@ -621,3 +621,16 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Recovery branch: `art-012-court-portraits-recovery`, created from current `main`. New bounded contract recorded in `AGENT_TASKS.md` before implementation.
 - Active task: rebuild the twelve original court portraits as valid SVGs, integrate rank+suit rendering, and add import/render regression coverage. Do not mark complete until CI logs, Android gallery screenshot, artifact integrity, and Windows runtime are inspected.
 - Physical Android, interactive Windows gameplay/audio, human usability, and physical-device performance remain open.
+
+
+## ART-012-R1 — Verified checkpoint (18 December 2026)
+- Branch `art-012-court-portraits-recovery`, verified head `affc20d8f9f5e1f59354fc34a311aa58a151a33e`, PR #16. Run #607 (`50238592927`) completed success.
+- Main build/test/export job `154945467731`: success, 46/46 steps. Windows runtime job `154947618837`: success, 5/5 steps. Android emulator job `154947618866`: success, 15/15 steps.
+- All game suites and the 12-portrait card-art regression passed. Android debug/x86_64/card-art/Dealer/Shark/Reaper APK artifacts: `17201052067`, `17201210975`, `17201540835`, `17200767067`, `17200603785`, `17201106897`. Package/signature/native-library/ZIP checks passed.
+- Android evidence artifact `17201875235` inspected: five smoke paths passed; five screenshots captured at 2400×1080; app logcats had no Godot ERROR/SCRIPT ERROR/ANR; app PIDs survived screenshots. Card-art gallery screenshot inspected; portraits fit the compact gameplay card layout.
+- Windows x64 artifact `17201615774` and runtime evidence `17201550930` inspected. ZIP passed, PE32+ x86-64 executable launched, main scene loaded, graceful shutdown, exit 0 in 2.09 s.
+- Test-only missing-SFX regression fixture emits its intentional warning; no missing production resource or app-runtime Godot warning was found. QEMU ColorBuffer warnings are emulator-host-only; app logcats are clean.
+- **Status:** ART-012-R1 Verified for automated/import/game-flow, Android export/install/emulator runtime, Windows export/headless runtime and screenshot review. Physical Android, interactive Windows, human usability, final production art polish and physical-device performance remain open.
+
+## Next eligible task
+- Continue the independent AND-012 Android runtime telemetry workstream on branch `android-012-runtime-performance-telemetry`; Run #608 (`50238754193`) has passed parser tests, game suites, Android/Windows exports and Windows headless runtime. Its Android emulator evidence job is the remaining verification gate.
