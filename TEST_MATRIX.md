@@ -106,3 +106,7 @@ Do not invent target performance budgets. Establish provisional targets only wit
 ## AUD-003 — failure regression gate
 - Run #640 pre-fix failed to parse `tests/test_game_flow.gd` because its test-only use of `EncounterDirectorScript` lacked a local preload. Commit `5caa26afb5c515fe05f98306903edaa606e29243` adds that preload; no test assertions were weakened.
 - Corrected-head full Godot import/audio/game-flow, Android five-path smoke and Windows headless runtime are required before marking AUD-003 verified.
+
+
+## AUD-003 corrected-head regression
+- Test script must locally preload `EncounterDirectorScript`; verify the final Dungeon encounter resolves to `THE REAPER` before asserting boss ambience dispatch. Corrected-head full CI, five Android emulator paths and Windows headless runtime are pending.
