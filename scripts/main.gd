@@ -161,10 +161,58 @@ func _ready() -> void:
 
 func _show_gameplay_hud_preview() -> void:
 	# Deterministic visual QA only; never create or replace a player's saved run.
+	# Build the production HUD state directly so random opening cards cannot
+	# trigger a blackjack, reward, or defeat cinematic before the screenshot.
 	gameplay_preview_mode = true
+	mode = "survival"
+	encounter_index = 0
 	selected_class_id = "knight"
-	_start_game("survival")
-	deck = EngineRules.create_deck()
+	game_active = true
+	menu_panel.visible = false
+	game_panel.visible = true
+	upgrade_panel.visible = false
+	route_panel.visible = false
+	run_summary_panel.visible = false
+	mode_label.text = "SURVIVAL"
+	audio.call("set_music_state", mode)
+	_set_opponent_scene("THE DEALER")
+	var encounter := _get_encounter_for_index(mode, encounter_index)
+	var opponent_definition := OpponentRules.get_definition("THE DEALER")
+	subtitle_label.text = str(encounter.get("title", "THE HOUSE ALWAYS WATCHES")) + "  •  " + str(opponent_definition.get("ability_name", "HOUSE RULES"))
+
+	max_player_health = 20
+	player_health = 16
+	enemy_health = 14
+	enemy_max_health = 18
+	second_chance_used = false
+	used_trump_cards.clear()
+	shield = 3
+	next_damage_bonus = 2
+	run_damage_bonus = 1
+	owned_builds.clear()
+	owned_builds.append("fortified")
+	reward_choices.clear()
+	reward_pending = false
+	route_pending = false
+	next_encounter_health_bonus = 0
+	run_hands_won = 0
+	run_hands_lost = 0
+	run_hands_pushed = 0
+	run_encounters_cleared = 0
+	selected_trump_index = 0
+	double_active = false
+	split_hands.clear()
+	split_double_flags.clear()
+	split_hand_index = 0
+	split_count = 0
+	split_active = false
+	player_actions_taken = 0
+	round_finished = false
+	insurance_offer = false
+	insurance_taken = false
+	insurance_decided = true
+	class_ability_used = false
+	rogue_passive_used = false
 	player_hand = [
 		{"rank": "A", "suit": "♠", "value": 11},
 		{"rank": "7", "suit": "♥", "value": 7}
@@ -173,32 +221,19 @@ func _show_gameplay_hud_preview() -> void:
 		{"rank": "K", "suit": "♣", "value": 10},
 		{"rank": "6", "suit": "♦", "value": 6}
 	]
-	player_health = 16
-	max_player_health = 20
-	enemy_health = 14
-	enemy_max_health = 18
-	shield = 3
-	next_damage_bonus = 2
-	run_damage_bonus = 1
-	owned_builds.clear()
-	owned_builds.append("fortified")
-	used_trump_cards.clear()
-	round_finished = false
-	insurance_offer = false
-	insurance_taken = false
-	insurance_decided = true
-	split_active = false
-	split_count = 0
-	split_hands.clear()
-	split_double_flags.clear()
-	split_hand_index = 0
-	player_actions_taken = 0
-	class_ability_used = false
-	rogue_passive_used = false
+	deck = EngineRules.create_deck()
+	for fixed_card in player_hand + dealer_hand:
+		for deck_index in range(deck.size()):
+			var deck_card: Dictionary = deck[deck_index]
+			if deck_card.get("rank") == fixed_card.get("rank") and deck_card.get("suit") == fixed_card.get("suit"):
+				deck.remove_at(deck_index)
+				break
 	status_message = "YOUR MOVE. THE HOUSE IS WATCHING."
+	_set_encounter_ambience(true)
 	_update_ui()
 	_set_action_buttons(true)
 	print("BLACKJACK_REQUIEM_GAMEPLAY_HUD_PREVIEW_READY")
+
 
 func _show_card_art_gallery() -> void:
 	root_ui.visible = false
