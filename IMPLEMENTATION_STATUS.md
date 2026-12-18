@@ -801,3 +801,22 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Current UI implementation:** Initial main-menu redesign committed on this branch: responsive premium dark-fantasy panel, improved title hierarchy, clearer Survival/Dungeon Run choices, concise mode descriptions, and grouped audio/accessibility controls. This is an initial implementation pending CI and screenshot review, not a claim that the full UI is finished.
 - **Immediate known blocker:** Mainline Run #752 failed at the Survival ambience game-flow assertion on `a1cc6cb9331d9362406c20ba632b437b8db3be3f`. Branch includes a deterministic test adjustment that explicitly validates both active-table and resolved-survival ambience states.
 - **Verification state:** Branch changes have not yet passed a new build. Wait for the actual PR workflow result, inspect logs, fix any failures, rebuild, inspect APK artifacts, and only then report verified status. Physical Android device validation remains open.
+
+
+## UI-REDESIGN-002 verification — responsive panel centering (19 December 2026)
+
+- **Branch / tested SHA:** `android-only-release` / `d47c9ba4bb275a72e6d2cb6e0cdce38ed5443ecd`.
+- **Workflow:** Run #769 / [50373965018](https://github.com/kage049754/Cgame/actions/runs/50373965018). Main validation/export job `155407927048` passed; Android emulator job `155410743829` passed.
+- **Automated evidence:** Godot import, blackjack rules, Trump Card, class, progression, build system, active-run save/recovery, runtime smoke preflight, encounter director, Dungeon route, safe-area, accessibility, audio, opponent, card-art, scene/mode-flow suites passed. The strict responsive centering regression that failed on Run #766 passed on the corrected source.
+- **Android artifacts:** ARM64 debug APK `17261294441`; x86_64 emulator APK `17261682491`; card-art preview `17261622631`; Dealer rig preview `17262385363`; Shark rig preview `17261537453`; Reaper rig preview `17261981367`; runtime evidence `17262126026`. APK structure/ABI and CI signing checks passed; ZIP integrity was inspected for the main APK artifacts.
+- **Runtime evidence:** Android API 34 x86_64 emulator installed/launched the main app and all four preview APKs; expected scene-ready markers were observed; main app PID remained 2429 after screenshot; no active ANR or fatal app exception was found. Main app launch-to-ready: 8,867 ms; PSS: 194,181 KB. Emulator-only evidence; not physical Android validation or sustained performance profiling.
+- **Visual review:** Inspected `blackjack-requiem.png` from artifact `17262126026` (2400×1080 landscape). Table is exposed on the right and panel bounds are stable, but the class-selector portrait is oversized, the menu scrollbar is visible, and stacked mode buttons still read as a generic form. No active-gameplay HUD, portrait, or tablet screenshot is present in this artifact.
+- **Status:** UI-REDESIGN-002 **Verified for panel centering, containment, automated suites, Android export, and emulator launch**. Overall UI-REDESIGN-001 remains **In progress**; visual composition is not signed off. Portrait/tablet, active gameplay interaction, physical phone, and human usability review remain open.
+
+## UI-REDESIGN-003 — Compact responsive lobby class selector (In progress)
+
+- **Evidence basis:** Screenshot critique above. Task contract added to `AGENT_TASKS.md`.
+- **Implementation:** `scripts/main.gd` now caps `class_selector.icon_max_width` at 44 px; `tests/test_game_flow.gd` asserts the bound while retaining the three-class portrait/selection checks.
+- **Commits:** task contract `284943245924d6fc849963720293fe12a01ec0b6`; source `607ec8b2b95b1b5a83803db8ec9c5f002ae65e3a`; regression test `ba0d996b4be95601cbf0a2144ecf5bbcc103be26`.
+- **Verification:** Await exact-head Android CI after the source/test commits. Do not mark verified until tests, exports, emulator screenshot, and logs are inspected.
+- **Next visual work:** Reassess the landscape lobby after compacting the crest. If the scrollbar persists, inspect actual minimum-size contributors before changing layout. Then design an authored class/mode selection composition and capture portrait plus active gameplay HUD evidence.
