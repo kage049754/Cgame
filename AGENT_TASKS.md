@@ -945,7 +945,7 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Required evidence:** Exact main job log, card-art pass marker, no leak marker after test, all three workflow jobs, Android runtime evidence and Windows headless evidence.
 - **Risk / rollback:** Low; test harness only. Revert the teardown assertion if it reveals a real shutdown contract issue, but do not weaken the CI leak gate.
 - **Owner / workstream:** Coordinator; QA + Audio.
-- **Status:** In progress. Run #611 exposed the warning after the card-art test despite overall workflow success.
+- **Status:** Fix committed in `3910bca162f8b0aa128f80be68a48cd483058d9f`; combined CI verification pending. Run #611 exposed the warning after the card-art test despite overall workflow success.
 
 ## Active task contract — AUD-002: Original arranged adaptive soundtrack (18 December 2026)
 - **Objective / player value:** Replace the current runtime-generated single-layer chord loops with six authored-in-code, deterministic original music arrangements for menu, Survival, Dungeon, boss, victory and defeat. Give each state a distinct dark-fantasy musical identity while preserving offline playback, seamless looping, state transitions, separate Music bus routing, persisted volume/mute settings and graceful shutdown.
@@ -960,7 +960,7 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Verified implementation:** Added deterministic original four-bar, 80-BPM loop generator in tools/generate_music.py; six-resource cache and two-player crossfade in scripts/audio_director.gd; RIFF/PCM/peak/RMS/duration/distinctness/loop/state/mute regression checks in tests/test_audio_director.gd; CI generates assets twice and compares SHA-256 manifests. Added explicit audio shutdown to the card-art test and a CI guard that fails on Godot errors or leaked resources.
 - **Commits:** contract `a9d950f`; generator `898d1d2`; audio integration `7b25393` + `109c05a`; regression tests `d9ec33c` + `dc76bfd`; CI gate `73e72d3`.
 - **Verified branch HEAD:** `a4d068d1b414ad1fbc39e7428e028650c32ce453`.
-- **Status:** Source branch implementation verified on Run #568; integration into current main remains pending. Preserve the source verification evidence and revalidate the combined main integration before marking the main task complete.
+- **Integration status:** Implementation ported onto `integration-art012-and012`: generator, AudioDirector, audio regression tests, game-flow assertions, deterministic CI generation, and provenance. Combined CI verification pending; preserve source Run #568 evidence but do not mark integration complete until new logs and artifacts are inspected.
 
 ### AUD-002 verification record — Run #568
 - Run #568 / 50130506130, source HEAD a4d068d1b414ad1fbc39e7428e028650c32ce453, all three jobs succeeded: main validation/export 154576242875, Windows headless runtime 154579528390, Android emulator runtime 154579528608.
