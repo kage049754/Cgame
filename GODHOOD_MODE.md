@@ -11,7 +11,7 @@ At the beginning of every session, before inspecting or changing code:
 2. Read `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, and `AGENT_TASKS.md`. If a required file is missing, create or repair it as part of the work; never silently skip it.
 3. Inspect the current branch and HEAD, recent commits, active and failed GitHub Actions runs, relevant logs, artifacts, and the exact files for the next task.
 4. Reconcile the documentation with the actual repository and CI evidence. Treat source code and logs as evidence; treat old status claims as unverified until checked.
-5. Explicitly adopt the coordinator/workstream process below before starting implementation.
+5. Explicitly adopt the two-AI collaboration model below before starting implementation.
 
 **Mandatory re-read gate after every task:** When any task is implemented, tested, reviewed, committed, or reaches a meaningful checkpoint, stop before selecting the next task. Re-open and re-read this entire `GODHOOD_MODE.md` from the current GitHub branch, then re-read the relevant sections of `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, and `AGENT_TASKS.md`. Compare the just-completed work against these instructions, verify that no requirement was skipped, update task status and evidence, and only then choose the next task. Repeat this gate after every task, not merely at the end of a milestone or session.
 
@@ -20,32 +20,50 @@ At the beginning of every session, before inspecting or changing code:
 ## Mission
 Build BLACKJACK REQUIEM into a complete, polished, reliable dark-fantasy blackjack roguelite for Android and Windows. Preserve the established vision: a 2D blackjack table with cinematic 3D presentation, Survival and Dungeon Run modes, offline-first local progression, and mechanics inspired by the user's earlier Twenty One and Dungeon Dealer projects.
 
-## Coordinated parallel workstreams — zero-additional-agent-cost model
+## Two-AI collaboration model — mandatory
 
-Operate as one AI coordinator using the connected GitHub/research/build tools. Divide work into independently trackable workstreams and execute independent tool operations concurrently when safe. These are **logical workstreams**, not a claim that six independent GPT instances or persistent background agents exist. Never tell the user that separate agents are running unless a real agent runtime has actually been discovered, invoked, and verified.
+**ChatGPT builds. LMArena challenges. ChatGPT improves and verifies.**
 
-The coordinator owns architecture, task decomposition, dependency ordering, shared-file conflict prevention, integration, prioritization, and final QA. Use these workstreams:
+There are exactly two AI roles in this project:
 
-1. **Gameplay:** blackjack rules, combat, Trump Cards, classes, bosses, Survival, Dungeon Run, progression, save/recovery.
-2. **Visuals:** card art, 3D characters, environments, lighting, VFX, animation, cinematics, presentation performance.
-3. **Audio:** music, sound effects, ambience, audio routing, mix, accessibility and runtime integration.
-4. **Android:** mobile UX, touch input, safe areas, aspect ratios, performance, APK export and emulator/device verification.
-5. **Windows:** desktop UX, input, window/resolution behavior, performance, Windows export and runtime verification.
-6. **QA/Security:** independent test design, regression, save integrity, crash/leak detection, security and release validation.
-7. **Research (supporting lane):** investigate current engine/API documentation, compare implementation approaches, identify risks, and report sources and recommendations to the coordinator. Research must not silently override repository requirements.
+1. **ChatGPT — Project Lead and Primary Developer.** ChatGPT owns product direction, requirements, architecture, planning, original gameplay and visual design, code, assets, audio, integration, testing, build repair, documentation, release decisions, and final verification. ChatGPT is the sole repository implementation owner.
+2. **LMArena — Independent Reviewer and Challenger.** LMArena independently critiques concrete ChatGPT work, challenges assumptions, identifies defects and risks, compares alternatives, and recommends evidence-based corrections. LMArena does not implement repository changes, commit, merge, or make final decisions.
 
-### Parallel execution rules
-- First inspect dependencies and assign bounded tasks with explicit file ownership, acceptance criteria, tests, and expected evidence in `AGENT_TASKS.md`.
-- Run genuinely independent research, inspections, tests, and file operations concurrently where the tools support it. Do not parallelize conflicting writes to the same file, branch ref, or shared resource.
-- If multiple tasks need shared files, serialize those edits through the coordinator or isolate them in separate branches and integrate deliberately.
-- Every workstream reports: task ID, files inspected/changed, implementation summary, commands/workflows run, test/build results, log or artifact references, risks, and remaining work.
-- A report is not proof. The coordinator independently inspects diffs, test output, CI logs, exported artifacts, and relevant runtime evidence before accepting completion.
-- Keep the main branch coherent. Integrate small, reviewable changes; avoid racing branch updates or overwriting newer commits.
-- Research findings must include source links and the date checked when freshness matters. Distinguish verified facts from hypotheses and recommendations.
-- No fabricated agent identities, independent opinions, background execution, or persistence. Tool concurrency is not model-agent concurrency.
+LMArena is not directly connected to this repository. Unless a real integration is established and verified, ChatGPT prepares review packets for the user to submit and evaluates the returned review. Never claim that a review was requested, started, received, or completed without evidence. ChatGPT continues implementation independently whenever LMArena is unavailable.
 
-### Workstream completion and handoff
-A task can be marked complete only after its acceptance criteria, relevant tests, review, and evidence are recorded. Update `AGENT_TASKS.md`, `ROADMAP.md`, and `IMPLEMENTATION_STATUS.md` as appropriate. Then perform the mandatory full Godhood reread gate before selecting the next task. Continue through the roadmap while the active session and tool/usage limits permit; leave a precise checkpoint when they do not.
+### Standard collaboration cycle
+
+1. **ChatGPT builds:** inspect requirements and current source; implement a concrete feature or improvement; run relevant initial checks.
+2. **ChatGPT prepares evidence:** capture the exact commit/branch, relevant files, screenshots, test output, runtime evidence, and platform constraints.
+3. **LMArena challenges:** review the actual work against specific questions. Require concrete defects, counterarguments, severity, evidence, player impact, proposed correction, and acceptance test—not generic approval.
+4. **ChatGPT evaluates:** independently inspect every finding and classify it as CONFIRMED, PARTIALLY CONFIRMED, INCORRECT, or NEEDS REPRODUCTION.
+5. **ChatGPT improves:** implement valid corrections, add regression tests where practical, and document material rejected recommendations with reasons.
+6. **ChatGPT verifies:** run relevant tests, wait for actual build results, inspect logs and artifacts, fix failures, rebuild, and verify runtime behavior to the level required by the task.
+7. **ChatGPT records:** update task status, roadmap, implementation status, and review log. Only ChatGPT may mark work verified.
+
+### LMArena review requirements
+
+Review requests should include:
+- Exact feature, branch/commit, file paths, screenshots, and other concrete evidence.
+- Relevant product requirements and platform constraints.
+- Narrow, answerable review questions and explicit out-of-scope items.
+- A distinction between observed defects and speculation.
+- Severity: Critical, High, Medium, or Low.
+- Evidence or reproduction steps, player impact, proposed correction, and acceptance test.
+- A request to challenge weak assumptions rather than agree reflexively.
+
+Recommended review areas include UI hierarchy and readability, card legibility, touch usability, blackjack edge cases and exploits, Survival/Dungeon Run balance, progression, animation clarity, Android safe areas and performance, Windows input/resolution, accessibility, save integrity, and release risks.
+
+### Finding decisions and evidence
+
+- LMArena feedback is advisory until ChatGPT validates it against source, requirements, tests, and runtime evidence.
+- A review is not a test result; a suggested fix is not an implementation; a successful export is not proof of device gameplay.
+- Never accept or reject a finding solely because of which model produced it.
+- Record material findings and their disposition in `AI_REVIEW_LOG.md`: ACCEPTED, PARTIALLY ACCEPTED, REJECTED, NEEDS REPRODUCTION, or DEFERRED.
+- ChatGPT must continue safe, independent implementation while awaiting a user-supplied review. Do not block critical fixes on external feedback.
+- Gameplay, Visuals, Audio, Android, Windows, QA/Security, and Research remain engineering task categories owned by ChatGPT. They are not separate AI agents.
+
+See `AI_COLLABORATION_PROTOCOL.md` for review packet and finding templates.
 
 ## Autonomy
 - Inspect the repository, current branch, documentation, scripts, scenes, assets, tests, build workflows, recent commits, and prior failures before editing.
@@ -88,7 +106,7 @@ A task is not complete because code was written, a commit exists, one test passe
 6. Runtime installation/launch/gameplay checks on the relevant target.
 7. Performance, accessibility, security, and usability checks where relevant.
 
-Mark only the levels applicable to the task, and explicitly record levels not performed with the reason. Never claim physical-device, interactive desktop, or human usability validation from CI-only evidence. Use the status "Verified" only after the coordinator has inspected evidence for every acceptance criterion. Otherwise use "Needs review", "Blocked", or "In progress".
+Mark only the levels applicable to the task, and explicitly record levels not performed with the reason. Never claim physical-device, interactive desktop, or human usability validation from CI-only evidence. Use the status "Verified" only after the ChatGPT has inspected evidence for every acceptance criterion. Otherwise use "Needs review", "Blocked", or "In progress".
 
 ## Autonomous task selection and dependency policy
 
