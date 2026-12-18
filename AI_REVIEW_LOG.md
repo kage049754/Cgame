@@ -91,6 +91,17 @@ This log records actual external contributions, reviews, and decisions. It is no
 - **Operating mode:** ChatGPT only (Mode A).
 - **Scope:** Godhood, AI collaboration/resume instructions, task board, test matrix and release checklist.
 - **Review result:** Active instructions, lanes and open task acceptance criteria now specify Android only. Remaining Windows references are historical records or explicit retirement/out-of-scope notices. QA-017 Windows app smoke is retired; QA-019 Android replacement is queued.
-- **Disposition:** READY FOR PR #32 into `android-only-release`; post-merge exact-head CI remains required.
+- **Disposition:** VERIFIED / MERGED. PR #32 was squash-merged into `android-only-release` as commit `975a6427cb1b0bc4df792d8be5cfc75b78eacad0`; post-merge Run #809 passed both jobs and its runtime artifact was inspected.
 
 
+
+
+### UI-REDESIGN-005 — opponent staging and compact hand bands (19 December 2026)
+
+- **Operating mode:** ChatGPT only (Mode A); no LMArena response is available in the current session.
+- **Implementation merge:** PR #33 squash-merged into `android-only-release` as `a417d0b508c86664ba32705d2a13e0fc463e04c3`; PR head at merge `2366f9b243bb68aed1d9f237872cdb5854e6d9cc`.
+- **Changes:** Gameplay camera pitch −39°; opponent stage z=−3.85 and scale=0.66; hand panels centered and responsive with an 1180 logical-pixel cap; panel fill/border alpha 0.22/0.52. No new character geometry.
+- **Regression tests:** Panel width/centering and alpha, opponent/model visibility, projected Dealer-face position above the dealer panel, five-card visual bounds, split-hand status/active-hand rendering, 1280×720/1920×720 landscape widths, and long status text without vertical scrolling.
+- **Current exact-head gate:** Run #811 (`50399722264`) is pending on `android-only-release` head `7b0d4bbd1c814d9beb6c0e95ef2d5d21737fdf1d`. Run #810 on the merge commit was superseded by the newer task-board checkpoint. No UI-REDESIGN-005 test/build/runtime result is accepted yet.
+- **LMArena challenge:** Shared PR #33 and requested a concrete counterproposal in Issue #27 comment `7854811707`; no LMArena reply is visible. The interim design remains ChatGPT-owned.
+- **Acceptance still open:** inspect exact-head Godot tests, APK package/signature/ABI/ZIP, emulator launch/logcat and the 2400×1080 screenshot. A visible node or passing projection assertion alone does not replace screenshot review. Physical Android touch, safe-area and sustained performance checks remain open.
