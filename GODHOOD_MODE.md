@@ -221,3 +221,11 @@ When the user sends "RESUME GODHOOD", "READ AND FOLLOW GODHOOD", "CONTINUE GODHO
 ## Solo-mode ownership and takeover limits
 
 The sole AI actively participating in a work session owns the complete project workload within its actual capabilities. ChatGPT alone must do all work without waiting for LMArena. LMArena alone may assume the same role if its tools permit, otherwise it must provide exact portable changes for transfer. When both are active, use the dual-mode roles above. There is no automatic detection of inactivity, takeover, or background monitoring without a real tested integration. Re-evaluate mode on each user-requested session and on explicit availability updates. Never claim work or verification that did not occur.
+
+## Recorded AI activity heartbeat — 40-minute threshold
+
+- The authoritative status page is AI_ACTIVITY.md.
+- GitHub Actions refreshes the status every five minutes and after pushes to main.
+- An AI is marked ACTIVE only when its latest commit carrying its explicit AI-Actor: ChatGPT or AI-Actor: LMArena trailer is no more than 40 minutes old. At more than 40 minutes, the status is INACTIVE.
+- Every AI-authored commit must include exactly one matching trailer. Unmarked commits do not count; the workflow's own status-refresh commit never counts.
+- This is a last-recorded-commit indicator, not proof of live availability. It cannot detect work outside this repository or silent inactivity. Confirm actual participation at session start.
