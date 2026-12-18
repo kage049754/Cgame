@@ -5,7 +5,7 @@
 **Branch:** main  
 **Current main HEAD:** `481b9c5c30095edc92cad480561679bdc4691193` (AUD-003 merge commit)
 **Latest inspected source CI/runtime:** Run #644 / [50338455638](https://github.com/kage049754/Cgame/actions/runs/50338455638), source SHA `7905a9f7487005294bfb0a6b5c25fd471015b713`, all three jobs succeeded on PR #23 before merge.
-**Post-merge main validation:** Run #645 / [50340870744](https://github.com/kage049754/Cgame/actions/runs/50340870744), exact merge SHA `481b9c5c30095edc92cad480561679bdc4691193`, was in progress when this snapshot was recorded.
+**Post-merge main validation:** Run #645 / [50340870744](https://github.com/kage049754/Cgame/actions/runs/50340870744), exact merge SHA `481b9c5c30095edc92cad480561679bdc4691193`, **passed all three jobs**.
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 ## Current coordinator snapshot — authoritative as of 19 December 2026
 
@@ -18,7 +18,7 @@ Older status sections below are chronological evidence records. Any old pending/
 - Android API 34 x86_64 emulator: all five paths (normal, card-art, Dealer, Shark, Reaper) installed/launched, reached the scene-ready marker, remained top-resumed with a live PID after screenshots, and had no app-scoped fatal/script/ANR/leak markers. Runtime artifact `17244794287`; all five screenshots and app logs were downloaded and inspected.
 - Windows x64: headless executable startup and graceful audio shutdown passed; exit code 0, 2.16 seconds. Runtime artifact `17246870170`. This is not interactive Windows gameplay.
 - Export archives: Android debug `17246815115`, Android emulator x86_64 `17245463819`, Windows x64 `17245492186`, card-art preview `17245092780`, Dealer `17245817914`, Shark `17244339538`, Reaper `17246232127`. Outer ZIP integrity passed; CI verified Android package/signature and Windows export.
-- The PR validation is accepted as source/runtime evidence for AUD-003. The post-merge Run #645 is the exact-main follow-up and must be inspected before marking that merge validation green.
+- The PR validation and exact-main post-merge Run #645 are accepted for AUD-003's automated test/export, Android API34 five-path emulator and Windows headless acceptance criteria. Physical Android, interactive Windows and player usability remain separate.
 
 ### Current product maturity
 - Gameplay rules, classes, Trump Cards, Survival/Dungeon systems, encounter/route/reward flow and versioned local save/Continue Run have broad automated test coverage. Actual player-led completion, balance and long-session acceptance are still open.
@@ -26,6 +26,14 @@ Older status sections below are chronological evidence records. Any old pending/
 - Card art has original suits, card back, pip design and twelve court portraits; the gallery renders all 52 cards. Detailed full-size deck illustration and physical-screen readability remain open.
 - Deal/reveal and combat animation foundations exist; full action/ability/result choreography and player review remain open.
 - SFX has twelve procedural WAV cues; music has six procedural state loops; ambience now has seven state-aware procedural loops. The systems are integrated and automated-tested, but final human sound design/mastering and physical speaker/headphone review remain open.
+
+
+### QA-016 — Active-run staged save replacement (implementation committed; CI pending)
+- **Finding:** the previous `save_run()` opened the destination directly with `FileAccess.WRITE`, which truncates the last good snapshot before the replacement contents have been fully written.
+- **Correction:** save now writes a same-directory `.tmp` sibling, flushes and checks the write error, reads and validates the staged payload using the existing loader, then calls `DirAccess.rename_absolute` to replace the destination. Failed writes/validation/replacement clean up the staged file; an invalid snapshot is rejected before any disk write.
+- **Regression:** `tests/test_active_run_store.gd` now covers replacing a stale temp, overwrite/readback of the newest health state, rejection of an invalid replacement while preserving the last valid snapshot, and temp cleanup.
+- **Commits:** task contract `096e1e8ca9d3e244f107ec277d50d908093141f8`; implementation `e92c4ed0ad8959dfaad9f23f331a319ff2087f52`; regression `bf45ed79a14f01b20d8b42cf848b333fd231ce7a`.
+- **Verification:** Run #648 / `50342549750` on head `bf45ed79a14f01b20d8b42cf848b333fd231ce7a` is in progress. Do not mark QA-016 complete until the active-run suite, full game-flow, exports, Android runtime and Windows runtime jobs pass and logs/artifacts are inspected.
 
 ### Android emulator telemetry — Run #644
 API 34 x86_64 CI emulator, landscape, density 420. These are startup-only frame samples, not sustained gameplay benchmarks or physical-device metrics.
