@@ -97,3 +97,13 @@ Run #799's 2400×1080 screenshot confirms the centered hand bands and table visi
 - The gameplay camera is adjusted to a steeper top-down angle and the opponent stage is moved slightly farther back and enlarged. Inspect the exact screenshot to ensure the Dealer face/upper silhouette is visible without colliding with the effects line, header, table edge or player hand.
 - Automated assertions cover panel width/centering, scrim alpha, projected Dealer-face position, five-card visual bounds, split-hand status/active-hand rendering, alternate landscape widths and long-status no-scroll. Physical safe-area/cutout review remains manual. Screenshot review is mandatory; node visibility alone is not acceptance.
 - Preserve 88×126 cards, 64dp primary actions, 48dp secondary actions, safe areas, split-hand behavior, and no-scroll layout. Effects-chip redesign is a separate follow-up task.
+
+## UI-REDESIGN-006 — effects chip rail and plum-charcoal table surface
+
+- Keep the table/cards as the focal point. Move persistent effect data into a compact secondary rail; do not let it compete with the player/dealer hands or primary actions.
+- Use an `EFFECTS` header and a wrapping chip row. Shape/text markers communicate meaning (`+` beneficial, `!` harmful, `•` neutral) in addition to color. Use restrained plum/charcoal and antique-gold for beneficial/neutral states; reserve deep crimson for harmful states.
+- Show at most eight effect chips plus a touch-activatable `N MORE` button. The button opens a compact overlay with the complete remaining list and a close control. Keep the main rail to two rows maximum; truncate long visible labels but preserve full text in the overlay.
+- Empty effects state is a compact `CLEAR` chip. Pulse the rail only for meaningful shield/ability changes and preserve reduced-motion behavior.
+- Shift the table felt from green to near-black plum/charcoal `#1B151F`; retain the existing antique-gold rim and lighting. Do not add external assets, a new shader, or decorative noise in this task.
+- Design references inform hierarchy and readability only; no layouts, icons, art, branding or proprietary assets are copied. See `TECHNICAL_DECISIONS.md` for sources and trade-offs.
+- Acceptance requires 1600×720, 1280×720 and 1920×720 automated layout coverage plus a 2400×1080 Android screenshot review. Physical touch/safe-area checks remain separate.
