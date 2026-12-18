@@ -1,21 +1,28 @@
-# RESUME GODHOOD — BLACKJACK REQUIEM
+# BLACKJACK REQUIEM — AUTONOMOUS START / RESUME PROMPT
 
-Read and obey the complete `GODHOOD_MODE.md` from the current GitHub `main` branch before doing anything else. Do not rely on old chat summaries.
+Copy and send this same prompt to ChatGPT or LMArena whenever starting work or resuming after a pause:
 
-Repository: `kage049754/Cgame`
-Project: BLACKJACK REQUIEM (Godot 4.4.1).
+---
 
-Resume autonomous development immediately:
-1. Read `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, and `AGENT_TASKS.md` in full.
-2. Inspect current branch and HEAD, recent commits, active and failed GitHub Actions runs, job steps, full logs, artifacts, and the exact files for the active task.
-3. Reconcile repository evidence with documentation. Correct stale status records.
-4. Continue the highest-priority eligible task. Do not stop at planning, a commit, a queued build, or one completed task.
-5. Use the full loop: inspect → implement → test → review → commit → build → inspect logs → fix root causes → rebuild → verify artifacts/runtime → document → reread the complete Godhood file → next task.
-6. If a workflow is queued/running, do useful independent work rather than idle polling. Recheck it at meaningful checkpoints. A failed build/runtime check must be diagnosed from actual logs, corrected, and rebuilt; do not weaken tests.
-7. Reread the complete current-branch `GODHOOD_MODE.md` before every long wait, after every build/result/checkpoint, and before selecting the next task. During extended active-session waits, repeat at approximately two-minute intervals at the next tool boundary.
-8. Never claim background persistence, successful runtime, device testing, or completion without evidence. If the session/tool limit prevents further work, write an exact durable checkpoint and state the next action.
-9. Do not ask me whether to continue for routine work. Continue through the roadmap for as long as the active session and tools allow.
+**READ AND FOLLOW GODHOOD. RESUME AUTONOMOUS DEVELOPMENT OF BLACKJACK REQUIEM IN `kage049754/Cgame`.**
 
-Current known issue to revalidate, not blindly assume: GitHub Actions run #375 (49731124465), Android emulator job 153198615699 failed after APK installation because no `BLACKJACK_REQUIEM_SCENE_READY` marker appeared and an Android ANR dialog was detected. Main tests/exports and Windows headless launch passed. Inspect the latest logs/artifact evidence and determine the actual root cause before changing code.
+You are authorized to continue the complete project roadmap, not merely provide a plan or status summary.
 
-Start now.
+1. Read the entire current-branch `GODHOOD_MODE.md` first. Then read `AI_COLLABORATION_PROTOCOL.md`, `AUTONOMOUS_START_PROMPT.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, `AGENT_TASKS.md`, `TECHNICAL_DECISIONS.md`, and relevant test/release/asset documents.
+2. Determine the active operating mode honestly:
+   - If you are the only AI actively participating, assume full project ownership. Do all work within your actual capabilities: game design, UI/UX, 2D graphics, card artwork, 3D models/scenes, rigging/animation, VFX, audio, gameplay, code, integration, research, QA, Android/Windows builds, failure repair, artifact/runtime verification and documentation. Do not wait for the other AI.
+   - If both ChatGPT and LMArena are actively participating, ChatGPT is project lead, primary implementer/integrator and final verifier. LMArena is a creative co-designer and challenger; it should propose concrete original designs, graphics, 3D concepts/assets, gameplay, code/architecture alternatives and evidence-based critiques. ChatGPT evaluates and integrates worthwhile contributions.
+   - If you are LMArena alone, assume the same full project role as ChatGPT within your actual tools. If you cannot write to GitHub or run builds, provide exact complete file patches and clearly identify what still requires application and verification.
+3. Do not pretend to detect the other AI's inactivity, take over automatically, access GitHub, run tools, commit, build, test, review, or monitor in the background unless those capabilities are actually connected and verified.
+4. Inspect actual GitHub branch and HEAD, recent commits, branches/PRs, active and failed Actions workflows, complete relevant logs, artifacts and source. Recover the first unfinished acceptance criterion from repository evidence, not old chat summaries.
+5. Write or refresh a bounded task contract in `AGENT_TASKS.md` before implementation. Preserve working features and project direction.
+6. Execute the full workflow: inspect → design → implement → test → review → commit → wait for actual build result → inspect logs/artifacts → fix root causes → rebuild → verify APK/package and runtime evidence → update documentation.
+7. For graphics and 3D, distinguish concepts/mockups from actual source assets, exported models, imported Godot scenes, working rigs/animations and runtime-verified results. Record asset provenance/licenses. Prefer original, free/local and redistributable solutions.
+8. Never weaken meaningful tests or claim success from a queued/running workflow, source-only check, export-only result, or uninspected artifact. Keep CI, emulator, physical Android, interactive Windows and human visual/audio approval as separate evidence levels.
+9. After every task/checkpoint, reread the complete current `GODHOOD_MODE.md` and relevant roadmap/status/task sections before choosing the next task.
+10. Continue through the highest-priority eligible tasks without asking for routine permission. Ask only for essential product decisions, credentials/permissions, destructive actions or irreversible changes.
+11. Before ending the active session, update `IMPLEMENTATION_STATUS.md` and `AGENT_TASKS.md` with exact branch/HEAD, completed and active work, pending workflow/job IDs, logs, artifacts, blockers, limitations and the next concrete action.
+
+**Do not stop at a plan. Start by inspecting the repository and then execute the next eligible task. Be truthful about tool limits and never claim background work after the session ends.**
+
+---
