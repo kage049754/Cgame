@@ -390,8 +390,10 @@ func _build_opponent_arena_environment(stage_root: Node3D, opponent_name: String
 				var suffix := "Left" if side < 0.0 else "Right"
 				_add_stage_mesh(stage_root, "ReaperArenaCryptPillar" + suffix, _cylinder(0.24, 3.05), Vector3(side * 1.82, 1.48, -2.35), Vector3(1.0, 1.0, 1.0), architecture_material, Vector3(0, 0, side * 5.0))
 				_add_stage_mesh(stage_root, "ReaperArenaObelisk" + suffix, _cone(0.30, 1.25), Vector3(side * 1.82, 3.48, -2.35), Vector3(0.72, 1.0, 0.72), accent_material, Vector3(0, 0, side * 8.0))
-			_add_stage_mesh(stage_root, "ReaperArenaBrokenLintel", _add_box(Vector3(3.9, 0.18, 0.24), Vector3(0, 3.02, -2.35), architecture_material).mesh, Vector3(0, 3.02, -2.35), Vector3.ONE, architecture_material, Vector3(0, 0, 4.0))
-		_ :
+			var lintel_mesh := BoxMesh.new()
+			lintel_mesh.size = Vector3(3.9, 0.18, 0.24)
+			_add_stage_mesh(stage_root, "ReaperArenaBrokenLintel", lintel_mesh, Vector3(0, 3.02, -2.35), Vector3.ONE, architecture_material, Vector3(0, 0, 4.0))
+		_:
 			# Dealer's hall: a clockwork arch framed by brass columns and crown caps.
 			for side in [-1.0, 1.0]:
 				var suffix := "Left" if side < 0.0 else "Right"
