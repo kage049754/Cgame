@@ -269,6 +269,28 @@ func _run() -> void:
 			_check(five_card_panel_rect.encloses(five_card_rect), "Five-card hand visuals should remain inside the player hand panel.")
 		game.call("_render_card_visuals", preview_player_cards, original_preview_hand, false)
 		await process_frame
+		var original_split_active := bool(game.get("split_active"))
+		var original_split_hands: Array = (game.get("split_hands") as Array).duplicate(true)
+		var original_split_index := int(game.get("split_hand_index"))
+		var original_status_message := str(game.get("status_message"))
+		var original_player_hand := (game.get("player_hand") as Array).duplicate(true)
+		var split_fixture: Array[Dictionary] = [_card("8", 8, "♠"), _card("8", 8, "♥")]
+		game.set("split_hands", [split_fixture.duplicate(true), split_fixture.duplicate(true)])
+		game.set("split_active", true)
+		game.set("split_hand_index", 0)
+		game.set("player_hand", split_fixture.duplicate(true))
+		game.set("status_message", "SPLIT — PLAY HAND 1 OF 2.")
+		game.call("_update_ui")
+		await process_frame
+		_check((game.get("status_label") as Label).text.contains("HAND 1 OF 2"), "Split-hand status should remain visible in the compact HUD.")
+		_check(preview_player_cards.get_child_count() == 2 and gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Split-hand cards should render without introducing vertical scrolling.")
+		game.set("split_hands", original_split_hands)
+		game.set("split_active", original_split_active)
+		game.set("split_hand_index", original_split_index)
+		game.set("player_hand", original_player_hand)
+		game.set("status_message", original_status_message)
+		game.call("_update_ui")
+		await process_frame
 	var original_effect_summary := effects.text if effects != null else ""
 	if effects != null:
 		effects.text = "EFFECTS SHIELD 3 • GUARD -1 • NEXT WIN +2 • RUN DMG +1 • TRUMP SECOND CHANCE • CLASS ABILITY READY • BOSS PRESSURE 2"
