@@ -81,3 +81,10 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - Invalid sample totals by path: normal 0, card-art 0, Dealer 0, Shark 0, Reaper 1 (`invalid_or_reversed_vsync`). No mixed-clock outlier recurred in these five runs.
 - Five emulator paths passed install/launch/scene-ready/resumed-activity/PID-after-screenshot/no-ANR checks. Emulator only; frame samples (7–8 per path) are startup diagnostics, not performance benchmarks.
 - Windows headless runtime passed, exit code 0; interactive desktop testing remains open.
+
+
+## ART-014 — opponent arena environment regression (pending)
+- Every opponent must include a grounded CylinderMesh arena floor with shadow casting disabled and an outer trim ring.
+- Dealer clockwork arch/columns, Shark pressure gate/reef pylons, and Reaper crypt pillars/obelisk/lintel must exist as named meshes behind the opponent (`z < -1`), with at least five arena meshes total.
+- Switching opponents must remove previous arena architecture; existing ring, accent-light, shader palette and rig tests remain intact.
+- CI must pass full opponent/game-flow/card/audio suites, Android five-path install/launch/screenshot/no-ANR checks, and Windows headless runtime. Inspect all three opponent screenshots for clipping and readability; CI screenshots do not replace human art review or physical-device profiling.
