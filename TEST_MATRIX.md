@@ -101,3 +101,8 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - Exact-head CI and Android/Windows runtime evidence are pending; human mix/physical speaker review remains open.
 
 - Game-flow must verify active non-Reaper hands select `table` ambience, resolved hands/intermissions return to `survival`/`dungeon`, Reaper remains on `boss`, and Continue Run restores both music and context-specific ambience (active hand, route/reward/intermission) for Survival and Dungeon.
+
+
+## AUD-003 — failure regression gate
+- Run #640 pre-fix failed to parse `tests/test_game_flow.gd` because its test-only use of `EncounterDirectorScript` lacked a local preload. Commit `5caa26afb5c515fe05f98306903edaa606e29243` adds that preload; no test assertions were weakened.
+- Corrected-head full Godot import/audio/game-flow, Android five-path smoke and Windows headless runtime are required before marking AUD-003 verified.
