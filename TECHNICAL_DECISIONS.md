@@ -312,3 +312,11 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Safety refinement:** Before starting Survival or touching save state, refuse if the production primary, `.tmp`, or `.bak` path already exists. The refusal path performs no cleanup or writes. `tests/test_runtime_smoke_preflight.gd` verifies an empty namespace is accepted and each collision is rejected while exact sentinel bytes remain unchanged.
 - **Verification:** Main Run #745 (`50366971402`) on source commit `7337f69e3004e954c09869d49e89806cb063780b` passed the four-case preflight test, all Godot/game-flow suites, Android/Windows exports, Windows exported-app default-path smoke, Windows 10-suite save-store tests, and Android five-path emulator runtime. Artifacts `17258481907`, `17257913081`, `17258921467`, and `17258980831` were inspected; ZIP integrity and CI APK v1/v2/v3 signing checks passed.
 - **Status:** Verified for automated and CI runtime scope. Interactive Windows gameplay, process-restart durability, physical storage interruption/power-loss, and physical Android validation remain open.
+
+
+## DEC-ANDROID-ONLY — Android is the sole release platform (19 December 2026)
+
+- **Decision:** Support Android only. Retire Windows export preset, export job, artifact, and Windows runtime smoke job.
+- **Rationale:** The owner has explicitly identified this as an Android game. Windows build maintenance is not part of the product scope.
+- **Coverage preserved:** `tests/test_active_run_store.gd` remains in the primary Godot headless validation path. The Windows-specific wrapper's extra default-path smoke is historical and not sufficient reason to ship a Windows build. Any unique app-level save/continue invariant must be ported to a platform-neutral Godot harness or Android runtime smoke before being considered closed.
+- **Acceptance:** Android ARM64 APK package/signature/ABI checks, Android x86_64 emulator package checks, install/launch/runtime smoke, visual evidence, and separately reported physical-device validation.
