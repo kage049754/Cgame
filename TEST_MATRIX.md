@@ -56,3 +56,8 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - Run #611 was green but is not accepted as clean because the card-art log contained an ObjectDB audio playback leak. The new CI step now rejects this condition; verify a fresh run on the fix commit.
 - AUD-002 source evidence Run #568 is isolated branch evidence only. The combined branch must regenerate six WAVs twice with identical SHA-256 manifests and pass the AudioDirector/game-flow suites.
 - Keep Android emulator evidence separate from physical-device validation; keep Windows headless startup separate from interactive gameplay/audio listening.
+
+
+## ART-012-ANIM verification gate — pending
+- Game-flow assertions cover alternating initial tilt, active tween, cancellation on removal, neutral settle, active dealer reveal tween, fully face-up reveal completion, and reduced-motion immediate entrance/reveal.
+- Combined CI must show no Godot ERROR/SCRIPT ERROR/ObjectDB leak/target-freed warnings. Android emulator and Windows headless checks remain separate from physical-device and interactive desktop validation.
