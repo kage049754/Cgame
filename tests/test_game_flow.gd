@@ -22,6 +22,11 @@ func _run() -> void:
 	var class_selector := game.get("class_selector") as OptionButton
 	var class_ability_button := game.get("class_ability_button") as Button
 	var effects := game.get("effects_label") as Label
+	var effects_panel := game.get("effects_panel") as PanelContainer
+	var effects_chip_row := game.get("effects_chip_row") as HFlowContainer
+	var effects_overflow_popup := game.get("effects_overflow_popup") as PanelContainer
+	var effects_overflow_list := game.get("effects_overflow_list") as VBoxContainer
+	var effects_overflow_close_button := game.get("effects_overflow_close_button") as Button
 	var enemy_health_display := game.get("enemy_health_label") as Label
 	var player_health_display := game.get("player_health_label") as Label
 	var dealer_cards := game.get("dealer_cards_label") as Label
@@ -291,21 +296,57 @@ func _run() -> void:
 		game.set("status_message", original_status_message)
 		game.call("_update_ui")
 		await process_frame
-	var original_effect_summary := effects.text if effects != null else ""
-	if effects != null:
-		effects.text = "EFFECTS SHIELD 3 • GUARD -1 • NEXT WIN +2 • RUN DMG +1 • TRUMP SECOND CHANCE • CLASS ABILITY READY • BOSS PRESSURE 2"
+	var long_effect_fixture: Array[String] = [
+		"SHIELD 3 FROM THE KNIGHT'S IRON VEIL",
+		"GUARD -1 FROM THE HOUSE RULES",
+		"NEXT WIN +2 DAMAGE AFTER THE NEXT HAND",
+		"RUN DMG +1 FROM THE CURSED CONTRACT",
+		"TRUMP SECOND CHANCE READY FOR THIS RUN",
+		"CLASS ABILITY READY AFTER THREE WINS",
+		"BOSS PRESSURE 2 EVERY THIRD HAND",
+		"UPGRADES 4 ACTIVE IN THIS DESCENT",
+		"POISON 2 FROM THE REAPER'S TOUCH",
+		"HEAL +3 AFTER A PERFECT HAND",
+		"VULNERABLE 1 UNTIL NEXT DEAL",
+		"TRUMP USED 5 TIMES IN THIS RUN"
+	]
+	game.call("_render_effect_chips", long_effect_fixture)
+	await process_frame
+	var overflow_button := game.get("effects_overflow_button") as Button
+	_check(effects_chip_row != null and effects_chip_row.get_child_count() == 9 and overflow_button != null and overflow_button.text.contains("MORE"), "The effect rail should cap at eight visible chips plus one overflow button.")
+	_check(overflow_button != null and overflow_button.custom_minimum_size.y >= 48.0, "The effect overflow control should retain a 48dp touch target.")
+	_check(_effect_chip_row_count(effects_chip_row) <= 2, "The effect rail should wrap to no more than two rows.")
+	_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Long effect lists should not force vertical scrolling in the main HUD.")
+	if overflow_button != null:
+		overflow_button.emit_signal("pressed")
 		await process_frame
-		_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Long effect/status text should not force vertical scrolling at the landscape target.")
-		effects.text = original_effect_summary
-		await process_frame
+		_check(effects_overflow_popup != null and effects_overflow_popup.visible, "The MORE control should open the touch-friendly effects overlay.")
+		_check(effects_overflow_list != null and effects_overflow_list.get_child_count() == 4, "The effects overlay should list every overflow effect.")
+		var overflow_text := ""
+		if effects_overflow_list != null:
+			for overflow_item in effects_overflow_list.get_children():
+				overflow_text += (overflow_item as Label).text + "\n"
+		_check(overflow_text.contains("POISON 2") and overflow_text.contains("HEAL +3") and overflow_text.contains("VULNERABLE 1") and overflow_text.contains("TRUMP USED 5"), "The overlay should preserve full text for every overflow effect.")
+		_check(effects_overflow_close_button != null and effects_overflow_close_button.custom_minimum_size.y >= 48.0, "The effects overlay close control should retain a 48dp touch target.")
+		if effects_overflow_close_button != null:
+			effects_overflow_close_button.emit_signal("pressed")
+			await process_frame
+			_check(not effects_overflow_popup.visible, "The effects overlay close control should dismiss the overlay.")
+	var empty_effects: Array[String] = []
+	game.call("_render_effect_chips", empty_effects)
+	await process_frame
+	_check(effects_chip_row != null and effects_chip_row.get_child_count() == 1 and _effect_chip_contains(effects_chip_row, "CLEAR"), "An empty effect state should display one compact CLEAR chip.")
+	_check(str(game.call("_effect_chip_marker", "SHIELD 3")) == "+" and str(game.call("_effect_chip_marker", "GUARD -1")) == "!" and str(game.call("_effect_chip_marker", "THE DEALER")) == "•", "Effect categories should use explicit positive, harmful and neutral markers.")
+	game.call("_update_ui")
+	await process_frame
 	_check(dealer_cards != null and dealer_cards.text.contains("[hidden card]"), "Gameplay preview should keep the dealer hole card concealed.")
 	_check((game.get("deck") as Array).size() == 48, "Gameplay preview should remove its four visible cards from the remaining deck.")
-	_check(effects != null and effects.text.contains("SHIELD 3"), "Gameplay preview should show its active shield effect.")
+	_check(effects != null and effects.text == "EFFECTS" and _effect_chip_contains(effects_chip_row, "SHIELD 3"), "Gameplay preview should show its active shield as a semantic chip under the fixed EFFECTS header.")
 	_check(preview_hit_button != null and not preview_hit_button.disabled and preview_stand_button != null and not preview_stand_button.disabled, "Gameplay preview should expose enabled primary Hit and Stand actions.")
 	_check(preview_status != null and preview_status.text.contains("YOUR MOVE"), "Gameplay preview should show the deterministic action prompt.")
 	_check(preview_player_health != null and preview_player_health.text.contains("16/20"), "Gameplay preview should show player health.")
 	_check(preview_enemy_health != null and preview_enemy_health.text.contains("14/18"), "Gameplay preview should show opponent health.")
-	_check(effects != null and effects.text.begins_with("EFFECTS") and effects.text.length() < 110, "Combat effects should use a compact readable summary.")
+	_check(effects_panel != null and effects_chip_row != null and effects_panel.get_global_rect().encloses(effects_chip_row.get_global_rect()), "Combat effects should remain in a compact, bounded chip rail.")
 	var preview_save := ActiveRunStore.load_run()
 	_check(not bool(preview_save.get("valid", false)), "Gameplay preview must not persist an ActiveRunStore save.")
 	game.set("gameplay_preview_mode", false)
@@ -467,7 +508,7 @@ func _run() -> void:
 	game.call("_use_class_ability")
 	_check(int(game.get("shield")) == 4 and bool(game.get("class_ability_used")), "Knight Aegis Guard should work in a live run.")
 	var ability_feedback: Dictionary = game.get("combat_feedback_tweens")
-	_check(ability_feedback.has(effects.get_instance_id()), "A shield-granting class ability should pulse the combat status display.")
+	_check(effects_panel != null and ability_feedback.has(effects_panel.get_instance_id()), "A shield-granting class ability should pulse the combat status rail.")
 	var sound_director := game.get("audio") as Node
 	var sound_player := sound_director.get_node_or_null("SFXPlayer") as AudioStreamPlayer if sound_director != null else null
 	var music_player := sound_director.get("music_player") as AudioStreamPlayer if sound_director != null else null
@@ -581,11 +622,11 @@ func _run() -> void:
 	game.set("round_finished", false)
 	game.call("_use_trump")
 	_check(int(game.get("shield")) == 5, "Knight Iron Veil synergy should add five shield points in the live game.")
-	_check(effects.text.contains("SHIELD 5") and effects.text.contains("GUARD -1"), "Iron Veil synergy should show the five-point shield and Knight guard effect in the compact HUD summary.")
+	_check(_effect_chip_contains(effects_chip_row, "SHIELD 5") and _effect_chip_contains(effects_chip_row, "GUARD -1"), "Iron Veil synergy should show the five-point shield and Knight guard effect as separate chips.")
 	game.call("_stand")
 	_check(int(game.get("player_health")) == 20 and int(game.get("shield")) == 3, "Knight reduces the incoming hit by one before the five-point Iron Veil shield absorbs the remainder.")
 	var feedback_after_shield: Dictionary = game.get("combat_feedback_tweens")
-	_check(feedback_after_shield.has(effects.get_instance_id()), "Shield absorption should pulse the combat status indicator.")
+	_check(effects_panel != null and feedback_after_shield.has(effects_panel.get_instance_id()), "Shield absorption should pulse the complete effects rail.")
 
 	game.set("used_trump_cards", [])
 	game.set("player_health", 20)
@@ -597,7 +638,7 @@ func _run() -> void:
 	game.set("round_finished", false)
 	game.call("_use_trump")
 	_check(int(game.get("player_health")) == 18 and int(game.get("next_damage_bonus")) == 3, "Blood Pact should cost two health and prime bonus damage.")
-	_check(effects.text.contains("NEXT WIN +3"), "A primed next-win damage bonus should be visible in the compact HUD summary.")
+	_check(_effect_chip_contains(effects_chip_row, "NEXT WIN +3"), "A primed next-win damage bonus should be visible as a beneficial chip.")
 	game.call("_stand")
 	_check(int(game.get("enemy_health")) == 6, "Blood Pact should add three damage to the next winning hand.")
 
@@ -943,6 +984,28 @@ func _has_imported_core(parent: Node, node_name: String) -> bool:
 		largest_extent = maxf(largest_extent, mesh_instance.mesh.get_aabb().size.length())
 	return surface_count >= 3 and largest_extent > 2.0
 
+
+func _effect_chip_contains(row: HFlowContainer, needle: String) -> bool:
+	if row == null:
+		return false
+	for child in row.get_children():
+		var chip_label := child.find_child("EffectChipLabel", true, false) as Label
+		if chip_label != null and chip_label.text.contains(needle):
+			return true
+	return false
+
+func _effect_chip_row_count(row: HFlowContainer) -> int:
+	if row == null:
+		return 0
+	var row_positions: Array[int] = []
+	for child in row.get_children():
+		var control := child as Control
+		if control == null:
+			continue
+		var row_y := int(round(control.position.y))
+		if not row_positions.has(row_y):
+			row_positions.append(row_y)
+	return row_positions.size()
 
 func _check(condition: bool, message: String) -> void:
 	if not condition:
