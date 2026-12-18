@@ -5,6 +5,7 @@ const SFX_EFFECTS_FOR_TEST: Array[String] = ["card_draw", "select", "win", "lose
 const MainScene = preload("res://scenes/main.tscn")
 const Rules = preload("res://scripts/blackjack_engine.gd")
 const ActiveRunStore = preload("res://scripts/active_run_store.gd")
+const EncounterDirectorScript = preload("res://scripts/encounter_director.gd")
 
 var failures := 0
 
