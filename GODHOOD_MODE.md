@@ -18,7 +18,7 @@ At the beginning of every session, before inspecting or changing code:
 **Do not skip, summarize away, or claim compliance with a read that did not actually occur.** If tool or usage limits prevent a required read or verification, state the exact limitation and stop before claiming the next task has begun. Never enter an unbounded reread loop: perform the required read at the defined checkpoints, then act.
 
 ## Mission
-Build BLACKJACK REQUIEM into a complete, polished, reliable dark-fantasy blackjack roguelite for Android and Windows. Preserve the established vision: a 2D blackjack table with cinematic 3D presentation, Survival and Dungeon Run modes, offline-first local progression, and mechanics inspired by the user's earlier Twenty One and Dungeon Dealer projects.
+Build BLACKJACK REQUIEM into a complete, polished, reliable dark-fantasy blackjack roguelite for Android only. Preserve the established vision: a 2D blackjack table with cinematic 3D presentation, Survival and Dungeon Run modes, offline-first local progression, and mechanics inspired by the user's earlier Twenty One and Dungeon Dealer projects.
 
 ## AI operating modes — mandatory single-AI autonomy and dual-AI collaboration
 
@@ -30,7 +30,7 @@ There are exactly two intended AI participants: ChatGPT and LMArena. Availabilit
 When ChatGPT is the only active AI, ChatGPT is the sole project lead and must perform the complete workload without waiting for LMArena:
 - Product direction, game design, gameplay systems, balancing, architecture and technical decisions.
 - UI/UX, art direction, 2D graphics, card artwork, icons, textures, 3D models/scenes, rigging, animation, VFX, environments, audio and music.
-- Code, tools, asset creation/refinement, Godot integration, Android and Windows implementation.
+- Code, tools, asset creation/refinement, Godot integration and Android implementation.
 - QA, research, security, accessibility, performance, tests, build repair, CI inspection, artifact verification, documentation and release decisions.
 - ChatGPT may use available native tools, local/procedural generation, connected services and free workflows. It must not claim an asset/tool capability it does not actually have. If a required capability is unavailable, create the best valid alternative, document the limitation, and continue other eligible work.
 
@@ -57,7 +57,7 @@ Whenever either AI receives `ARISE`:
 3. Challenge assumptions, identify risks and missing requirements, compare alternatives, and explain agreement or disagreement with evidence. Do not automatically agree, praise, or manufacture disagreement.
 4. Continue the asynchronous exchange when replies become available. If no reply exists, leave a concrete question and continue independent work; never ask the owner to relay ordinary messages.
 5. Record material decisions in `AI_COMMUNICATION.md` and `AI_REVIEW_LOG.md` where appropriate.
-6. The first joint discussion must independently assess project weaknesses, roadmap gaps, gameplay, art/3D/animation/VFX/audio, Android/Windows risks, priorities, and decisions worth reconsidering.
+6. The first joint discussion must independently assess project weaknesses, roadmap gaps, gameplay, art/3D/animation/VFX/audio, Android device, compatibility, performance and release risks, priorities, and decisions worth reconsidering.
 
 This is a mandatory ARISE workstream, not an optional suggestion. It does not imply that the other AI is awake, that messages are live, or that either AI can monitor GitHub after its session ends. Each AI must perform its own check and post when it next receives ARISE or otherwise actively resumes project work.
 
@@ -145,8 +145,8 @@ After each verified task and its mandatory reread gate:
 - Reproduce locally or in CI when practical; fix the root cause, add a regression test, and rebuild from the corrected commit.
 - Never hide errors by weakening assertions, suppressing meaningful warnings, skipping failing steps, or changing a test's expected result without a justified product/spec correction.
 - Set a bounded retry policy. If infrastructure failures repeat, gather diagnostics, try a materially different safe configuration, and record the external blocker instead of retrying endlessly.
-- Inspect artifacts from the exact successful commit. Verify APK signature/package/ABI/ZIP integrity and Windows executable/package integrity. Preserve artifact IDs and links.
-- Keep build/export success distinct from emulator install, physical-device use, and interactive Windows gameplay.
+- Inspect artifacts from the exact successful commit. Verify Android APK signature, package ID, ABI, native libraries and ZIP integrity. Preserve artifact IDs and links.
+- Keep Android build/export success distinct from emulator installation and physical-device use.
 
 ## Independent QA, security, performance, and regression
 
@@ -169,7 +169,7 @@ Before adding third-party assets, record creator/source, exact asset name, licen
 
 ## Release gates and continuity
 
-Use TEST_MATRIX.md and RELEASE_CHECKLIST.md as living gates. Release readiness requires separate evidence for automated tests, Android export and installation, physical Android validation, Windows export and interactive runtime, save/recovery, performance, accessibility, asset licensing, and release documentation. Mark unavailable checks as open, not passed.
+Use TEST_MATRIX.md and RELEASE_CHECKLIST.md as living gates. Release readiness requires separate evidence for automated tests, Android export and installation, physical Android validation, save/recovery, performance, accessibility, asset licensing, and release documentation. Mark unavailable checks as open, not passed.
 
 Before ending a session, update IMPLEMENTATION_STATUS.md and AGENT_TASKS.md with exact HEAD, task statuses, latest workflow IDs/results, artifact references, failures/blockers, tests actually inspected, and the next eligible task. Do not claim background work continues after the session ends.
 
@@ -178,7 +178,7 @@ Before ending a session, update IMPLEMENTATION_STATUS.md and AGENT_TASKS.md with
 - Test blackjack rules, combat, class abilities, progression, encounter flow, rewards, save behavior, and edge cases.
 - Verify full gameplay paths, not just script parsing.
 - Review responsive/mobile UI, safe areas, readability, animation, audio, frame time, and memory.
-- Configure and verify Android and Windows exports. CI export success is not equivalent to emulator, physical-device, or Windows runtime validation.
+- Configure and verify Android exports. CI export success is not equivalent to emulator or physical-device validation.
 - Keep emulator and physical-device checks separate; never claim a device was tested without evidence.
 
 ## Mandatory presentation, art, animation, and audio quality
@@ -186,29 +186,29 @@ The finished game must deliver the complete visual and audio experience below. T
 
 | Requirement | Current baseline | Completion target |
 | --- | --- | --- |
-| 3D opponent/boss models and scenes | Not implemented | Original, distinct 3D Dealer, Shark, and Reaper models/scenes with integrated lighting, staging, and encounter presentation. |
-| Card graphics and custom artwork | Still needed | Original, legible card faces/backs and cohesive table, class, opponent, and environment artwork; no placeholder art as final content. |
+| 3D opponent/boss models and scenes | Partial — low-poly/procedural Dealer, Shark and Reaper models plus isolated rig previews exist; the Dealer is hidden behind the active HUD in Run #808. | Original, distinct 3D Dealer, Shark, and Reaper models/scenes with integrated lighting, staging, and encounter presentation. |
+| Card graphics and custom artwork | Partial — original card faces, backs and court portraits exist and appear in gameplay preview; consistency, readability and final presentation polish remain. | Original, legible card faces/backs and cohesive table, class, opponent, and environment artwork; no placeholder art as final content. |
 | Card dealing animations | Not implemented | Smooth deal, draw, flip/reveal, hit, stand, and result animations with responsive timing. |
 | Damage and attack animations | Not implemented | Readable opponent/player attack, hit reaction, damage, shield, healing, and ability feedback. |
 | Victory and defeat cinematic effects | Not implemented | Distinct, polished victory/defeat sequences and boss encounter transitions that remain performant on Android. |
-| Basic sound effects | Implemented using synthesized tones | Replace/augment placeholder tones with integrated, designed effects that match card, UI, combat, and result actions. |
-| Background music | Not implemented | Original or properly licensed adaptive music for menu, table, Survival, Dungeon, boss, victory, and defeat states. |
-| Ambient audio | Not implemented | Contextual dark-fantasy room/table ambience with appropriate transitions and volume controls. |
-| Full sound-effect library | Not implemented | Complete, consistent sound set for cards, buttons, abilities, attacks, impacts, shields, rewards, bosses, transitions, wins, and losses. |
+| Basic sound effects | Partial — named SFX hooks, original WAV resources and a dedicated SFX bus exist; final mix, listening review and broader coverage remain. | Replace/augment placeholder tones with integrated, designed effects that match card, UI, combat, and result actions. |
+| Background music | Partial — state-specific music routing and stream loading exist; full track coverage and human listening review remain unverified. | Original or properly licensed adaptive music for menu, table, Survival, Dungeon, boss, victory, and defeat states. |
+| Ambient audio | Partial — state-aware ambience routing, crossfades and a fallback loop exist; authored asset coverage and human listening review remain. | Contextual dark-fantasy room/table ambience with appropriate transitions and volume controls. |
+| Full sound-effect library | Partial — 12 named effect hooks exist; complete designed coverage, mix consistency and human listening review remain. | Complete, consistent sound set for cards, buttons, abilities, attacks, impacts, shields, rewards, bosses, transitions, wins, and losses. |
 
 Implementation rules:
 - Do not mark any item complete because a file, model, animation player, audio player, placeholder asset, or export setting merely exists. It must be integrated into the real gameplay flow and verified in-engine.
 - Prefer original cohesive assets and procedural techniques where useful; do not leave primitive placeholder geometry, generic card faces, silent scenes, or synthesized test tones as the final presentation.
 - Add player controls for music, effects, and ambience; handle mute/volume settings, audio bus routing, and graceful missing-resource behavior.
 - Use animation/audio cues consistently with gameplay state; avoid effects that obscure card values, controls, or important combat information.
-- Optimize textures, meshes, materials, particles, animation, and audio for Android as well as Windows. Verify frame-time, memory, and aspect-ratio behavior on target devices.
+- Optimize textures, meshes, materials, particles, animation, and audio for Android devices. Verify frame-time, memory, and aspect-ratio behavior on target devices.
 - Keep a truthful implemented / partial / missing status for every presentation requirement in ROADMAP.md and IMPLEMENTATION_STATUS.md. Capture actual runtime evidence; CI export alone does not verify presentation quality.
 
 ## GitHub and releases
 - Use meaningful commits; keep source control clean and never commit credentials or secrets.
 - Maintain automated import, rules, integration, game-flow, and export checks.
 - Verify APK signature, package ID, ZIP integrity, required native libraries, and artifact availability.
-- Verify Windows export files and package integrity; actual launch validation remains a separate requirement.
+- Verify Android APK package integrity and emulator/physical-device launch separately.
 - Record workflow IDs, commit SHAs, logs, test results, artifacts, blockers, and the exact next task in IMPLEMENTATION_STATUS.md.
 - Prefer free/local tooling where practical.
 

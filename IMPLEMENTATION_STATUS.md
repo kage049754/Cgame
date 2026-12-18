@@ -920,13 +920,46 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - The 88×126 card-size and 64dp primary-action changes remain unverified until the corrected test and Android emulator run complete.
 
 
-## ARISE checkpoint — QA-018 added to Android-only branch (19 December 2026)
+## Historical checkpoint — QA-018 implementation before exact-head Run #808 (superseded)
 
 - **Branch / exact implementation commit:** `android-only-release` / `2aaf1cb3a407304dd3c0c638dd80871fcdf34182`.
 - **PR:** #30 — Android-only scope and mobile UI redesign foundation.
 - **QA-018 changes:** Added deterministic Dungeon active/intermission and Reaper boss ambience checks to `tests/test_game_flow.gd`. Existing Survival test keeps the randomized opening-hand assertion conditional on `round_finished`, then explicitly verifies active table and resolved Survival ambience. No production gameplay/audio code changed.
-- **Task contract:** QA-018 added to `AGENT_TASKS.md`; status remains In progress pending exact-head verification.
-- **Workflow:** GitHub Actions Run #804 / `50393109425` is in progress on this commit. Main validation/export job `155475994755` was initializing when last inspected; all test/export steps were still pending. Do not treat as passed.
+- **Task contract:** QA-018 was added to `AGENT_TASKS.md`; this checkpoint predates exact-head verification and is superseded by the Run #808 result below.
+- **Workflow:** Run #804 / `50393109425` was cancelled by subsequent commits and is not acceptance evidence. Exact-head Run #808 completed successfully.
 - **Historical failure:** Main Run #752 / `50369345095` failed at the old RNG-dependent Survival ambience assertion after all preceding Godot tests passed. Android-only PR #30 already had the core RNG-safe correction; QA-018 extends deterministic coverage to Dungeon and Reaper.
-- **Visual work in parallel:** UI-REDESIGN-004 final refinement is present in source: 88×126 logical cards, 64dp primary Hit/Stand/Double controls, 48dp secondary actions, lighter full-screen scrim. Run #799 artifact `17267427504` was inspected: 2400×1080 gameplay HUD has visible 3D table, centered hands/cards, split primary/secondary actions, but hand panels still occupy broad horizontal bands and the opponent model remains visually small relative to the table. Run #804 screenshot must be inspected before accepting the final refinement.
-- **Next:** Inspect Run #804 full logs and all jobs; repair any failure; inspect exact-head Android APK and emulator screenshot. Then update QA-018 and UI-REDESIGN-004 evidence and continue with the next visual task. Physical-device validation remains open.
+- **Visual work in parallel:** UI-REDESIGN-004 refinement added 88×126 logical cards, 64dp primary controls and 48dp secondary actions. The exact Run #808 screenshot later revealed the Dealer model is completely obscured by the full-width hand band; see the current UI-REDESIGN-005 follow-up.
+- **Next at that time:** Inspect exact-head evidence. This checkpoint is superseded by the completed Run #808 record below; physical Android validation remains open.
+
+
+## ARISE checkpoint — Run #808 complete; emulator and screenshot reviewed
+
+- **Code branch / exact tested HEAD:** `android-only-release` / `a837aff66708d5200af2457d6e8349a97c282f65`.
+- **PR:** #30 — Android-only scope and mobile UI redesign foundation.
+- **Run:** #808 / `50393816160`. Main job `155478561644` and emulator job `155481101833` both completed successfully.
+- **Godot test evidence:** All import, rules, save, progression, accessibility, audio, opponent, card-art, scene and mode-flow steps passed. The scene/mode-flow suite includes QA-018's deterministic Survival/Dungeon active/intermission and Reaper boss ambience checks. UI-REDESIGN-004's 88×126 logical card, 64dp primary-action, 48dp secondary-action and 1600×720 no-scroll assertions passed.
+- **APK exports:** ARM64 debug APK artifact `17268758305`; x86_64 emulator APK `17268319071`; x86_64 gameplay HUD preview APK `17268643341`; card-art preview `17270445286`; Dealer rig `17269172678`; Shark rig `17269172682`; Reaper rig `17268269289`.
+- **Integrity inspected:** Downloaded debug, emulator and gameplay preview APK ZIPs; `unzip -t` reported no errors. Native library ABIs: debug `arm64-v8a`; emulator and gameplay preview `x86_64`. CI `apksigner verify` logs show v1, v2 and v3 true for the gameplay preview; CI also verifies signatures for the exported APK set. Package ID `org.kage049754.blackjackrequiem`, version `0.1.0`, versionCode `1`, compile SDK `34`. These are debug-signed artifacts, not a production signing release.
+- **Uploaded artifact ZIP SHA-256:** debug `2f2ef6907799942bc340a4e1160606057fdbd334fb1a36192477ae556aaa2950`; emulator `67d575b1618398faed766b1f72c19c5396f117e42ffdb54e3cb833630423e947`; gameplay preview `3a5befa757854fbf4de457cfa2c47a2f5b3ea2f426525da565fbac3f4b2e948c`.
+- **Visual review:** Run #799 artifact `17267427504` was inspected as the pre-refinement baseline. Exact-head gameplay screenshot `gameplay-hud-preview/blackjack-requiem.png` from runtime artifact `17269724997` was inspected at 2400×1080. The Dealer model is fully hidden behind the full-width dealer band; the hand bands dominate the table. UI-REDESIGN-004 is not visually accepted; UI-REDESIGN-005 is queued.
+- **Prior canceled runs:** #804 (`50393109425`) and #806 (`50393352128`) were canceled by later commits and are not acceptance evidence.
+- **Next:** QA-018 is Verified. UI-REDESIGN-004 remains In progress pending the UI-REDESIGN-005 composition correction. Merge DOCS-ANDROID-001 PR #32 into `android-only-release`, then implement UI-REDESIGN-005. Physical Android testing remains open.
+
+## DOCS-ANDROID-001 checkpoint
+
+- **Branch:** `android-only-docs-consistency`; task contract recorded in `AGENT_TASKS.md`.
+- **Committed changes:** GODHOOD_MODE.md now states Android-only in mission, Mode A, release gates, Godot quality and artifact verification. TEST_MATRIX.md has Android-only active columns; legacy Windows evidence is explicitly historical. RELEASE_CHECKLIST.md has no Windows release checklist and marks Windows retired.
+- **Queued follow-up:** QA-019 replaces the old Windows-only app-level save/Continue smoke with a dedicated Android x86_64 emulator smoke. The current Android emulator job still does not exercise the production default-path save flow.
+- **Status:** Ready for PR #32 into `android-only-release`; cross-document search completed. Merge and post-merge exact-head CI remain pending.
+
+
+## ARISE checkpoint — Run #808 complete; UI screenshot reviewed (19 December 2026)
+
+- **Verified task:** QA-018 — deterministic Survival/Dungeon/Reaper ambience routing. Exact head `a837aff66708d5200af2457d6e8349a97c282f65`, Run #808 (`50393816160`), both jobs passed.
+- **Godot test job:** `155478561644` passed import, rules, store/save, progression, accessibility, audio, opponent, card-art, scene and mode-flow suites. The mode-flow suite includes QA-018 and UI-REDESIGN-004 card/action/no-scroll assertions.
+- **Android export:** ARM64 debug APK `17268758305`, x86_64 emulator APK `17268319071`, x86_64 gameplay preview APK `17268643341`; CI verified package/signatures and ABI. Downloaded APK ZIPs passed `unzip -t`; debug APK contains `arm64-v8a`, emulator/preview APKs contain `x86_64`. CI signature verification reported v1/v2/v3 true. Package `org.kage049754.blackjackrequiem`, version 0.1.0, versionCode 1, compile SDK 34. Artifacts are debug-signed, not production-signed.
+- **Android emulator:** job `155481101833` passed on Android 14/API 34 x86_64. Runtime artifact `17269724997` includes lobby, card-art, Dealer/Shark/Reaper rig and gameplay HUD screenshots, readiness/activity/PID/window/logcat evidence. All five app paths launched and captured screenshots; the gameplay PID remained alive after capture and the app remained top-resumed. App-scoped logcat showed no fatal exception, GDScript error, ANR or crash.
+- **Gameplay screenshot:** `gameplay-hud-preview/blackjack-requiem.png`, 2400×1080. Verified: 88×126 logical cards, 64dp primary actions, 48dp secondary actions, separate action rows, centered cards, table visible and 1600×720 no-scroll assertion. Rejected visual composition: the Dealer 3D model is entirely obscured behind the full-width dealer hand band; both bands dominate the viewport and the effects line remains a plain ticker. UI-REDESIGN-004 is not visually accepted.
+- **Performance limitation:** The emulator used software rendering/TCG. The short capture contained only 9 frames (PSS about 198 MB; p50 frame duration about 316 ms, max about 502 ms). This is not a meaningful warmed-up gameplay performance baseline and is not physical-device evidence. Add a separate sustained Android performance pass after visual composition stabilizes.
+- **Next P0:** UI-REDESIGN-005 — constrain the hand bands, reduce scrim/border dominance, and reframe the existing Dealer so the face/upper silhouette is visible. Keep all current card/action/no-scroll assertions. Then continue with effects-chip hierarchy and table material polish.
+- **Platform docs:** DOCS-ANDROID-001 is ready for PR #32 from `android-only-docs-consistency` into `android-only-release`; QA-019 Android exported-app save/Continue smoke is queued after the docs merge. Physical Android installation/gameplay remains open.

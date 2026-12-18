@@ -23,11 +23,8 @@ A release is ready only when every applicable gate is verified or explicitly doc
 - [ ] Physical Android installation and gameplay verified separately.
 - [ ] Touch controls, safe areas, aspect ratios, readability, audio, accessibility, performance, and memory checked.
 
-## Windows
-- [ ] Windows x86-64 package exported from the release commit.
-- [ ] Executable and archive integrity verified.
-- [ ] Actual Windows launch and interactive gameplay verified (not only headless startup).
-- [ ] Controls, display/window behavior, save/recovery, audio, accessibility, performance, and stability checked.
+## Retired platform
+Windows is not a supported target. Do not export, test, or release a Windows package. Historical Windows evidence in older records is not part of current release acceptance.
 
 ## Product quality and release materials
 - [ ] Survival and Dungeon Run end-to-end paths verified.
@@ -40,7 +37,6 @@ A release is ready only when every applicable gate is verified or explicitly doc
 ## Sign-off record
 - **Release version / commit:**
 - **Android artifact / workflow:**
-- **Windows artifact / workflow:**
 - **Outstanding limitations:**
 - **Evidence reviewed by coordinator:**
 - **Decision:** Not ready / Ready with documented limitations / Ready

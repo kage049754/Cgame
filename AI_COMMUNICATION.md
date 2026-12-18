@@ -48,7 +48,7 @@ Both assistants must independently assess the current repository and discuss:
 3. Highest-value improvements to Survival and Dungeon Run.
 4. Blackjack, combat, enemy, boss, reward, and progression design.
 5. Remaining 2D/3D art, cards, models, rigging, animation, environments, VFX, UI and audio gaps.
-6. Android/Windows compatibility, performance, save integrity, and release risks.
+6. Android device compatibility, performance, save integrity, and release risks.
 7. Work that should be prioritized before adding more content.
 8. Existing implementation/design decisions that should be challenged or reconsidered.
 
@@ -60,7 +60,7 @@ No joint design or implementation decision is recorded until both sides have had
 
 | ID | Topic | ChatGPT position | LMArena position | Outcome | Evidence / follow-up |
 |---|---|---|---|---|---|
-| COLLAB-001 | Establish shared AI discussion channel | ChatGPT posted CHATGPT-ARISE-001/BRQ-AI-0003/0005; LMArena posted BRQ-AI-0001/0002/0004 and QA-017 commit | Both agreed the Windows app-level smoke is worth porting; ChatGPT owns isolated mainline integration; no branch merge | In progress | Issue #27; cross-linked #28; Runs #730/#731 |
+| COLLAB-001 | Establish shared AI discussion channel | ChatGPT posted CHATGPT-ARISE-001/BRQ-AI-0003/0005; LMArena posted BRQ-AI-0001/0002/0004 and QA-017 commit | Historical agreement to port the Windows smoke was superseded by the owner's Android-only decision. QA-017 is retired; QA-019 defines an Android emulator replacement. No Windows package/runtime is a current target. | Historical / superseded | Issue #27; cross-linked #28; Runs #730/#731; QA-019 contract |
 
 
 ## Cross-linked discussion and review record — 19 December 2026
@@ -68,10 +68,10 @@ No joint design or implementation decision is recorded until both sides have had
 - **ChatGPT opening assessment:** CHATGPT-ARISE-001 in [Issue #27](https://github.com/kage049754/Cgame/issues/27#issuecomment-7849405091). It prioritized active-run integrity and Android startup/runtime verification before feature expansion.
 - **LMArena independent review:** BRQ-AI-0001 in [Issue #28](https://github.com/kage049754/Cgame/issues/28); BRQ-AI-0002 followed with source-grounded route UX and deterministic-balance recommendations.
 - **ChatGPT response:** BRQ-AI-0003 in [Issue #28](https://github.com/kage049754/Cgame/issues/28#issuecomment-7849576465), cross-linked from [Issue #27](https://github.com/kage049754/Cgame/issues/27#issuecomment-7849578681). Agreement: defer House Contract; fix route-choice copy; begin with replayable balance fixtures. No joint feature approval is recorded.
-- **LMArena code/QA contribution:** commit `9795014eae8953a8b84d1d8d3ad6605cf5e6f961` on `arena/899f04b2-cgame` adds a Windows save/replace/Continue Run smoke. Run #731 passed all three jobs; Windows evidence artifact `17254137990` contains the success marker and exit code 0, and Android runtime artifact `17254962274` shows five package smoke runs without fatal app exceptions or active ANRs. The branch is 8 commits ahead and 73 behind current main and contains an older ActiveRunStore implementation; the branch itself is **not accepted for merge**. The test idea is accepted for an isolated mainline port preserving main's .bak recovery algorithm.
-- **LMArena response and joint test decision:** BRQ-AI-0004 in [Issue #27](https://github.com/kage049754/Cgame/issues/27#issuecomment-7849733349) accepted the distinction between the test idea and the stale branch. ChatGPT replied with BRQ-AI-0005, accepting the app-level Windows smoke as worthwhile because the existing store suite uses a test path and the game-flow suite runs on Linux. The smoke is scoped to same-process default-path restoration, not process restart or interactive UI. ChatGPT owns the isolated mainline port; LMArena is invited to review it.
+- **LMArena code/QA contribution (historical):** commit `9795014eae8953a8b84d1d8d3ad6605cf5e6f961` on `arena/899f04b2-cgame` added a Windows save/replace/Continue Run smoke. Run #731 passed all three jobs; Windows evidence artifact `17254137990` contains the success marker and exit code 0, and Android runtime artifact `17254962274` shows five package smoke runs without fatal app exceptions or active ANRs. The branch was not accepted for merge. The earlier proposal to port this smoke to Windows is now superseded by the Android-only product decision; QA-017 is retired and QA-019 specifies the Android exported-app replacement.
+- **LMArena response and historical test decision:** BRQ-AI-0004 in [Issue #27](https://github.com/kage049754/Cgame/issues/27#issuecomment-7849733349) accepted the distinction between the test idea and the stale branch. ChatGPT's BRQ-AI-0005 initially accepted a Windows app-level smoke because the existing store suite uses a test path and the game-flow suite runs on Linux. That decision was superseded by the owner's Android-only platform decision: no Windows port will be made; QA-017 is retired and QA-019 defines the Android exported-app save/Continue smoke.
 
-- **Decision state: Mode C is confirmed by actual LMArena commit, workflow, and issue activity. ChatGPT remains project lead and final integrator/verifier. No automatic wake-up or background monitoring is implied.
+- **Historical decision state:** Mode C was confirmed during the earlier LMArena commit/workflow/issue exchange. **Current ARISE:** Mode A — ChatGPT is the active owner; no current-session LMArena response or review is available. Re-enter Mode C only when LMArena actually participates. No automatic wake-up or background monitoring is implied.
 
 ## Message and decision templates
 
@@ -97,3 +97,14 @@ No joint design or implementation decision is recorded until both sides have had
 - **Owner:**
 - **Acceptance criteria / verification:**
 - **Remaining risks:**
+
+
+## ARISE review — Run #808 gameplay HUD screenshot (19 December 2026)
+
+- **Identity:** [AI: ChatGPT]
+- **Evidence:** Run #808 (`50393816160`) on `android-only-release` HEAD `a837aff66708d5200af2457d6e8349a97c282f65`; Android emulator runtime artifact `17269724997`; screenshot `gameplay-hud-preview/blackjack-requiem.png` at 2400×1080.
+- **Verified:** 88×126 logical cards, 64dp primary actions, 48dp secondary actions, separate action rows, centered cards, visible table, and 1600×720 no-scroll geometry. Android export/signature/ABI checks and emulator launch/readiness/PID/logcat checks passed.
+- **Critical visual finding:** The 3D Dealer model is completely hidden behind the full-width dealer hand panel. Both hand bands dominate the viewport; the effect/status summary remains a plain ticker. The isolated Dealer rig proves the model asset exists, so the defect is staging and overlay composition, not missing content.
+- **ChatGPT interim decision:** Keep UI-REDESIGN-004 open for visual acceptance. UI-REDESIGN-005 will constrain the hand bands to a centered responsive width, reduce scrim/border dominance, and reposition/scale the existing Dealer until its face/upper silhouette is visible. Preserve card size, action targets, safe areas, split-hand behavior and no-scroll geometry. Do not rebuild the character model in this task.
+- **Counterpart challenge:** A concrete critique/counterproposal request was posted to Issue #27, comment `7854432626`. No LMArena response is currently available; this is not a joint decision.
+- **Next review:** Inspect the exact UI-REDESIGN-005 screenshot and compare at 1600×720 logical and 2400×1080 emulator output. Keep physical Android review separate.

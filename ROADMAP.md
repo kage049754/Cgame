@@ -904,5 +904,43 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Mainline Run #752 (`50369345095`) exposed an RNG-dependent test assumption: a newly started random Survival hand can immediately resolve on a natural blackjack/dealer peek, correctly returning ambience to Survival before the test assertion.
 - The Android-only branch already checks the actual `round_finished` outcome for the randomized opening and explicitly exercises Survival active/intermission routing. QA-018 extends direct deterministic coverage to Dungeon table/intermission routing and persistent Reaper boss ambience.
 - Implementation commit `2aaf1cb3a407304dd3c0c638dd80871fcdf34182`; task contract is in `AGENT_TASKS.md`.
-- Exact-head Run #804 (`50393109425`) started on the implementation commit. A subsequent documentation-only checkpoint commit changed the branch head; the final docs-inclusive head must receive its own complete validation. Do not mark QA-018 verified until the latest exact-head Godot suite, Android APK export/integrity and emulator runtime pass.
+- Exact-head Run #808 (`50393816160`) on `a837aff66708d5200af2457d6e8349a97c282f65` completed successfully. The full Godot suite passed, including QA-018; ARM64 debug and x86_64 emulator/gameplay-preview APKs exported; CI v1/v2/v3 signature and package checks passed; APK ZIP integrity/ABIs were independently inspected; Android 14/API 34 emulator job `155481101833` installed/launched all five paths, captured screenshots, and found no app-scoped fatal/script/ANR errors. QA-018 is Verified. UI-REDESIGN-004 remains In progress because the exact gameplay screenshot reveals the Dealer model is hidden behind the full-width hand panel. Runs #804 and #806 were cancelled by later commits and are not acceptance evidence.
+
+
+
+## QA-018 — exact-head verification checkpoint
+
+- Implementation is on `android-only-release`; Dungeon active/intermission and Reaper boss ambience assertions are present in `tests/test_game_flow.gd`.
+- Run #808 (`50393816160`) on exact head `a837aff66708d5200af2457d6e8349a97c282f65` passed all Godot suites, Android ARM64/x86_64 exports, package/signature/ABI/ZIP checks, and Android emulator runtime. The scene/mode-flow step includes QA-018. QA-018 is Verified; physical Android remains open.
+- Run #804 and Run #806 were cancelled by subsequent commits and are not acceptance evidence. Run #808 is the completed exact-head gate; QA-018 is Verified and UI-REDESIGN-004 remains open for visual correction.
+
+## DOCS-ANDROID-001 — active Android-only governance cleanup
+
+- Reconciled the active mission, Mode A ownership, release gates, Godot quality, artifact verification and presentation optimization instructions in `GODHOOD_MODE.md` to Android-only.
+- Removed Windows as an active column/gate from `TEST_MATRIX.md` and replaced the Windows section in `RELEASE_CHECKLIST.md` with an explicit retired-platform note. Historical Windows evidence is retained only as non-release history.
+- QA-017's old Windows exported-app smoke is retired. A new Android-specific replacement is tracked as QA-019; the Android emulator currently does not exercise the production default-path save/Continue flow.
+- **Status:** Ready for PR #32 into `android-only-release`. Cross-document search confirms Android-only active instructions, lanes, task acceptance, export presets and CI; remaining Windows references are historical or explicit retirement notices. Merge and post-merge exact-head CI remain pending.
+
+## QA-019 — Android exported-app save/continue smoke
+
+- Port the existing production `--blackjack-runtime-smoke` path to a dedicated Android x86_64 APK and emulator runner.
+- Verify default-path save, Continue Run visibility, first snapshot restore, replacement save/restore, and cleanup of save/.tmp/.bak; require the PASS marker, clean exit and no fatal/script/ANR logs.
+- Preserve the non-destructive preflight that refuses to run when a pre-existing save or recovery sibling exists. No Windows package or runtime is produced.
+- Physical Android save/lifecycle testing remains a separate release check.
+
+
+
+## UI-REDESIGN-004 — Run #808 exact-head screenshot review
+
+- Run #808 / `50393816160` completed both jobs on exact head `a837aff66708d5200af2457d6e8349a97c282f65`. Main job `155478561644` passed the full Godot suite and Android exports. Emulator job `155481101833` passed all five install/launch/readiness/screenshot paths.
+- Runtime evidence artifact `17269724997`; gameplay screenshot `gameplay-hud-preview/blackjack-requiem.png` at 2400×1080. The app PID survived screenshot capture, the activity remained top-resumed, and app-scoped logcat contained no fatal exception, script error, or ANR. Emulator used software rendering/TCG; its short 9-frame telemetry sample is not a physical-device performance baseline.
+- Verified improvements: 88×126 logical card faces, centered hands, 64dp primary actions, 48dp secondary actions, separated action rows, and no-scroll geometry at 1600×720. The table is visible.
+- Visual rejection: the 3D Dealer is fully obscured behind the full-width dealer hand band; both bands dominate almost the entire viewport and the effect/status line still reads as a ticker. The isolated Dealer rig preview proves the model exists, so this is a staging/layout problem rather than a missing asset. UI-REDESIGN-004 is not visually accepted.
+- Next P0: UI-REDESIGN-005 — constrain hand bands, reduce scrim/border dominance, and reframe the existing Dealer so its face/upper silhouette is visible. Keep the current card/action/no-scroll acceptance intact. Physical Android review remains open.
+
+## UI-REDESIGN-005 — Restore opponent visibility and compact gameplay hand bands
+
+- Task contract recorded in `AGENT_TASKS.md`. Target the gameplay composition, not new character geometry: centered responsive hand panels no wider than min(1180 logical px, viewport − 48 px), restrained panel scrims, and a visible Dealer face/upper silhouette above or around the dealer cards.
+- Add projected-bounds/layout assertions plus split-hand, 4+ card, long-status-text, safe-area and 16:9 no-scroll regressions. Preserve 88×126 cards, 64dp primary and 48dp secondary targets, all game rules and save behavior.
+- Required evidence: full Godot suite, exact-head Android APK checks, 2400×1080 emulator screenshot and 1600×720 logical geometry. Do not accept on node visibility alone; inspect the rendered screenshot.
 
