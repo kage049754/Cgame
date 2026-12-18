@@ -947,8 +947,9 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Risk / rollback:** Medium; animation changes touch a shared card renderer. Revert only the entrance/reveal slice if it causes unreadable cards or tween lifecycle regressions.
 - **Owner / workstream:** Coordinator; Visuals + QA + Android.
 - **Implementation:** Ported the alternating ±6° entrance tilt, rotation-to-neutral settle, active reveal-tween and reduced-motion regression assertions from the verified source workstream. Added reveal settle and reduced-motion tests while preserving current portrait and soundtrack assertions.
-- **Source evidence:** Run #585 passed the source branch; this stacked integration still requires its own combined CI/runtime validation.
-- **Status:** In progress; CI verification pending.
+- **Verification:** Run #623 (`50271032337`) main job `155053185187`, Windows `155055678352`, Android `155055678359` all passed. Full game-flow log passed the deal/reveal/reduced-motion assertions and the leak/freed-target warning gate; Android five-path emulator and Windows headless runtime passed. Artifact/package integrity passed.
+- **Limitations:** Emulator motion checks are not human visual or physical-device quality review.
+- **Status:** Verified for ART-012-ANIM acceptance criteria.
 
 ## QA-014 — Card-art test audio teardown leak regression
 - **Objective:** Ensure the card-art regression harness performs the same graceful audio shutdown required by the game-flow suite before exiting Godot.
@@ -959,7 +960,8 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - **Required evidence:** Exact main job log, card-art pass marker, no leak marker after test, all three workflow jobs, Android runtime evidence and Windows headless evidence.
 - **Risk / rollback:** Low; test harness only. Revert the teardown assertion if it reveals a real shutdown contract issue, but do not weaken the CI leak gate.
 - **Owner / workstream:** Coordinator; QA + Audio.
-- **Status:** Fix committed in `3910bca162f8b0aa128f80be68a48cd483058d9f`; combined CI verification pending. Run #611 exposed the warning after the card-art test despite overall workflow success.
+- **Verification:** Run #623 (`50271032337`) main job `155053185187` passed the card-art suite and its strict ERROR/SCRIPT ERROR/resource-leak gate; source test explicitly awaits `AudioDirector.shutdown_audio()`, asserts success, frees the scene, and awaits two process frames. Android five-path emulator and Windows headless jobs also passed.
+- **Status:** Verified for QA-014 test teardown and CI leak-gate acceptance criteria.
 
 ## Active task contract — AUD-002: Original arranged adaptive soundtrack (18 December 2026)
 - **Objective / player value:** Replace the current runtime-generated single-layer chord loops with six authored-in-code, deterministic original music arrangements for menu, Survival, Dungeon, boss, victory and defeat. Give each state a distinct dark-fantasy musical identity while preserving offline playback, seamless looping, state transitions, separate Music bus routing, persisted volume/mute settings and graceful shutdown.
