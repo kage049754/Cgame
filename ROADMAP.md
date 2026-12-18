@@ -783,3 +783,29 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Run references:** [Run #638](https://github.com/kage049754/Cgame/actions/runs/50334799036); [merged PR #20](https://github.com/kage049754/Cgame/pull/20); [main HEAD](https://github.com/kage049754/Cgame/commit/f1daeb49cdc3b4c266883d2ddd6da610f3b5ff17).
 - **Status:** ART-014 **Verified** for its automated, rendered Android-emulator preview, Android export/package and Windows headless acceptance criteria. Run #635 was cancelled during superseding PR validation; it is not counted as evidence. Run #637 on the pre-merge branch passed, and the stronger merged-main Run #638 is the accepted evidence.
 - **Still open / not claimed:** physical Android validation, sustained gameplay/performance/thermal profiling, interactive Windows gameplay, human art-direction approval, production high-poly sculpting, authored texture atlases and weighted skeletal skinning. Emulator startup frame samples are diagnostic only, not representative performance benchmarks.
+
+## AUD-003 — Original layered state-aware ambience (in progress)
+- The current AudioDirector had one generic six-second low-drone loop for every state; music changed context but ambience did not.
+- Added an offline deterministic Python generator for seven original 8-second loops (menu, table, Survival, Dungeon, boss, victory, defeat). Each combines quiet detuned room-tone, low-passed deterministic air texture and a restrained state-specific tonal detail. Generated WAVs are build outputs; no third-party samples or paid tools.
+- AudioDirector caches the seven resources and crossfades a dedicated second Ambience-bus player when `set_music_state` changes. Ambience mute/re-enable selects the latest state; interrupted crossfades replace the incoming stream; missing generated resources log a warning and use the old low-drone fallback.
+- Regression coverage checks determinism, WAV format, duration, peak/RMS, DC offset, loop seam, distinctness, loop bounds, state transitions, mute/re-enable, interrupted transitions and shutdown. Full CI/runtime verification pending.
+- Final human sound design, physical speaker/mix review, authored/recorded Foley and spatial/3D ambience remain open.
+
+
+## AUD-003 implementation update
+- Seven deterministic state-aware ambience WAVs are generated offline by `tools/generate_ambience.py`; CI now generates twice and compares SHA-256 manifests. AudioDirector caches and crossfades the dedicated Ambience-bus player with state changes; mute/re-enable and interrupted-transition handling are covered by new tests. Exact-head CI/runtime verification is pending.
+
+- **Gameplay ambience dispatch:** regular active blackjack hands select the dedicated `table` ambience; round resolution returns to the current Survival/Dungeon intermission ambience; Reaper encounters retain `boss` ambience. Continue Run restores the correct active-hand/intermission/boss ambience as well as the matching music state.
+
+## AUD-003 integration failure and correction checkpoint — 19 December 2026
+- **Run #640** ([50337194549](https://github.com/kage049754/Cgame/actions/runs/50337194549)) failed on pre-fix integration HEAD `f8e9971329c4eb20ef0b27d632124a77e1adac50`. Main job `155280065108` stopped during game-flow script parsing; Android and Windows jobs were skipped.
+- **First causal failure:** `tests/test_game_flow.gd:630` referenced `EncounterDirectorScript.encounter_count()` without declaring the script preload. Godot emitted `Identifier "EncounterDirectorScript" not declared in the current scope`, then failed to load the test script. The ambience generator's Python compile, two-run SHA-256 reproducibility check, and seven WAV generation steps had passed before this blocker.
+- **Root-cause fix:** added `const EncounterDirectorScript = preload("res://scripts/encounter_director.gd")` beside the existing test preloads. This restores the missing test dependency without weakening or removing assertions. Commit `5caa26afb5c515fe05f98306903edaa606e29243`.
+- **Documentation reconciliation:** ported the verified mainline ART-014 evidence into this integration branch's ROADMAP, IMPLEMENTATION_STATUS and AGENT_TASKS while preserving the AUD-003 contract/checkpoints. The current integration branch HEAD after these doc reconciliations is `40c8f93895ad3d1e0dca926480984dec2fa8ca1d`.
+- **Verification state:** fix is committed, but no workflow result for the corrected head has been observed yet. Do not treat AUD-003 as verified. Next action: obtain a fresh exact-head PR workflow run, inspect all jobs/logs/artifacts, and fix any subsequent root cause.
+
+
+## AUD-003 — Run #640 root-cause correction
+- Run #640 failed in full game-flow parse because the separate test script referenced `EncounterDirectorScript` without declaring its own preload. Added `const EncounterDirectorScript = preload("res://scripts/encounter_director.gd")` to `tests/test_game_flow.gd` in `5caa26afb5c515fe05f98306903edaa606e29243`.
+- Generator compilation, deterministic double-generation/hash comparison and all seven WAV resource imports passed before the parse failure. Android and Windows runtime jobs were skipped as downstream dependencies.
+- Rebuild the corrected branch head; keep AUD-003 In progress until all main/audio/game-flow tests, Android five-path runtime, Windows headless runtime and artifacts pass.
