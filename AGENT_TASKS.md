@@ -1236,7 +1236,7 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Required evidence:** Exact-head CI logs, test output, Android ARM64 APK integrity/signature/ABI, emulator runtime evidence and app-scoped log scan. Physical-device validation remains separate.
 - **Risk / rollback:** Low; regression-test-only change. Preserve all assertions and production behavior.
 - **Owner:** ChatGPT; current session is ChatGPT-only. LMArena critique remains welcome in Issue #27.
-- **Status:** Implementation committed on `android-only-release` (QA-018 code in `2aaf1cb3a407304ddc0c638dd80871fcdf34182`; syntax correction in `a837aff66708d5200af2457d6e8349a97c282f65`). Exact-head Run #808 (`50393816160`) has passed scene/mode-flow tests, including the new Dungeon/Reaper assertions; Android exports and emulator runtime remain pending.
+- **Status:** Implementation committed on `android-only-release` (QA-018 code in `2aaf1cb3a407304ddc0c638dd80871fcdf34182`; syntax correction in `a837aff66708d5200af2457d6e8349a97c282f65`). Exact-head Run #808 (`50393816160`) passed the complete Godot suite including Dungeon/Reaper routing. Android ARM64/x86_64 exports, package checks, v1/v2/v3 signatures and ZIP integrity passed. Android emulator runtime job `155481101833` remains in progress; not yet Verified.
 
 
 ## DOCS-ANDROID-001 — Reconcile active governance and release docs with Android-only scope
