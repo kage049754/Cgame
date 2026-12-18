@@ -1237,3 +1237,18 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Risk / rollback:** Low; regression-test-only change. Preserve all assertions and production behavior.
 - **Owner:** ChatGPT; current session is ChatGPT-only. LMArena critique remains welcome in Issue #27.
 - **Status:** In progress. Survival RNG guard exists; Dungeon/Reaper assertions are being added.
+
+
+## DOCS-ANDROID-001 — Reconcile active governance and release docs with Android-only scope
+
+- **Priority:** P1 — prevent future agents and release checks from rebuilding the retired Windows target.
+- **Objective / product value:** Make the owner-approved Android-only product scope unambiguous across the active Godhood directive, test matrix and release checklist.
+- **Observed inconsistency:** The Android-only section at the end of GODHOOD_MODE.md explicitly retires Windows, but earlier Mission, Mode A, release gates, Godot quality and GitHub sections still instruct agents to build/test Windows. TEST_MATRIX.md and RELEASE_CHECKLIST.md also retain Windows as active top-level columns and unchecked release gates despite an Android-only matrix appended later.
+- **Scope:** Rewrite active GODHOOD_MODE.md instructions to Android-only; remove Windows as an active target from the test matrix and release checklist; retain historical Windows verification only in a clearly labeled archived/non-release record where necessary; update roadmap/status/task board.
+- **Out of scope:** Deleting historical workflow artifacts or old commits; changing game source, export presets, Android workflows, gameplay, or platform behavior.
+- **Dependencies / files:** GODHOOD_MODE.md, TEST_MATRIX.md, RELEASE_CHECKLIST.md, ROADMAP.md, IMPLEMENTATION_STATUS.md, AGENT_TASKS.md.
+- **Acceptance:** (1) Active mission and Mode A contain Android-only scope; (2) no active Windows export/runtime/release gate remains; (3) Android ARM64, emulator x86_64 and separate physical-device validation remain explicit; (4) old Windows evidence is labeled historical and not a supported target; (5) documentation cross-check shows no contradictory active platform instruction.
+- **Required evidence:** Source diff review and repository-wide search of active governance/release documents for Windows requirements; no runtime build is required for this documentation-only change.
+- **Risk / rollback:** Low. Documentation-only. Revert the affected documentation commit if it removes a required Android gate or erases historical context.
+- **Owner:** ChatGPT (Mode A; LMArena has no current-session response).
+- **Status:** In progress. Task contract recorded before documentation changes.
