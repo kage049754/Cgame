@@ -763,3 +763,11 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 
 ## QA-014 — card-art test audio teardown leak
 - **Verified in Run #623:** card-art test passes after awaiting AudioDirector shutdown and two process frames; strict card-art log gate found no Godot errors or leaked resources. No leak-gate weakening was introduced.
+
+
+## AUD-003 — Original layered state-aware ambience (in progress)
+- The current AudioDirector had one generic six-second low-drone loop for every state; music changed context but ambience did not.
+- Added an offline deterministic Python generator for seven original 8-second loops (menu, table, Survival, Dungeon, boss, victory, defeat). Each combines quiet detuned room-tone, low-passed deterministic air texture and a restrained state-specific tonal detail. Generated WAVs are build outputs; no third-party samples or paid tools.
+- AudioDirector caches the seven resources and crossfades a dedicated second Ambience-bus player when `set_music_state` changes. Ambience mute/re-enable selects the latest state; interrupted crossfades replace the incoming stream; missing generated resources log a warning and use the old low-drone fallback.
+- Regression coverage checks determinism, WAV format, duration, peak/RMS, DC offset, loop seam, distinctness, loop bounds, state transitions, mute/re-enable, interrupted transitions and shutdown. Full CI/runtime verification pending.
+- Final human sound design, physical speaker/mix review, authored/recorded Foley and spatial/3D ambience remain open.
