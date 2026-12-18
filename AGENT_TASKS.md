@@ -9,7 +9,8 @@ This summary overrides stale status labels in older chronological contracts belo
 | ID | Lane | Current state | Next acceptance gate |
 | --- | --- | --- | --- |
 | ART-014 | Visuals / QA | **Verified** for original opponent scenes, rendered Android emulator previews, CI exports and Windows headless runtime. | Production art direction, physical-device performance and human visual approval remain future work. |
-| AUD-003 | Audio / QA | **Verified** on PR #23 source SHA 7905a9f7487005294bfb0a6b5c25fd471015b713 by Run #644; PR merged as main SHA 481b9c5c30095edc92cad480561679bdc4691193. | Inspect exact-main post-merge Run #645; then retain physical audio review as open. |
+| AUD-003 | Audio / QA | **Verified** on PR #23 source SHA 7905a9f7487005294bfb0a6b5c25fd471015b713 by Run #644 and exact-main Run #645; PR merged as main SHA 481b9c5c30095edc92cad480561679bdc4691193. | Physical audio review remains open. |
+| QA-016 | QA / Save integrity | **In progress — staged replacement and regression committed; Run #648 pending** | Verify active-run save suite, failure preservation, temp cleanup, Android/Windows build/runtime and inspect artifacts. |
 | QA-015 | QA / Gameplay / Android / Windows | **Pending player validation** | Run PLAYTEST_PROTOCOL.md on a physical Android device and interactive Windows desktop; capture scenarios, defects and evidence. |
 | UX-015 | Android / UX / QA | **In progress — Continue Run priority implemented; CI pending** | Test that Continue Run immediately follows class selection, then inspect scroll reachability, safe areas, text scaling and touch-target geometry; validate on physical targets. |
 | PERF-015 | Android / Windows / QA | **Pending representative target measurements** | Collect sustained frame pacing, memory and thermal/stability observations on actual targets. Do not infer FPS budgets from startup samples. |
@@ -60,7 +61,9 @@ This summary overrides stale status labels in older chronological contracts belo
 - **Required tests:** Extend the active-run store tests for overwrite, invalid replacement preserving prior payload, stale temp cleanup and temp absence. Run the full CI workflow and inspect logs/artifacts on the tested SHA. Physical-device storage interruption remains a separate player/platform check.
 - **Owner / risk:** QA/Security + Gameplay coordinator; high data-integrity risk, low-to-medium implementation risk.
 - **Rollback:** Isolate the implementation in the active feature branch. If replacement semantics differ on a supported platform, revert the change rather than deleting the previous save as a fallback.
-- **Status:** Contract recorded before implementation; source/test changes pending.
+- **Implementation:** `scripts/active_run_store.gd` now writes to a sibling `.tmp`, flushes/checks the write, verifies the staged JSON via `load_run()`, then replaces the destination with `DirAccess.rename_absolute`. Temporary files are cleaned up on handled failure. `tests/test_active_run_store.gd` covers stale temp replacement, overwrite/readback, invalid replacement preservation and cleanup.
+- **Commits:** contract `096e1e8ca9d3e244f107ec277d50d908093141f8`; implementation `e92c4ed0ad8959dfaad9f23f331a319ff2087f52`; regression `bf45ed79a14f01b20d8b42cf848b333fd231ce7a`.
+- **Verification:** Run #648 / `50342549750` is in progress on exact head `bf45ed79a14f01b20d8b42cf848b333fd231ce7a`. Keep In progress until all jobs, logs and artifacts pass coordinator inspection.
 
 ## PERF-015 — Sustained Android and Windows performance profile
 
