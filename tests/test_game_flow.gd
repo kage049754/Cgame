@@ -12,7 +12,7 @@ var failures := 0
 func _initialize() -> void:
 	# The no-scrollbar regression targets the landscape lobby. Headless CI
 	# otherwise starts with a square viewport, which exercises portrait rules.
-	root.size = Vector2i(1280, 720)
+	root.size = Vector2i(1600, 720)
 	call_deferred("_run")
 
 func _run() -> void:
@@ -110,6 +110,11 @@ func _run() -> void:
 	game.call("_set_accessibility_toggle", false, "high_contrast")
 	game.call("_set_accessibility_toggle", true, "vibration_enabled")
 	game.call("_set_accessibility_text_scale", 0)
+	# Exercise the returning-player lobby too; Continue Run is normally hidden
+	# when no save exists, but it still consumes space for a real returning player.
+	if continue_button != null:
+		continue_button.visible = true
+	root.size = Vector2i(1600, 720)
 	game.call("_apply_responsive_layout")
 	await process_frame
 	var menu_scroll := game.find_child("MenuScroll", true, false) as ScrollContainer
