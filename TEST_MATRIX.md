@@ -35,6 +35,10 @@ Scope: Android 14 / API 34 x86_64 CI emulator, landscape, density 420. These val
 
 **Interpretation:** startup frame capture is sparse and affected by initialization/emulator renderer behaviour. It highlights a need for sustained on-device profiling; it does not prove a specific FPS or gameplay performance defect. Do not invent performance budgets from these values.
 
+### UX-015 regression added — verification pending
+- Source branch `godhood-roadmap-refresh`: Continue Run is now inserted immediately after class selection and before Survival/Dungeon actions when a valid saved run exists.
+- The full game-flow test asserts the button's parent/order as well as its visibility. Exact-head CI is pending. Physical Android reachability and Windows interactive menu use remain open.
+
 ### Run #644 evidence
 - Source SHA `7905a9f7487005294bfb0a6b5c25fd471015b713`; Run #644 [50338455638](https://github.com/kage049754/Cgame/actions/runs/50338455638) passed all three jobs; PR #23 merged to main as `481b9c5c30095edc92cad480561679bdc4691193`.
 - Main test/export job `155284370172`; Android emulator job `155287562440`; Windows runtime job `155287562811`.
