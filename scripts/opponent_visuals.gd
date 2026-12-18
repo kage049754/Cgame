@@ -335,6 +335,7 @@ func _build_boss_stage(opponent_name: String) -> void:
 	var inner_material := _stage_material(secondary, 0.58)
 	_add_stage_mesh(stage_root, "BossStageOuterRing", _torus(1.06, 1.14), Vector3(0, 0.075, 0), Vector3.ONE, outer_material)
 	_add_stage_mesh(stage_root, "BossStageInnerRing", _torus(0.82, 0.88), Vector3(0, 0.085, 0), Vector3.ONE, inner_material)
+	_build_opponent_arena_environment(stage_root, opponent_name, accent, secondary)
 	var stage_light := OmniLight3D.new()
 	stage_light.name = "BossStageLight"
 	stage_light.light_color = accent
@@ -365,6 +366,39 @@ func _build_boss_stage(opponent_name: String) -> void:
 			var sigil_positions := [Vector3(-0.98, 0.14, 0.0), Vector3(0.98, 0.14, 0.0), Vector3(0.0, 0.14, -0.98), Vector3(0.0, 0.14, 0.98)]
 			for index in range(sigil_positions.size()):
 				_add_stage_mesh(stage_root, "DealerStageSigil%d" % index, sigil_mesh, sigil_positions[index], Vector3.ONE, sigil_material, Vector3(90, 0, float(index) * 90.0))
+
+func _build_opponent_arena_environment(stage_root: Node3D, opponent_name: String, accent: Color, secondary: Color) -> void:
+	# One shared low-cost floor anchors every encounter; the rear silhouettes provide
+	# opponent identity without entering the character/card readability zone.
+	var floor_material := _material(Color(0.018, 0.022, 0.034), 0.82, 0.42)
+	var floor := _add_stage_mesh(stage_root, "BossArenaFloor", _cylinder(2.58, 0.12), Vector3(0, -0.12, 0), Vector3.ONE, floor_material)
+	floor.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_add_stage_mesh(stage_root, "BossArenaOuterTrim", _torus(2.48, 2.58), Vector3(0, -0.035, 0), Vector3.ONE, _stage_material(secondary, 0.86))
+	var architecture_material := _material(secondary.darkened(0.48), 0.72, 0.58)
+	var accent_material := _stage_material(accent, 0.76)
+	match opponent_name:
+		"THE SHARK":
+			# Submerged gate: two tapered reef pylons and a suspended pressure ring.
+			for side in [-1.0, 1.0]:
+				var suffix := "Left" if side < 0.0 else "Right"
+				_add_stage_mesh(stage_root, "SharkArenaPylon" + suffix, _cone(0.48, 3.0), Vector3(side * 1.78, 1.43, -2.25), Vector3(0.82, 1.0, 0.82), architecture_material, Vector3(0, 0, side * -7.0))
+				_add_stage_mesh(stage_root, "SharkArenaCoralCap" + suffix, _shark_dorsal_fin_mesh(), Vector3(side * 1.78, 2.93, -2.25), Vector3(0.72, 0.82, 0.72), accent_material, Vector3(0, 0, side * -90.0))
+			_add_stage_mesh(stage_root, "SharkArenaPressureGate", _torus(0.82, 0.91), Vector3(0, 1.85, -2.38), Vector3(1.72, 1.42, 0.12), accent_material, Vector3(90, 0, 0))
+		"THE REAPER":
+			# Crypt gate: broken stone uprights and a pair of crimson obelisks.
+			for side in [-1.0, 1.0]:
+				var suffix := "Left" if side < 0.0 else "Right"
+				_add_stage_mesh(stage_root, "ReaperArenaCryptPillar" + suffix, _cylinder(0.24, 3.05), Vector3(side * 1.82, 1.48, -2.35), Vector3(1.0, 1.0, 1.0), architecture_material, Vector3(0, 0, side * 5.0))
+				_add_stage_mesh(stage_root, "ReaperArenaObelisk" + suffix, _cone(0.30, 1.25), Vector3(side * 1.82, 3.48, -2.35), Vector3(0.72, 1.0, 0.72), accent_material, Vector3(0, 0, side * 8.0))
+			_add_stage_mesh(stage_root, "ReaperArenaBrokenLintel", _add_box(Vector3(3.9, 0.18, 0.24), Vector3(0, 3.02, -2.35), architecture_material).mesh, Vector3(0, 3.02, -2.35), Vector3.ONE, architecture_material, Vector3(0, 0, 4.0))
+		_ :
+			# Dealer's hall: a clockwork arch framed by brass columns and crown caps.
+			for side in [-1.0, 1.0]:
+				var suffix := "Left" if side < 0.0 else "Right"
+				_add_stage_mesh(stage_root, "DealerArenaColumn" + suffix, _cylinder(0.16, 3.15), Vector3(side * 1.78, 1.52, -2.3), Vector3.ONE, architecture_material)
+				_add_stage_mesh(stage_root, "DealerArenaCapital" + suffix, _cone(0.30, 0.42), Vector3(side * 1.78, 3.24, -2.3), Vector3(1.0, 0.85, 1.0), accent_material, Vector3(180, 0, 0))
+				_add_stage_mesh(stage_root, "DealerArenaColumnBand" + suffix, _torus(0.15, 0.19), Vector3(side * 1.78, 2.72, -2.3), Vector3.ONE, accent_material)
+			_add_stage_mesh(stage_root, "DealerArenaClockworkArch", _torus(0.84, 0.94), Vector3(0, 2.12, -2.42), Vector3(1.82, 1.52, 0.12), accent_material, Vector3(90, 0, 0))
 
 func _add_attachment_pivot(pivot_name: String) -> Node3D:
 	var pivot := Node3D.new()
