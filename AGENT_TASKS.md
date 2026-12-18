@@ -1237,7 +1237,7 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Required evidence:** Exact source diff; layout/projection tests; split-hand/long-text regression; Godot import and full suites; ARM64/x86_64 APK integrity/signature; Android emulator screenshot at 2400×1080 and 1600×720 logical geometry evidence; PID-scoped logcat with no fatal/script/ANR. Physical Android review remains separate.
 - **Risk / rollback:** Medium. Panel sizing and 3D staging can cause split-hand clipping or opponent/table overlap. Keep width clamped by viewport, assert projected bounds, and revert only the composition changes if readability or action reachability regresses.
 - **Owner:** ChatGPT (Mode A). LMArena was invited to challenge the composition proposal in Issue #27; no reply is currently available.
-- **Status:** Queued. Contract recorded before implementation.
+- **Status:** In progress on `ui005-opponent-staging` at HEAD `31b4963073e9ce05a2b11aae7879c98dfb56f542`. `scripts/main.gd` now constrains/centers hand panels, softens scrims, and reframes the opponent stage; `tests/test_game_flow.gd` adds panel width/centering, projected Dealer-face visibility, five-card bounds, alternate landscape width and long-status no-scroll assertions. `UI_REDESIGN_DIRECTION.md` records the Run #808 findings and implementation. No local Godot binary is available; exact CI verification is pending after PR #33 is merged into `android-only-release`.
 
 
 ## QA-018 — Deterministic ambience routing regression coverage
@@ -1267,7 +1267,7 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Required evidence:** Source diff review and repository-wide search of active governance/release documents for Windows requirements; no runtime build is required for this documentation-only change.
 - **Risk / rollback:** Low. Documentation-only. Revert the affected documentation commit if it removes a required Android gate or erases historical context.
 - **Owner:** ChatGPT (Mode A; LMArena has no current-session response).
-- **Status:** Ready for PR #32 into `android-only-release`. Cross-document search confirms Android-only active instructions, lanes, task acceptance, export presets and CI; remaining Windows references are explicitly historical or an explicit prohibition. Merge and post-merge exact-head CI remain pending.
+- **Status:** Verified / merged. PR #32 was squash-merged into `android-only-release` as commit `975a6427cb1b0bc4df792d8be5cfc75b78eacad0`. Cross-document search confirmed Android-only active instructions, lanes, task acceptance, export presets and CI; remaining Windows references are historical or explicit retirement notices. No runtime code changed in the documentation PR.
 
 
 ## QA-019 — Android exported-app default-path save/continue smoke
