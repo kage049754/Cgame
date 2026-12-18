@@ -40,3 +40,9 @@ This log records actual external contributions, reviews, and decisions. It is no
 5. In solo mode, the active AI follows the same task, test, build and evidence gates.
 6. No unresolved Critical finding may be merged; High findings require an explicit documented decision.
 7. Review delays must not block safe solo progress.
+
+## Activity heartbeat
+- **Status source:** AI_ACTIVITY.md
+- **Threshold:** 40 minutes; scheduled refresh every five minutes.
+- **Identity evidence:** explicit AI-Actor: ChatGPT or AI-Actor: LMArena commit trailer.
+- **Interpretation:** last recorded repository activity only; not definitive live presence detection.
