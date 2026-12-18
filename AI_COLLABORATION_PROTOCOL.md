@@ -23,7 +23,24 @@ Re-evaluate the mode at the start of each user-requested session and when the us
 
 There is no assumed automatic presence detection, takeover, persistent agent process, or background monitoring. Neither AI can know that the other has stopped unless an actual integration supplies verified status. The user may resume either AI by sending the one-word command **`ARISE`** (case-insensitive; `arise`, `Arise`, and `ARISES` are accepted aliases) or by using the shared prompt. `ARISE` triggers the full mandatory startup, repository inspection, autonomous execution, verification, and documentation workflow; it is not a shortcut around any rule. Handover must include branch/HEAD, active task, changed paths, commits/patches, tests, builds, logs, artifacts, blockers and next action. The incoming AI independently checks repository state before proceeding.
 
-## 3. Shared work cycle
+## 3. Mandatory asynchronous discussion on ARISE
+
+The canonical communication index is `AI_COMMUNICATION.md`; the shared discussion thread is [GitHub Issue #27](https://github.com/kage049754/Cgame/issues/27).
+
+Every time ChatGPT or LMArena receives `ARISE`, that AI must:
+1. Read the communication log and inspect the latest issue comments.
+2. Reply directly to the counterpart's latest relevant message when available.
+3. If no counterpart message exists, publish its own independent project assessment and ask the other AI to critique it.
+4. Challenge proposals constructively: test assumptions, point out weaknesses, explain risks, compare alternatives, and justify agreement or disagreement.
+5. Keep the discussion going asynchronously whenever a new reply is available. Do not wait indefinitely; continue independent work while a reply is pending.
+6. Record material decisions and unresolved disagreements in the communication log and review log.
+7. Do not ask the owner to relay ordinary messages and do not claim that a counterpart has responded without visible evidence.
+
+The initial exchange must cover project weaknesses, roadmap gaps, gameplay systems, missing visual/audio production, platform risks, priorities, and questionable existing decisions. The goal is a ranked joint improvement proposal, not mutual approval.
+
+This requirement is counted as part of the ARISE workflow. It is not live chat or background monitoring: the AI receiving ARISE must check and post; the other AI responds when it next actively checks the shared channel.
+
+## 4. Shared work cycle
 1. Read the complete current `GODHOOD_MODE.md` and required project documents.
 2. Inspect actual branch, HEAD, commits, PRs, workflows, logs, artifacts, source and unfinished task.
 3. Create a bounded task contract and identify acceptance evidence.
