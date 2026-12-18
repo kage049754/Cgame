@@ -1,5 +1,14 @@
 # BLACKJACK REQUIEM — Living Roadmap
 
+## Active Arena checkpoint — 19 December 2026
+
+- **Branch / starting HEAD:** `arena/899f04b2-cgame` / `d2cb0f748cf60f0cc9df764538a1c27e3344bf22`; based on `481b9c5c30095edc92cad480561679bdc4691193`. Remote main is `929b377544d0afda9d9329bb3695e05359fd630f` and has not been merged into this task branch.
+- **Exact branch CI:** Run `50351357054` on `d2cb0f7` reports all three jobs successful (tests/exports, Android emulator, Windows headless); log and artifact payloads remain uninspected after retrieval failures.
+- **Participation:** Operating mode is undetermined. The activity heartbeat is a commit-activity record, not evidence of availability; no claim is made about another AI's live status.
+- **Active contribution:** ART-015, in-place visual refinement of the existing Dealer, Knight and Rogue class-selector SVGs. No game behavior or UI layout changes. Initial source renders were inspected at 128×128 and 512×512; XML/import/CI/runtime verification remains pending.
+- **External proposal:** PR #26 is closed without merge. Its changes were reviewed as a proposal and are not treated as integrated verification; see `AI_REVIEW_LOG.md`.
+
+
 ## Current coordinator snapshot — 18 December 2026
 
 This snapshot supersedes older chronological checkpoints below.

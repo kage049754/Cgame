@@ -14,6 +14,7 @@ Use this matrix to distinguish automated checks from actual platform/runtime val
 | Accessibility | Record settings tests | Open | Open | Open | Open |
 | Performance / memory | Run #608 emulator telemetry; raw/summary matched | Emulator-only baseline recorded (API 34 x86_64) | Open | Open | Open |
 | Card-art / court portraits | Run #607 card-art suite; 12 unique J/Q/K SVG mappings; 256×320 imports; gallery screenshot | Emulator gallery inspected (Run #607) | Open | Headless load | Open |
+| Class-selector icon artwork | ART-015: XML/dimension/source-render review; game-flow verifies all three menu icons load | Post-change normal-menu screenshot pending | Open | CI headless/game-flow pending | Open |
 | Package / export integrity | Record artifact and checks | APK checks | APK checks | Export checks | Export checks |
 | Long-session / stability | Automated soak where practical | Open | Open | Open | Open |
 
@@ -96,3 +97,10 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - Dealer clockwork arch/columns, Shark pressure gate/reef pylons, and Reaper crypt pillars/obelisk/lintel must exist as named meshes behind the opponent (`z < -1`), with at least five arena meshes total.
 - Switching opponents must remove previous arena architecture; existing ring, accent-light, shader palette and rig tests remain intact.
 - CI must pass full opponent/game-flow/card/audio suites, Android five-path install/launch/screenshot/no-ANR checks, and Windows headless runtime. Inspect all three opponent screenshots for clipping and readability; CI screenshots do not replace human art review or physical-device profiling.
+
+
+## ART-015 — Class-selector icon polish (verification pending)
+
+- Only the existing Dealer, Knight and Rogue SVGs are in scope. Verify each remains valid XML at 128×128 with unchanged `viewBox`; source renders have been visually inspected at native and enlarged size.
+- Godot 4.4.1 import and the existing game-flow assertion for all three assigned OptionButton icons must pass.
+- Require exact-commit Android normal-menu screenshot/runtime review and Windows headless result before task completion. Physical-device and human usability review remain open.

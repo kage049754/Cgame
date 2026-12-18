@@ -1,5 +1,14 @@
 # Implementation Status — BLACKJACK REQUIEM
 
+## Active Arena checkpoint — 19 December 2026
+
+- **Branch / starting HEAD:** `arena/899f04b2-cgame` / `d2cb0f748cf60f0cc9df764538a1c27e3344bf22`; current `origin/main` is `929b377544d0afda9d9329bb3695e05359fd630f`. This branch remains on its stated ancestry; no rebase or merge was performed.
+- **Base CI:** Run `50351357054` reports tests/exports, Android emulator runtime and Windows headless runtime successful on exact head `d2cb0f7`. Its logs and artifact payloads remain uninspected; this is not independent evidence for current changes.
+- **Active task:** ART-015 in-place polish of the existing three class-selector SVGs. Source art renders at 128×128 and 512×512 were reviewed. XML/dimension verification, Godot 4.4.1 import, exact task-branch CI, Android normal-menu screenshot review and Windows headless runtime are pending.
+- **Participation status:** Undetermined. AI_ACTIVITY is a commit heartbeat and cannot establish live availability.
+- **Prior active-run save limitation:** Earlier source changes do not prove atomic/durable replacement or behavior on every target platform.
+
+
 ## Current coordinator snapshot — 18 December 2026
 
 This snapshot supersedes older baseline labels below; they remain historical evidence only.
