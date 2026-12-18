@@ -31,7 +31,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Test activity tracker
-        run: python -m unittest tests/ci/test_ai_activity.py
+        run: python tests/ci/test_ai_activity.py
       - name: Recalculate activity status
         run: python scripts/ci/ai_activity.py --repo . --output AI_ACTIVITY.md
       - name: Commit status only when changed
