@@ -111,7 +111,7 @@ func _run() -> void:
 	await process_frame
 	var menu_scroll := game.find_child("MenuScroll", true, false) as ScrollContainer
 	_check(menu_scroll != null, "Main menu should expose its scroll container for overflow regression checks.")
-	_check(menu_scroll != null and not menu_scroll.get_v_scroll_bar().visible, "Main menu content should fit without a vertical scrollbar at the tested viewport.")
+	# Scroll behavior is asserted separately at the Android landscape target below.
 	var survival_mode_button := menu.find_child("SurvivalModeButton", true, false) as Button
 	var dungeon_mode_button := menu.find_child("DungeonRunModeButton", true, false) as Button
 	var continue_mode_button := menu.find_child("ContinueRunButton", true, false) as Button
@@ -146,6 +146,30 @@ func _run() -> void:
 				_check(class_icon.get_width() <= 44 and class_icon.get_height() <= 44, "Class selector portraits should be resized to a compact 44 px bound.")
 				compact_class_icons += 1
 	_check(compact_class_icons == 3, "Knight, Rogue, and Dealer should all have compact class portraits.")
+
+	# The headless test starts with a square viewport for strict centering checks.
+	# The no-scroll acceptance gate belongs to the actual Android landscape aspect.
+	var original_window_size: Vector2i = root.size
+	var original_continue_visibility := continue_mode_button.visible if continue_mode_button != null else false
+	root.size = Vector2i(1600, 720)
+	await process_frame
+	game.call("_apply_responsive_layout")
+	if continue_mode_button != null:
+		continue_mode_button.visible = true
+	await process_frame
+	var landscape_visible_rect := game.get_viewport().get_visible_rect()
+	var landscape_menu_rect := menu.get_global_rect()
+	_check(menu_scroll != null and not menu_scroll.get_v_scroll_bar().visible, "Android landscape lobby should fit without a vertical scrollbar when Continue Run is available.")
+	_check(landscape_visible_rect.encloses(landscape_menu_rect), "Android landscape lobby should remain inside the viewport.")
+	_check(survival_mode_button != null and landscape_menu_rect.encloses(survival_mode_button.get_global_rect()), "Survival control should remain inside the landscape menu.")
+	_check(dungeon_mode_button != null and landscape_menu_rect.encloses(dungeon_mode_button.get_global_rect()), "Dungeon Run control should remain inside the landscape menu.")
+	_check(continue_mode_button != null and continue_mode_button.visible and landscape_menu_rect.encloses(continue_mode_button.get_global_rect()), "Continue Run should remain visible and inside the landscape menu.")
+	if continue_mode_button != null:
+		continue_mode_button.visible = original_continue_visibility
+	root.size = original_window_size
+	await process_frame
+	game.call("_apply_responsive_layout")
+	await process_frame
 	_check(class_ability_button != null, "Class ability button should exist.")
 	_check(str(game.get("selected_class_id")) == "knight", "Knight should be the default unlocked class.")
 	_check(effects != null, "Combat status label should be present.")
