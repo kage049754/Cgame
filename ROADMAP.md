@@ -843,3 +843,12 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Release gates: exact-head Godot suites; ARM64 Android APK export/package/signature/ABI/ZIP verification; x86_64 emulator APK export; install/launch/game-flow smoke on Android emulator; visual screenshot review; then physical Android install and gameplay separately. Emulator success is not physical-device success.
 - UI redesign P0: replace the current generic menu and inconsistent HUD with a coherent mobile-first dark-fantasy card-game design system. First menu pass is on branch android-only-release; it is a starting iteration, not final approval. Next: inspect real emulator screenshots, revise gameplay HUD/cards/action controls, then mode/reward/results/settings screens and test across aspect ratios.
 - Earlier QA-017 Windows export/runtime evidence remains historical evidence for the exact tested commit only. It is not a current release deliverable and must not appear as an open Windows release gate.
+
+
+## UI-REDESIGN-003-R1 — landscape lobby overflow verified (19 December 2026)
+
+- Run #788 / `50380210215` on PR #30 head `ba85396589d0694134fa9053d20da22b1d14a920` passed both validation/export and Android emulator jobs.
+- The square 1280×1280 centering checks remain separate from the 1600×720 landscape no-scrollbar assertion. Continue Run is forced visible during the landscape regression so returning-player layout is covered.
+- ARM64 and x86_64 APKs passed export, signing, package, ABI and ZIP checks. Five Android emulator app paths passed readiness, resumed-activity, PID, no-ANR and screenshot checks. Runtime evidence artifact: `17263299545`.
+- Inspected the 2400×1080 lobby screenshot: no vertical scrollbar; controls fit; the 3D table remains visible. The generic stacked mode buttons and sparse table composition are still design debt, so the full UI redesign is not complete.
+- **Next P0:** UI-REDESIGN-004 — active gameplay HUD and action hierarchy. Add a deterministic Android gameplay-preview path, capture actual gameplay screenshots, then refine card/hand prominence, opponent/health state, primary action placement and contextual secondary actions. Portrait/tablet and physical-device validation remain separate.
