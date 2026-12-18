@@ -61,3 +61,9 @@ Do not invent target performance budgets. Establish provisional targets only wit
 ## ART-012-ANIM verification gate — pending
 - Game-flow assertions cover alternating initial tilt, active tween, cancellation on removal, neutral settle, active dealer reveal tween, fully face-up reveal completion, and reduced-motion immediate entrance/reveal.
 - Combined CI must show no Godot ERROR/SCRIPT ERROR/ObjectDB leak/target-freed warnings. Android emulator and Windows headless checks remain separate from physical-device and interactive desktop validation.
+
+
+## ART-013 — Opponent PBR surface shader integration gate
+- Verify all imported opponent core and Reaper weapon surfaces receive cached ShaderMaterial overrides with the expected per-opponent palettes.
+- Verify shared spatial shader compiles, UV vertex format is present, and no MTL fallback remains on covered surfaces.
+- Inspect Dealer/Shark/Reaper Android preview screenshots for palette identity, visible silhouette, emission clipping, and first-use shader-cache behavior. Keep physical-device profiling open.
