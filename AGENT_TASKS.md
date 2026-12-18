@@ -1153,3 +1153,19 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Evidence gate:** Do not call a visual task Verified from source review or compilation alone. Require exact-head Android build, emulator install/launch, affected-flow interaction, inspected screenshots, portrait/landscape and tablet checks where available, and regression results. Physical-device validation remains separate.
 - **Iteration:** After a successful visual pass, immediately identify the next worthwhile improvement and continue the roadmap. The overall visual workstream is never considered finished.
 - **Task:** VIS-ONGOING-001 — Continuous graphics/UI/design quality improvement. **Status: In progress / permanent.** Owner: ChatGPT lead; LMArena independent critique and creative/technical contribution. Scope: all player-facing visuals and Android presentation. Acceptance: recurring review records, original integrated improvements, exact-build screenshots, test/build evidence, and honest unresolved-issue tracking.
+
+
+## UI-REDESIGN-002 — Correct responsive panel centering against effective minimum width
+
+- **Priority:** P1 — exact-head Android CI regression blocking APK/runtime evidence.
+- **Objective / player value:** Keep centered menu/settings/reward panels visually centered when child controls impose a minimum width larger than the requested responsive width.
+- **Evidence:** Run #766 (`50373218555`) on `42e0cec818663b4248507493a14e5d898a168ce9` failed one game-flow assertion at a 1280×1280 viewport: menu center x=644 versus viewport center x=640. The panel's child minimum width exceeded the requested 560 px, while offsets remained calculated from 560 px.
+- **Scope:** Update the shared centered-panel layout helper to account for the effective minimum width; retain strict viewport containment and centering assertions. Do not relax test tolerances or alter game rules.
+- **Out of scope:** New lobby redesign, changes to landscape left-panel composition, card/gameplay art, or physical-device claims.
+- **Dependencies / affected files:** Godot 4.4.1; `scripts/main.gd`, `tests/test_game_flow.gd`, `.github/workflows/godot-ci.yml`, `AGENT_TASKS.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`.
+- **Acceptance:** (1) Panel positioning uses the actual effective minimum width; (2) existing strict centering and containment assertions pass at tested viewport sizes; (3) all Godot suites and game-flow pass; (4) ARM64 and x86_64 Android APKs export and pass archive/signature/package checks; (5) Android emulator install/launch and screenshots pass; (6) exact tested SHA and artifact IDs are recorded; (7) portrait/landscape/tablet visual checks remain open unless screenshots for those aspect ratios are captured and inspected.
+- **Required evidence:** Exact-head Godot logs, Android APK structure/signature verification, emulator install/launch logs, current screenshots, artifact integrity, and regression results.
+- **Risk / rollback:** Low. Isolated layout helper change; revert only if it creates viewport overflow or breaks other centered panels. Never weaken the layout assertions to manufacture a pass.
+- **Owner:** ChatGPT; LMArena invited to independently review the layout and propose alternatives.
+- **Implementation:** Commit `42283bf8b92aa7f431bae266b7516f1aad04fdbf` adjusts `_set_centered_panel_layout()` to center against `max(requested_width, get_combined_minimum_size().x)`.
+- **Status:** In progress; exact-head Run #768 is queued.
