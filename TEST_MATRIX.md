@@ -67,3 +67,10 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - Verify all imported opponent core and Reaper weapon surfaces receive cached ShaderMaterial overrides with the expected per-opponent palettes.
 - Verify shared spatial shader compiles, UV vertex format is present, and no MTL fallback remains on covered surfaces.
 - Inspect Dealer/Shark/Reaper Android preview screenshots for palette identity, visible silhouette, emission clipping, and first-use shader-cache behavior. Keep physical-device profiling open.
+
+
+## AND-013 — gfxinfo timestamp validity regression
+- Parser must validate FrameCompleted against SwapBuffers (fallback IntendedVsync if absent) before calculating frame duration percentiles.
+- Exact Run #618 Shark outlier row is a required regression fixture; report invalid sample count/reason separately from valid frame count and p50/p95/max.
+- The 60-second threshold is solely a clock-domain sanity check, not a device performance budget. Do not discard ordinary slow frames.
+- Verify all five Android runtime summaries on Run #619 and inspect raw rows, including the Shark case.
