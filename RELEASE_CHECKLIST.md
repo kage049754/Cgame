@@ -1,5 +1,12 @@
 # Release Checklist — BLACKJACK REQUIEM
 
+## Current release state — 19 December 2026
+
+The automated baseline is stronger than the older historical checkboxes suggest: Run #644 passed all three CI jobs on the AUD-003 PR source SHA, including five Android emulator smoke paths and Windows headless startup/shutdown. PR #23 is merged as main commit 481b9c5c30095edc92cad480561679bdc4691193. Post-merge Run #645 was still running when this snapshot was recorded. This does **not** make the game release-ready.
+
+**Release decision: Not ready.** Physical Android installation/gameplay, interactive Windows gameplay, human playtesting, representative sustained performance/thermal measurements, balance review, and final visual/audio art-direction review remain open. Use PLAYTEST_PROTOCOL.md and TEST_MATRIX.md to record those gates separately. Keep export success, emulator startup and headless desktop startup distinct from player acceptance.
+
+
 A release is ready only when every applicable gate is verified or explicitly documented as blocked/not applicable. Do not infer success from an export alone.
 
 ## Source and governance
