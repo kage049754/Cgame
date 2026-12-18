@@ -10,10 +10,10 @@ This summary overrides stale status labels in older chronological contracts belo
 | --- | --- | --- | --- |
 | ART-014 | Visuals / QA | **Verified** for original opponent scenes, rendered Android emulator previews, CI exports and Windows headless runtime. | Production art direction, physical-device performance and human visual approval remain future work. |
 | AUD-003 | Audio / QA | **Verified** on PR #23 source SHA 7905a9f7487005294bfb0a6b5c25fd471015b713 by Run #644 and exact-main Run #645; PR merged as main SHA 481b9c5c30095edc92cad480561679bdc4691193. | Physical audio review remains open. |
-| QA-016 | QA / Save integrity | **In progress — staged replacement and regression committed; Run #648 superseded/cancelled, waiting for final-head CI** | Verify active-run save suite, failure preservation, temp cleanup, Android/Windows build/runtime and inspect artifacts. |
+| QA-016 | QA / Save integrity | **In progress — Run #660 passed save tests and exports; awaiting exact-head Android emulator runtime after merge** | Verify post-merge main workflow, inspect Android runtime evidence and confirm Windows runtime evidence. |
 | QA-015 | QA / Gameplay / Android / Windows | **Pending player validation** | Run PLAYTEST_PROTOCOL.md on a physical Android device and interactive Windows desktop; capture scenarios, defects and evidence. |
-| UX-015 | Android / UX / QA | **In progress — Continue Run priority implemented; CI pending** | Test that Continue Run immediately follows class selection, then inspect scroll reachability, safe areas, text scaling and touch-target geometry; validate on physical targets. |
-| PERF-015 | Android / Windows / QA | **Pending representative target measurements** | Collect sustained frame pacing, memory and thermal/stability observations on actual targets. Do not infer FPS budgets from startup samples. |
+| QA-017 | QA / Test reliability | **In progress — random-opening-hand ambience assertion corrected; Run #660 game-flow passed** | Verify the corrected test on the post-merge main workflow; retain both valid ambience outcomes. |
+| UX-015 | Android / UX / QA | **In progress — Continue Run priority implemented; Run #660 tests/exports passed** | Inspect exact-head Android emulator screenshot and scroll reachability after merge; safe areas, text scaling and physical-target checks remain open. |
 | ART-015 | Visuals | **Queued after UX/performance blockers** | Improve coherent stylized opponent/card presentation; art quality is judged by readability and cohesion, not polygon count. |
 | AUD-004 | Audio | **Queued for human review** | Review procedural SFX/music/ambience coverage, mix, transitions and loop perception on actual speakers/headphones. |
 
@@ -47,7 +47,7 @@ This summary overrides stale status labels in older chronological contracts belo
 - **Source change:** `scripts/main.gd` now inserts the Continue Run button immediately after the class selector and before Survival/Dungeon actions. It remains hidden when no valid saved run exists, so the fresh-player menu layout does not gain an empty control.
 - **Regression:** `tests/test_game_flow.gd` asserts that a valid saved run exposes Continue Run and that its parent/order places it directly after the class selector.
 - **Commits:** source `ea635db35035d370ad476a69326991ce092e1e10`; regression test `3d036cac5e542ad0102d72bcdc3855fedcde5867`.
-- **Verification:** Not yet verified. Await the PR validation for this exact branch head; do not mark UX-015 complete from source inspection alone.
+- **Verification:** Run #660 / `50348498017` passed all automated suites and Android/Windows exports on PR head `b1259b86bf827ef091162db328df1d913338191b`; Windows headless runtime evidence artifact `17250341152` reports exit code 0. Exact-head Android emulator screenshot/runtime remains pending the post-merge main workflow.
 - **Remaining:** physical Android first-launch/Continue Run review, scroll discoverability, safe-area/aspect-ratio/text-scale audit and Windows interactive menu review.
 
 ## QA-016 — Protect active-run saves with staged replacement
@@ -63,7 +63,7 @@ This summary overrides stale status labels in older chronological contracts belo
 - **Rollback:** Isolate the implementation in the active feature branch. If replacement semantics differ on a supported platform, revert the change rather than deleting the previous save as a fallback.
 - **Implementation:** `scripts/active_run_store.gd` now writes to a sibling `.tmp`, flushes/checks the write, verifies the staged JSON via `load_run()`, then replaces the destination with `DirAccess.rename_absolute`. Temporary files are cleaned up on handled failure. `tests/test_active_run_store.gd` covers stale temp replacement, overwrite/readback, invalid replacement preservation and cleanup.
 - **Commits:** contract `096e1e8ca9d3e244f107ec277d50d908093141f8`; implementation `e92c4ed0ad8959dfaad9f23f331a319ff2087f52`; regression `bf45ed79a14f01b20d8b42cf848b333fd231ce7a`.
-- **Verification:** Run #648 / `50342549750` on source/test head `bf45ed79a14f01b20d8b42cf848b333fd231ce7a` was cancelled by later documentation commits; Run #651 / `50343124741` on intermediate docs head `4a817cc5fcc4384cb0d7fdca405a9be79847b3` was queued, then superseded by this final documentation refresh. Validate the resulting final PR head; keep In progress until all jobs, logs and artifacts pass coordinator inspection.
+- **Verification:** Run #660 / `50348498017` on PR head `b1259b86bf827ef091162db328df1d913338191b` passed all 13 reported test suites, including `ACTIVE RUN SAVE TESTS: PASS (9 suites)` and `BLACKJACK REQUIEM GAME FLOW: PASS`; Android ARM64/x86_64 and preview APK exports, APK ZIP/signature checks, Windows x64 export and Windows headless runtime evidence artifact `17250341152` passed. Exact-head Android emulator runtime is not part of the PR workflow; keep QA-016 In progress until the post-merge main workflow and its Android runtime artifact are inspected.
 
 ## PERF-015 — Sustained Android and Windows performance profile
 
@@ -1154,12 +1154,12 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 ## QA-017 — Deterministic opening-hand ambience regression
 
 - **Objective / player value:** Keep the game-flow suite reliable while preserving the intended ambience rules for active hands and automatically resolved opening blackjacks.
-- **Observed failure:** PR #24 workflow Run #640 (50337194549), main job 155280065108, failed at the assertion that every newly started Survival run must be in `table` ambience. The opening deal is randomized; a natural blackjack for either side can resolve the hand immediately, correctly returning ambience to the Survival intermission state before the assertion executes.
+- **Observed failure:** PR #24 workflow Run #656 ([50345085726](https://github.com/kage049754/Cgame/actions/runs/50345085726)), main job `155307455921`, failed at the assertion that every newly started Survival run must be in `table` ambience. The failure log reports `GAME FLOW CHECK FAILED: Active Survival blackjack hands should use the distinct table ambience loop.` The opening deal is randomized; a natural blackjack for either side can resolve the hand immediately, correctly returning ambience to the Survival intermission state before the assertion executes.
 - **Scope:** Correct the game-flow expectation to derive the expected ambience from the actual opening-hand state (`round_finished`), matching the existing Dungeon next-hand assertion. Preserve the runtime ambience dispatch and all gameplay assertions.
 - **Out of scope:** Changing blackjack odds, deck generation, ambience transitions, or suppressing the opening blackjack resolution.
 - **Files:** `tests/test_game_flow.gd`, `AGENT_TASKS.md`, `IMPLEMENTATION_STATUS.md`, `ROADMAP.md` only if the active queue snapshot requires it.
 - **Acceptance criteria:** (1) An active opening Survival hand expects `table`; (2) an opening hand that resolves immediately expects `survival`; (3) the test is deterministic with respect to both outcomes and does not weaken game-flow coverage; (4) full main, Android emulator and Windows runtime workflow passes on the final PR head; (5) logs contain no game-flow failure or resource-leak diagnostics.
 - **Verification:** Run #640 is failure evidence only; its Android and Windows jobs were skipped. The corrected test must pass on a fresh exact-head workflow before this task is marked VERIFIED.
-- **Owner / status:** ChatGPT / IN_PROGRESS.
+- **Owner / status:** ChatGPT / TESTING. The corrected test passed in PR Run #660; exact-head Android emulator runtime remains pending after merge.
 - **Rollback:** Revert only the assertion change if it does not accurately reflect `_resolve_dealer_peek()` and `_resolve_round()`; do not alter runtime behavior to satisfy a flaky assertion.
-- **Next action:** Update the Survival assertion, run the full PR workflow, inspect every job and artifact, and update the checkpoint.
+- **Next action:** Merge only after documentation corrections and final PR validation; inspect the exact post-merge main workflow, including Android emulator runtime, then update the checkpoint.
