@@ -1252,3 +1252,18 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Risk / rollback:** Low. Documentation-only. Revert the affected documentation commit if it removes a required Android gate or erases historical context.
 - **Owner:** ChatGPT (Mode A; LMArena has no current-session response).
 - **Status:** In progress. Task contract recorded before documentation changes.
+
+
+## QA-019 — Android exported-app default-path save/continue smoke
+
+- **Priority:** P1 — Android release validation gap left by retiring the Windows-only QA-017 runner.
+- **Objective / player value:** Verify that the actual Android exported app can create, replace, discover, restore and clean up a saved run through the production `user://` path, not only through unit tests on a host OS.
+- **Observed gap:** The old QA-017 runtime smoke exercised the default save path in a Windows executable. Android-only release scope removes that Windows job. The existing Android emulator smoke validates launch/readiness/screenshots but does not exercise real save/continue behavior. The existing `--blackjack-runtime-smoke` game path already checks the save flow, but its comments and CI wiring are Windows-specific and it is not launched by the Android emulator workflow.
+- **Scope:** Create a dedicated Android x86_64 runtime-smoke APK/startup path; run the existing safe default-path smoke on a fresh emulator app-data directory; verify its PASS marker, clean exit, no fatal/script/ANR diagnostics, and no residual save/.tmp/.bak files. Update comments and CI evidence to identify Android rather than Windows. Preserve the preflight refusal when any default save/recovery sibling already exists.
+- **Out of scope:** Windows export/runtime, physical-device automation, power-loss durability, changing ActiveRunStore serialization or recovery behavior, and gameplay balance.
+- **Dependencies / files:** scripts/main.gd, export_presets.cfg, scripts/ci/android_emulator_smoke.sh or a dedicated Android save-smoke runner, .github/workflows/godot-ci.yml, tests/ci, TEST_MATRIX.md, RELEASE_CHECKLIST.md, IMPLEMENTATION_STATUS.md.
+- **Acceptance:** (1) A dedicated x86_64 Android APK launches the production smoke path; (2) initial save is readable with expected health; (3) Continue Run is visible; (4) first snapshot restores; (5) replacement snapshot publishes and restores; (6) successful cleanup removes save, .tmp and .bak; (7) marker and process exit indicate success; (8) app-scoped log has no fatal/script errors or ANR; (9) test uses a fresh app-data directory and never overwrites a user's existing save; (10) no Windows package or runtime is produced.
+- **Required evidence:** Exact SHA/run, Android APK signature/package/ABI/ZIP checks, emulator install/launch logs, PASS marker, app-scoped logcat, process/exit evidence, and artifact containing diagnostics. Physical Android remains a separate open check.
+- **Risk / rollback:** Medium; test runner and export preset only. Keep the safety preflight and restore original app-data state; revert the CI smoke wiring if it can touch non-test data.
+- **Owner:** ChatGPT (Mode A).
+- **Status:** Queued after DOCS-ANDROID-001; contract recorded before implementation.
