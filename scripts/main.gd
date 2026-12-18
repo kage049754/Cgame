@@ -1114,7 +1114,8 @@ func _build_interface() -> void:
 	content.add_child(effects_label)
 
 	hands_container = BoxContainer.new()
-	hands_container.vertical = get_viewport_rect().size.y > get_viewport_rect().size.x
+	var viewport_size := get_viewport().get_visible_rect().size
+	hands_container.vertical = viewport_size.y > viewport_size.x
 	hands_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hands_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	hands_container.add_theme_constant_override("separation", 10 if hands_container.vertical else 24)
