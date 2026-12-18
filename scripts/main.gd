@@ -958,6 +958,7 @@ func _build_interface() -> void:
 	menu_box.add_child(_label("CHOOSE YOUR CLASS", 12, Color("#d0b88f"), HORIZONTAL_ALIGNMENT_CENTER))
 	class_selector = OptionButton.new()
 	class_selector.custom_minimum_size = Vector2(360, 50)
+	class_selector.icon_max_width = 44
 	class_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	class_selector.item_selected.connect(_on_class_selected)
 	menu_box.add_child(class_selector)
