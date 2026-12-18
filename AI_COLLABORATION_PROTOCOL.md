@@ -94,7 +94,7 @@ ChatGPT must continue safe, independent work while a review is unavailable. Do n
 
 ## 7. Truthfulness and operational limits
 
-- The repository has two AI roles only: ChatGPT and LMArena. There is no Manus role.
+- The repository has two AI roles only: ChatGPT and LMArena.
 - ChatGPT is the only AI that edits this repository unless the user explicitly changes this policy.
 - LMArena is not directly connected to GitHub by this protocol. ChatGPT may prepare a review packet, but the user must submit it and provide the result unless a real supported integration is established.
 - Never claim a review was sent, received, or completed without evidence.
