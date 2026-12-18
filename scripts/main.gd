@@ -1689,6 +1689,7 @@ func _audio_slider(parent: VBoxContainer, title: String, value: float, callback:
 	return slider
 
 func _show_menu() -> void:
+	_hide_effect_overflow()
 	if audio_settings_panel != null:
 		audio_settings_panel.visible = false
 	if accessibility_settings_panel != null:
@@ -1903,6 +1904,7 @@ func _on_class_selected(index: int) -> void:
 	status_message = "%s — %s: %s" % [definition.name, definition.passive_name, definition.passive_description]
 
 func _start_game(selected_mode: String) -> void:
+	_hide_effect_overflow()
 	mode = selected_mode
 	audio.call("set_music_state", mode)
 	encounter_index = 0
