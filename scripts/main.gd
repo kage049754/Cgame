@@ -958,7 +958,6 @@ func _build_interface() -> void:
 	menu_box.add_child(_label("CHOOSE YOUR CLASS", 12, Color("#d0b88f"), HORIZONTAL_ALIGNMENT_CENTER))
 	class_selector = OptionButton.new()
 	class_selector.custom_minimum_size = Vector2(360, 50)
-	class_selector.icon_max_width = 44
 	class_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	class_selector.item_selected.connect(_on_class_selected)
 	menu_box.add_child(class_selector)
@@ -1625,6 +1624,17 @@ func _on_route_selected(route_id: String) -> void:
 	next_button.visible = true
 	_save_active_run()
 
+func _compact_class_icon(source: Texture2D) -> Texture2D:
+	if source == null:
+		return null
+	if source.get_width() <= 44 and source.get_height() <= 44:
+		return source
+	var icon_image := source.get_image()
+	if icon_image == null or icon_image.is_empty():
+		return source
+	icon_image.resize(44, 44, Image.INTERPOLATE_LANCZOS)
+	return ImageTexture.create_from_image(icon_image)
+
 func _refresh_class_selector() -> void:
 	if class_selector == null:
 		return
@@ -1638,7 +1648,7 @@ func _refresh_class_selector() -> void:
 			label += " — LOCKED"
 		var class_icon := load("res://assets/art/class_%s.svg" % class_id) as Texture2D
 		if class_icon != null:
-			class_selector.add_icon_item(class_icon, label)
+			class_selector.add_icon_item(_compact_class_icon(class_icon), label)
 		else:
 			class_selector.add_item(label)
 		class_selector.set_item_metadata(class_selector.item_count - 1, class_id)
