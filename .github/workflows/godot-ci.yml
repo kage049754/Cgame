@@ -210,7 +210,8 @@ jobs:
               tail -n 100 /tmp/game-flow.log
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
-            echo "::error title=Game-flow smoke failed::Godot exit $godot_status; see game-flow-diagnostics artifact and step summary."
+            error_excerpt="$(tail -n 40 /tmp/game-flow.log | cut -c1-300 | sed -e 's/%/%25/g' -e 's/\r/%0D/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Game-flow smoke failed::Godot exit $godot_status; log tail: $error_excerpt"
             exit 1
           fi
           printf 'Game-flow smoke passed (Godot exit: %s).\n' "$godot_status" | tee ci-diagnostics/game-flow-summary.txt
