@@ -49,7 +49,7 @@ This log records actual external contributions, reviews, and decisions. It is no
 
 ### ART-015-PROPOSAL — Independent review of closed PR #26 class-icon refinement
 
-- **Date:** 19 December 2026
+- **Date:** 18 December 2026
 - **Participation mode:** Undetermined. `AI_ACTIVITY.md` reports no recent labeled commits for either role, but the repository explicitly says this heartbeat is not presence detection. No claim that another AI is or is not available is made.
 - **Branch / starting commit:** `arena/899f04b2-cgame` / `d2cb0f748cf60f0cc9df764538a1c27e3344bf22`.
 - **Contribution type:** External visual proposal review (2D vector art).
