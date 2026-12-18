@@ -3,8 +3,48 @@
 **Engine:** Godot 4.4.1 / GDScript  
 **Repository:** kage049754/Cgame  
 **Branch:** main  
-**Latest fully completed baseline:** Run #235 / commit 55d6607784356ee6fa8021f2b7ddb449a5d64912
-**Current source-code head:** 7e9a2b64b90219944f8667a4c66d6974ffd178b3 (the next checkpoint commit updates documentation only)  
+**Current main HEAD:** `481b9c5c30095edc92cad480561679bdc4691193` (AUD-003 merge commit)
+**Latest inspected source CI/runtime:** Run #644 / [50338455638](https://github.com/kage049754/Cgame/actions/runs/50338455638), source SHA `7905a9f7487005294bfb0a6b5c25fd471015b713`, all three jobs succeeded on PR #23 before merge.
+**Post-merge main validation:** Run #645 / [50340870744](https://github.com/kage049754/Cgame/actions/runs/50340870744), exact merge SHA `481b9c5c30095edc92cad480561679bdc4691193`, was in progress when this snapshot was recorded.
+**Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
+## Current coordinator snapshot — authoritative as of 19 December 2026
+
+Older status sections below are chronological evidence records. Any old pending/in-progress label they contain describes the repository at that older commit; the current task state is summarized here.
+
+### Latest verified implementation: AUD-003 state-aware ambience
+- PR #23 merged to main as `481b9c5c30095edc92cad480561679bdc4691193`.
+- Source SHA tested on PR branch: `7905a9f7487005294bfb0a6b5c25fd471015b713`; Run #644 passed all three jobs: main test/export job `155284370172`, Android emulator runtime `155287562440`, Windows runtime `155287562811`.
+- AudioDirector regression log: `AUDIO DIRECTOR TESTS: PASS (4 suites)`; full flow: `BLACKJACK REQUIEM GAME FLOW: PASS`. Generator creates seven deterministic state loops; all seven resource imports, state transitions, mute/re-enable, interrupted crossfade and shutdown checks pass.
+- Android API 34 x86_64 emulator: all five paths (normal, card-art, Dealer, Shark, Reaper) installed/launched, reached the scene-ready marker, remained top-resumed with a live PID after screenshots, and had no app-scoped fatal/script/ANR/leak markers. Runtime artifact `17244794287`; all five screenshots and app logs were downloaded and inspected.
+- Windows x64: headless executable startup and graceful audio shutdown passed; exit code 0, 2.16 seconds. Runtime artifact `17246870170`. This is not interactive Windows gameplay.
+- Export archives: Android debug `17246815115`, Android emulator x86_64 `17245463819`, Windows x64 `17245492186`, card-art preview `17245092780`, Dealer `17245817914`, Shark `17244339538`, Reaper `17246232127`. Outer ZIP integrity passed; CI verified Android package/signature and Windows export.
+- The PR validation is accepted as source/runtime evidence for AUD-003. The post-merge Run #645 is the exact-main follow-up and must be inspected before marking that merge validation green.
+
+### Current product maturity
+- Gameplay rules, classes, Trump Cards, Survival/Dungeon systems, encounter/route/reward flow and versioned local save/Continue Run have broad automated test coverage. Actual player-led completion, balance and long-session acceptance are still open.
+- Opponents have separate original low-poly imported cores, procedural accessories, materials, animation clips and arena backdrops. The screenshots are recognizable but still prototype-quality; human art-direction acceptance and physical-device performance are open.
+- Card art has original suits, card back, pip design and twelve court portraits; the gallery renders all 52 cards. Detailed full-size deck illustration and physical-screen readability remain open.
+- Deal/reveal and combat animation foundations exist; full action/ability/result choreography and player review remain open.
+- SFX has twelve procedural WAV cues; music has six procedural state loops; ambience now has seven state-aware procedural loops. The systems are integrated and automated-tested, but final human sound design/mastering and physical speaker/headphone review remain open.
+
+### Android emulator telemetry — Run #644
+API 34 x86_64 CI emulator, landscape, density 420. These are startup-only frame samples, not sustained gameplay benchmarks or physical-device metrics.
+
+| Path | Launch → ready ms | PSS KB | RSS KB | Startup frames | p50 ms | p95 ms | Max ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Normal | 8,982 | 192,043 | 302,596 | 8 | 476.606 | 837.962 | 837.962 |
+| Card art | 11,275 | 197,548 | 308,124 | 8 | 467.140 | 734.753 | 734.753 |
+| Dealer | 13,501 | 195,924 | 306,408 | 8 | 419.185 | 783.538 | 783.538 |
+| Shark | 10,975 | 196,026 | 306,504 | 8 | 385.441 | 850.321 | 850.321 |
+| Reaper | 11,231 | 196,048 | 306,516 | 7 | 630.421 | 1,001.808 | 1,001.808 |
+
+Do not interpret these 7–8 startup frames as steady-state FPS. The unusually high and variable startup samples warrant a real-device/desktop profile, but are not sufficient by themselves to justify rendering changes or set a performance budget.
+
+### Next eligible work
+1. **QA-015:** execute the player-facing vertical-slice protocol on physical Android and interactive Windows; validate complete gameplay, save/recovery, settings and long-session stability. Hardware/player testing is not satisfied by CI.
+2. **UX-015:** audit the first-launch landscape menu and lower-fold controls. Run #644's 2400×1080 startup capture shows a tall scrollable menu panel with lower controls below the initial viewport; confirm discoverability/reachability on actual devices before changing layout.
+3. **PERF-015:** capture representative sustained frame-time, memory and thermal/battery data on real targets; keep emulator startup telemetry separate.
+  
 **Development policy:** [GODHOOD_MODE.md](GODHOOD_MODE.md)
 
 ## Latest verified build
