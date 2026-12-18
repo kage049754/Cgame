@@ -775,3 +775,5 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 
 ## AUD-003 implementation update
 - Seven deterministic state-aware ambience WAVs are generated offline by `tools/generate_ambience.py`; CI now generates twice and compares SHA-256 manifests. AudioDirector caches and crossfades the dedicated Ambience-bus player with state changes; mute/re-enable and interrupted-transition handling are covered by new tests. Exact-head CI/runtime verification is pending.
+
+- **Saved-run integration:** `_continue_run()` now restores the audio state from the saved Survival/Dungeon mode. Game-flow tests assert both music and ambience states on resume; this closes a contextual-audio gap in the real continue path.
