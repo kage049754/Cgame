@@ -12,7 +12,7 @@ Use this matrix to distinguish automated checks from actual platform/runtime val
 | Safe areas / aspect ratios | Geometry tests | Open | Open | N/A | Open |
 | Audio / settings | Record integration tests | Open | Open | Open | Open |
 | Accessibility | Record settings tests | Open | Open | Open | Open |
-| Performance / memory | Record measured metrics | Open | Open | Open | Open |
+| Performance / memory | Run #608 emulator telemetry; raw/summary matched | Emulator-only baseline recorded (API 34 x86_64) | Open | Open | Open |
 | Package / export integrity | Record artifact and checks | APK checks | APK checks | Export checks | Export checks |
 | Long-session / stability | Automated soak where practical | Open | Open | Open | Open |
 
@@ -27,3 +27,19 @@ Use this matrix to distinguish automated checks from actual platform/runtime val
 - **Tester and limitations:**
 
 Do not invent target performance budgets. Establish provisional targets only with an explicit rationale, then replace them with measured device results. Emulator evidence never substitutes for physical-device evidence. Windows headless startup never substitutes for interactive gameplay.
+
+
+## AND-012 emulator telemetry baseline — Run #608
+**Scope:** Android 14 / API 34 x86_64 CI emulator (`emu64x`), 1080×2400, density 420, landscape. These are emulator-only diagnostic samples, not physical-device measurements or release performance budgets.
+
+| Smoke path | PSS KB | RSS KB | Launch→ready ms | Frames | p50 ms | p95 ms | Max ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Normal | 189135 | 299312 | 6605 | 8 | 300.136 | 556.077 | 556.077 |
+| Card art | 195755 | 306036 | 8551 | 7 | 395.681 | 568.826 | 568.826 |
+| Dealer | 192365 | 302404 | 8744 | 9 | 333.463 | 639.430 | 639.430 |
+| Shark | 193438 | 303468 | 8918 | 7 | 399.888 | 573.440 | 573.440 |
+| Reaper | 192782 | 302804 | 8900 | 7 | 286.002 | 700.290 | 700.290 |
+
+- Evidence artifact `17200998500` ZIP integrity passed. Raw memory, launch timing and gfxinfo frame samples were independently compared against each `runtime-metrics.json`; all matched.
+- Seven parser tests passed. Five Android emulator smoke paths and Windows headless runtime passed.
+- Frame sample counts (7–9) cover only the startup capture window; do not infer sustained FPS or set budgets from these values. Physical Android remains open.
