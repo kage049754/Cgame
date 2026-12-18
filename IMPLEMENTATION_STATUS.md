@@ -764,3 +764,11 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Root-cause fix:** commit `5caa26afb5c515fe05f98306903edaa606e29243` adds the explicit preload to `tests/test_game_flow.gd`. The diff is one line; no assertions or CI gates were changed. Latest branch file inspection confirms the declaration at line 8 before the test use at line 631.
 - **Run #640 generator evidence:** `python3 -m py_compile tools/generate_ambience.py`, two generator executions, identical SHA-256 manifests, exactly seven non-empty 8-second WAVs all passed. Godot imported all seven ambience WAV resources before encountering the test parse error.
 - **Downstream:** Android emulator and Windows jobs were skipped due to main-job failure. No platform/runtime pass is claimed. Documentation-only commits followed the source fix; no exact corrected-head full CI result was available at checkpoint. Next action: trigger/inspect a fresh PR validation from the corrected head, then fix any further root cause from actual logs.
+
+
+## AUD-003 corrected-head validation checkpoint — 19 December 2026
+- Latest branch HEAD: `f5e3cf60c86b7a6f296b842a1b69a243fad8ae69` on `aud003-mainline-integration`; PR #22 remains open against main.
+- Root cause fixed: test-local preload commit `5caa26afb5c515fe05f98306903edaa606e29243`; added explicit final Dungeon encounter identity assertion in `f5e3cf60c86b7a6f296b842a1b69a243fad8ae69`.
+- The existing Run #640 failure (`50337194549`) is on pre-fix SHA `f8e9971329c4eb20ef0b27d632124a77e1adac50`; Android/Windows jobs were skipped. It is not valid evidence for the corrected code.
+- GitHub Actions did not create a fresh run for the API-created commits/reopen operation. A separate GitHub workflow-dispatch connection was initiated; it is pending user OAuth. No dispatch or test is claimed yet. After the user completes the connection, confirm it is Active, dispatch `.github/workflows/godot-ci.yml` on `aud003-mainline-integration`, then inspect the exact-head full logs, five Android paths, Windows runtime and artifacts.
+- **Status:** In progress; corrected source and regression assertion committed; full corrected-head verification blocked only on GitHub Actions dispatch authorization.
