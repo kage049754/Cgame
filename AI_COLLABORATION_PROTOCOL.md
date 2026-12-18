@@ -21,7 +21,7 @@ LMArena may assume the same complete project responsibilities to the extent its 
 ## 2. Availability and handover
 Re-evaluate the mode at the start of each user-requested session and when the user reports an AI unavailable or returned. The sole active AI takes full responsibility within actual capabilities. When both are active, return to Mode C.
 
-There is no assumed automatic presence detection, takeover, persistent agent process, or background monitoring. Neither AI can know that the other has stopped unless an actual integration supplies verified status. The user resumes the available AI with the shared prompt. Handover must include branch/HEAD, active task, changed paths, commits/patches, tests, builds, logs, artifacts, blockers and next action. The incoming AI independently checks repository state before proceeding.
+There is no assumed automatic presence detection, takeover, persistent agent process, or background monitoring. Neither AI can know that the other has stopped unless an actual integration supplies verified status. The user may resume either AI by sending the one-word command **`ARISE`** (case-insensitive; `arise`, `Arise`, and `ARISES` are accepted aliases) or by using the shared prompt. `ARISE` triggers the full mandatory startup, repository inspection, autonomous execution, verification, and documentation workflow; it is not a shortcut around any rule. Handover must include branch/HEAD, active task, changed paths, commits/patches, tests, builds, logs, artifacts, blockers and next action. The incoming AI independently checks repository state before proceeding.
 
 ## 3. Shared work cycle
 1. Read the complete current `GODHOOD_MODE.md` and required project documents.
