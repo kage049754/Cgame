@@ -799,7 +799,7 @@ func _apply_responsive_layout() -> void:
 	game_panel.offset_left = safe_left + horizontal_margin
 	game_panel.offset_right = -(safe_right + horizontal_margin)
 	if hands_container != null:
-		var hand_content_width: float = maxf(320.0, usable_width - (horizontal_margin * 2.0) - 24.0)
+		var hand_content_width: float = maxf(0.0, usable_width - (horizontal_margin * 2.0) - 24.0)
 		var hand_panel_width: float = minf(1180.0, hand_content_width)
 		for hand_panel in hands_container.get_children():
 			var hand_control := hand_panel as Control
