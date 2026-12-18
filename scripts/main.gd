@@ -948,6 +948,7 @@ func _build_interface() -> void:
 	menu_box.add_child(_label("CHOOSE YOUR DESCENT", 12, Color("#d0b88f"), HORIZONTAL_ALIGNMENT_CENTER))
 	var survival := _button("SURVIVAL", 21)
 	survival.custom_minimum_size = Vector2(130, 64)
+	survival.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	survival.add_theme_color_override("font_color", Color("#f5e7ce"))
 	survival.pressed.connect(func(): _start_game("survival"))
 	menu_box.add_child(survival)
@@ -956,6 +957,7 @@ func _build_interface() -> void:
 	menu_box.add_child(survival_hint)
 	var dungeon := _button("DUNGEON RUN", 21)
 	dungeon.custom_minimum_size = Vector2(130, 64)
+	dungeon.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dungeon.add_theme_color_override("font_color", Color("#f0d8d0"))
 	dungeon.add_theme_stylebox_override("normal", _panel_style(Color("#281b20"), Color("#8c5147")))
 	dungeon.add_theme_stylebox_override("hover", _panel_style(Color("#3b242b"), Color("#bd7563")))
@@ -968,6 +970,7 @@ func _build_interface() -> void:
 
 	continue_button = _button("CONTINUE RUN", 17)
 	continue_button.custom_minimum_size = Vector2(130, 54)
+	continue_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	continue_button.pressed.connect(_continue_run)
 	menu_box.add_child(continue_button)
 	var menu_utility_row := HBoxContainer.new()
