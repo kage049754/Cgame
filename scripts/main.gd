@@ -1305,6 +1305,9 @@ func _continue_run() -> void:
 	max_player_health = int(snapshot.max_player_health)
 	enemy_health = int(snapshot.enemy_health)
 	enemy_max_health = int(snapshot.get("enemy_max_health", maxi(1, enemy_health)))
+	var restored_encounter := _get_encounter_for_index(mode, encounter_index)
+	var restored_music_state := "boss" if str(restored_encounter.get("name", "")) == "THE REAPER" and enemy_health > 0 else mode
+	audio.call("set_music_state", restored_music_state)
 	deck = snapshot.deck.duplicate(true)
 	player_hand = snapshot.player_hand.duplicate(true)
 	dealer_hand = snapshot.dealer_hand.duplicate(true)
@@ -1334,6 +1337,7 @@ func _continue_run() -> void:
 	reward_pending = bool(snapshot.get("reward_pending", false))
 	route_pending = bool(snapshot.get("route_pending", false))
 	next_encounter_health_bonus = int(snapshot.get("next_encounter_health_bonus", 0))
+	_set_encounter_ambience(not round_finished and not reward_pending and not route_pending)
 	run_hands_won = int(snapshot.get("run_hands_won", 0))
 	run_hands_lost = int(snapshot.get("run_hands_lost", 0))
 	run_hands_pushed = int(snapshot.get("run_hands_pushed", 0))
@@ -1534,6 +1538,12 @@ func _start_encounter() -> void:
 	status_message = "The next hand decides who pays."
 	_start_hand()
 
+func _set_encounter_ambience(hand_active: bool) -> void:
+	var encounter := _get_encounter_for_index(mode, encounter_index)
+	var opponent_name := str(encounter.get("name", ""))
+	var state := "boss" if opponent_name == "THE REAPER" else ("table" if hand_active else mode)
+	audio.call("set_ambience_state", state)
+
 func _start_hand() -> void:
 	deck = EngineRules.create_deck()
 	player_hand = [EngineRules.draw_card(deck), EngineRules.draw_card(deck)]
@@ -1549,6 +1559,7 @@ func _start_hand() -> void:
 	split_active = false
 	player_actions_taken = 0
 	round_finished = false
+	_set_encounter_ambience(true)
 	status_message = "DEALER SHOWS AN ACE. TAKE INSURANCE OR DECLINE." if insurance_offer else "Your move. Hit, stand, or double."
 	_update_ui()
 	audio.card_draw()
@@ -1877,6 +1888,7 @@ func _resolve_round() -> void:
 	if round_finished:
 		return
 	round_finished = true
+	_set_encounter_ambience(false)
 	var current_encounter := _get_encounter_for_index(mode, encounter_index)
 	var opponent_name := str(current_encounter.get("name", "THE DEALER"))
 	var opponent_messages: Array[String] = []

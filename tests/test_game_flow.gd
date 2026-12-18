@@ -5,6 +5,7 @@ const SFX_EFFECTS_FOR_TEST: Array[String] = ["card_draw", "select", "win", "lose
 const MainScene = preload("res://scenes/main.tscn")
 const Rules = preload("res://scripts/blackjack_engine.gd")
 const ActiveRunStore = preload("res://scripts/active_run_store.gd")
+const EncounterDirectorScript = preload("res://scripts/encounter_director.gd")
 
 var failures := 0
 
@@ -530,6 +531,8 @@ func _run() -> void:
 	_check(int(game.get("player_health")) == 18, "Knight Iron Resolve should reduce incoming damage by one.")
 
 	game.call("_start_game", "survival")
+	var ambience_director := game.get("audio") as Node
+	_check(ambience_director != null and str(ambience_director.get("ambience_state")) == "table", "Active Survival blackjack hands should use the distinct table ambience loop.")
 	game.set("enemy_health", 0)
 	game.set("player_health", 14)
 	game.call("_record_encounter_victory")
@@ -559,6 +562,7 @@ func _run() -> void:
 	game.set("round_finished", false)
 	game.set("shield", 0)
 	game.call("_resolve_round")
+	_check(ambience_director != null and str(ambience_director.get("ambience_state")) == "survival", "After a hand resolves, Survival run ambience should return between hands.")
 	_check(int(game.get("player_health")) == 13, "Shark should add two damage to a doubled loss before Knight mitigation.")
 	var feedback_after_damage: Dictionary = game.get("combat_feedback_tweens")
 	_check(player_health_display != null and feedback_after_damage.has(player_health_display.get_instance_id()), "Player health should pulse when the player takes damage.")
@@ -599,6 +603,8 @@ func _run() -> void:
 	game.set("enemy_health", 1)
 	game.call("_continue_run")
 	_check(bool(game.get("game_active")) and str(game.get("mode")) == "survival", "Continue Run should restore the active mode.")
+	var resumed_audio := game.get("audio") as Node
+	_check(resumed_audio != null and str(resumed_audio.get("music_state")) == "survival" and str(resumed_audio.get("ambience_state")) == "table", "Continue Run should restore Survival music and the active-hand table ambience state.")
 	_check(int(game.get("player_health")) == 15 and int(game.get("max_player_health")) == 24, "Continue Run should restore player health and upgrades.")
 	_check(int(game.get("enemy_health")) == 8 and int(game.get("encounter_index")) == 1, "Continue Run should restore encounter progress.")
 	_check((game.get("deck") as Array).size() == 2 and (game.get("player_hand") as Array).size() == 2, "Continue Run should restore the exact remaining cards.")
@@ -621,6 +627,14 @@ func _run() -> void:
 		var boss_intro_light := game.get_node_or_null("TemporaryBossIntroLight") as OmniLight3D
 		_check(boss_intro != null and boss_intro.is_running(), "Reaper boss entrance should trigger the camera and model intro animation.")
 		_check(boss_intro_light != null and boss_intro_light.is_inside_tree() and boss_intro_light.omni_range > 0.0, "Reaper boss entrance should create a temporary red stage light.")
+		var saved_ambience_encounter_index := int(game.get("encounter_index"))
+		var final_dungeon_encounter := EncounterDirectorScript.get_encounter("dungeon", EncounterDirectorScript.encounter_count() - 1)
+		_check(str(final_dungeon_encounter.get("name", "")) == "THE REAPER", "The final Dungeon encounter should resolve to Reaper before selecting boss ambience.")
+		game.set("encounter_index", EncounterDirectorScript.encounter_count() - 1)
+		game.call("_set_encounter_ambience", true)
+		_check(ambience_director != null and str(ambience_director.get("ambience_state")) == "boss", "Reaper encounters should retain the dedicated boss ambience during active hands.")
+		game.set("encounter_index", saved_ambience_encounter_index)
+		game.call("_set_encounter_ambience", true)
 		opponent_model.call("show_opponent", "THE DEALER")
 	game.set("player_health", 10)
 	game.set("max_player_health", 20)
@@ -636,11 +650,13 @@ func _run() -> void:
 	game.call("_show_menu")
 	game.call("_continue_run")
 	_check(bool(game.get("game_active")), "Continue Run should reactivate the saved Dungeon run.")
+	_check(resumed_audio != null and str(resumed_audio.get("music_state")) == "dungeon" and str(resumed_audio.get("ambience_state")) == "dungeon", "Continue Run should restore the saved Dungeon music and ambience state.")
 	_check(route_overlay.visible and bool(game.get("route_pending")), "Continue Run should restore the pending Dungeon route selection.")
 	game.call("_on_route_selected", "elite")
 	_check(not bool(game.get("route_pending")) and int(game.get("next_encounter_health_bonus")) == 4, "Elite route should apply its next-encounter health modifier.")
 	_check(int(game.get("run_damage_bonus")) == 2, "Elite route should grant +2 run damage.")
 	game.call("_next_hand")
+	_check(resumed_audio != null and str(resumed_audio.get("ambience_state")) == "table", "Entering the next Dungeon hand should select table ambience.")
 	var resumed_enemy_health := int(game.get("enemy_health"))
 	var resumed_enemy_max_health := int(game.get("enemy_max_health"))
 	var resumed_encounter_index := int(game.get("encounter_index"))
