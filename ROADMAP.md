@@ -827,3 +827,9 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Contract:** Verify default user://active_run.json save, Continue Run menu visibility, restoration, replacement with distinguishable state, second restoration, cleanup, and a marker-gated Windows exported-runtime job.
 - **Out of scope:** Save-format or ActiveRunStore algorithm changes, process-restart claims, interactive Windows testing, Android device testing, and power-loss durability.
 - **Status:** Contract recorded in AGENT_TASKS.md; implementation not started. QA-016 is verified for the current source/workflow tree; physical power-loss remains open.
+
+
+## QA-017 — Windows default-path save and Continue Run integration (in progress)
+- The exported Windows app smoke exercises the production default save path, menu discovery, initial restore, replacement restore, and success-only cleanup.
+- A preflight now refuses to touch a non-empty default save/recovery namespace. An isolated regression test covers primary, temporary, and backup collisions and checks sentinel-byte preservation.
+- Acceptance remains open until exact-head Godot tests/exports, Windows runtime smoke, Android emulator regression, and package artifacts are inspected. This does not claim process-restart durability or interactive Windows gameplay.

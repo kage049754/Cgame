@@ -527,9 +527,7 @@ func _run_headless_runtime_smoke() -> void:
 	# Never let a manually invoked smoke overwrite a player's save or recovery files.
 	# CI receives a fresh user:// directory; a non-empty one is a hard refusal.
 	if not _runtime_smoke_check(
-		not FileAccess.file_exists(ActiveRunStore.DEFAULT_PATH)
-		and not FileAccess.file_exists(ActiveRunStore.DEFAULT_PATH + ".tmp")
-		and not FileAccess.file_exists(ActiveRunStore.DEFAULT_PATH + ".bak"),
+		_runtime_smoke_paths_are_clear(ActiveRunStore.DEFAULT_PATH),
 		"Refusing runtime smoke because the default save, temporary file, or recovery backup already exists."
 	):
 		await _shutdown_before_exit(1)
@@ -616,6 +614,12 @@ func _run_headless_runtime_smoke() -> void:
 	print("ACTIVE_RUN_RUNTIME_SMOKE: PASS (default-path save, replace-existing, menu discovery, and Continue Run restore)")
 	await get_tree().create_timer(1.5).timeout
 	await _shutdown_before_exit()
+
+static func _runtime_smoke_paths_are_clear(base_path: String) -> bool:
+	return not FileAccess.file_exists(base_path) \
+		and not FileAccess.file_exists(base_path + ".tmp") \
+		and not FileAccess.file_exists(base_path + ".bak")
+
 
 func _runtime_smoke_check(condition: bool, message: String) -> bool:
 	if condition:

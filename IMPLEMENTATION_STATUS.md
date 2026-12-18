@@ -792,3 +792,10 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Contract:** Added to AGENT_TASKS.md. Test the default user://active_run.json path, Continue Run menu visibility, first restore, replacement restore, successful cleanup, marker-gated Windows workflow, and nonzero failure exit.
 - **Implementation:** Not started at this checkpoint. Preserve scripts/active_run_store.gd and its staged + .bak recovery logic unchanged.
 - **Branch evidence:** LMArena Run #731 passed all three jobs, but its branch is 73 commits behind main and its store implementation is older; evidence is accepted only for the branch's smoke sequence, not current main.
+
+
+## QA-017 — default-path save/Continue smoke and non-destructive preflight (19 December 2026)
+- Mainline source now runs the app-level Windows smoke against `ActiveRunStore.DEFAULT_PATH`, verifies menu discovery and two Continue Run restores (health 18 then 17), and performs cleanup only after both restores succeed. The preflight refuses when the primary, `.tmp`, or `.bak` already exists; `scripts/active_run_store.gd` is intentionally unchanged.
+- Added an isolated four-case regression test for an empty directory and each of the three collision paths. Sentinel bytes must remain unchanged on every refusal. The test is included in the main Godot CI job.
+- Run #736 (`50365294542`) was cancelled before Godot import/tests/exports and is not evidence. Run #741 (`50365725891`) was running on the prior source before this regression addition; inspect its completion but do not count it as evidence for the new test.
+- **Status:** In progress. Await a full exact-head CI run including the new preflight test, Windows runtime marker, Android emulator checks, and APK/Windows artifact inspection. Physical Windows UI, process-restart durability and physical Android validation remain open.

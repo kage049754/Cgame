@@ -148,6 +148,17 @@ jobs:
       - name: Run active-run save and recovery tests
         run: godot --headless --path . --script tests/test_active_run_store.gd
 
+      - name: Run QA-017 runtime-smoke preflight safety tests
+        run: |
+          set -o pipefail
+          godot --headless --verbose --path . --script tests/test_runtime_smoke_preflight.gd 2>&1 | tee /tmp/qa017-preflight-tests.log
+          grep -q "QA-017 PREFLIGHT TESTS: PASS (4 cases)" /tmp/qa017-preflight-tests.log
+          if grep -Eq "ERROR:|SCRIPT ERROR:|WARNING: ObjectDB instances leaked|Leaked instance:" /tmp/qa017-preflight-tests.log; then
+            echo "QA-017 preflight test log contains Godot errors or leaked resources." >&2
+            exit 1
+          fi
+        shell: bash
+
       - name: Run encounter director tests
         run: godot --headless --path . --script tests/test_encounter_director.gd
 
