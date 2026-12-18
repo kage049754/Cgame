@@ -1,10 +1,8 @@
 # BLACKJACK REQUIEM — Living Roadmap
 
-## AI collaboration model
+## AI operating model
 
-**ChatGPT builds. LMArena challenges. ChatGPT improves and verifies.**
-
-ChatGPT is the sole project lead and implementation owner. LMArena independently challenges substantial implementations using concrete evidence. ChatGPT validates feedback, applies worthwhile corrections, and owns all final verification. See [AI_COLLABORATION_PROTOCOL.md](AI_COLLABORATION_PROTOCOL.md) and [AI_REVIEW_LOG.md](AI_REVIEW_LOG.md).
+The only active AI owns the complete project workload. ChatGPT alone must handle design, UI/2D graphics, 3D assets, gameplay, code, integration, QA, builds and verification. LMArena alone may assume the same full role within its actual tools. When both are active, ChatGPT leads implementation and final verification while LMArena contributes original creative/technical work and challenges. No automatic inactivity detection or background takeover is assumed. See [GODHOOD_MODE.md](GODHOOD_MODE.md), [AI_COLLABORATION_PROTOCOL.md](AI_COLLABORATION_PROTOCOL.md), [AUTONOMOUS_START_PROMPT.md](AUTONOMOUS_START_PROMPT.md), and [AI_REVIEW_LOG.md](AI_REVIEW_LOG.md).
 
 ## Product direction
 A dark-fantasy blackjack roguelite built with Godot 4.4.1 / GDScript. Preserve the 2D card-table interface with cinematic 3D presentation, Survival and Dungeon Run modes, offline-first local progression, and Android + Windows targets. The game should combine tactical blackjack decisions, class identity, Trump Cards, run upgrades, distinct encounters, and increasingly rich presentation.
