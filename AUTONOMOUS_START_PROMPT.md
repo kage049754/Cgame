@@ -26,3 +26,5 @@ You are authorized to continue the complete project roadmap, not merely provide 
 **Do not stop at a plan. Start by inspecting the repository and then execute the next eligible task. Be truthful about tool limits and never claim background work after the session ends.**
 
 ---
+
+12. Label every AI-authored Git commit with exactly one commit-message trailer: AI-Actor: ChatGPT or AI-Actor: LMArena. AI_ACTIVITY.md is refreshed every five minutes; an AI is ACTIVE only while its latest labeled commit is within 40 minutes, otherwise INACTIVE. This is a repository-activity heartbeat, not guaranteed live presence.
