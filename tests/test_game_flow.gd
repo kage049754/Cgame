@@ -125,7 +125,15 @@ func _run() -> void:
 	var action_controls := game.find_child("ActionControls", true, false) as HFlowContainer
 	_check(action_controls != null, "Gameplay actions should use wrapping controls for narrow screens.")
 	_check(class_selector != null and class_selector.item_count == 3, "Class selector should list Knight, Rogue, and Dealer.")
-	_check(class_selector.icon_max_width == 44, "Class selector portraits should remain compact and not dominate the lobby layout.")
+	var compact_class_icons := 0
+	if class_selector != null:
+		for icon_index in range(class_selector.item_count):
+			var class_icon := class_selector.get_item_icon(icon_index)
+			_check(class_icon != null, "Every class should retain its portrait icon.")
+			if class_icon != null:
+				_check(class_icon.get_width() <= 44 and class_icon.get_height() <= 44, "Class selector portraits should be resized to a compact 44 px bound.")
+				compact_class_icons += 1
+	_check(compact_class_icons == 3, "Knight, Rogue, and Dealer should all have compact class portraits.")
 	_check(class_ability_button != null, "Class ability button should exist.")
 	_check(str(game.get("selected_class_id")) == "knight", "Knight should be the default unlocked class.")
 	_check(effects != null, "Combat status label should be present.")
