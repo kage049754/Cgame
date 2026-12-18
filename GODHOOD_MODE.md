@@ -20,6 +20,29 @@ At the beginning of every session, before inspecting or changing code:
 ## Mission
 Build BLACKJACK REQUIEM into a complete, polished, reliable dark-fantasy blackjack roguelite for Android and Windows. Preserve the established vision: a 2D blackjack table with cinematic 3D presentation, Survival and Dungeon Run modes, offline-first local progression, and mechanics inspired by the user's earlier Twenty One and Dungeon Dealer projects.
 
+## Evidence states and honest completion language
+Use these distinct evidence states in every roadmap and status report:
+- **Implemented:** source/assets are present and connected to the intended code path. This alone is not verification.
+- **Automated-tested:** the relevant test suite passed on a named commit. State the suite and run.
+- **CI-runtime verified:** a named platform job actually installed/launched the exported build or opened the target runtime, and its logs/evidence were inspected. State the exact platform and scope.
+- **Player-validated:** a person completed the stated interactive scenarios on the actual target hardware/desktop and recorded usability findings. CI automation never grants this status.
+- **Production-ready:** the player-facing acceptance criteria, platform validation, performance, accessibility, stability, asset provenance and release checks are all satisfied for the declared scope.
+
+Use **Partial** when a prototype or first slice works but the overall product requirement remains incomplete. A completed subtask must not imply its entire parent feature is production-ready. Historical checkpoints are evidence of what was known at their recorded commit; a clearly labelled current snapshot must supersede stale pending/complete wording in older chronological notes.
+
+## Product-first priority order
+Choose the next task in this order unless a verified dependency changes the order:
+1. Crash, data-loss, save/recovery, security, build or release-blocking defects.
+2. A complete, understandable, replayable blackjack loop across Survival and Dungeon Run, including rewards, route choices, bosses, failure, restart and Continue Run.
+3. Real Android and Windows usability: first launch, touch/keyboard input, responsive layouts, safe areas, settings, audio, accessibility and sustained runtime behaviour.
+4. Difficulty, economy, progression, encounter variety and class/build balance validated through complete play sessions.
+5. Visual/audio production polish and content expansion.
+
+Prefer finishing a connected vertical slice over adding several isolated systems. Do not add a new mode, currency, meta-progression layer or large content system while the existing loop has unresolved usability, balance, save or platform blockers.
+
+## Art-direction and performance policy
+A deliberate, cohesive stylized low-poly direction is acceptable for Android and Windows. High polygon counts, expensive shaders or weighted skeletal skinning are not goals by themselves. Judge presentation by silhouette, proportions, readable materials, lighting, animation timing, consistent palettes, card readability, scene composition and measured target performance. Primitive geometry may be used for prototypes, but must not be presented as final production art without art-direction review. Prefer improving shape language, material detail, composition and animation before increasing mesh complexity.
+
 ## Coordinated parallel workstreams — zero-additional-agent-cost model
 
 Operate as one AI coordinator using the connected GitHub/research/build tools. Divide work into independently trackable workstreams and execute independent tool operations concurrently when safe. These are **logical workstreams**, not a claim that six independent GPT instances or persistent background agents exist. Never tell the user that separate agents are running unless a real agent runtime has actually been discovered, invoked, and verified.
@@ -146,17 +169,16 @@ Before ending a session, update IMPLEMENTATION_STATUS.md and AGENT_TASKS.md with
 ## Mandatory presentation, art, animation, and audio quality
 The finished game must deliver the complete visual and audio experience below. These are product requirements, not optional polish, and must remain visible in the roadmap until implemented and verified:
 
-| Requirement | Current baseline | Completion target |
+| Requirement | Verified implementation baseline | Remaining player-facing work |
 | --- | --- | --- |
-| 3D opponent/boss models and scenes | Not implemented | Original, distinct 3D Dealer, Shark, and Reaper models/scenes with integrated lighting, staging, and encounter presentation. |
-| Card graphics and custom artwork | Still needed | Original, legible card faces/backs and cohesive table, class, opponent, and environment artwork; no placeholder art as final content. |
-| Card dealing animations | Not implemented | Smooth deal, draw, flip/reveal, hit, stand, and result animations with responsive timing. |
-| Damage and attack animations | Not implemented | Readable opponent/player attack, hit reaction, damage, shield, healing, and ability feedback. |
-| Victory and defeat cinematic effects | Not implemented | Distinct, polished victory/defeat sequences and boss encounter transitions that remain performant on Android. |
-| Basic sound effects | Implemented using synthesized tones | Replace/augment placeholder tones with integrated, designed effects that match card, UI, combat, and result actions. |
-| Background music | Not implemented | Original or properly licensed adaptive music for menu, table, Survival, Dungeon, boss, victory, and defeat states. |
-| Ambient audio | Not implemented | Contextual dark-fantasy room/table ambience with appropriate transitions and volume controls. |
-| Full sound-effect library | Not implemented | Complete, consistent sound set for cards, buttons, abilities, attacks, impacts, shields, rewards, bosses, transitions, wins, and losses. |
+| 3D opponents and boss scenes | **Partial / CI-runtime verified:** original Dealer, Shark and Reaper OBJ cores, separate scenes, procedural details, per-opponent materials, transform-based rigs/animations and readable arena backdrops. Android preview screenshots were inspected in Runs #638 and #644. | Improve art direction, proportions, anatomy/silhouette, materials and encounter staging. Keep the stylized low-poly option; production quality is not defined by polygon count. Physical-device performance and human visual approval remain open. |
+| Card graphics | **Partial / CI-runtime verified:** original card back, suit icons, numeric pip layouts and twelve suit-specific court portraits; the 52-card gallery is rendered in Android CI. | Improve full-size portrait illustration and numeric-face detail/contrast, add purposeful visual variation and test real-screen readability. The current gallery is a foundation, not a finished commercial deck. |
+| Deal and reveal animation | **Partial / automated + runtime integrated:** entrance tilt/settle, dealer hole-card reveal and reduced-motion paths have regression coverage. | Complete responsive hit/stand/result choreography and review timing on physical Android and interactive Windows. Do not describe the scale-based flip as full 3D card physics. |
+| Combat and ability animation | **Partial / automated + runtime integrated:** opponent idle/attack/hit/defeat clips and selected recoil, impact, health and camera feedback exist. | Improve clarity and synchronization for every class ability, shield, heal, damage type and boss response; ensure effects never obscure card values or controls. |
+| Victory, defeat and boss presentation | **Partial:** boss intro and run-summary transitions exist with reduced-motion handling. | Build distinct, polished win/loss/boss sequences and validate their timing, readability and performance in actual play. |
+| Gameplay sound-effect coverage | **Partial / CI-verified:** twelve original generated PCM WAV cues are cached, routed through the SFX bus and regression-tested. | Expand cue coverage only where gameplay needs it; review sound identity, mix/headroom and physical speaker/headphone behaviour. Procedural synthesis is a baseline, not a recorded production library. |
+| Adaptive music | **Partial / CI-verified:** six original procedural state loops, separate Music bus, cached streams and crossfade transitions. | Human composition/mastering review, stronger adaptive arrangement and physical mix validation remain open. |
+| State-aware ambience | **Partial / CI-runtime verified on Run #644:** seven original deterministic state loops, dedicated Ambience bus, two-player crossfade, mute/re-enable and gameplay dispatch regression coverage. | Human sound-design review, speaker/headphone balance, loop perception during longer sessions and device performance remain open. |
 
 Implementation rules:
 - Do not mark any item complete because a file, model, animation player, audio player, placeholder asset, or export setting merely exists. It must be integrated into the real gameplay flow and verified in-engine.
