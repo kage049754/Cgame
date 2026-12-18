@@ -437,9 +437,20 @@ func set_sfx_enabled(enabled: bool) -> void:
 
 func set_ambience_enabled(enabled: bool) -> void:
 	ambience_enabled = enabled
-	_apply_volumes()
-	if enabled and ambience_player != null and not ambience_player.playing:
+	if not enabled:
+		_cancel_ambience_transition()
+		_apply_volumes()
+		_save_settings()
+		return
+	_cancel_ambience_transition()
+	var desired_stream := _load_ambience_resource(ambience_state)
+	if ambience_player != null and ambience_player.stream != desired_stream:
+		ambience_player.stop()
+		ambience_player.stream = desired_stream
+		ambience_player.volume_db = 0.0
+	if ambience_player != null and ambience_player.stream != null and not ambience_player.playing:
 		ambience_player.play()
+	_apply_volumes()
 	_save_settings()
 
 func _build_sfx_stream_cache() -> void:
