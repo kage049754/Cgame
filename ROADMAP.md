@@ -725,3 +725,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 
 - [x] ART-013 — Shared UV-driven opponent surface shader and distinct Dealer/Shark/Reaper PBR surface palettes verified on Run #601: full automated suites, Android ARM64/emulator exports, five Android emulator preview/launch/screenshot paths, Windows x64 export and headless runtime. Reaper bone shading was tuned after screenshot review. This is an original procedural material pass, not final sculpted/rigged production character art; the broader production opponent presentation milestone remains open.
 - **Integration status:** Source branch verified; main integration is the next eligible task. Physical speaker/mix review and final mastering remain open.
+
+
+## AUD-002 — Adaptive soundtrack integration on combined branch
+- Ported the verified Run #568 implementation into `integration-art012-and012`: deterministic standard-library generator, six original state loops, AudioDirector resource cache and dual-player crossfade, audio dispatch/PCM regression tests, game-flow assertions for active-player promotion and shutdown, and CI generation with two-pass SHA-256 determinism checks.
+- Audio provenance is recorded in `ASSET_CREDITS.md`; no third-party samples, paid APIs or recordings were introduced.
+- Source branch Run #568 remains the prior isolated evidence. Combined-branch verification is pending; do not mark the integration verified until the updated card-art leak gate, all test suites, Android five-path emulator runtime, Windows headless runtime and artifact integrity have been inspected.
+- Human mastering, advanced adaptive stems, physical speaker/mix review, interactive Windows audio listening and ambience redesign remain open.
