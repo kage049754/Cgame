@@ -798,6 +798,14 @@ func _apply_responsive_layout() -> void:
 	var vertical_margin := minf(22.0, viewport_size.y * 0.025)
 	game_panel.offset_left = safe_left + horizontal_margin
 	game_panel.offset_right = -(safe_right + horizontal_margin)
+	if hands_container != null:
+		var hand_content_width: float = maxf(320.0, usable_width - (horizontal_margin * 2.0) - 24.0)
+		var hand_panel_width: float = minf(1180.0, hand_content_width)
+		for hand_panel in hands_container.get_children():
+			var hand_control := hand_panel as Control
+			if hand_control != null:
+				hand_control.custom_minimum_size.x = hand_panel_width
+				hand_control.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	game_panel.offset_top = safe_top + vertical_margin
 	game_panel.offset_bottom = -(safe_bottom + vertical_margin)
 	var reward_width := minf(620.0, maxf(240.0, viewport_size.x - 24.0))
@@ -868,7 +876,7 @@ func _build_3d_table() -> void:
 
 	gameplay_camera = Camera3D.new()
 	gameplay_camera.position = Vector3(0, 7.2, 10.8)
-	gameplay_camera.rotation_degrees = Vector3(-31, 0, 0)
+	gameplay_camera.rotation_degrees = Vector3(-39, 0, 0)
 	gameplay_camera.current = true
 	gameplay_camera.fov = default_gameplay_camera_fov
 	add_child(gameplay_camera)
@@ -887,8 +895,8 @@ func _build_3d_table() -> void:
 	add_child(fill)
 
 	opponent_visuals = DealerOpponentScene.instantiate() as Node3D
-	opponent_visuals.position = Vector3(0, -0.82, -3.35)
-	opponent_visuals.scale = Vector3(0.56, 0.56, 0.56)
+	opponent_visuals.position = Vector3(0, -0.82, -3.85)
+	opponent_visuals.scale = Vector3(0.66, 0.66, 0.66)
 	opponent_home_transform = opponent_visuals.transform
 	add_child(opponent_visuals)
 
@@ -1382,8 +1390,8 @@ func _build_interface() -> void:
 
 func _hand_box(heading: String) -> PanelContainer:
 	var panel := PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.custom_minimum_size.y = 134
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	panel.custom_minimum_size = Vector2(1180, 134)
 	panel.add_theme_stylebox_override("panel", _hand_panel_style())
 	var row := HBoxContainer.new()
 	row.name = "Content"
@@ -1441,8 +1449,8 @@ func _button(value: String, font_size: int) -> Button:
 
 func _hand_panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.025, 0.075, 0.060, 0.38)
-	style.border_color = Color("#765b38")
+	style.bg_color = Color(0.025, 0.075, 0.060, 0.22)
+	style.border_color = Color(0.46, 0.36, 0.22, 0.52)
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(14)
 	style.shadow_color = Color(0.0, 0.0, 0.0, 0.22)
