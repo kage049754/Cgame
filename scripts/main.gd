@@ -650,6 +650,15 @@ func _set_centered_panel_layout(panel: Control, panel_size: Vector2, center_offs
 	panel.offset_right = center_offset.x + panel_size.x * 0.5
 	panel.offset_bottom = center_offset.y + panel_size.y * 0.5
 
+func _set_left_panel_layout(panel: Control, panel_size: Vector2, left: float, top: float) -> void:
+	if panel == null:
+		return
+	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	panel.offset_left = left
+	panel.offset_top = top
+	panel.offset_right = left + panel_size.x
+	panel.offset_bottom = top + panel_size.y
+
 func _apply_responsive_layout() -> void:
 	if menu_panel == null or game_panel == null or upgrade_panel == null or route_panel == null or run_summary_panel == null:
 		return
@@ -668,11 +677,17 @@ func _apply_responsive_layout() -> void:
 	var usable_width := maxf(200.0, viewport_size.x - safe_left - safe_right)
 	var usable_height := maxf(280.0, viewport_size.y - safe_top - safe_bottom)
 	var safe_center_offset := Vector2((safe_left - safe_right) * 0.5, (safe_top - safe_bottom) * 0.5)
+	var is_landscape := viewport_size.x > viewport_size.y
 	var menu_width := minf(560.0, maxf(280.0, usable_width - 28.0))
 	var menu_height := minf(680.0, maxf(360.0, usable_height - 28.0))
-	_set_centered_panel_layout(menu_panel, Vector2(menu_width, menu_height), safe_center_offset)
+	if is_landscape:
+		menu_width = minf(480.0, maxf(280.0, usable_width * 0.42))
+		menu_height = minf(620.0, maxf(300.0, usable_height - 24.0))
+		_set_left_panel_layout(menu_panel, Vector2(menu_width, menu_height), safe_left + 16.0, safe_top + 12.0)
+	else:
+		_set_centered_panel_layout(menu_panel, Vector2(menu_width, menu_height), safe_center_offset)
 	if menu_title_label != null:
-		_set_accessibility_font_size(menu_title_label, 29 if viewport_size.x < 520.0 else 36)
+		_set_accessibility_font_size(menu_title_label, 27 if is_landscape else (29 if viewport_size.x < 520.0 else 36))
 	if menu_subtitle_label != null:
 		_set_accessibility_font_size(menu_subtitle_label, 12 if viewport_size.x < 520.0 else 14)
 	if audio_settings_panel != null:
