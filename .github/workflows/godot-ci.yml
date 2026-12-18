@@ -79,6 +79,16 @@ jobs:
           test "$(find assets/audio/music -maxdepth 1 -name '*.wav' -type f | wc -l)" -eq 6
           for asset in assets/audio/music/*.wav; do test -s "$asset"; done
 
+      - name: Generate and verify original state-aware ambience loops
+        run: |
+          python3 -m py_compile tools/generate_ambience.py
+          python3 tools/generate_ambience.py
+          sha256sum assets/audio/ambience/*.wav > /tmp/ambience-hashes-first.txt
+          python3 tools/generate_ambience.py
+          sha256sum assets/audio/ambience/*.wav > /tmp/ambience-hashes-second.txt
+          diff -u /tmp/ambience-hashes-first.txt /tmp/ambience-hashes-second.txt
+          test "$(find assets/audio/ambience -maxdepth 1 -name '*.wav' -type f | wc -l)" -eq 7
+          for asset in assets/audio/ambience/*.wav; do test -s "$asset"; done
       - name: Generate and validate original opponent OBJ UV mapping
         run: |
           python3 -m py_compile tools/prepare_opponent_uvs.py
