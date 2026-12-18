@@ -186,15 +186,15 @@ The finished game must deliver the complete visual and audio experience below. T
 
 | Requirement | Current baseline | Completion target |
 | --- | --- | --- |
-| 3D opponent/boss models and scenes | Not implemented | Original, distinct 3D Dealer, Shark, and Reaper models/scenes with integrated lighting, staging, and encounter presentation. |
-| Card graphics and custom artwork | Still needed | Original, legible card faces/backs and cohesive table, class, opponent, and environment artwork; no placeholder art as final content. |
+| 3D opponent/boss models and scenes | Partial — low-poly/procedural Dealer, Shark and Reaper models plus isolated rig previews exist; the Dealer is hidden behind the active HUD in Run #808. | Original, distinct 3D Dealer, Shark, and Reaper models/scenes with integrated lighting, staging, and encounter presentation. |
+| Card graphics and custom artwork | Partial — original card faces, backs and court portraits exist and appear in gameplay preview; consistency, readability and final presentation polish remain. | Original, legible card faces/backs and cohesive table, class, opponent, and environment artwork; no placeholder art as final content. |
 | Card dealing animations | Not implemented | Smooth deal, draw, flip/reveal, hit, stand, and result animations with responsive timing. |
 | Damage and attack animations | Not implemented | Readable opponent/player attack, hit reaction, damage, shield, healing, and ability feedback. |
 | Victory and defeat cinematic effects | Not implemented | Distinct, polished victory/defeat sequences and boss encounter transitions that remain performant on Android. |
-| Basic sound effects | Implemented using synthesized tones | Replace/augment placeholder tones with integrated, designed effects that match card, UI, combat, and result actions. |
-| Background music | Not implemented | Original or properly licensed adaptive music for menu, table, Survival, Dungeon, boss, victory, and defeat states. |
-| Ambient audio | Not implemented | Contextual dark-fantasy room/table ambience with appropriate transitions and volume controls. |
-| Full sound-effect library | Not implemented | Complete, consistent sound set for cards, buttons, abilities, attacks, impacts, shields, rewards, bosses, transitions, wins, and losses. |
+| Basic sound effects | Partial — named SFX hooks, original WAV resources and a dedicated SFX bus exist; final mix, listening review and broader coverage remain. | Replace/augment placeholder tones with integrated, designed effects that match card, UI, combat, and result actions. |
+| Background music | Partial — state-specific music routing and stream loading exist; full track coverage and human listening review remain unverified. | Original or properly licensed adaptive music for menu, table, Survival, Dungeon, boss, victory, and defeat states. |
+| Ambient audio | Partial — state-aware ambience routing, crossfades and a fallback loop exist; authored asset coverage and human listening review remain. | Contextual dark-fantasy room/table ambience with appropriate transitions and volume controls. |
+| Full sound-effect library | Partial — 12 named effect hooks exist; complete designed coverage, mix consistency and human listening review remain. | Complete, consistent sound set for cards, buttons, abilities, attacks, impacts, shields, rewards, bosses, transitions, wins, and losses. |
 
 Implementation rules:
 - Do not mark any item complete because a file, model, animation player, audio player, placeholder asset, or export setting merely exists. It must be integrated into the real gameplay flow and verified in-engine.
