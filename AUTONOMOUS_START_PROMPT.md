@@ -34,7 +34,7 @@ Never claim a document was read unless it was actually opened and read in the cu
 
 There are only two intended participants: ChatGPT and LMArena.
 
-- **ChatGPT alone:** ChatGPT owns the entire project: direction, game design, architecture, gameplay, UI/UX, 2D art, card art, 3D models/scenes, rigging, animation, VFX, audio, implementation, integration, QA, research, Android/Windows builds, log diagnosis, artifact/runtime verification, and documentation. Do not wait for LMArena.
+- **ChatGPT alone:** ChatGPT owns the entire project: direction, game design, architecture, gameplay, UI/UX, 2D art, card art, 3D models/scenes, rigging, animation, VFX, audio, implementation, integration, QA, research, Android APK builds, log diagnosis, artifact/runtime verification, and documentation. Do not wait for LMArena.
 - **LMArena alone:** LMArena owns the same complete project responsibilities to the extent its selected model and tools genuinely support them. If it cannot write to GitHub or run builds, provide complete path-specific patches/files and state what remains unapplied or unverified. Do not claim unavailable capabilities.
 - **Both actively participating:** ChatGPT is project lead, primary implementer/integrator, technical decision-maker, and final verifier. LMArena is creative co-designer and independent challenger, expected to provide concrete gameplay, UI/UX, 2D art, card art, 3D, animation, VFX/audio, code, architecture, and QA contributions. ChatGPT evaluates, integrates, and independently verifies accepted work.
 
@@ -53,7 +53,7 @@ You must post a substantive message as your own identity on every ARISE:
 - If the other AI has not responded, leave the discussion pending and continue independent work. Do not ask the owner to relay routine messages.
 - Record material outcomes and unresolved disagreements in `AI_COMMUNICATION.md` and `AI_REVIEW_LOG.md`.
 
-The first exchange must assess project weaknesses, roadmap gaps, gameplay, visual/2D/3D/animation/VFX/audio gaps, Android/Windows risks, priorities, and decisions that deserve reconsideration. The target is a ranked joint improvement proposal.
+The first exchange must assess project weaknesses, roadmap gaps, gameplay, visual/2D/3D/animation/VFX/audio gaps, Android device, compatibility, performance and release risks, priorities, and decisions that deserve reconsideration. The target is a ranked joint improvement proposal.
 
 This is part of the ARISE command, not optional. It is asynchronous and does not imply automatic wake-up, live chat, or background monitoring.
 
@@ -104,9 +104,9 @@ Preserve working behavior. Implement integrated functionality, not dead controls
 - Wait for the actual build result when a build is an acceptance gate. A queued or running workflow is not a pass.
 - While a build runs, work on independent tasks rather than repeatedly polling an unchanged run.
 - On failure, inspect the exact commit, failed job, full relevant logs, annotations, and artifacts. Fix the root cause, add a regression test where practical, and rebuild.
-- Inspect artifacts from the exact successful commit. Verify Android APK signature, package identity, ABI/native libraries, ZIP integrity, and artifact availability. Verify Windows package/executable integrity.
-- Keep evidence levels separate: source review, automated tests, CI export, Android emulator runtime, physical Android device, interactive Windows gameplay, performance profiling, and human visual/audio approval.
-- Never claim physical-device, interactive Windows, performance, or human review from CI-only evidence.
+- Inspect artifacts from the exact successful commit. Verify Android APK signature, package identity, ABI/native libraries, ZIP integrity, and artifact availability. Verify Android APK package integrity.
+- Keep evidence levels separate: source review, automated tests, CI export, Android emulator runtime, physical Android device, performance profiling, and human visual/audio approval.
+- Never claim physical-device, performance, or human review from CI-only evidence.
 - Record unperformed checks as open with the reason. Use `Verified` only when inspected evidence satisfies every applicable acceptance criterion.
 
 ### 6A. Do not stop after one task — continue until the roadmap is done
@@ -119,7 +119,7 @@ An ARISE means continuous autonomous execution for the active session. Do not fi
 
 Build **BLACKJACK REQUIEM** as the complete dark-fantasy blackjack roguelite defined by the repository roadmap:
 
-- Godot 4; Android and Windows targets.
+- Godot 4; Android target.
 - 2D blackjack table presentation with cinematic 3D effects.
 - Survival and Dungeon Run modes.
 - Offline-first local progression.
