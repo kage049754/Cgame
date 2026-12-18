@@ -77,6 +77,7 @@ var run_encounters_cleared := 0
 var upgrade_panel: PanelContainer
 var upgrade_buttons: Array[Button] = []
 var shutdown_in_progress := false
+var active_run_save_error_reported := false
 
 var root_ui: Control
 var menu_panel: PanelContainer
@@ -822,15 +823,16 @@ func _build_interface() -> void:
 	class_selector.item_selected.connect(_on_class_selected)
 	menu_box.add_child(class_selector)
 	_refresh_class_selector()
+	# Keep Continue Run close to class selection and ahead of new-run choices.
+	continue_button = _button("CONTINUE RUN", 18)
+	continue_button.pressed.connect(_continue_run)
+	menu_box.add_child(continue_button)
 	var survival := _button("SURVIVAL  —  Endure the table", 21)
 	survival.pressed.connect(func(): _start_game("survival"))
 	menu_box.add_child(survival)
 	var dungeon := _button("DUNGEON RUN  —  Descend through encounters", 21)
 	dungeon.pressed.connect(func(): _start_game("dungeon"))
 	menu_box.add_child(dungeon)
-	continue_button = _button("CONTINUE RUN", 18)
-	continue_button.pressed.connect(_continue_run)
-	menu_box.add_child(continue_button)
 	audio_settings_button = _button("AUDIO SETTINGS", 16)
 	audio_settings_button.pressed.connect(_show_audio_settings)
 	menu_box.add_child(audio_settings_button)
@@ -1288,8 +1290,14 @@ func _save_active_run() -> void:
 		ActiveRunStore.delete_run()
 		return
 	var snapshot := _active_run_snapshot()
-	if ActiveRunStore.validate_snapshot(snapshot):
-		ActiveRunStore.save_run(snapshot)
+	if not ActiveRunStore.validate_snapshot(snapshot):
+		return
+	var save_error := ActiveRunStore.save_run(snapshot)
+	if save_error == OK:
+		active_run_save_error_reported = false
+	elif not active_run_save_error_reported:
+		active_run_save_error_reported = true
+		push_warning("Active run could not be saved (error %d)." % save_error)
 
 func _continue_run() -> void:
 	var result := ActiveRunStore.load_run()

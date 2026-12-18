@@ -2,6 +2,36 @@
 
 **Operating model:** One AI coordinator orchestrates logical workstreams using available GitHub, research, and CI tools. These assignments do not imply separately running GPT agents. Do not claim background execution after the active session ends.
 
+## Current execution checkpoint — 18 December 2026
+
+This coordinator snapshot supersedes older checkpoint summaries below until replaced by a newer evidence-backed checkpoint.
+
+- **Workspace branch / HEAD:** `arena/899f04b2-cgame` at base `481b9c5c30095edc92cad480561679bdc4691193`; active-run save/recovery changes are currently uncommitted in `scripts/active_run_store.gd`, `scripts/main.gd`, `tests/test_active_run_store.gd`, and `tests/test_game_flow.gd`.
+- **Latest verified build on this exact base:** Run #645 / `50340870744` passed all three jobs on `481b9c5c30095edc92cad480561679bdc4691193`: full test/export, Android emulator runtime, and Windows headless runtime. This does not verify the current uncommitted edits.
+- **Newer main workflow:** Run `50347537620` on main SHA `85ecbeb37b1a7668bc7326e70bd5361240b5dc9e` passed the full test/export job and Windows headless runtime; Android emulator job was still running at this checkpoint. The tested SHA is not this branch's HEAD.
+- **Recovered work:** QA-016 staged active-run save replacement and stricter snapshot/card/split validation, with corresponding tests, are being resumed here. UX-015 also moves Continue Run directly below class selection and makes opening-hand ambience assertions account for natural immediate resolution. No Godot engine test/export has run in this workspace; GDScript parser and diff checks only are available locally.
+- **External ownership:** PR #24 is open and has an earlier failed game-flow run whose Actions log retrieval returned EOF; a later PR-head workflow was in progress when inspected. Its root cause is not established. PR #25 is an open handoff document with passing checks, not proof that Manus or another external contributor started an assigned implementation. LMArena activity is unknown.
+
+## Active task contract — QA-016
+
+- **Objective / player value:** Reduce the chance that an interrupted or failed save update destroys the player's last valid active run; reject structurally invalid card, split, route, and reward state before restoring it.
+- **Scope:** Stage validated JSON beside the active-run destination, flush/check and re-open the staged snapshot, then replace the destination; clean up handled temp files; report save failures; validate saved card identity and split-state structure; cover restore/advance behavior for split hands.
+- **Out of scope:** Power-loss durability guarantees, multi-slot/cloud saves, schema migration, physical-storage interruption tests, and new save UX.
+- **Files:** `scripts/active_run_store.gd`, `scripts/main.gd`, `tests/test_active_run_store.gd`, `tests/test_game_flow.gd`, and this task/status documentation.
+- **Acceptance:** Existing valid saves remain readable when an invalid snapshot is rejected; staged save write/readback and overwrite regression pass; handled temp files are cleaned; impossible card identities/duplicates and malformed split state are rejected; a valid split resumes and advances correctly; all relevant Godot suites and full CI build/runtime jobs pass with logs/artifacts inspected.
+- **Risk / rollback:** High data-integrity risk. Preserve the prior snapshot until staged validation succeeds. If supported platform replacement behavior is unsuitable, revert staged replacement rather than deleting the existing file as fallback. Do not describe rename as power-loss durability or proven cross-platform atomicity.
+- **Status / coordinator review:** In progress. Local GDScript parsing and whitespace checks pass; Godot engine tests, exports, Android/Windows execution of these edits, and platform-specific replacement behavior remain unverified. PR #24's earlier failure is unresolved from logs; its later head has a separate in-progress workflow and is not evidence for this workspace's edits.
+
+## Active task contract — UX-015
+
+- **Objective / player value:** Make saved progress more discoverable by prioritizing Continue Run above new-run mode choices, while keeping ambience-flow tests correct for opening hands that resolve immediately.
+- **Scope:** Place Continue Run directly after the class selector when present; assert the menu order; express opening Survival/Dungeon ambience expectations based on whether the opening hand remains active or resolves through the dealer peek.
+- **Out of scope:** Full menu redesign, scroll/safe-area/text-scale/device acceptance, or weakening state-transition assertions.
+- **Files:** `scripts/main.gd`, `tests/test_game_flow.gd`, this task/status documentation.
+- **Acceptance:** Continue Run is visible only for a valid save and is first after class selection; active hands use table ambience while resolved hands return to the relevant mode ambience; regression checks and full game-flow/CI pass.
+- **Risk / rollback:** Low-medium UX risk. Revert only ordering if a responsive-layout regression is proven; preserve discoverability and visibility semantics.
+- **Status / coordinator review:** In progress. Source/test changes are parser-checked only; engine execution and target layout inspection are pending. PR #24's earlier game-flow failure logs are unavailable, so the dynamic ambience expectations are a plausible correction based on the test logic, not a proven causal diagnosis.
+
 ## Coordinator responsibilities
 - Read the complete `GODHOOD_MODE.md` at session start and after every task checkpoint.
 - Inspect branch/HEAD, roadmap, implementation status, tasks, commits, workflow runs, logs, and artifacts.
@@ -33,6 +63,8 @@ Tasks are added below with IDs and updated as evidence becomes available. Do not
 | ART-006 | Visuals | Integrate original imported Dealer/Shark/Reaper core meshes, then advance them toward production-ready rigged characters | In progress | Visual lane; `assets/models/opponents/`, `scripts/opponent_visuals.gd`, opponent visual tests, `ASSET_CREDITS.md` | Each opponent loads its OBJ/MTL core below `OpponentModel`; material surfaces and non-trivial bounds asserted; boss stages/attack props/game flow remain intact; Godot import, visual/scene/game-flow tests and Android/Windows export regression pass; provenance recorded. Final rigs, UV textures, animation clips, rendered review and mobile performance still required |
 | ART-001 | Visuals | Continue production opponent/card/environment art and complete animation gaps | Pending | Visual lane; assets/scenes ownership | Integrated in-game assets and visual/runtime evidence |
 | AUD-001 | Audio | Build a cached original procedural SFX bank for all core card, UI, combat, reward and result cues; keep final recorded/licensed music and ambience work separate | Verified | Audio lane; `scripts/audio_director.gd`, `tests/test_game_flow.gd` | Run #300 game-flow and all suites passed; all twelve cues reuse distinct cached AudioStreamWAV resources; shutdown clears cache; Android/Windows exports and Windows runtime passed. Final recorded audio remains open |
+| QA-016 | QA / Gameplay | Protect active-run saves with staged replacement and reject malformed saved state | In progress | Coordinator; `scripts/active_run_store.gd`, `scripts/main.gd`, active-run and game-flow tests | Staged readback/replacement, invalid-write preservation, card/split validation and split resume/advance regressions; exact-head Godot/CI/platform evidence still required |
+| UX-015 | Android UX / QA | Prioritize Continue Run and make opening ambience flow assertions deterministic | In progress | Coordinator; `scripts/main.gd`, `tests/test_game_flow.gd` | Menu order and conditional ambience assertions added; engine/game-flow, CI and physical layout checks pending |
 | REL-001 | QA/Security | Release gate: performance, accessibility, save/recovery edge cases, versioned release packaging | Pending | Coordinator after platform gates | Full test matrix, inspected artifacts, release notes and install instructions |
 
 ## Per-task report template

@@ -1,5 +1,11 @@
 # Release Checklist — BLACKJACK REQUIEM
 
+## Current blocking evidence — 18 December 2026
+
+- **QA-016 active-run save replacement is in progress, not verified.** Current edits are uncommitted on `arena/899f04b2-cgame` (base `481b9c5c30095edc92cad480561679bdc4691193`). Parser and whitespace checks pass; no Godot test/export or platform execution covers these edits. Keep release blocked until exact-head save/game-flow tests, exports and inspected Android/Windows runtime evidence pass.
+- **Latest verified baseline:** Run #645 / `50340870744` passed all three jobs on base SHA `481b9c5c30095edc92cad480561679bdc4691193`; that does not verify subsequent changes.
+- **Player acceptance remains open:** physical Android gameplay, interactive Windows gameplay, human playtesting, sustained performance/thermal measurements, balance review and final visual/audio review are not satisfied by CI.
+
 A release is ready only when every applicable gate is verified or explicitly documented as blocked/not applicable. Do not infer success from an export alone.
 
 ## Source and governance

@@ -6,8 +6,8 @@ Use this matrix to distinguish automated checks from actual platform/runtime val
 |---|---|---|---|---|---|
 | Import / startup | Record workflow and commit | Open | Open | Open | Open |
 | Core blackjack / combat | Record suite and run | Open | Open | Open | Open |
-| Survival / Dungeon flow | Record game-flow evidence | Open | Open | Open | Open |
-| Save / continue / recovery | Record tests and corruption cases | Open | Open | Open | Open |
+| Survival / Dungeon flow | UX-015 opening ambience and QA-016 split-resume assertions added; Godot execution pending | Open | Open | Open | Open |
+| Save / continue / recovery | QA-016 replacement/card/split regressions added; Godot execution pending | Open | Open | Open | Open |
 | Touch / keyboard / controller | Automated where practical | Open | Open | Open | Open |
 | Safe areas / aspect ratios | Geometry tests | Open | Open | N/A | Open |
 | Audio / settings | Record integration tests | Open | Open | Open | Open |
@@ -16,6 +16,14 @@ Use this matrix to distinguish automated checks from actual platform/runtime val
 | Card-art / court portraits | Run #607 card-art suite; 12 unique J/Q/K SVG mappings; 256×320 imports; gallery screenshot | Emulator gallery inspected (Run #607) | Open | Headless load | Open |
 | Package / export integrity | Record artifact and checks | APK checks | APK checks | Export checks | Export checks |
 | Long-session / stability | Automated soak where practical | Open | Open | Open | Open |
+
+## QA-016 — Active-run save replacement and restore-state integrity
+
+- **Scope:** staged same-directory replacement, readback validation, invalid-replacement preservation, temporary-file cleanup, card identity/duplicate rejection, split-state validation and split-hand resume/advance.
+- **Source state:** implementation and regressions are present in the active worktree on branch `arena/899f04b2-cgame`; no commit SHA exists for these edits yet.
+- **Static checks:** GDScript parser checks passed for `scripts/active_run_store.gd`, `scripts/main.gd`, `tests/test_active_run_store.gd`, and `tests/test_game_flow.gd`; `git diff --check` passed.
+- **Engine / platform evidence:** Pending. Godot is unavailable in this workspace. No engine suite, export, emulator install/launch, Windows runtime, or target-device save interruption was executed for these edits.
+- **Status:** In progress; do not mark the save row verified until an exact-head CI run and its test output, exports, Android/Windows runtime jobs and artifacts are inspected. Physical storage interruption remains a separate gate.
 
 ## Evidence record template
 - **Date / commit / game version:**

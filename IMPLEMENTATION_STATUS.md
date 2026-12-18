@@ -1,5 +1,18 @@
 # Implementation Status — BLACKJACK REQUIEM
 
+## Current coordinator snapshot — 18 December 2026
+
+This snapshot supersedes older baseline labels below; they remain historical evidence only.
+
+- **Working branch:** `arena/899f04b2-cgame`, base HEAD `481b9c5c30095edc92cad480561679bdc4691193`. The QA-016 edits in the working tree are uncommitted.
+- **Latest verified workflow on the exact base:** Run #645 / [50340870744](https://github.com/kage049754/Cgame/actions/runs/50340870744), exact SHA `481b9c5c30095edc92cad480561679bdc4691193`; validation/export, Android emulator and Windows headless jobs all passed.
+- **Newer remote-main evidence:** Run `50347537620` on `85ecbeb37b1a7668bc7326e70bd5361240b5dc9e` passed its complete test/export job and Windows headless launch; the Android emulator job was still running. It is not evidence for the current uncommitted changes.
+- **QA-016 implementation:** staged sibling-file write, flush/error check, staged-file load/validation, rename replacement, and temp cleanup; snapshot validation now checks canonical card rank/value/suit, duplicate cards, and typed/ranged split, reward, route and optional state fields. Main reports a failed save once until a later successful save. Added save replacement, card-integrity, split-validation, and split-restore/advance assertions.
+- **UX-015 implementation:** Continue Run is ordered directly after class selection. Game-flow ambience expectations now distinguish an active opening hand (table ambience) from a natural that resolves immediately (mode/intermission ambience). This adjusts expected outcomes without skipping transition coverage.
+- **Local verification:** GDScript parser checks pass for all four changed files; `git diff --check` passes. Godot is unavailable here, so engine tests, export, and runtime behavior are not claimed.
+- **Outstanding risk:** rename replacement semantics on supported platforms and interruption/power-loss durability remain unverified. QA-016 stays In progress until exact-head engine/CI tests, exports, runtime evidence and logs are inspected.
+- **PR #24 recovery:** Run `50345085726` on `5e2a2f4da50b6c201fb516c2f1b4251a5886115b` failed only at scene/mode-flow; dependent exports/runtime jobs were skipped. Actions log retrieval returned EOF. The PR later amended an ambience assertion for an opening hand that may resolve immediately; follow-up Run `50348498017` on `b1259b86bf827ef091162db328df1d913338191b` was in progress at inspection. The causal failure is still unconfirmed.
+
 **Engine:** Godot 4.4.1 / GDScript  
 **Repository:** kage049754/Cgame  
 **Branch:** main  

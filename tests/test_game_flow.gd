@@ -532,7 +532,8 @@ func _run() -> void:
 
 	game.call("_start_game", "survival")
 	var ambience_director := game.get("audio") as Node
-	_check(ambience_director != null and str(ambience_director.get("ambience_state")) == "table", "Active Survival blackjack hands should use the distinct table ambience loop.")
+	var expected_opening_survival_ambience := "survival" if bool(game.get("round_finished")) else "table"
+	_check(ambience_director != null and str(ambience_director.get("ambience_state")) == expected_opening_survival_ambience, "An active Survival hand should use table ambience; an opening blackjack that resolves immediately should return to Survival ambience.")
 	game.set("enemy_health", 0)
 	game.set("player_health", 14)
 	game.call("_record_encounter_victory")
@@ -599,6 +600,7 @@ func _run() -> void:
 	game.call("_show_menu")
 	var continue_button := game.get("continue_button") as Button
 	_check(continue_button != null and continue_button.visible, "A valid autosaved run should expose Continue Run on the menu.")
+	_check(class_selector != null and continue_button.get_parent() == class_selector.get_parent() and continue_button.get_index() == class_selector.get_index() + 1, "Continue Run should immediately follow class selection so saved progress is prioritized above new-run mode actions.")
 	game.set("player_health", 3)
 	game.set("enemy_health", 1)
 	game.call("_continue_run")
@@ -608,6 +610,26 @@ func _run() -> void:
 	_check(int(game.get("player_health")) == 15 and int(game.get("max_player_health")) == 24, "Continue Run should restore player health and upgrades.")
 	_check(int(game.get("enemy_health")) == 8 and int(game.get("encounter_index")) == 1, "Continue Run should restore encounter progress.")
 	_check((game.get("deck") as Array).size() == 2 and (game.get("player_hand") as Array).size() == 2, "Continue Run should restore the exact remaining cards.")
+
+	# A split hand is a separate restore shape: player_hand mirrors the active
+	# entry in split_hands, while both entries and their double flags are saved.
+	game.set("deck", [_card("2", 2, "♣")])
+	game.set("player_hand", [_card("8", 8, "♠")])
+	game.set("dealer_hand", [_card("10", 10, "♦"), _card("6", 6, "♥")])
+	game.set("split_hands", [[_card("8", 8, "♠")], [_card("9", 9, "♣")]])
+	game.set("split_double_flags", [false, true])
+	game.set("split_hand_index", 0)
+	game.set("split_count", 1)
+	game.set("split_active", true)
+	game.set("round_finished", false)
+	game.set("game_active", true)
+	game.call("_update_ui")
+	game.call("_show_menu")
+	game.call("_continue_run")
+	_check(bool(game.get("split_active")) and int(game.get("split_hand_index")) == 0, "Continue Run should restore the active split hand and index.")
+	_check((game.get("split_hands") as Array).size() == 2 and (game.get("split_double_flags") as Array).size() == 2, "Continue Run should restore both split hands and double flags.")
+	game.call("_stand")
+	_check(bool(game.get("split_active")) and int(game.get("split_hand_index")) == 1 and str((game.get("player_hand") as Array)[0].get("rank", "")) == "9", "A restored split should advance safely to its second hand.")
 	ActiveRunStore.delete_run()
 
 	# Verify a Dungeon victory opens a route map and the elite branch modifies the next room.
@@ -656,7 +678,8 @@ func _run() -> void:
 	_check(not bool(game.get("route_pending")) and int(game.get("next_encounter_health_bonus")) == 4, "Elite route should apply its next-encounter health modifier.")
 	_check(int(game.get("run_damage_bonus")) == 2, "Elite route should grant +2 run damage.")
 	game.call("_next_hand")
-	_check(resumed_audio != null and str(resumed_audio.get("ambience_state")) == "table", "Entering the next Dungeon hand should select table ambience.")
+	var expected_next_hand_ambience := "dungeon" if bool(game.get("round_finished")) else "table"
+	_check(resumed_audio != null and str(resumed_audio.get("ambience_state")) == expected_next_hand_ambience, "Entering the next Dungeon hand should use table ambience while active and return to Dungeon ambience if the opening dealer peek immediately resolves it.")
 	var resumed_enemy_health := int(game.get("enemy_health"))
 	var resumed_enemy_max_health := int(game.get("enemy_max_health"))
 	var resumed_encounter_index := int(game.get("encounter_index"))

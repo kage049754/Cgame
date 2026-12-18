@@ -1,5 +1,17 @@
 # BLACKJACK REQUIEM — Living Roadmap
 
+## Current coordinator snapshot — 18 December 2026
+
+This snapshot supersedes older chronological checkpoints below.
+
+- **Active work branch:** `arena/899f04b2-cgame`, based at `481b9c5c30095edc92cad480561679bdc4691193`. The current edits are uncommitted and do not yet have engine/CI verification.
+- **Latest verified build on that exact base:** Run #645 / [50340870744](https://github.com/kage049754/Cgame/actions/runs/50340870744), all three jobs passed on the exact SHA (main validation/exports, Android emulator runtime, Windows headless runtime).
+- **Remote main has advanced:** SHA `85ecbeb37b1a7668bc7326e70bd5361240b5dc9e`. Run `50347537620` completed the full validation/test/export job and Windows headless startup successfully; Android emulator installation/runtime was still in progress when inspected. This does not test the active branch's uncommitted QA-016 edits.
+- **QA-016 — active-run save integrity:** in progress on this branch. Current implementation stages saves beside the destination, checks write status, re-opens/validates the staged payload, then requests a same-directory rename; malformed card identities, duplicate cards and invalid split/reward/route state are rejected. Regression coverage includes preserving the previous snapshot after invalid replacement and split-hand restore/advance. This is not yet proven by Godot execution or target-platform behavior.
+- **UX-015 — Continue Run priority:** the menu now places Continue Run directly after class selection when a valid save exists. The game-flow test also branches expected ambience for an opening hand that is still active versus one resolved immediately by the dealer peek. Parser-checked only; exact-head engine/game-flow and physical layout checks remain open.
+- **PR #24:** open. Run `50345085726` failed its scene/mode-flow smoke step; Android/Windows downstream jobs were skipped and log retrieval failed with EOF. A follow-up commit adjusted the Dungeon ambience expectation when the opening dealer peek resolves a hand immediately; newer PR workflow `50348498017` on SHA `b1259b86bf827ef091162db328df1d913338191b` was in progress. The earlier failure's exact causal log remains unavailable, so the suspected test-timing cause is not treated as confirmed.
+- **External collaborators:** PR #25 is a passing Manus visual-refinement handoff document, not proof that Manus began the task. LMArena activity is unknown.
+
 ## Product direction
 A dark-fantasy blackjack roguelite built with Godot 4.4.1 / GDScript. Preserve the 2D card-table interface with cinematic 3D presentation, Survival and Dungeon Run modes, offline-first local progression, and Android + Windows targets. The game should combine tactical blackjack decisions, class identity, Trump Cards, run upgrades, distinct encounters, and increasingly rich presentation.
 
