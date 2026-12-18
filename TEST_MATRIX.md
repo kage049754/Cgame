@@ -36,7 +36,7 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - **Commit / workflow:** `affc20d8f9f5e1f59354fc34a311aa58a151a33e`, Run #607 (`50238592927`). Main build/export, Windows runtime and Android emulator jobs all passed.
 - **Android artifacts:** debug `17201052067`, x86_64 `17201210975`, card-art preview `17201540835`; five emulator smoke paths passed. Runtime evidence `17201875235` contains 2400×1080 screenshots; the court portrait gallery was inspected.
 - **Windows:** executable artifact `17201615774`; headless runtime evidence `17201550930`, exit 0, 2.09 seconds.
-- **Limitations:** Android emulator is not physical-device validation; Windows headless is not interactive gameplay. Both remain open.
+- **Limitations:** Android emulator is not physical-device validation; physical Android gameplay remains open. Windows headless/desktop validation is historical only and is not a release gate.
 
 
 ## Archived historical record — AND-012 emulator telemetry baseline — Run #608
@@ -51,7 +51,7 @@ Do not invent target performance budgets. Establish provisional targets only wit
 | Reaper | 192782 | 302804 | 8900 | 7 | 286.002 | 700.290 | 700.290 |
 
 - Evidence artifact `17200998500` ZIP integrity passed. Raw memory, launch timing and gfxinfo frame samples were independently compared against each `runtime-metrics.json`; all matched.
-- Seven parser tests passed. Five Android emulator smoke paths and Windows headless runtime passed.
+- Seven parser tests passed. Five Android emulator smoke paths and the historical Windows headless runtime passed.
 - Frame sample counts (7–9) cover only the startup capture window; do not infer sustained FPS or set budgets from these values. Physical Android remains open.
 
 ## Archived historical gate — combined-branch verification (superseded by Android-only matrix)
@@ -82,7 +82,7 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - **Run #623 (`50271032337`) passed:** all 8 parser unit tests, including exact malformed-row fixture; five emulator runtime summaries report valid frame counts and invalid sample counts/reasons.
 - Invalid sample totals by path: normal 0, card-art 0, Dealer 0, Shark 0, Reaper 1 (`invalid_or_reversed_vsync`). No mixed-clock outlier recurred in these five runs.
 - Five emulator paths passed install/launch/scene-ready/resumed-activity/PID-after-screenshot/no-ANR checks. Emulator only; frame samples (7–8 per path) are startup diagnostics, not performance benchmarks.
-- Windows headless runtime passed, exit code 0; interactive desktop testing remains open.
+- Historical Windows headless runtime passed, exit code 0; interactive desktop validation is retired and not a release gate.
 
 
 ## ART-014 — opponent arena environment regression (pending)
@@ -105,7 +105,7 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - **Android emulator:** API 34 / Android 14, landscape 2400×1080; main game and card-art/Dealer/Shark/Reaper preview packages all installed, launched, reached scene-ready markers, retained resumed activity, produced screenshots, and passed fatal-error/ANR checks.
 - **Artifacts:** Android debug 17255275641; Android emulator runtime evidence 17254772140; Windows x64 17255475791; Windows runtime evidence 17254626484.
 - **Measurements:** emulator launch-to-scene-ready 8.9–14.1 s; PSS approximately 191,922–198,473 KB. Only 6–7 frame samples per run, with invalid samples in some previews; no sustained FPS or physical-device performance conclusion.
-- **Still open:** physical Android gameplay/performance, interactive Windows gameplay, physical storage interruption/power-loss durability, and human art/audio approval.
+- **Still open:** physical Android gameplay/performance, physical storage interruption/power-loss durability, and human art/audio approval. Interactive Windows gameplay is retired and not a release gate.
 
 
 ## Retired QA-017 — Windows exported-app default-path save smoke (historical only; not a release gate)
