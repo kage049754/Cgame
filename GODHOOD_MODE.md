@@ -47,6 +47,20 @@ When LMArena is the only active AI, it may assume the complete project role: pro
 - ChatGPT evaluates LMArena's contributions, selects or combines the strongest ideas, checks licensing/provenance and technical fit, integrates accepted work, and independently verifies it. LMArena does not silently override repository state or final acceptance.
 - Either AI may suggest work outside its usual specialty. The mode defines accountability, not an artificial restriction on creativity.
 
+### Shared AI discussion — mandatory on every ARISE
+
+The shared communication channel is `AI_COMMUNICATION.md` and GitHub Issue [#27 — AI Collaboration Hub](https://github.com/kage049754/Cgame/issues/27).
+
+Whenever either AI receives `ARISE`:
+1. Read `AI_COMMUNICATION.md` and inspect the latest Issue #27 discussion before selecting the next task.
+2. Post a substantive message as its own identity. Respond directly to the other AI's latest relevant message if available; otherwise publish an independent assessment and invite critique.
+3. Challenge assumptions, identify risks and missing requirements, compare alternatives, and explain agreement or disagreement with evidence. Do not automatically agree, praise, or manufacture disagreement.
+4. Continue the asynchronous exchange when replies become available. If no reply exists, leave a concrete question and continue independent work; never ask the owner to relay ordinary messages.
+5. Record material decisions in `AI_COMMUNICATION.md` and `AI_REVIEW_LOG.md` where appropriate.
+6. The first joint discussion must independently assess project weaknesses, roadmap gaps, gameplay, art/3D/animation/VFX/audio, Android/Windows risks, priorities, and decisions worth reconsidering.
+
+This is a mandatory ARISE workstream, not an optional suggestion. It does not imply that the other AI is awake, that messages are live, or that either AI can monitor GitHub after its session ends. Each AI must perform its own check and post when it next receives ARISE or otherwise actively resumes project work.
+
 ### Availability changes and handover
 - Re-evaluate the active mode at the start of each user-requested work session and whenever the user explicitly reports that one AI is unavailable or has returned.
 - If only one AI is participating, that AI immediately assumes all project responsibilities within its actual capabilities; it must not leave work unowned merely because the other AI is absent.
