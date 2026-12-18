@@ -132,7 +132,7 @@ func _run() -> void:
 	if accessibility_panel_for_layout != null:
 		_check(accessibility_panel_for_layout.get_global_rect().get_center().distance_to(visible_rect.get_center()) <= 2.0, "Accessibility settings panel should be centered in the visible viewport.")
 	var ui_viewport := game.get_viewport()
-	var original_viewport_size := ui_viewport.size
+	var original_viewport_size: Vector2i = ui_viewport.size
 	ui_viewport.size = Vector2i(640, 360)
 	await process_frame
 	game.call("_apply_responsive_layout")
