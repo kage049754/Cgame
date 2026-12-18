@@ -952,3 +952,12 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Runtime artifact `17272195396`; gameplay screenshot `gameplay-hud-preview/blackjack-requiem.png` at 2400×1080. Android 14/API 34 emulator installed/launched all five paths; gameplay PID `3458` remained the same before/after screenshot; scene-ready marker was observed; app-scoped logcat contained no fatal exception, script error or ANR.
 - Screenshot correction: the Dealer is not completely absent. A very small partial face/hat is visible between the dealer cards, but the upper-body silhouette is not readable and the full-width hand bands still dominate. UI-REDESIGN-004 remains visually unaccepted; UI-REDESIGN-005 is still required.
 - Runtime used SwiftShader/TCG software rendering and only seven frames were captured (about 198 MB PSS; p50 frame duration about 473 ms; p95/max about 1000 ms). This is not a warmed-up gameplay performance baseline and is not physical-device evidence.
+
+## UI-REDESIGN-006 — semantic effect chips and dark-fantasy table felt
+
+- **Priority:** High visual/readability improvement; independent of UI-REDESIGN-005's camera and hand-panel geometry.
+- **Contract:** Defined in `AGENT_TASKS.md` before implementation. Replace the plain effect ticker with a compact, shape-coded status-chip rail and a touch-friendly overflow overlay; shift the green felt to near-black plum/charcoal while retaining the antique-gold rim.
+- **Design decision:** Up to eight visible chips plus a `N MORE` button, maximum two rows, `+` beneficial / `!` harmful / `•` neutral markers, short visible labels with full text in the overlay, `CLEAR` empty state. Felt target `#1B151F`, roughness 0.92, metallic 0.02.
+- **Dependencies:** UI-REDESIGN-005 is merged as PR #33 commit `a417d0b508c86664ba32705d2a13e0fc463e04c3`; its exact-head Run #811 remains pending on `android-only-release` head `7b0d4bbd1c814d9beb6c0e95ef2d5d21737fdf1d`. UI-006 is independent and can be developed in parallel, but UI-005 failures must be repaired before UI-006 is merged/accepted.
+- **Status:** Contract and technical decision recorded on branch `ui006-effects-table`; source implementation has not started. Automated layout, touch overlay, table-material and Android screenshot verification remain open.
+- **Research:** HUD focal-area hierarchy and shape-coded indicators; status-effect legibility and phone density; dark felt/gold/cream card palette. Sources and trade-offs are recorded in `TECHNICAL_DECISIONS.md`; no external assets are adopted.
