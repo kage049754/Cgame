@@ -1222,3 +1222,18 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 
 
 - **Run #800 correction:** the new primary-action 64dp assertion was concatenated onto the preceding primary-group assertion because the insertion anchor lacked a newline. The parse error at test_game_flow.gd:141 is fixed by separating the two statements. Runtime code is unchanged by this correction.
+
+
+## QA-018 — Deterministic ambience routing regression coverage
+
+- **Priority:** P1 — keep the mainline game-flow failure from recurring on the Android release branch.
+- **Objective:** Ensure state-aware ambience tests prove Survival, Dungeon and Reaper routing without relying on the random first hand remaining unresolved.
+- **Evidence:** Mainline Run #752 (`50369345095`) failed because the test expected `table` after a random `_start_game("survival")`. A natural blackjack or dealer blackjack can immediately resolve the hand and correctly restore intermission ambience. The Android-only branch already partially handles this by checking `round_finished` and explicitly invoking `_set_encounter_ambience`; it still needs direct Dungeon and Reaper routing coverage.
+- **Scope:** Extend `tests/test_game_flow.gd` to assert active-hand and between-hand routing for Survival and Dungeon, plus boss ambience for the Reaper in both states. Keep the real randomized start flow check, but derive its expected state from the actual `round_finished` outcome. Do not alter production randomness or audio transitions.
+- **Out of scope:** Changing blackjack odds, deck shuffling, audio generation, crossfade implementation, game balance, or the UI redesign.
+- **Dependencies / files:** `scripts/main.gd`, `scripts/audio_director.gd`, `tests/test_game_flow.gd`, `AGENT_TASKS.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`.
+- **Acceptance:** (1) Random opening hand test expects table only while the hand remains active; (2) Survival active/intermission states map to table/survival; (3) Dungeon active/intermission states map to table/dungeon; (4) Reaper active/intermission states map to boss; (5) full Godot/game-flow suite passes; (6) Android ARM64 export, signing/package checks and emulator install/launch pass on exact tested SHA; (7) no Windows build is treated as a supported release gate.
+- **Required evidence:** Exact-head CI logs, test output, Android ARM64 APK integrity/signature/ABI, emulator runtime evidence and app-scoped log scan. Physical-device validation remains separate.
+- **Risk / rollback:** Low; regression-test-only change. Preserve all assertions and production behavior.
+- **Owner:** ChatGPT; current session is ChatGPT-only. LMArena critique remains welcome in Issue #27.
+- **Status:** In progress. Survival RNG guard exists; Dungeon/Reaper assertions are being added.
