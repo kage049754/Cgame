@@ -374,7 +374,18 @@ func _build_opponent_arena_environment(stage_root: Node3D, opponent_name: String
 	var floor := _add_stage_mesh(stage_root, "BossArenaFloor", _cylinder(2.58, 0.12), Vector3(0, -0.12, 0), Vector3.ONE, floor_material)
 	floor.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_add_stage_mesh(stage_root, "BossArenaOuterTrim", _torus(2.48, 2.58), Vector3(0, -0.035, 0), Vector3.ONE, _stage_material(secondary, 0.86))
-	var architecture_material := _material(secondary.darkened(0.48), 0.72, 0.58)
+	# The first ART-014 emulator capture proved that rear architecture can pass
+	# node-presence tests yet disappear against the near-black preview world.
+	# A restrained emissive wall plane makes the arena read in both preview and
+	# gameplay cameras without adding lights or obscuring the opponent silhouette.
+	var backdrop_mesh := BoxMesh.new()
+	backdrop_mesh.size = Vector3(5.25, 4.35, 0.10)
+	var backdrop_material := _material(Color(0.014, 0.018, 0.032), 0.28, 0.88)
+	backdrop_material.emission_enabled = true
+	backdrop_material.emission = secondary
+	backdrop_material.emission_energy_multiplier = 0.12
+	_add_stage_mesh(stage_root, "BossArenaBackdrop", backdrop_mesh, Vector3(0, 1.82, -3.05), Vector3.ONE, backdrop_material)
+	var architecture_material := _material(secondary.darkened(0.30), 0.52, 0.54)
 	var accent_material := _stage_material(accent, 0.76)
 	match opponent_name:
 		"THE SHARK":
