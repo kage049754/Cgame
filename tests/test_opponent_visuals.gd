@@ -31,6 +31,7 @@ func _run() -> void:
 	_check(_custom_mesh(visuals, "DealerMaskPlate"), "Dealer mask should use a closed custom low-poly mesh.")
 	_check(_custom_mesh(visuals, "DealerMantle"), "Dealer shoulder mantle should use a closed custom low-poly mesh.")
 	_check_stage(visuals, "DealerStageSigil0", Color(0.92, 0.56, 0.20))
+	_check_arena(visuals, "DealerArenaClockworkArch", "DealerArenaColumnLeft")
 	_check(float(visuals.get("idle_clock")) > 0.0, "Opponent idle motion should advance while the model is active.")
 	var dealer_card := visuals.find_child("DealerHeldCard", true, false) as Node3D
 	var dealer_card_rest := dealer_card.rotation_degrees
@@ -92,6 +93,8 @@ func _run() -> void:
 	_check(_custom_mesh(visuals, "SharkTailFin"), "Shark tail should use a custom forked fin mesh.")
 	_check_stage(visuals, "SharkStageBubble0", Color(0.16, 0.76, 0.82))
 	_check(visuals.find_child("DealerStageSigil0", true, false) == null, "Switching to Shark should remove the Dealer stage sigils.")
+	_check_arena(visuals, "SharkArenaPressureGate", "SharkArenaPylonLeft")
+	_check(visuals.find_child("DealerArenaClockworkArch", true, false) == null, "Switching to Shark should remove the Dealer arena architecture.")
 	_check(_named_mesh(visuals, "SharkJawShadow"), "Shark jaw detail should be present.")
 	_check(_named_mesh(visuals, "SharkDebtMedallion"), "Shark debt medallion should be present.")
 	_check(visuals.find_child("DealerHatCrown", true, false) == null, "Switching opponents should remove the previous Dealer model.")
@@ -167,6 +170,8 @@ func _run() -> void:
 	_check(_named_mesh(visuals, "ReaperScytheRune"), "Reaper scythe socket should carry a glowing rune.")
 	_check_stage(visuals, "ReaperStageShard0", Color(0.82, 0.12, 0.24))
 	_check(visuals.find_child("SharkStageBubble0", true, false) == null, "Switching to Reaper should remove the Shark stage bubbles.")
+	_check_arena(visuals, "ReaperArenaBrokenLintel", "ReaperArenaObeliskLeft")
+	_check(visuals.find_child("SharkArenaPressureGate", true, false) == null, "Switching to Reaper should remove the Shark arena architecture.")
 	_check(visuals.find_child("SharkTailFin", true, false) == null, "Switching opponents should remove the previous Shark model.")
 	var reaper_body := visuals.find_child("ReaperBodyPivot", true, false) as Node3D
 	var reaper_head := visuals.find_child("ReaperHeadPivot", true, false) as Node3D
@@ -328,6 +333,25 @@ func _check_attachment(parent: Node, pivot_name: String, part_names: Array[Strin
 	for part_name in part_names:
 		var part := parent.find_child(part_name, true, false) as Node3D
 		_check(part != null and part.get_parent() == pivot, "%s part %s should be parented beneath its animation pivot." % [label, part_name])
+
+func _check_arena(parent: Node, signature_name: String, structure_name: String) -> void:
+	var stage := parent.get_node_or_null("BossStage") as Node3D
+	_check(stage != null, "Opponent arena should be present before checking its environment.")
+	if stage == null:
+		return
+	var floor := stage.get_node_or_null("BossArenaFloor") as MeshInstance3D
+	_check(floor != null and floor.mesh is CylinderMesh, "Opponent arena should include a grounded low-cost cylinder platform.")
+	_check(floor != null and floor.position.y < 0.0, "Arena platform should sit below the opponent's feet.")
+	var signature := stage.get_node_or_null(signature_name) as MeshInstance3D
+	_check(signature != null and signature.mesh != null, "Opponent arena should include its distinct architectural signature: %s" % signature_name)
+	_check(signature != null and signature.position.z < -1.0, "Arena signature should remain behind the opponent silhouette.")
+	var structure := stage.get_node_or_null(structure_name) as MeshInstance3D
+	_check(structure != null and structure.mesh != null, "Opponent arena should include its side structure: %s" % structure_name)
+	var architecture_count := 0
+	for child in stage.get_children():
+		if child is MeshInstance3D and String(child.name).contains("Arena"):
+			architecture_count += 1
+	_check(architecture_count >= 5, "Opponent arena should contain a bounded set of environment meshes, not only floor rings.")
 
 func _check_stage(parent: Node, detail_name: String, expected_light_color: Color) -> void:
 	var stage := parent.get_node_or_null("BossStage") as Node3D
