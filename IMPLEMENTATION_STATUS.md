@@ -799,3 +799,10 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Added an isolated four-case regression test for an empty directory and each of the three collision paths. Sentinel bytes must remain unchanged on every refusal. The test is included in the main Godot CI job.
 - Run #736 (`50365294542`) was cancelled before Godot import/tests/exports and is not evidence. Run #741 (`50365725891`) was running on the prior source before this regression addition; inspect its completion but do not count it as evidence for the new test.
 - **Status:** In progress. Await a full exact-head CI run including the new preflight test, Windows runtime marker, Android emulator checks, and APK/Windows artifact inspection. Physical Windows UI, process-restart durability and physical Android validation remain open.
+
+
+## UX-016 — Dungeon route guidance clarity (in progress)
+- Replaced the inaccurate “Every path changes the next encounter.” headline with “Choose a reward or challenge the Elite.” The individual route descriptions and all route mechanics remain unchanged.
+- Added a live game-flow assertion that reads the route panel's guidance label and checks the exact new wording.
+- Commits: source copy 5683d1465f68ae8c7ac1e40412e7a9ad62259717; rendered-label regression cce59c122edb880017b2eafc7d239b5dda9da88e.
+- **Status:** In progress on ux016-route-guidance-mainline. Exact PR CI, Windows/Android runtime evidence and rendered mobile route-panel review remain pending.
