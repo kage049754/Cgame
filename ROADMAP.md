@@ -685,3 +685,11 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Android artifacts:** Debug APK `17140600943`; emulator x86_64 APK `17140166833`; card-art preview `17140975423`; Dealer preview `17139857281`; Shark preview `17141065240`; Reaper preview `17138403331`. CI verified v1/v2/v3 signatures, package `org.kage049754.blackjackrequiem`, x86_64 `libgodot_android.so` and `libc++_shared.so`, and APK ZIP integrity. Reaper preview archive and internal APK ZIP were independently downloaded and integrity-checked.
 - **Windows artifacts/runtime:** Windows x64 artifact `17140336684` downloaded; ZIP integrity passed and executable identified as PE32+ GUI x86-64. Windows runtime evidence `17141355671` inspected: main scene loaded, graceful audio shutdown path ran, exit code 0, 2.25 seconds.
 - **Status:** ART-011 and ART-011-R1 are Verified for the stated CI/Android emulator/Windows headless acceptance criteria. This does not certify physical Android use, interactive Windows gameplay, human usability, performance on physical devices, or final production-quality character sculpting/weighted skinning; those remain open.
+
+
+## ART-012-R1 — Suit-specific illustrated court portraits
+- [ ] Add twelve validated original Jack/Queen/King SVG portraits across all four suits.
+- [ ] Integrate deterministic rank+suit mapping into rendered cards and the 52-card review gallery.
+- [ ] Verify SVG XML/import dimensions, unique mapping, face-card rendering, numeric pips, Ace and House back.
+- [ ] Run full tests, Android/Windows exports, five Android emulator smokes, Windows headless runtime, and inspect the gallery screenshot.
+- [ ] Record exact CI and artifact evidence; keep physical-device readability open.
