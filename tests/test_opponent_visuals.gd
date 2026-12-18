@@ -345,6 +345,8 @@ func _check_arena(parent: Node, signature_name: String, structure_name: String) 
 	var signature := stage.get_node_or_null(signature_name) as MeshInstance3D
 	_check(signature != null and signature.mesh != null, "Opponent arena should include its distinct architectural signature: %s" % signature_name)
 	_check(signature != null and signature.position.z < -1.0, "Arena signature should remain behind the opponent silhouette.")
+	if signature != null and signature.mesh is TorusMesh:
+		_check(signature.rotation_degrees.x > 80.0 and signature.scale.z > signature.scale.y, "Dealer/Shark arena gate torus should stand vertically behind the opponent.")
 	var structure := stage.get_node_or_null(structure_name) as MeshInstance3D
 	_check(structure != null and structure.mesh != null, "Opponent arena should include its side structure: %s" % structure_name)
 	var architecture_count := 0
