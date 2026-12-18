@@ -628,6 +628,8 @@ func _run() -> void:
 		_check(boss_intro != null and boss_intro.is_running(), "Reaper boss entrance should trigger the camera and model intro animation.")
 		_check(boss_intro_light != null and boss_intro_light.is_inside_tree() and boss_intro_light.omni_range > 0.0, "Reaper boss entrance should create a temporary red stage light.")
 		var saved_ambience_encounter_index := int(game.get("encounter_index"))
+		var final_dungeon_encounter := EncounterDirectorScript.get_encounter("dungeon", EncounterDirectorScript.encounter_count() - 1)
+		_check(str(final_dungeon_encounter.get("name", "")) == "THE REAPER", "The final Dungeon encounter should resolve to Reaper before selecting boss ambience.")
 		game.set("encounter_index", EncounterDirectorScript.encounter_count() - 1)
 		game.call("_set_encounter_ambience", true)
 		_check(ambience_director != null and str(ambience_director.get("ambience_state")) == "boss", "Reaper encounters should retain the dedicated boss ambience during active hands.")
