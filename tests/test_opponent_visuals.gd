@@ -352,6 +352,7 @@ func _check_arena(parent: Node, signature_name: String, structure_name: String) 
 		if child is MeshInstance3D and String(child.name).contains("Arena"):
 			architecture_count += 1
 	_check(architecture_count >= 5, "Opponent arena should contain a bounded set of environment meshes, not only floor rings.")
+	_check(architecture_count <= 10, "Opponent arena should stay within the mobile-friendly environment mesh budget.")
 
 func _check_stage(parent: Node, detail_name: String, expected_light_color: Color) -> void:
 	var stage := parent.get_node_or_null("BossStage") as Node3D
