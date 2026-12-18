@@ -809,3 +809,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Run #640 failed in full game-flow parse because the separate test script referenced `EncounterDirectorScript` without declaring its own preload. Added `const EncounterDirectorScript = preload("res://scripts/encounter_director.gd")` to `tests/test_game_flow.gd` in `5caa26afb5c515fe05f98306903edaa606e29243`.
 - Generator compilation, deterministic double-generation/hash comparison and all seven WAV resource imports passed before the parse failure. Android and Windows runtime jobs were skipped as downstream dependencies.
 - Rebuild the corrected branch head; keep AUD-003 In progress until all main/audio/game-flow tests, Android five-path runtime, Windows headless runtime and artifacts pass.
+
+
+## AUD-003 verification gate
+- Run #640 failure was a test-only missing preload; corrected with an explicit preload and a final-Dungeon-Reaper identity assertion. The corrected branch requires a fresh workflow run; generator checks/import passed before the earlier test parse failure. Do not mark the ambience system complete until corrected-head Android/Windows runtime evidence is inspected.
