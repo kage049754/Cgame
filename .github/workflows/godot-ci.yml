@@ -517,7 +517,9 @@ jobs:
           $saveTestStdout = Join-Path $evidenceDir "active-run-save-tests.stdout.log"
           $saveTestStderr = Join-Path $evidenceDir "active-run-save-tests.stderr.log"
           $saveTest = Start-Process -FilePath $exe -ArgumentList @("--headless", "--verbose", "--script", "res://tests/test_active_run_store.gd") -PassThru -Wait -WindowStyle Hidden -RedirectStandardOutput $saveTestStdout -RedirectStandardError $saveTestStderr
-          $saveTestLog = (if (Test-Path $saveTestStdout) { Get-Content $saveTestStdout -Raw } else { "" }) + [Environment]::NewLine + (if (Test-Path $saveTestStderr) { Get-Content $saveTestStderr -Raw } else { "" })
+          $saveTestOut = if (Test-Path $saveTestStdout) { Get-Content $saveTestStdout -Raw } else { "" }
+          $saveTestErr = if (Test-Path $saveTestStderr) { Get-Content $saveTestStderr -Raw } else { "" }
+          $saveTestLog = $saveTestOut + [Environment]::NewLine + $saveTestErr
           $saveTestLog | Out-File -FilePath "runtime-evidence/active-run-save-tests.log" -Encoding utf8
           if ($saveTest.ExitCode -ne 0) {
             throw "Windows active-run save-store tests exited with code $($saveTest.ExitCode)."
