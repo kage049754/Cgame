@@ -904,7 +904,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Mainline Run #752 (`50369345095`) exposed an RNG-dependent test assumption: a newly started random Survival hand can immediately resolve on a natural blackjack/dealer peek, correctly returning ambience to Survival before the test assertion.
 - The Android-only branch already checks the actual `round_finished` outcome for the randomized opening and explicitly exercises Survival active/intermission routing. QA-018 extends direct deterministic coverage to Dungeon table/intermission routing and persistent Reaper boss ambience.
 - Implementation commit `2aaf1cb3a407304dd3c0c638dd80871fcdf34182`; task contract is in `AGENT_TASKS.md`.
-- Exact-head Run #804 (`50393109425`) started on the implementation commit. A subsequent documentation-only checkpoint commit changed the branch head; the final docs-inclusive head must receive its own complete validation. Do not mark QA-018 verified until the latest exact-head Godot suite, Android APK export/integrity and emulator runtime pass.
+- Exact-head Run #808 (`50393816160`) on `a837aff66708d5200af2457d6e8349a97c282f65`: the full Godot import/rules/save/accessibility/audio/opponent/card-art/scene/mode-flow test job passed, including QA-018. ARM64 debug and x86_64 emulator/gameplay-preview APKs exported; CI signature v1/v2/v3 verification and package checks passed. APK ZIP integrity and ABIs were independently inspected. Android emulator install/launch and screenshot job `155481101833` is still running, so QA-018 and UI-REDESIGN-004 remain In progress until that job and screenshot review complete. Runs #804 and #806 were cancelled by later commits and are not acceptance evidence.
 
 
 
