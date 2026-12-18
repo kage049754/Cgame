@@ -884,3 +884,6 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 
 
 - Run #797 surfaced a GDScript test-only type inference error in the card-centering assertion. Explicit Control casts and float/Rect2 annotations are applied; rerun the complete flow suite and runtime verification.
+
+
+- Run #798 confirmed no-scroll geometry and card centering, but two legacy test strings no longer matched the compact effects copy. Updated assertions to verify SHIELD 5 + GUARD -1 and NEXT WIN +3; no game rules changed. Rerun.

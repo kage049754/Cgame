@@ -500,7 +500,7 @@ func _run() -> void:
 	game.set("round_finished", false)
 	game.call("_use_trump")
 	_check(int(game.get("shield")) == 5, "Knight Iron Veil synergy should add five shield points in the live game.")
-	_check(effects.text.contains("IRON VEIL SHIELD 5"), "Iron Veil synergy status should be visible in the HUD.")
+	_check(effects.text.contains("SHIELD 5") and effects.text.contains("GUARD -1"), "Iron Veil synergy should show the five-point shield and Knight guard effect in the compact HUD summary.")
 	game.call("_stand")
 	_check(int(game.get("player_health")) == 20 and int(game.get("shield")) == 3, "Knight reduces the incoming hit by one before the five-point Iron Veil shield absorbs the remainder.")
 	var feedback_after_shield: Dictionary = game.get("combat_feedback_tweens")
@@ -516,7 +516,7 @@ func _run() -> void:
 	game.set("round_finished", false)
 	game.call("_use_trump")
 	_check(int(game.get("player_health")) == 18 and int(game.get("next_damage_bonus")) == 3, "Blood Pact should cost two health and prime bonus damage.")
-	_check(effects.text.contains("NEXT WIN +3 DAMAGE"), "A primed next-win damage bonus should be visible in the HUD.")
+	_check(effects.text.contains("NEXT WIN +3"), "A primed next-win damage bonus should be visible in the compact HUD summary.")
 	game.call("_stand")
 	_check(int(game.get("enemy_health")) == 6, "Blood Pact should add three damage to the next winning hand.")
 

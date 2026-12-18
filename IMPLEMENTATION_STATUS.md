@@ -894,3 +894,11 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Run #797 / 50387586730 failed before scene-flow execution because the new card-centering assertion inferred untyped values from get_child().global_position and get_child().size.
 - Corrected the test by explicitly casting the card children to Control and typing their geometry as float and Rect2. No gameplay runtime code changed in this correction.
 - Rebuild and run the full flow suite before proceeding to APK export and emulator capture.
+
+
+## UI-REDESIGN-004 — Run #798 compact effect assertions
+
+- Run #798 / 50388325319 passed the new layout metrics and card-centering assertion, including a 1600×720 viewport with content minimum 534×575 and no vertical scrolling.
+- The flow test then failed two old copy assertions expecting “IRON VEIL SHIELD 5” and “NEXT WIN +3 DAMAGE”. The new HUD deliberately shortens these to “SHIELD 5”, “GUARD -1”, and “NEXT WIN +3”.
+- Updated the assertions to verify the same shield amount, Knight guard effect, and primed damage value using the compact labels. Game mechanics and values are unchanged.
+- Rebuild and continue to APK/runtime verification.

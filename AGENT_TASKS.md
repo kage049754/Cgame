@@ -1216,3 +1216,6 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 
 
 - **Run #797 correction:** the card-centering assertion initially failed to parse because GDScript could not infer types from Control.get_child()'s Variant return. The test now casts both card controls and explicitly types float/Rect2 geometry. This is test-only; no runtime code was changed in this correction.
+
+
+- **Run #798 correction:** the HUD now uses compact effect labels (SHIELD 5, GUARD -1, NEXT WIN +3) rather than the former verbose phrases. The existing synergy assertions were updated to verify the same underlying shield amount, Knight guard effect, and next-win bonus using the new visible copy. No mechanics or expected values changed.
