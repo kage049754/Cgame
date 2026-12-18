@@ -645,10 +645,13 @@ func _set_centered_panel_layout(panel: Control, panel_size: Vector2, center_offs
 	if panel == null:
 		return
 	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.offset_left = center_offset.x - panel_size.x * 0.5
-	panel.offset_top = center_offset.y - panel_size.y * 0.5
-	panel.offset_right = center_offset.x + panel_size.x * 0.5
-	panel.offset_bottom = center_offset.y + panel_size.y * 0.5
+	# Child controls can impose a minimum width larger than the requested layout
+	# width. Center against the effective width so the panel does not drift right.
+	var effective_size := Vector2(maxf(panel_size.x, panel.get_combined_minimum_size().x), panel_size.y)
+	panel.offset_left = center_offset.x - effective_size.x * 0.5
+	panel.offset_top = center_offset.y - effective_size.y * 0.5
+	panel.offset_right = center_offset.x + effective_size.x * 0.5
+	panel.offset_bottom = center_offset.y + effective_size.y * 0.5
 
 func _set_left_panel_layout(panel: Control, panel_size: Vector2, left: float, top: float) -> void:
 	if panel == null:
