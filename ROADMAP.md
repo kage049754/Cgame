@@ -751,3 +751,8 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Run #618 Shark preview evidence exposed one mixed-clock gfxinfo row: intended/swap timestamps around 106e9 ns but FrameCompleted around 30.378e12 ns. The previous parser misreported it as a 30,272,077 ms frame.
 - Added a parser sanity check against SwapBuffers (fallback to IntendedVsync when missing), a 60-second timestamp-domain bound (not a performance target), explicit invalid sample counts/reasons, and a regression fixture matching the exact row. Valid slow frames below the bound remain represented.
 - Fresh combined Run #619 must pass parser tests and produce five Android summaries with valid/discarded sample counts; no emulator performance budget is inferred.
+
+
+## AND-013 — Android gfxinfo timestamp-domain validation
+- **Verified in Run #623** (`50271032337`, head `2737af7b854ac240c539b382e5cdb6df410607d2`): exact mixed-clock regression passes; all eight parser tests pass; five Android emulator paths report invalid sample counts/reasons; Windows headless runtime and all build jobs pass. This parser correction is complete.
+- The 60-second bound is a clock-domain sanity check, not a performance budget. Five startup windows produced only 7–8 frame samples each; do not treat them as sustained performance benchmarks.
