@@ -1149,3 +1149,17 @@ A workstream report is a claim, not evidence. Coordinator review must inspect di
 - Main job `155280065108` failed at `tests/test_game_flow.gd:631`: `Identifier "EncounterDirectorScript" not declared in the current scope`. This was a test-script scope defect, not an ambience generator/runtime failure. The test referenced the main script's preload constant, which is not in scope in a separate SceneTree test script.
 - Corrected in commit `5caa26afb5c515fe05f98306903edaa606e29243` by explicitly preloading `res://scripts/encounter_director.gd` in `tests/test_game_flow.gd`. Reviewed the exact commit diff and confirmed the test file now declares the constant before using `EncounterDirectorScript.encounter_count()`.
 - Run #640's Android and Windows jobs were skipped because the main validation job failed. Do not count Run #640 as a platform pass. Exact-head rerun after the correction is still required; latest branch head when recorded: `40c8f93895ad3d1e0dca926480984dec2fa8ca1d` (documentation-only descendants after the code fix).
+
+
+## QA-017 — Deterministic opening-hand ambience regression
+
+- **Objective / player value:** Keep the game-flow suite reliable while preserving the intended ambience rules for active hands and automatically resolved opening blackjacks.
+- **Observed failure:** PR #24 workflow Run #640 (50337194549), main job 155280065108, failed at the assertion that every newly started Survival run must be in `table` ambience. The opening deal is randomized; a natural blackjack for either side can resolve the hand immediately, correctly returning ambience to the Survival intermission state before the assertion executes.
+- **Scope:** Correct the game-flow expectation to derive the expected ambience from the actual opening-hand state (`round_finished`), matching the existing Dungeon next-hand assertion. Preserve the runtime ambience dispatch and all gameplay assertions.
+- **Out of scope:** Changing blackjack odds, deck generation, ambience transitions, or suppressing the opening blackjack resolution.
+- **Files:** `tests/test_game_flow.gd`, `AGENT_TASKS.md`, `IMPLEMENTATION_STATUS.md`, `ROADMAP.md` only if the active queue snapshot requires it.
+- **Acceptance criteria:** (1) An active opening Survival hand expects `table`; (2) an opening hand that resolves immediately expects `survival`; (3) the test is deterministic with respect to both outcomes and does not weaken game-flow coverage; (4) full main, Android emulator and Windows runtime workflow passes on the final PR head; (5) logs contain no game-flow failure or resource-leak diagnostics.
+- **Verification:** Run #640 is failure evidence only; its Android and Windows jobs were skipped. The corrected test must pass on a fresh exact-head workflow before this task is marked VERIFIED.
+- **Owner / status:** ChatGPT / IN_PROGRESS.
+- **Rollback:** Revert only the assertion change if it does not accurately reflect `_resolve_dealer_peek()` and `_resolve_round()`; do not alter runtime behavior to satisfy a flaky assertion.
+- **Next action:** Update the Survival assertion, run the full PR workflow, inspect every job and artifact, and update the checkpoint.
