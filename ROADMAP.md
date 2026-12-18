@@ -732,3 +732,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Audio provenance is recorded in `ASSET_CREDITS.md`; no third-party samples, paid APIs or recordings were introduced.
 - Source branch Run #568 remains the prior isolated evidence. Combined-branch verification is pending; do not mark the integration verified until the updated card-art leak gate, all test suites, Android five-path emulator runtime, Windows headless runtime and artifact integrity have been inspected.
 - Human mastering, advanced adaptive stems, physical speaker/mix review, interactive Windows audio listening and ambience redesign remain open.
+
+
+## ART-012-ANIM — Card deal entrance and hole-card reveal integration
+- Integrated the verified choreography slice into the stacked branch: alternating ±6° entrance tilt, tweened rotation/scale/opacity settle, existing cancellation on card removal, active horizontal hole-card reveal, full face-up settle and reduced-motion immediate behavior.
+- Added regression coverage for initial tilt, active tween identity, cancellation, neutral settle, reduced-motion entrance and reveal, while retaining court portrait and adaptive soundtrack tests.
+- Source evidence Run #585 passed on the prior source branch. This combined branch still needs a fresh complete CI run and artifact/runtime review.
+- This is 2D UI choreography, not 3D rigid-body card physics. Physical Android motion/readability review and interactive Windows review remain open.
