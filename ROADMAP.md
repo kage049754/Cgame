@@ -803,3 +803,9 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Root-cause fix:** added `const EncounterDirectorScript = preload("res://scripts/encounter_director.gd")` beside the existing test preloads. This restores the missing test dependency without weakening or removing assertions. Commit `5caa26afb5c515fe05f98306903edaa606e29243`.
 - **Documentation reconciliation:** ported the verified mainline ART-014 evidence into this integration branch's ROADMAP, IMPLEMENTATION_STATUS and AGENT_TASKS while preserving the AUD-003 contract/checkpoints. The current integration branch HEAD after these doc reconciliations is `40c8f93895ad3d1e0dca926480984dec2fa8ca1d`.
 - **Verification state:** fix is committed, but no workflow result for the corrected head has been observed yet. Do not treat AUD-003 as verified. Next action: obtain a fresh exact-head PR workflow run, inspect all jobs/logs/artifacts, and fix any subsequent root cause.
+
+
+## AUD-003 — Run #640 root-cause correction
+- Run #640 failed in full game-flow parse because the separate test script referenced `EncounterDirectorScript` without declaring its own preload. Added `const EncounterDirectorScript = preload("res://scripts/encounter_director.gd")` to `tests/test_game_flow.gd` in `5caa26afb5c515fe05f98306903edaa606e29243`.
+- Generator compilation, deterministic double-generation/hash comparison and all seven WAV resource imports passed before the parse failure. Android and Windows runtime jobs were skipped as downstream dependencies.
+- Rebuild the corrected branch head; keep AUD-003 In progress until all main/audio/game-flow tests, Android five-path runtime, Windows headless runtime and artifacts pass.
