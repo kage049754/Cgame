@@ -532,7 +532,8 @@ func _run() -> void:
 
 	game.call("_start_game", "survival")
 	var ambience_director := game.get("audio") as Node
-	_check(ambience_director != null and str(ambience_director.get("ambience_state")) == "table", "Active Survival blackjack hands should use the distinct table ambience loop.")
+	var expected_opening_survival_ambience := "survival" if bool(game.get("round_finished")) else "table"
+	_check(ambience_director != null and str(ambience_director.get("ambience_state")) == expected_opening_survival_ambience, "An active Survival hand should use table ambience; an opening blackjack that resolves immediately should return to Survival ambience.")
 	game.set("enemy_health", 0)
 	game.set("player_health", 14)
 	game.call("_record_encounter_victory")
