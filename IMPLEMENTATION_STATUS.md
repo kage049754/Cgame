@@ -658,3 +658,12 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Combined verification:** Pending. A fresh PR check must run against the latest head; inspect all job logs and artifacts. Run #611 artifacts from its earlier SHA: Android debug `17201977727`, x86_64 `17201972782`, card-art preview `17202276489`, Dealer preview `17200974467`, Shark preview `17202052548`, Reaper preview `17202067444`, Android runtime evidence `17201564019`, Windows package `17201793314`, Windows runtime evidence `17202147511`.
 - **Next action:** Trigger PR checks for latest head, inspect whether card-art teardown is leak-free and all six music WAVs are generated deterministically/imported; repair any actual failures and rebuild. Then verify APK/Windows package integrity and inspect runtime evidence.
 - **Still open:** Physical Android, interactive Windows gameplay/audio, human usability, sustained physical-device performance, final mastering, advanced adaptive stems, full ambient/SFX polish, production character sculpt/rig and cinematic polish.
+
+
+## ART-012-ANIM integration checkpoint — 18 December 2026
+- **Branch:** `art012-deal-choreography-integration`, stacked on PR #17 branch `integration-art012-and012` at `170cc08eb91637786db4071b2b833886779c2308`.
+- **Implementation commits:** contract `2e5eb87fa7a96cfadf3c5b1d4f568b849e9a298a`; card tilt/settle `734d8a81b2a7e32b0726030c43e1b80e12dbe660`; game-flow assertions `abf7917a58166ab4b18dc90d459ca2ae202e0487`; duplicate-local parse correction `3f369a6d4acbdbd6bbcfb2dc4865f8cddcb5914f`.
+- **Source reference:** verified source commit `3faf706dec512bb10d3bec43179ed66176fe7cc2`; source Run #585 passed before integration. Ported only card choreography changes, not unrelated source branch changes.
+- **Current verification:** Pending. Must inspect the new branch's CI logs and exact-run artifacts. Preserve the stacked PR relationship; do not merge this branch directly into main before PR #17 is integrated.
+- **Next action:** Update task documentation, open PR targeting `integration-art012-and012`, wait for all jobs, inspect game-flow teardown warnings, Android emulator five-path evidence and Windows headless runtime, then verify package integrity.
+- **Limitations:** No physical Android or interactive Windows test; no human usability/motion review; animation is UI tween choreography, not physics simulation.
