@@ -94,3 +94,5 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - Added deterministic generator/CI hash checks and Godot resource assertions for all seven states, WAV format/duration, peak/RMS/DC offset, loop seam, distinct PCM, import format and forward loop bounds.
 - Added AudioDirector tests for bus routing, state crossfade, mute/re-enable, interrupted transitions, repeated music-state resynchronization and shutdown of both Ambience players.
 - Exact-head CI and Android/Windows runtime evidence are pending; human mix/physical speaker review remains open.
+
+- Game-flow must verify that Continue Run restores both `music_state` and `ambience_state` to the saved Survival/Dungeon mode after returning to menu; test both modes.
