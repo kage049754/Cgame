@@ -509,10 +509,13 @@ jobs:
           if ($combinedLog -match "SCRIPT ERROR:|ERROR: Failed to load script|FATAL:|ObjectDB instances leaked|Leaked instance:") {
             throw "Windows runtime log contains a fatal engine error or leaked audio/resource instances."
           }
+          if ($combinedLog -notmatch "ACTIVE_RUN_RUNTIME_SMOKE: PASS") {
+            throw "Windows runtime did not complete the default-path save, replacement, and Continue Run smoke."
+          }
           if ($duration.TotalSeconds -lt 1.0) {
             throw "Windows runtime exited too quickly to establish successful scene startup."
           }
-          "WINDOWS RUNTIME SMOKE: PASS (exported executable loaded the main scene, ran the graceful audio shutdown path, and exited cleanly)." | Set-Content "runtime-evidence/result.txt"
+          "WINDOWS RUNTIME SMOKE: PASS (default-path active-run save/replace/Continue Run and graceful shutdown completed)." | Set-Content "runtime-evidence/result.txt"
           Write-Host "WINDOWS RUNTIME SMOKE: PASS"
           $saveTestStdout = Join-Path $evidenceDir "active-run-save-tests.stdout.log"
           $saveTestStderr = Join-Path $evidenceDir "active-run-save-tests.stderr.log"
