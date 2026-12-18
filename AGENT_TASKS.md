@@ -1,26 +1,23 @@
 # AGENT TASKS — BLACKJACK REQUIEM
 
-**Operating model:** ChatGPT builds. LMArena challenges. ChatGPT improves and verifies. ChatGPT is the sole project lead and implementation owner. LMArena is an external reviewer; it does not edit, commit, merge, or make final decisions. Do not claim external review activity without evidence or background execution after the active session ends.
+**Operating model:** The only active AI owns the entire project. If ChatGPT is alone, ChatGPT performs all design, graphics, 3D, gameplay, coding, integration, QA, builds and verification. If LMArena is alone, it assumes the same full role within its actual tools and must provide exact patches when direct repository writes are unavailable. If both are active, ChatGPT leads implementation/integration/final verification while LMArena contributes original creative/technical proposals, assets/prototypes and independent challenges. No automatic presence detection or background takeover is assumed.
 
-## ChatGPT responsibilities
-- Read the complete `GODHOOD_MODE.md` at session start and after every task checkpoint.
-- Inspect branch/HEAD, roadmap, implementation status, tasks, commits, workflow runs, logs, and artifacts.
-- Own requirements, design, code, assets, implementation, integration, testing, build repair, documentation, and final decisions.
-- Prepare evidence-based review packets for LMArena when useful; validate returned findings independently.
-- Implement accepted corrections and verify every acceptance criterion using actual evidence.
-- Continue independently whenever LMArena is unavailable.
+## Solo-mode responsibilities (whichever AI is active)
+- Read the complete current Godhood and required project documents before work.
+- Own product direction, task selection, game/UI/art/3D/audio design, implementation, integration, tests, CI/build repair, logs, artifact verification and documentation.
+- Continue independently within actual capabilities; document unavailable tools and use portable patches rather than claiming nonexistent access.
 
-## LMArena responsibilities
-- Independently challenge concrete implementations and assumptions.
-- Return findings with severity, confidence, evidence, player impact, proposed correction, and acceptance test.
-- Does not own repository changes or final acceptance.
+## Dual-mode responsibilities
+- ChatGPT: project lead, primary repository implementer, integrator, final decision-maker and verifier.
+- LMArena: creative co-designer and challenger; may originate gameplay, UI/UX, 2D art, 3D model/environment, rigging/animation, VFX/audio, code and architecture contributions.
+- ChatGPT validates and integrates accepted contributions. Neither AI invents activity or claims unverified work.
 
-## Engineering lanes (all owned by ChatGPT)
-
+## Engineering lanes (owned by the active solo AI; in dual mode led/integrated by ChatGPT with LMArena contributions)
 | Lane | Scope | Completion evidence |
 |---|---|---|
 | Gameplay | Blackjack, combat, classes, Trump Cards, bosses, modes, progression, save/recovery | Unit + integration + game-flow tests and inspected logs |
-| Visuals | Cards, opponents, environments, lighting, VFX, animation, cinematics | In-engine integration, visual regression/runtime evidence, performance checks |
+| Visuals / UI / 2D | Cards, UI/UX, icons, typography, textures, illustrations, visual identity | Integrated screens/assets, visual regression/runtime evidence, accessibility and performance checks |
+| 3D / Animation / VFX | Opponents, bosses, environments, meshes, materials, UVs, rigs, animation, shaders, cinematics | Imported/integrated assets, in-engine playback, runtime screenshots, platform and performance checks |
 | Audio | Music, SFX, ambience, routing, mix, accessibility | Audio integration tests, state-transition checks, runtime evidence |
 | Android | Mobile UX, touch, safe areas, performance, APK, emulator/device | APK signature/package/ABI/integrity checks plus separate install/launch/gameplay evidence |
 | Windows | Desktop UX, controls, export, runtime | Export/package checks plus actual executable launch and gameplay evidence |
