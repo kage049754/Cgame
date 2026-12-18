@@ -2,20 +2,48 @@
 
 Use this matrix to distinguish automated checks from actual platform/runtime validation. Update evidence only after inspecting the result.
 
-| Area | Automated / CI coverage | Android emulator | Physical Android | Windows headless | Windows interactive |
-|---|---|---|---|---|---|
-| Import / startup | Record workflow and commit | Open | Open | Open | Open |
-| Core blackjack / combat | Record suite and run | Open | Open | Open | Open |
-| Survival / Dungeon flow | Record game-flow evidence | Open | Open | Open | Open |
-| Save / continue / recovery | Record tests and corruption cases | Open | Open | Open | Open |
-| Touch / keyboard / controller | Automated where practical | Open | Open | Open | Open |
-| Safe areas / aspect ratios | Geometry tests | Open | Open | N/A | Open |
-| Audio / settings | Record integration tests | Open | Open | Open | Open |
-| Accessibility | Record settings tests | Open | Open | Open | Open |
-| Performance / memory | Run #608 emulator telemetry; raw/summary matched | Emulator-only baseline recorded (API 34 x86_64) | Open | Open | Open |
-| Card-art / court portraits | Run #607 card-art suite; 12 unique J/Q/K SVG mappings; 256×320 imports; gallery screenshot | Emulator gallery inspected (Run #607) | Open | Headless load | Open |
-| Package / export integrity | Record artifact and checks | APK checks | APK checks | Export checks | Export checks |
-| Long-session / stability | Automated soak where practical | Open | Open | Open | Open |
+## Current verification matrix — 19 December 2026
+
+This table supersedes stale Open labels in older chronological evidence notes below. “Pass” always names its scope; player validation remains a separate gate.
+
+| Area | Automated / CI | Android emulator | Physical Android | Windows headless | Windows interactive |
+| --- | --- | --- | --- | --- | --- |
+| Import / startup | **Pass — Run #644**, Godot 4.4.1 import | **Pass** — five preview paths reached scene-ready | Open | **Pass** — main scene startup/shutdown | Open |
+| Core blackjack / combat | **Pass — Run #644** rule/system suites and game-flow | Menu/scene startup only; full play not tested | Open | Main scene only | Open |
+| Survival / Dungeon flow | **Pass — Run #644** simulated game-flow coverage, route/reward tests | Full player-driven mode progression not tested | Open | Full gameplay not tested | Open |
+| Save / Continue / recovery | **Pass — automated save/recovery suites** | Force-stop/relaunch play path not accepted as player test | Open | Headless only | Open |
+| Touch / keyboard / controller | Partial automated coverage | App installs and renders; touch-driven gameplay not exercised | Open | N/A | Open |
+| Safe areas / aspect ratios | Geometry/layout tests pass | One 2400×1080 landscape preview inspected | Open | Window resizing not tested | Open |
+| Audio / settings | **Pass — AudioDirector 4 suites**, state/mute/teardown tests | Startup only; no human listening | Open | Graceful audio shutdown | Open |
+| Accessibility | **Pass — settings/accessibility suites** | No human touch/focus audit | Open | No interactive focus audit | Open |
+| Performance / memory | Parser tests and Run #608 telemetry checks | Run #644 startup samples only; diagnostic, not sustained FPS | Open | No interactive profile | Open |
+| Card art / opponent presentation | **Pass — card-art/opponent visual/scene suites** | Five screenshots inspected; art remains prototype-quality | Readability review open | Headless resource load only | Human art review open |
+| Package / export integrity | **Pass — Run #644** APK signatures/package and Windows export checks | ARM64 + x86_64 APK exported; archive integrity passed | Actual installation open | Windows x64 archive integrity passed | Actual user launch/gameplay open |
+| Long-session / stability | Automated shutdown/leak checks pass | Five short smoke sessions; no soak test | Open | 2.16 s headless smoke only | Open |
+
+### Run #644 — current Android startup diagnostic sample
+
+Scope: Android 14 / API 34 x86_64 CI emulator, landscape, density 420. These values are startup capture windows only. Each path yielded 7–8 frame samples and must not be interpreted as steady-state FPS or used to create a release budget.
+
+| Smoke path | Launch→ready ms | PSS KB | RSS KB | Frames | p50 ms | p95 ms | Max ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Normal | 8,982 | 192,043 | 302,596 | 8 | 476.606 | 837.962 | 837.962 |
+| Card art | 11,275 | 197,548 | 308,124 | 8 | 467.140 | 734.753 | 734.753 |
+| Dealer | 13,501 | 195,924 | 306,408 | 8 | 419.185 | 783.538 | 783.538 |
+| Shark | 10,975 | 196,026 | 306,504 | 8 | 385.441 | 850.321 | 850.321 |
+| Reaper | 11,231 | 196,048 | 306,516 | 7 | 630.421 | 1,001.808 | 1,001.808 |
+
+**Interpretation:** startup frame capture is sparse and affected by initialization/emulator renderer behaviour. It highlights a need for sustained on-device profiling; it does not prove a specific FPS or gameplay performance defect. Do not invent performance budgets from these values.
+
+### Run #644 evidence
+- Source SHA `7905a9f7487005294bfb0a6b5c25fd471015b713`; Run #644 [50338455638](https://github.com/kage049754/Cgame/actions/runs/50338455638) passed all three jobs; PR #23 merged to main as `481b9c5c30095edc92cad480561679bdc4691193`.
+- Main test/export job `155284370172`; Android emulator job `155287562440`; Windows runtime job `155287562811`.
+- Android runtime evidence artifact `17244794287` contains five screenshots, app logcats, package/activity/readiness and runtime metrics. Five app-scoped logs were checked; no fatal/script/ANR/leak markers found.
+- Windows runtime evidence artifact `17246870170`: main scene loaded, graceful audio shutdown, exit code 0, duration 2.16 seconds. This is headless-only.
+- Android export artifacts: debug `17246815115`, emulator x86_64 `17245463819`; Windows x64 `17245492186`. Preview APKs: card art `17245092780`, Dealer `17245817914`, Shark `17244339538`, Reaper `17246232127`.
+- Post-merge main workflow Run #645 [50340870744](https://github.com/kage049754/Cgame/actions/runs/50340870744) was still running at snapshot time; inspect it before claiming the merge commit's post-merge validation complete.
+
+
 
 ## Evidence record template
 - **Date / commit / game version:**
