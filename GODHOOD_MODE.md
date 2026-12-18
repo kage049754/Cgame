@@ -253,3 +253,13 @@ The sole AI actively participating in a work session owns the complete project w
 - An AI is marked ACTIVE only when its latest commit carrying its explicit AI-Actor: ChatGPT or AI-Actor: LMArena trailer is no more than 40 minutes old. At more than 40 minutes, the status is INACTIVE.
 - Every AI-authored commit must include exactly one matching trailer. Unmarked commits do not count; the workflow's own status-refresh commit never counts.
 - This is a last-recorded-commit indicator, not proof of live availability. It cannot detect work outside this repository or silent inactivity. Confirm actual participation at session start.
+
+
+## Android-only product and UI direction (owner decision, 19 December 2026)
+
+- BLACKJACK REQUIEM is an Android game. Android APK is the only supported release deliverable. Do not create, export, test, document, or maintain a Windows game build. Desktop Godot editor use is development tooling only.
+- Optimize for Android phones first, while adapting safely to tablets and unusual aspect ratios. Respect display cutouts/system safe areas, thumb reach, readable text, scalable layouts, and touch targets. Portrait and landscape behavior must be intentional and tested; do not stretch the 3D table or card proportions.
+- UI redesign direction: premium dark-fantasy card-table presentation; near-black plum/charcoal surfaces, restrained antique-gold accents, parchment text, deep crimson only for danger/secondary mode states, refined typography, layered depth, and restrained lighting. The 3D table and original card/opponent art remain the hero. Avoid generic stacked rectangular buttons, cramped panels, excessive borders/glows, oversized copy, and decorative noise.
+- Learn from mobile card-game and dark-fantasy references, but do not copy another game's layouts, artwork, logos, or proprietary assets. Extract reusable principles and improve them for this game's actual play loop.
+- Separate lobby, mode selection, class selection, active table HUD, reward/route choices, results, pause, audio, and accessibility into a consistent design system. Prioritize player hand, dealer hand, current action, health, and run state. Secondary data should not compete with cards.
+- Every UI change requires screenshot review at phone aspect ratios and tablet/landscape, touch-target and safe-area checks, then gameplay regression. Never call a UI redesign complete solely because scripts compile.
