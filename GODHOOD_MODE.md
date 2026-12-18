@@ -215,7 +215,7 @@ This section supplements the startup and post-task reread gates above.
 
 ## User recovery trigger
 
-When the user sends "RESUME GODHOOD", "READ AND FOLLOW GODHOOD", "CONTINUE GODHOOD", or the shared prompt in `AUTONOMOUS_START_PROMPT.md` / `SESSION_RESUME_PROMPT.md`, immediately execute the complete startup directive above. Do not answer with a plan-only status report. Begin with repository inspection and proceed to implementation, verification, failure repair, and the next eligible task.
+When the user sends "RESUME GODHOOD", "READ AND FOLLOW GODHOOD", "CONTINUE GODHOOD", the anime-style trigger `REQUIEM: AWAKEN`, or the shared prompt in `AUTONOMOUS_START_PROMPT.md` / `SESSION_RESUME_PROMPT.md`, immediately execute the complete startup directive above. Do not answer with a plan-only status report. Begin with repository inspection and proceed to implementation, verification, failure repair, and the next eligible task.
 
 
 ## Solo-mode ownership and takeover limits
