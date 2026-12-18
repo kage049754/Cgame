@@ -112,6 +112,14 @@ func _run() -> void:
 	var menu_scroll := game.find_child("MenuScroll", true, false) as ScrollContainer
 	_check(menu_scroll != null, "Main menu should expose its scroll container for overflow regression checks.")
 	_check(menu_scroll != null and not menu_scroll.get_v_scroll_bar().visible, "Main menu content should fit without a vertical scrollbar at the tested viewport.")
+	var survival_mode_button := menu.find_child("SurvivalModeButton", true, false) as Button
+	var dungeon_mode_button := menu.find_child("DungeonRunModeButton", true, false) as Button
+	var continue_mode_button := menu.find_child("ContinueRunButton", true, false) as Button
+	_check(survival_mode_button != null and dungeon_mode_button != null and continue_mode_button != null, "Lobby should retain Survival, Dungeon Run, and Continue Run controls.")
+	_check(survival_mode_button != null and survival_mode_button.visible and survival_mode_button.custom_minimum_size.y >= 48.0, "Survival must remain visible with a mobile-sized touch target.")
+	_check(dungeon_mode_button != null and dungeon_mode_button.visible and dungeon_mode_button.custom_minimum_size.y >= 48.0, "Dungeon Run must remain visible with a mobile-sized touch target.")
+	_check(continue_mode_button != null and continue_mode_button.custom_minimum_size.y >= 48.0, "Continue Run must retain a mobile-sized touch target when a run is available.")
+	_check(game.get("audio_settings_button") != null and game.get("accessibility_settings_button") != null, "Lobby audio and accessibility settings must remain reachable after compaction.")
 	var viewport_size := game.get_viewport().get_visible_rect().size
 	_check(menu.size.x <= viewport_size.x and menu.size.y <= viewport_size.y, "Main menu should fit inside the current viewport (menu %.0fx%.0f, viewport %.0fx%.0f)." % [menu.size.x, menu.size.y, viewport_size.x, viewport_size.y])
 	var menu_rect := menu.get_global_rect()
