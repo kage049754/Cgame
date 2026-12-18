@@ -930,3 +930,24 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Historical failure:** Main Run #752 / `50369345095` failed at the old RNG-dependent Survival ambience assertion after all preceding Godot tests passed. Android-only PR #30 already had the core RNG-safe correction; QA-018 extends deterministic coverage to Dungeon and Reaper.
 - **Visual work in parallel:** UI-REDESIGN-004 final refinement is present in source: 88×126 logical cards, 64dp primary Hit/Stand/Double controls, 48dp secondary actions, lighter full-screen scrim. Run #799 artifact `17267427504` was inspected: 2400×1080 gameplay HUD has visible 3D table, centered hands/cards, split primary/secondary actions, but hand panels still occupy broad horizontal bands and the opponent model remains visually small relative to the table. Run #804 screenshot must be inspected before accepting the final refinement.
 - **Next:** Inspect Run #804 full logs and all jobs; repair any failure; inspect exact-head Android APK and emulator screenshot. Then update QA-018 and UI-REDESIGN-004 evidence and continue with the next visual task. Physical-device validation remains open.
+
+
+## ARISE checkpoint — Run #808 Android export verified; emulator pending
+
+- **Code branch / exact tested HEAD:** `android-only-release` / `a837aff66708d5200af2457d6e8349a97c282f65`.
+- **PR:** #30 — Android-only scope and mobile UI redesign foundation.
+- **Run:** #808 / `50393816160`. Main job `155478561644` completed successfully. Emulator job `155481101833` is still in progress; no emulator/runtime pass is claimed yet.
+- **Godot test evidence:** All import, rules, save, progression, accessibility, audio, opponent, card-art, scene and mode-flow steps passed. The scene/mode-flow suite includes QA-018's deterministic Survival/Dungeon active/intermission and Reaper boss ambience checks. UI-REDESIGN-004's 88×126 logical card, 64dp primary-action, 48dp secondary-action and 1600×720 no-scroll assertions passed.
+- **APK exports:** ARM64 debug APK artifact `17268758305`; x86_64 emulator APK `17268319071`; x86_64 gameplay HUD preview APK `17268643341`; card-art preview `17270445286`; Dealer rig `17269172678`; Shark rig `17269172682`; Reaper rig `17268269289`.
+- **Integrity inspected:** Downloaded debug, emulator and gameplay preview APK ZIPs; `unzip -t` reported no errors. Native library ABIs: debug `arm64-v8a`; emulator and gameplay preview `x86_64`. CI `apksigner verify` logs show v1, v2 and v3 true for the gameplay preview; CI also verifies signatures for the exported APK set. Package ID `org.kage049754.blackjackrequiem`, version `0.1.0`, versionCode `1`, compile SDK `34`. These are debug-signed artifacts, not a production signing release.
+- **Uploaded artifact ZIP SHA-256:** debug `2f2ef6907799942bc340a4e1160606057fdbd334fb1a36192477ae556aaa2950`; emulator `67d575b1618398faed766b1f72c19c5396f117e42ffdb54e3cb833630423e947`; gameplay preview `3a5befa757854fbf4de457cfa2c47a2f5b3ea2f426525da565fbac3f4b2e948c`.
+- **Visual review:** Run #799 artifact `17267427504` was inspected as the pre-refinement baseline. The 88×126/64dp exact-head Run #808 gameplay screenshot is still pending the emulator job artifact; do not accept UI-REDESIGN-004 until that screenshot is inspected.
+- **Prior canceled runs:** #804 (`50393109425`) and #806 (`50393352128`) were canceled by later commits and are not acceptance evidence.
+- **Next:** Inspect emulator job logs and runtime artifact from Run #808; verify install/launch/PID/no-ANR and inspect the 2400×1080 gameplay screenshot. Then update QA-018/UI-REDESIGN-004 statuses and merge DOCS-ANDROID-001. Physical Android testing remains open.
+
+## DOCS-ANDROID-001 checkpoint
+
+- **Branch:** `android-only-docs-consistency`; task contract recorded in `AGENT_TASKS.md`.
+- **Committed changes:** GODHOOD_MODE.md now states Android-only in mission, Mode A, release gates, Godot quality and artifact verification. TEST_MATRIX.md has Android-only active columns; legacy Windows evidence is explicitly historical. RELEASE_CHECKLIST.md has no Windows release checklist and marks Windows retired.
+- **Queued follow-up:** QA-019 replaces the old Windows-only app-level save/Continue smoke with a dedicated Android x86_64 emulator smoke. The current Android emulator job still does not exercise the production default-path save flow.
+- **Status:** In progress pending final diff/search review and PR merge into `android-only-release`.
