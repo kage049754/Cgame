@@ -1118,3 +1118,18 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Safety regression:** Added `tests/test_runtime_smoke_preflight.gd` to exercise an empty directory plus primary, `.tmp`, and `.bak` collision cases. Each collision uses an isolated sentinel and asserts the preflight refuses while preserving the exact bytes. CI runs this test before exports.
 - **Current verification:** Run #736 was cancelled before Godot import/tests/exports. Run #741 is running on the pre-test mainline; neither is final evidence for the new negative-path regression. The combined implementation commit and its exact-head workflow must pass before QA-017 is Verified.
 - **Status:** In progress — positive-path source is implemented; negative-path regression is being added; exact-head full CI, Windows exported runtime evidence and artifact inspection remain required.
+
+
+## Active task contract — UX-016: Clarify Dungeon route-map guidance
+
+- **Priority:** P2 — first-read clarity and truthful route choice.
+- **Objective / player value:** Make the Dungeon route decision accurate at a glance: Sanctuary and Treasure grant player-resource rewards, while Elite increases the next opponent's challenge in exchange for greater run damage.
+- **Observed baseline:** The route panel headline says “Every path changes the next encounter.” This overstates the effect of Sanctuary (healing) and Treasure Vault (shield); the individual route buttons already describe their actual effects.
+- **Scope:** Replace only the route headline with “Choose a reward or challenge the Elite.” Add a game-flow assertion that inspects the live route panel label. Keep route names, descriptions, modifiers, ordering, save/resume behavior and layout unchanged.
+- **Out of scope:** New routes, route balance changes, new mechanics, panel redesign, and claims of physical-device readability without device evidence.
+- **Dependencies / affected files:** Existing Dungeon route system and game-flow harness; scripts/main.gd, tests/test_game_flow.gd, this task board, implementation status and roadmap.
+- **Acceptance criteria:** (1) The headline no longer implies every path changes the next encounter; (2) the wording clearly distinguishes rewards from the Elite challenge; (3) the game-flow test asserts the exact rendered label; (4) all current main Godot suites, Android and Windows export/runtime jobs pass on the PR head; (5) no route gameplay or save/resume behavior changes; (6) mobile layout/readability remains open until a route-panel capture is inspected.
+- **Required evidence:** Exact source diff, focused game-flow output, full PR workflow jobs/logs, Android runtime evidence and available route-panel screenshot.
+- **Risk / rollback:** Low. Text-only UI copy plus a narrow regression assertion. Revert the sentence alone if rendered layout review finds wrapping or truncation; preserve route effects.
+- **Owner/workstream:** ChatGPT — isolated mainline port, CI, integration and verification. LMArena — independent wording/design challenger.
+- **Status:** Contract created on ux016-route-guidance-mainline; implementation pending.
