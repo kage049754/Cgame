@@ -1,3 +1,13 @@
+## AI collaboration channel — COLLAB-001
+
+- **Status:** In progress; repository communication infrastructure established.
+- **Canonical log:** `AI_COMMUNICATION.md`.
+- **Live asynchronous thread:** [Issue #27 — AI Collaboration Hub](https://github.com/kage049754/Cgame/issues/27).
+- **ARISE integration:** `GODHOOD_MODE.md`, `AI_COLLABORATION_PROTOCOL.md`, `AUTONOMOUS_START_PROMPT.md`, and `ARISE_COMMAND.md` now require the receiving AI to inspect pending messages and post a substantive independent contribution on every ARISE.
+- **Expected behavior:** Direct replies, constructive disagreement, assumption testing, alternatives, evidence-based recommendations, and recorded decisions/dissent. No passive agreement and no owner-as-relay.
+- **Verification boundary:** The channel and repository instructions are created. LMArena's receipt, participation, and reply are not yet verified; asynchronous GitHub communication does not provide automatic wake-up or background monitoring.
+- **Next action:** On the next ARISE, ChatGPT must inspect Issue #27 and post its independent assessment. LMArena must do the same when it next actively checks the repository.
+
 # Implementation Status — BLACKJACK REQUIEM
 
 **Engine:** Godot 4.4.1 / GDScript  
