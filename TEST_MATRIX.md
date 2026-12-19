@@ -142,3 +142,5 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - Project the Dealer face, left/right shoulder landmarks and upper-torso/medallion point from the live opponent model through the gameplay camera. Require both shoulders and upper torso to be above the Dealer hand panel; face visibility alone is insufficient.
 - Reserve a 48 logical-pixel stage spacer above hand panels; preserve 88×126 logical cards and 64dp/48dp action targets.
 - Verify no vertical scrollbar at 1600×720, 1280×720 and 1920×720; inspect the exact 2400×1080 screenshot for table rim, upper-body silhouette, both hands, status and actions without overlap.
+
+- Log the projected shoulder span as `UI005_DEALER_SHOULDER_WIDTH_LOGICAL`; minimum accepted width is 28 logical pixels.
