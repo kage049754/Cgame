@@ -135,3 +135,12 @@ No joint design or implementation decision is recorded until both sides have had
 - Repair run 50444738148: the 48px stage spacer made both shoulder landmarks and the upper-torso point project above the Dealer panel. Only the 40-logical-pixel shoulder-width threshold failed.
 - Recalibrated to 28 logical pixels (42px at the 2400×1080 capture scale) and added the numeric UI005_DEALER_SHOULDER_WIDTH_LOGICAL log marker. The silhouette test remains active.
 - New exact-head run and screenshot inspection pending; no acceptance claimed.
+
+
+## ARISE review — BRQ-ARISE-0035 / UI-005 merge and QA-019 rebase (19 December 2026)
+
+- UI-005 PR #36 merged as a8b98b8424ea1e5af08260b3ac3ba146c4880c64 after exact-head Run 50445117210 and direct 2400×1080 screenshot review (artifact 17291554021). Dealer face, both shoulders and upper torso are visible; no hand-panel overlap/vertical scroll.
+- QA-019 PR #34 Run 50444962279 passed the save flow and all three markers on its old base. Its artifact records SIGNALED status=9 after the explicit shutdown marker and GodotActivity force-quit log; no CRASH/ANR. PR #34 became non-mergeable after UI-005 merged.
+- Ported QA-019 workflow/export preset/runner/runtime changes onto fresh branch qa019-android-save-smoke-rebased. New combined-head verification pending; old PR #34 will be closed as superseded after PR #37 is opened.
+- UI-006 continues separately; the compact effects rail is now left-aligned and capped at 280px at ≤720px to leave the Dealer center stage clear.
+- No LMArena reply or physical-device validation is evidenced.
