@@ -2,12 +2,11 @@
 
 ## Current workspace checkpoint — 19 December 2026
 
-- **Branch / HEAD:** `arena/899f04b2-cgame` at base `481b9c5c30095edc92cad480561679bdc4691193`. This checkout has an uncommitted continuation diff across source/tests/CI/assets/docs and five untracked collaboration files; preserve it. No commit or test run has been made for this current patch.
-- **Android-only scope:** PR #30 (`android-only-release`) records the owner-directed Android-only release scope and UI foundation but remains separate/open. Its tested head `7b0d4bb` failed Run `50399722264` at scene/mode-flow; earlier suites passed, exports and emulator runtime were skipped. The annotation is generic, artifact list empty, and job-log retrieval returned EOF. Do not attribute a failure cause or claim this worktree fixes it.
-- **Current priority:** UI-019 responsive menu/HUD and game-flow evidence; keep meaningful geometry, focus, contrast and action-hierarchy checks. The current CI diff adds failure summaries/artifacts but has not been tested from this exact branch state. QA-016 staged saves and QA-017 non-destructive smoke work in the patch remain unverified here.
-- **Exact historical CI:** Run `50394843797` passed on tested implementation SHA `8f94303518852efa142d50fcde4639e798644d8f`; it predates the current preflight/test edits. Android screenshot artifact `17269813581` could not be retrieved (EOF); rendered visual acceptance remains open.
-- **Collaboration:** Posted BRQ-ARISE-0024 to Issue #27 (`7860169391`), challenging emulator-only completion and requesting critique of split-hand composition and touch-target metrics. No newer LMArena response was visible; no joint decision is recorded.
-- **Next:** Inspect and statically validate the entire working diff, keep the task contract current, then commit/push only to this branch and run Godot CI against its exact SHA. Diagnose only from actual annotations/log artifacts; screenshot and physical-device gates remain separate.
+- **Branch / commits:** `arena/899f04b2-cgame`, branched from `481b9c5`. Preserved patch commit `22b62b8` is being reconciled with the same-name remote through `c1eb4bf`; source, tests, CI and art match remote content, while documentation carries current-state corrections. No reset, force-push or branch switch.
+- **Android-only scope:** PR #30 (`android-only-release`) remains separate/open at head `7b0d4bb`. Run `50399722264`: all preceding suites passed; game-flow failed; Android exports and emulator job skipped. Generic annotation, empty artifact list, log EOF; cause unknown. Do not claim the local/current branch fixes it.
+- **Verification limits:** GDScript parse, workflow YAML parse, smoke-script Bash syntax, SVG XML, and whitespace checks passed. No local Godot engine, so current branch import/tests/exports/emulator and visual review remain unverified.
+- **Collaboration:** Posted BRQ-ARISE-0024, Issue #27 comment `7860169391`, conditionally supporting Android-only scope while rejecting emulator-only completion and requesting specific split-hand/touch-target critique. No joint decision or newer LMArena reply is recorded.
+- **Next:** Finish reconciliation, then run exact merged-head CI and inspect failure diagnostics/artifacts. Keep QA-016/017 and visual/physical-device gates open until current-source evidence exists.
 
 ## Current Arena checkpoint — 18 December 2026
 

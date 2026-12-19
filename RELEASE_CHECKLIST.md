@@ -2,9 +2,9 @@
 
 ## Current blocking evidence — 19 December 2026
 
-- **Current branch verification is pending.** `arena/899f04b2-cgame` is at supplied base `481b9c5c30095edc92cad480561679bdc4691193` with an uncommitted continuation patch; no exact-head build/test has run for this tree.
-- **Related PR #30 is not a current-branch pass.** Android-only PR head `7b0d4bb` failed Run `50399722264` at scene/mode-flow after earlier suites passed; exports and emulator job were skipped. The annotation is generic, no artifacts were listed, and full-log retrieval returned EOF. Root cause remains unknown.
-- **Current acceptance blockers:** exact-tree game-flow and CI; Android package/export and emulator runtime; screenshot/readability review; physical Android gameplay and touch/safe-area/performance checks. QA-016/017 code in this working tree remains unverified here, despite historical runs on other SHAs. Do not promote historical Windows smoke results to Android-only release evidence.
+- **Current branch verification is pending.** Local preserved patch commit `22b62b8` is being reconciled with same-name remote history through `c1eb4bf`; no exact merged-head build/test has run.
+- **Related PR #30 is not a current-branch pass.** Android-only PR head `7b0d4bb` failed Run `50399722264` at scene/mode-flow after every preceding test suite passed; Android exports and emulator job were skipped. The annotation is generic, no artifacts were listed, and full-log retrieval returned EOF. Root cause remains unknown.
+- **Current acceptance blockers:** exact-tree game-flow/CI; Android package/export and emulator runtime; screenshot/readability review; physical Android gameplay and touch/safe-area/performance checks. Historical QA-016/017 runs on other SHAs do not verify this current branch. Keep release blocked.
 - **Latest verified baseline:** Run #645 / `50340870744` passed all three jobs on base SHA `481b9c5c30095edc92cad480561679bdc4691193`; that does not verify subsequent changes.
 - **Player acceptance remains open:** physical Android gameplay, interactive Windows gameplay, human playtesting, sustained performance/thermal measurements, balance review and final visual/audio review are not satisfied by CI.
 
