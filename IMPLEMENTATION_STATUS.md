@@ -999,7 +999,7 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 
 - **Active work branch:** `ui006-effects-table`, based on `ui005-postmerge-status` so the merged UI-005 source and current status documentation are present.
 - **Contract/design recorded before code:** `AGENT_TASKS.md`, `TECHNICAL_DECISIONS.md`, `UI_REDESIGN_DIRECTION.md`, `TEST_MATRIX.md`, `ROADMAP.md`, `AI_COMMUNICATION.md` and `AI_REVIEW_LOG.md` now define the effect-chip rail, touch-friendly overflow overlay, and plum-charcoal felt proposal.
-- **Source status:** Partial UI-006 source and tests were already present despite the previous status note. ChatGPT refined the effect rail to use measured text widths (72–144px chips), a 520px/safe-area width cap, dynamic packing into at most two rows with an eight-chip ceiling and reserved N MORE control, and accessibility-scaled overflow labels. Regression coverage now includes 640×360 at 100% and 130% text scale plus viewport containment. The plum felt remains `#1B151F` with the gold rim retained. UI-005 camera/hand-panel geometry remains untouched.
+- **Source status:** Partial UI-006 source and tests were already present despite the previous status note. ChatGPT refined the effect rail to use measured text widths (72–144px chips), a 520px/safe-area width cap on wider screens and a 280px left-aligned cap at widths up to 720px, dynamic packing into at most two rows with an eight-chip ceiling and reserved N MORE control, and accessibility-scaled overflow labels. Regression coverage now includes 640×360 at 100% and 130% text scale plus viewport containment. The plum felt remains `#1B151F` with the gold rim retained. UI-005 camera/hand-panel geometry remains untouched.
 - **Parallel prerequisite:** UI-REDESIGN-005 PR #33 is merged, but screenshot acceptance failed on Run #50443531267. Repair PR #36 Run #50445117210 is in progress; QA-019 PR #34 Run #50444962279 is in progress. Do not merge UI-006 until both pass and UI-005 screenshot is visually accepted.
 - **Latest branch commits:** fb153ec08044aa85f755d9d7b04f5f02097a3703 fixes the maximum-visible fit check so eight chips remain visible when the measured widths and reserved N MORE fit; b663bfb56d2a869f05a66a6a71746e18434c509d adds the capacity regression. Added automated palette contrast checks: text/fill ≥7:1 and marker/fill ≥4.5:1 for beneficial, harmful and neutral chips. The source branch has not had its own CI run.
 - **Next:** Review the full UI-006 diff, port/rebase onto the latest android-only-release after PR #36 and PR #34 gates, then run exact-head Godot tests, Android export/emulator screenshot and visual review. Do not merge UI-006 until UI-005 and QA-019 are verified.
@@ -1029,3 +1029,12 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Acceptance: text/fill contrast at least 7:1; marker/fill contrast at least 4.5:1 for beneficial, harmful and neutral chips.
 - Current palette calculations: text/fill 13.86:1 / 14.70:1 / 13.32:1 and marker/fill 8.46:1 / 6.82:1 / 9.63:1 respectively. These are static calculations; the Godot regression still needs exact-head CI.
 - Commits 914bca14c5116c51322b317e994d0c5971da6d94 and b115e0f8698b02734c226bcd1149f21b759a95a4.
+
+
+### UI-006 center-stage clearance refinement — 19 December 2026
+
+- Screenshot review of the UI-005 repair showed the plain centered effect ticker still crossed the Dealer's head/upper-body stage. The new chip rail must not repeat that obstruction.
+- On viewports up to 720px wide, cap the rail at 280px and left-align it; at wider sizes, left-align with a 520px/safe-width cap. This leaves the central Dealer/table stage clear. The overflow overlay may temporarily cover the center when deliberately opened.
+- Updated the 640×360 regression to require panel width ≤280px, left alignment, and right edge ≤301px (before the 320px center line), while preserving two-row packing and overlay access.
+- Commits: 361f5e7f74224e437d223ad858850a635d27d980 and 4719441859396c2ec741d0d76a0131171398c002.
+- Exact-head CI remains pending; no visual acceptance claimed.
