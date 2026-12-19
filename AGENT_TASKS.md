@@ -1252,7 +1252,7 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Required evidence:** Exact-head CI logs, test output, Android ARM64 APK integrity/signature/ABI, emulator runtime evidence and app-scoped log scan. Physical-device validation remains separate.
 - **Risk / rollback:** Low; regression-test-only change. Preserve all assertions and production behavior.
 - **Owner:** ChatGPT; current session is ChatGPT-only. LMArena critique remains welcome in Issue #27.
-- **Status:** Verified on exact head `a837aff66708d5200af2457d6e8349a97c282f65`, Run #808 (`50393816160`). Full Godot suite passed, including deterministic Survival/Dungeon active/intermission and Reaper boss routing. ARM64 debug and x86_64 emulator/gameplay-preview APKs exported; package, ABI, ZIP integrity and v1/v2/v3 signature checks passed. Android 14/API 34 emulator job `155481101833` installed/launched all five preview paths, observed readiness markers, top-resumed activity and surviving PIDs, captured screenshots, and found no app-scoped fatal/script/ANR errors. Physical Android remains separate.
+- **Status:** Reopened by merged-base Run #50446373812. The full suite exposed one remaining randomized Dungeon assertion: after _next_hand(), the opening hand can resolve immediately (natural blackjack/dealer blackjack), correctly selecting dungeon intermission ambience rather than table ambience. The test now derives its expected ambience from the actual round_finished state and reports expected/actual values. Production randomness/audio behavior is unchanged. Await exact-head combined CI on qa019-android-save-smoke-rebased.
 
 
 ## DOCS-ANDROID-001 — Reconcile active governance and release docs with Android-only scope
