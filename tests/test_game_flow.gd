@@ -293,6 +293,7 @@ func _run() -> void:
 		_check(_effect_chip_row_count(effects_chip_row) <= 2, "Long effect rails should stay within two rows at alternate landscape widths.")
 		_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Long effect rails should not force vertical scrolling at alternate landscape widths.")
 	var original_accessibility_state: Dictionary = (game.get("accessibility_state") as Dictionary).duplicate(true)
+	game.get_viewport().size = Vector2i(640, 360)
 	root.size = Vector2i(640, 360)
 	await process_frame
 	game.call("_apply_responsive_layout")
@@ -313,11 +314,14 @@ func _run() -> void:
 		_check(compact_panel_rect.end.x <= compact_left_shoulder_screen.x - 4.0, "At 640×360 the effects rail must not overlap the Dealer left shoulder.")
 	else:
 		_check(false, "The Dealer model and gameplay camera must remain available for compact rail overlap testing.")
-	_check(_effect_chip_row_count(effects_chip_row) <= 2 and game.get("effects_overflow_button") != null, "The compact 640×360 effect rail should preserve its two-row limit and overflow access.")
+	var compact_overflow_button := game.get("effects_overflow_button") as Button
+	_check(_effect_chip_row_count(effects_chip_row) <= 2 and compact_overflow_button != null and compact_overflow_button.visible, "The compact 640×360 effect rail should preserve its two-row limit and overflow access.")
+	_check(compact_overflow_button != null and compact_panel_rect.encloses(compact_overflow_button.get_global_rect()), "The compact overflow control should remain inside the effects rail.")
+	print("UI006_COMPACT_LAYOUT viewport=", game.get_viewport().get_visible_rect().size, " panel=", compact_panel_rect, " row=", compact_rail_rect, " button=", compact_overflow_button.get_global_rect() if compact_overflow_button != null else Rect2())
 	for compact_child in effects_chip_row.get_children():
 		var compact_child_rect := (compact_child as Control).get_global_rect()
 		_check(compact_rail_rect.encloses(compact_child_rect), "Compact effect chips and overflow control should not clip outside the rail.")
-		if compact_child.name == "EffectChip":
+		if compact_child is PanelContainer:
 			_check((compact_child as Control).custom_minimum_size.x <= 144.0, "Compact effect chips should respect the 144px maximum width.")
 	var scaled_accessibility_state := original_accessibility_state.duplicate(true)
 	scaled_accessibility_state["text_scale"] = 1.3
@@ -325,11 +329,10 @@ func _run() -> void:
 	game.call("_apply_accessibility_settings")
 	game.call("_render_effect_chips", long_effect_fixture)
 	await process_frame
-	_check(_effect_chip_row_count(effects_chip_row) <= 2 and game.get("effects_overflow_button") != null, "The 640×360 effect rail should remain readable and overflow-accessible at 130% text scaling.")
+	_check(_effect_chip_row_count(effects_chip_row) <= 2 and compact_overflow_button != null and compact_overflow_button.visible, "The 640×360 effect rail should remain readable and overflow-accessible at 130% text scaling.")
 	for scaled_child in effects_chip_row.get_children():
 		var scaled_child_rect := (scaled_child as Control).get_global_rect()
 		_check(compact_rail_rect.encloses(scaled_child_rect), "130%-scaled effect chips should remain inside the compact rail.")
-	var compact_overflow_button := game.get("effects_overflow_button") as Button
 	if compact_overflow_button != null:
 		compact_overflow_button.emit_signal("pressed")
 		await process_frame
@@ -348,6 +351,7 @@ func _run() -> void:
 			await process_frame
 	game.set("accessibility_state", original_accessibility_state)
 	game.call("_apply_accessibility_settings")
+	game.get_viewport().size = preview_window_size
 	root.size = preview_window_size
 	await process_frame
 	game.call("_apply_responsive_layout")
@@ -452,6 +456,7 @@ func _run() -> void:
 	var empty_effects: Array[String] = []
 	game.call("_render_effect_chips", empty_effects)
 	await process_frame
+	print("UI006_EMPTY_EFFECTS children=", effects_chip_row.get_child_count() if effects_chip_row != null else -1, " clear_label=", _effect_chip_contains(effects_chip_row, "CLEAR"))
 	_check(effects_chip_row != null and effects_chip_row.get_child_count() == 1 and _effect_chip_contains(effects_chip_row, "CLEAR"), "An empty effect state should display one compact CLEAR chip.")
 	_check(str(game.call("_effect_chip_marker", "SHIELD 3")) == "+" and str(game.call("_effect_chip_marker", "GUARD -1")) == "!" and str(game.call("_effect_chip_marker", "THE DEALER")) == "•", "Effect categories should use explicit positive, harmful and neutral markers.")
 	game.call("_update_ui")
@@ -1137,7 +1142,7 @@ func _effect_chip_visible_count(row: HFlowContainer) -> int:
 		return 0
 	var visible_count := 0
 	for child in row.get_children():
-		if child is PanelContainer and child.name == "EffectChip":
+		if child is PanelContainer:
 			visible_count += 1
 	return visible_count
 
