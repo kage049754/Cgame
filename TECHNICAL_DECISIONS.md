@@ -334,7 +334,7 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 
 ### Decision
 
-- Replace the plain ticker with an `EFFECTS` header and an `HFlowContainer` status rail. Cap the rail at min(520px, usable viewport width − 32px); measure each label at the current accessibility text scale and clamp chips to 72–144px. Pack a width-driven visible count into at most two rows, with an eight-chip ceiling, and reserve a `N MORE` button whenever effects are omitted. The button opens a compact touch-friendly overlay listing every omitted effect; tooltips are supplemental, not the only way to read overflow.
+- Replace the plain ticker with an `EFFECTS` header and an `HFlowContainer` status rail. Left-align the rail so it does not cross the Dealer/table center stage. For viewport widths ≤720px cap it at 280px; on wider displays cap it at min(520px, usable viewport width − 32px). Measure each label at the current accessibility text scale and clamp chips to 72–144px. Pack a width-driven visible count into at most two rows, with an eight-chip ceiling, and reserve a `N MORE` button whenever effects are omitted. The button opens a compact touch-friendly overlay listing every omitted effect; tooltips are supplemental, not the only way to read overflow.
 - Each chip uses a marker and text as well as a semantic tone: `+` for beneficial, `!` for harmful, `•` for neutral. Default unknown effects to neutral. Use a maximum of two rows in the main HUD; truncate long visible labels with an ellipsis while preserving the full text in the overlay/tooltip. Show a `CLEAR` chip when no effects are active.
 - Keep the main rail visually secondary: small uppercase `EFFECTS` header, compact 12px labels, modest spacing, restrained charcoal/plum panels, antique-gold outline for beneficial state, deep crimson only for harmful state, and parchment text. Do not use color as the sole signal.
 - Shift the table felt from green to deep plum-charcoal `#1B151F` (Godot `Color("#1B151F")`), roughness 0.92 and metallic 0.02. Preserve the existing gold rim, stage details and lighting; do not add a texture/shader in this task.
@@ -381,3 +381,11 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - Current hex palette calculations: beneficial 13.86:1 text / 8.46:1 marker; harmful 14.70:1 text / 6.82:1 marker; neutral 13.32:1 text / 9.63:1 marker.
 - The marker glyph remains +, !, or •, so category recognition is not color-only.
 - Exact-head Godot test still pending; static ratios do not replace runtime screenshot review.
+
+
+### UI-006 compact center-stage clearance — 19 December 2026
+
+- The UI-005 emulator screenshot shows the centered plain effects ticker crossing the Dealer head/upper-body stage. The replacement chip rail must keep the central stage clear.
+- Decision: left-align the rail. At widths ≤720px, cap it at 280px; above 720px, cap it at min(520px, usable width − 32px). At 640×360 the 280px rail ends before the 320px center line, leaving the Dealer visible.
+- The overflow overlay is intentionally centered only when the player taps N MORE; it is transient and dismissible.
+- Regression checks compact rail bounds/left alignment/center clearance at 640×360 at 100% and 130% text scale.
