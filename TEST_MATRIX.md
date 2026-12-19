@@ -6,16 +6,32 @@ Use this matrix to distinguish automated checks from actual platform/runtime val
 |---|---|---|---|---|---|
 | Import / startup | Record workflow and commit | Open | Open | Open | Open |
 | Core blackjack / combat | Record suite and run | Open | Open | Open | Open |
-| Survival / Dungeon flow | Record game-flow evidence | Open | Open | Open | Open |
-| Save / continue / recovery | Record tests and corruption cases | Open | Open | Open | Open |
+| Survival / Dungeon flow | UX-015 opening ambience and QA-016 split-resume assertions added; Godot execution pending | Open | Open | Open | Open |
+| Save / continue / recovery | QA-016 tests pass on branch Run 50359391195; current main also runs 10-suite store tests on Windows (Run 50358398658) | Open | Open | QA-017 app-level default-path save/replace/Continue smoke passed on old branch; mainline port pending | Open |
 | Touch / keyboard / controller | Automated where practical | Open | Open | Open | Open |
 | Safe areas / aspect ratios | Geometry tests | Open | Open | N/A | Open |
 | Audio / settings | Record integration tests | Open | Open | Open | Open |
 | Accessibility | Record settings tests | Open | Open | Open | Open |
 | Performance / memory | Run #608 emulator telemetry; raw/summary matched | Emulator-only baseline recorded (API 34 x86_64) | Open | Open | Open |
 | Card-art / court portraits | Run #607 card-art suite; 12 unique J/Q/K SVG mappings; 256×320 imports; gallery screenshot | Emulator gallery inspected (Run #607) | Open | Headless load | Open |
+| Class-selector icon artwork | ART-015: XML/dimension/source-render review; game-flow verifies all three menu icons load | Post-change normal-menu screenshot pending | Open | CI headless/game-flow pending | Open |
 | Package / export integrity | Record artifact and checks | APK checks | APK checks | Export checks | Export checks |
 | Long-session / stability | Automated soak where practical | Open | Open | Open | Open |
+
+## QA-016 — Active-run save replacement and restore-state integrity
+
+- **Scope:** staged same-directory replacement, readback validation, invalid-replacement preservation, temporary-file cleanup, card identity/duplicate rejection, split-state validation and split-hand resume/advance.
+- **Source state:** implementation and regressions are committed as `4fb10d750e0c6c0bc4e9f7669e009139c9f26dce` on branch `arena/899f04b2-cgame`.
+- **Static checks:** GDScript parser checks passed for `scripts/active_run_store.gd`, `scripts/main.gd`, `tests/test_active_run_store.gd`, and `tests/test_game_flow.gd`; `git diff --check` passed.
+- **Engine / platform evidence:** Run `50349243800` passed all test/export steps (including active-run save and game-flow), Android emulator install/launch, and Windows headless startup on exact tested docs HEAD `3acd46ebd27b7cd2d7f06c04cbf1940dc63512f3`. The complete logs and runtime artifact payloads were not inspectable: log and artifact downloads returned EOF. Physical storage interruption remains separate.
+- **Status:** In progress. CI job/step conclusions are green, but coordinator log/artifact review and platform-specific replacement semantics remain open; do not mark the matrix fully verified.
+
+### Current QA-017 safety follow-up — 19 December 2026
+
+- Runtime smoke preflight now refuses to run when `user://active_run.json` or its `.tmp` sibling exists; it no longer deletes the default save before startup.
+- Added `ActiveRunStore.has_run_artifacts()` and regression cases for an empty slot, existing primary file, existing staged file, and content preservation.
+- GDScript parser and workflow YAML checks pass; `git diff --check` passes. Exact-source Run `50424251780` on `2a82552` succeeded: active-run/game-flow tests, Android and Windows exports, Android emulator install/launch/capture, and marker-gated Windows runtime smoke passed.
+- Job logs and Android/Windows evidence artifact downloads returned EOF; no payload review is claimed. Keep QA-017 In progress for unavailable payload inspection and distinguish Android emulator from physical-device/process-restart/durability evidence.
 
 ## Evidence record template
 - **Date / commit / game version:**
@@ -88,3 +104,18 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - Dealer clockwork arch/columns, Shark pressure gate/reef pylons, and Reaper crypt pillars/obelisk/lintel must exist as named meshes behind the opponent (`z < -1`), with at least five arena meshes total.
 - Switching opponents must remove previous arena architecture; existing ring, accent-light, shader palette and rig tests remain intact.
 - CI must pass full opponent/game-flow/card/audio suites, Android five-path install/launch/screenshot/no-ANR checks, and Windows headless runtime. Inspect all three opponent screenshots for clipping and readability; CI screenshots do not replace human art review or physical-device profiling.
+
+
+## ART-015 — Class-selector icon polish (verification pending)
+
+- Only the existing Dealer, Knight and Rogue SVGs are in scope. Verify each remains valid XML at 128×128 with unchanged `viewBox`; source renders have been visually inspected at native and enlarged size.
+- Godot 4.4.1 import and the existing game-flow assertion for all three assigned OptionButton icons must pass.
+- Require exact-commit Android normal-menu screenshot/runtime review and Windows headless result before task completion. Physical-device and human usability review remain open.
+
+
+## QA-017 — Windows exported-host active-run save smoke
+
+- **Scenario:** Run the existing `--blackjack-runtime-smoke` entry point in the exported Windows executable. Start a Survival run, save to the production default `user://` path, reload via Continue Run, replace the existing save with a different health value, and continue again to verify the replacement is what restores.
+- **Acceptance marker:** The process must emit `ACTIVE_RUN_RUNTIME_SMOKE: PASS` only after every assertion. The Windows workflow fails if the marker is absent, the process exits nonzero, or fatal/leak diagnostics appear.
+- **Limitations:** This tests Windows host semantics in CI, not interactive UI usability, Android rename semantics, power-loss durability, or a physical device. Inspect the exact-run log/artifact before declaring the runtime evidence reviewed.
+- **Status:** Branch Run [50359391195](https://github.com/kage049754/Cgame/actions/runs/50359391195) passed; Windows job enforces the success marker. ChatGPT inspected artifact `17254137990` and reports ZIP/log checks passed. Treat as branch-only evidence; it used the old direct-rename ActiveRunStore and does not verify current main. Mainline smoke port remains with ChatGPT. Android and durability gates remain open.

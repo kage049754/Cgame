@@ -14,7 +14,11 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var game: Node3D = MainScene.instantiate()
-	root.add_child(game)
+	var ui_test_viewport := SubViewport.new()
+	ui_test_viewport.size = Vector2i(1280, 720)
+	ui_test_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(ui_test_viewport)
+	ui_test_viewport.add_child(game)
 	await process_frame
 
 	var menu := game.get("menu_panel") as Control
@@ -23,6 +27,7 @@ func _run() -> void:
 	var class_ability_button := game.get("class_ability_button") as Button
 	var effects := game.get("effects_label") as Label
 	var enemy_health_display := game.get("enemy_health_label") as Label
+	var enemy_health_heading := game.get("enemy_health_heading_label") as Label
 	var player_health_display := game.get("player_health_label") as Label
 	var dealer_cards := game.get("dealer_cards_label") as Label
 	var player_cards := game.get("player_cards_label") as Label
@@ -67,23 +72,29 @@ func _run() -> void:
 	var audio_settings_panel := game.get("audio_settings_panel") as PanelContainer
 	_check(audio_settings_button != null and audio_settings_panel != null and not audio_settings_panel.visible, "Main menu should expose a closed audio settings panel.")
 	game.call("_show_audio_settings")
+	await process_frame
 	_check(audio_settings_panel.visible and not menu.visible, "Audio settings should open as a dedicated menu panel.")
+	_check(game.get_viewport().gui_get_focus_owner() == (game.get("music_enabled_toggle") as CheckButton), "Opening audio settings should focus the first interactive audio control.")
 	var music_slider := game.get("music_volume_slider") as HSlider
 	var effects_slider := game.get("sfx_volume_slider") as HSlider
 	var ambience_slider := game.get("ambience_volume_slider") as HSlider
 	_check(music_slider != null and effects_slider != null and ambience_slider != null, "Audio settings should expose independent music, effects, and ambience volume sliders.")
 	game.call("_close_audio_settings")
+	await process_frame
 	_check(not audio_settings_panel.visible and menu.visible, "Audio settings should return to the main menu.")
+	_check(game.get_viewport().gui_get_focus_owner() == audio_settings_button, "Closing audio settings should restore focus to its menu opener.")
 	var accessibility_button := game.get("accessibility_settings_button") as Button
 	var accessibility_panel := game.get("accessibility_settings_panel") as PanelContainer
 	_check(accessibility_button != null and accessibility_panel != null and not accessibility_panel.visible, "Main menu should expose a closed accessibility settings panel.")
 	game.call("_show_accessibility_settings")
+	await process_frame
 	_check(accessibility_panel.visible and not menu.visible, "Accessibility settings should open as a dedicated menu panel.")
 	var reduced_motion_toggle := game.find_child("ReducedMotionToggle", true, false) as CheckButton
 	var contrast_toggle := game.find_child("HighContrastToggle", true, false) as CheckButton
 	var vibration_toggle := game.find_child("VibrationToggle", true, false) as CheckButton
 	var text_scale_selector := game.find_child("TextScaleSelector", true, false) as OptionButton
 	_check(reduced_motion_toggle != null and contrast_toggle != null and vibration_toggle != null and text_scale_selector != null, "Accessibility panel should expose reduced motion, contrast, haptics, and text size controls.")
+	_check(game.get_viewport().gui_get_focus_owner() == reduced_motion_toggle, "Opening accessibility settings should focus the Reduced Motion control first.")
 	game.call("_set_accessibility_toggle", true, "reduced_motion")
 	_check(bool((game.get("accessibility_state") as Dictionary).get("reduced_motion", false)), "Reduced motion setting should apply immediately.")
 	var original_menu_style := menu.get_theme_stylebox("panel") as StyleBoxFlat
@@ -102,7 +113,9 @@ func _run() -> void:
 	game.call("_set_accessibility_text_scale", 1)
 	_check(is_equal_approx(float((game.get("accessibility_state") as Dictionary).get("text_scale", 1.0)), 1.15), "Text size selection should apply the large text preset.")
 	game.call("_close_accessibility_settings")
+	await process_frame
 	_check(not accessibility_panel.visible and menu.visible, "Accessibility settings should return to the main menu.")
+	_check(game.get_viewport().gui_get_focus_owner() == accessibility_button, "Closing accessibility settings should restore focus to its menu opener.")
 	game.call("_set_accessibility_toggle", false, "reduced_motion")
 	game.call("_set_accessibility_toggle", false, "high_contrast")
 	game.call("_set_accessibility_toggle", true, "vibration_enabled")
@@ -122,8 +135,57 @@ func _run() -> void:
 		_check(audio_panel_for_layout.get_global_rect().get_center().distance_to(visible_rect.get_center()) <= 2.0, "Audio settings panel should be centered in the visible viewport.")
 	if accessibility_panel_for_layout != null:
 		_check(accessibility_panel_for_layout.get_global_rect().get_center().distance_to(visible_rect.get_center()) <= 2.0, "Accessibility settings panel should be centered in the visible viewport.")
+	var ui_viewport := game.get_viewport()
+	var original_viewport_size: Vector2i = ui_viewport.size
+	ui_viewport.size = Vector2i(640, 360)
+	await process_frame
+	game.call("_apply_responsive_layout")
+	await process_frame
+	var compact_visible_rect := ui_viewport.get_visible_rect()
+	_check(compact_visible_rect.size == Vector2(640, 360), "Compact layout test should resize the root viewport to 640x360 (actual=%s)." % compact_visible_rect.size)
+	var menu_brand_column := game.get("menu_brand_column") as Control
+	_check(compact_visible_rect.encloses(menu.get_global_rect()), "Compact 640x360 menu should remain fully inside its viewport.")
+	_check(menu_brand_column != null and not menu_brand_column.visible, "The decorative brand column should collapse on compact widths while actions stay available (visible=%s, viewport=%s)." % [str(menu_brand_column.visible if menu_brand_column != null else false), compact_visible_rect])
+	for panel_name in ["audio_settings_panel", "accessibility_settings_panel", "game_panel", "upgrade_panel", "route_panel", "run_summary_panel"]:
+		var compact_panel := game.get(panel_name) as Control
+		_check(compact_panel != null and compact_visible_rect.encloses(compact_panel.get_global_rect()), "%s should remain within the compact viewport (panel=%s, viewport=%s)." % [panel_name, compact_panel.get_global_rect() if compact_panel != null else "missing", compact_visible_rect])
+	ui_viewport.size = Vector2i(1600, 900)
+	await process_frame
+	game.call("_apply_responsive_layout")
+	await process_frame
+	var wide_visible_rect := ui_viewport.get_visible_rect()
+	_check(wide_visible_rect.size == Vector2(1600, 900), "Wide layout test should resize the root viewport to 1600x900 (actual=%s)." % wide_visible_rect.size)
+	_check(wide_visible_rect.encloses(menu.get_global_rect()), "Wide 1600x900 menu should remain fully inside its viewport.")
+	_check(menu_brand_column != null and menu_brand_column.visible, "The full brand composition should return on wide layouts.")
+	for panel_name in ["audio_settings_panel", "accessibility_settings_panel", "game_panel", "upgrade_panel", "route_panel", "run_summary_panel"]:
+		var wide_panel := game.get(panel_name) as Control
+		_check(wide_panel != null and wide_visible_rect.encloses(wide_panel.get_global_rect()), "%s should remain within the wide viewport (panel=%s, viewport=%s)." % [panel_name, wide_panel.get_global_rect() if wide_panel != null else "missing", wide_visible_rect])
+	for panel_name in ["audio_settings_panel", "accessibility_settings_panel", "upgrade_panel", "route_panel", "run_summary_panel"]:
+		var wide_overlay := game.get(panel_name) as Control
+		_check(wide_overlay != null and wide_overlay.get_global_rect().get_center().distance_to(wide_visible_rect.get_center()) <= 2.0, "%s should remain centered in the wide viewport (panel=%s, viewport_center=%s)." % [panel_name, wide_overlay.get_global_rect() if wide_overlay != null else "missing", wide_visible_rect.get_center()])
+	ui_viewport.size = original_viewport_size
+	await process_frame
+	game.call("_apply_responsive_layout")
+	await process_frame
+	var menu_emblem := game.find_child("MenuEmblem", true, false) as TextureRect
+	_check(menu_emblem != null and menu_emblem.texture != null, "The redesigned title surface should display the original BLACKJACK REQUIEM emblem.")
 	var action_controls := game.find_child("ActionControls", true, false) as HFlowContainer
-	_check(action_controls != null, "Gameplay actions should use wrapping controls for narrow screens.")
+	_check(action_controls != null, "Contextual gameplay actions should wrap on narrow screens.")
+	var primary_action_row := game.find_child("PrimaryActionRow", true, false) as HBoxContainer
+	_check(primary_action_row != null and primary_action_row.get_child_count() == 3, "Hit, Stand, and Double should occupy a distinct primary action row.")
+	if primary_action_row != null:
+		_check(primary_action_row.get_child(0) == game.get("hit_button") and primary_action_row.get_child(1) == game.get("stand_button") and primary_action_row.get_child(2) == game.get("double_button"), "The three primary blackjack decisions should appear in stable, predictable order.")
+	if action_controls != null:
+		_check(not action_controls.get_children().has(game.get("hit_button")) and not action_controls.get_children().has(game.get("stand_button")) and not action_controls.get_children().has(game.get("double_button")), "Primary hand decisions must not be mixed into the contextual-action flow.")
+	var root_ui := game.get("root_ui") as Control
+	if root_ui != null:
+		_check_touch_targets(root_ui)
+	var hit_style := (game.get("hit_button") as Button).get_theme_stylebox("normal") as StyleBoxFlat
+	var stand_style := (game.get("stand_button") as Button).get_theme_stylebox("normal") as StyleBoxFlat
+	_check(hit_style != null and stand_style != null and _contrast_ratio(Color("#100d13"), hit_style.bg_color) >= 4.5, "Primary action label should meet normal-text contrast against its surface.")
+	_check(stand_style != null and _contrast_ratio(Color("#f2eadb"), stand_style.bg_color) >= 4.5, "Secondary action label should meet normal-text contrast against its surface.")
+	var enemy_health_color := enemy_health_display.get_theme_color("font_color") if enemy_health_display != null else Color.BLACK
+	_check(enemy_health_display != null and _contrast_ratio(enemy_health_color, Color("#27212b")) >= 4.5, "Enemy health text should remain distinguishable from the raised health-chip surface.")
 	_check(class_selector != null and class_selector.item_count == 3, "Class selector should list Knight, Rogue, and Dealer.")
 	_check(class_ability_button != null, "Class ability button should exist.")
 	_check(str(game.get("selected_class_id")) == "knight", "Knight should be the default unlocked class.")
@@ -134,6 +196,8 @@ func _run() -> void:
 	_check(player_score != null, "Player score label must be connected to the UI.")
 
 	game.call("_start_game", "dungeon")
+	var first_dungeon_encounter := EncounterDirectorScript.get_encounter("dungeon", int(game.get("encounter_index")))
+	_check(enemy_health_heading != null and enemy_health_heading.text == str(first_dungeon_encounter.get("name", "")).to_upper(), "The redesigned vitality chip should retain the active encounter's opponent name.")
 	_check(bool(game.get("game_active")), "Starting a mode should activate the game.")
 	_check(str(game.get("mode")) == "dungeon", "Dungeon Run selection should be retained.")
 	_check(panel.visible and not menu.visible, "Starting a run should show the game interface.")
@@ -532,7 +596,8 @@ func _run() -> void:
 
 	game.call("_start_game", "survival")
 	var ambience_director := game.get("audio") as Node
-	_check(ambience_director != null and str(ambience_director.get("ambience_state")) == "table", "Active Survival blackjack hands should use the distinct table ambience loop.")
+	var expected_opening_survival_ambience := "survival" if bool(game.get("round_finished")) else "table"
+	_check(ambience_director != null and str(ambience_director.get("ambience_state")) == expected_opening_survival_ambience, "An active Survival hand should use table ambience; an opening blackjack that resolves immediately should return to Survival ambience.")
 	game.set("enemy_health", 0)
 	game.set("player_health", 14)
 	game.call("_record_encounter_victory")
@@ -599,6 +664,7 @@ func _run() -> void:
 	game.call("_show_menu")
 	var continue_button := game.get("continue_button") as Button
 	_check(continue_button != null and continue_button.visible, "A valid autosaved run should expose Continue Run on the menu.")
+	_check(class_selector != null and continue_button.get_parent() == class_selector.get_parent() and continue_button.get_index() == class_selector.get_index() + 1, "Continue Run should immediately follow class selection so saved progress is prioritized above new-run mode actions.")
 	game.set("player_health", 3)
 	game.set("enemy_health", 1)
 	game.call("_continue_run")
@@ -608,6 +674,26 @@ func _run() -> void:
 	_check(int(game.get("player_health")) == 15 and int(game.get("max_player_health")) == 24, "Continue Run should restore player health and upgrades.")
 	_check(int(game.get("enemy_health")) == 8 and int(game.get("encounter_index")) == 1, "Continue Run should restore encounter progress.")
 	_check((game.get("deck") as Array).size() == 2 and (game.get("player_hand") as Array).size() == 2, "Continue Run should restore the exact remaining cards.")
+
+	# A split hand is a separate restore shape: player_hand mirrors the active
+	# entry in split_hands, while both entries and their double flags are saved.
+	game.set("deck", [_card("2", 2, "♣")])
+	game.set("player_hand", [_card("8", 8, "♠")])
+	game.set("dealer_hand", [_card("10", 10, "♦"), _card("6", 6, "♥")])
+	game.set("split_hands", [[_card("8", 8, "♠")], [_card("9", 9, "♣")]])
+	game.set("split_double_flags", [false, true])
+	game.set("split_hand_index", 0)
+	game.set("split_count", 1)
+	game.set("split_active", true)
+	game.set("round_finished", false)
+	game.set("game_active", true)
+	game.call("_update_ui")
+	game.call("_show_menu")
+	game.call("_continue_run")
+	_check(bool(game.get("split_active")) and int(game.get("split_hand_index")) == 0, "Continue Run should restore the active split hand and index.")
+	_check((game.get("split_hands") as Array).size() == 2 and (game.get("split_double_flags") as Array).size() == 2, "Continue Run should restore both split hands and double flags.")
+	game.call("_stand")
+	_check(bool(game.get("split_active")) and int(game.get("split_hand_index")) == 1 and str((game.get("player_hand") as Array)[0].get("rank", "")) == "9", "A restored split should advance safely to its second hand.")
 	ActiveRunStore.delete_run()
 
 	# Verify a Dungeon victory opens a route map and the elite branch modifies the next room.
@@ -646,6 +732,17 @@ func _run() -> void:
 	game.call("_on_upgrade_selected", "vitality")
 	var route_overlay := game.get("route_panel") as Control
 	_check(route_overlay != null and route_overlay.visible, "Dungeon upgrade selection should lead to a visible route map.")
+	var route_box := route_overlay.get_node_or_null("RouteContent") as Control if route_overlay != null else null
+	var route_guidance := route_box.get_node_or_null("RouteGuidance") as Label if route_box != null else null
+	_check(route_guidance != null and route_guidance.text == "Choose a reward or challenge the Elite.", "Dungeon route guidance should distinguish the reward choices from the Elite challenge.")
+	_check(route_guidance != null and route_guidance.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART, "Dungeon route guidance should wrap at word boundaries when space is constrained.")
+	_check(route_guidance != null and (route_guidance.size_flags_horizontal & Control.SIZE_EXPAND_FILL) == Control.SIZE_EXPAND_FILL, "Dungeon route guidance should expand with its route-panel parent.")
+	var original_route_guidance_size := route_guidance.get_theme_font_size("font_size") if route_guidance != null else 0
+	_check(original_route_guidance_size == 15, "Dungeon route guidance should retain its 15-pixel baseline font size.")
+	game.call("_set_accessibility_text_scale", 2)
+	_check(route_guidance != null and route_guidance.get_theme_font_size("font_size") == 20, "Dungeon route guidance should scale to 130 percent for accessible reading.")
+	game.call("_set_accessibility_text_scale", 0)
+	_check(route_guidance != null and route_guidance.get_theme_font_size("font_size") == original_route_guidance_size, "Dungeon route guidance should return to its baseline font size after text scaling is reset.")
 	_check(bool(game.get("route_pending")), "A Dungeon route choice should remain pending until selected.")
 	game.call("_show_menu")
 	game.call("_continue_run")
@@ -656,7 +753,8 @@ func _run() -> void:
 	_check(not bool(game.get("route_pending")) and int(game.get("next_encounter_health_bonus")) == 4, "Elite route should apply its next-encounter health modifier.")
 	_check(int(game.get("run_damage_bonus")) == 2, "Elite route should grant +2 run damage.")
 	game.call("_next_hand")
-	_check(resumed_audio != null and str(resumed_audio.get("ambience_state")) == "table", "Entering the next Dungeon hand should select table ambience.")
+	var expected_next_hand_ambience := "dungeon" if bool(game.get("round_finished")) else "table"
+	_check(resumed_audio != null and str(resumed_audio.get("ambience_state")) == expected_next_hand_ambience, "Entering the next Dungeon hand should use table ambience while active and return to Dungeon ambience if the opening dealer peek immediately resolves it.")
 	var resumed_enemy_health := int(game.get("enemy_health"))
 	var resumed_enemy_max_health := int(game.get("enemy_max_health"))
 	var resumed_encounter_index := int(game.get("encounter_index"))
@@ -718,6 +816,26 @@ func _run() -> void:
 	else:
 		push_error("BLACKJACK REQUIEM GAME FLOW: FAIL (%d checks)" % failures)
 	quit(1 if failures > 0 else 0)
+
+func _linear_luminance(color: Color) -> float:
+	var red := color.r / 12.92 if color.r <= 0.04045 else pow((color.r + 0.055) / 1.055, 2.4)
+	var green := color.g / 12.92 if color.g <= 0.04045 else pow((color.g + 0.055) / 1.055, 2.4)
+	var blue := color.b / 12.92 if color.b <= 0.04045 else pow((color.b + 0.055) / 1.055, 2.4)
+	return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+func _contrast_ratio(first_color: Color, second_color: Color) -> float:
+	var first := _linear_luminance(first_color)
+	var second := _linear_luminance(second_color)
+	return (maxf(first, second) + 0.05) / (minf(first, second) + 0.05)
+
+func _check_touch_targets(control: Control) -> void:
+	if control is Button or control is HSlider:
+		_check(control.custom_minimum_size.y >= 56.0, "%s should expose at least 56 Godot design units of touch height." % control.name)
+	if control is Button:
+		_check(control.get_theme_stylebox("focus") != null, "%s should have a visible keyboard/controller focus style." % control.name)
+	for child in control.get_children():
+		if child is Control:
+			_check_touch_targets(child)
 
 func _has_imported_core(parent: Node, node_name: String) -> bool:
 	if parent == null:

@@ -1,5 +1,13 @@
 # Release Checklist — BLACKJACK REQUIEM
 
+## Current blocking evidence — 19 December 2026
+
+- **Current branch verification is pending.** `arena/899f04b2-cgame` is at supplied base `481b9c5c30095edc92cad480561679bdc4691193` with an uncommitted continuation patch; no exact-head build/test has run for this tree.
+- **Related PR #30 is not a current-branch pass.** Android-only PR head `7b0d4bb` failed Run `50399722264` at scene/mode-flow after earlier suites passed; exports and emulator job were skipped. The annotation is generic, no artifacts were listed, and full-log retrieval returned EOF. Root cause remains unknown.
+- **Current acceptance blockers:** exact-tree game-flow and CI; Android package/export and emulator runtime; screenshot/readability review; physical Android gameplay and touch/safe-area/performance checks. QA-016/017 code in this working tree remains unverified here, despite historical runs on other SHAs. Do not promote historical Windows smoke results to Android-only release evidence.
+- **Latest verified baseline:** Run #645 / `50340870744` passed all three jobs on base SHA `481b9c5c30095edc92cad480561679bdc4691193`; that does not verify subsequent changes.
+- **Player acceptance remains open:** physical Android gameplay, interactive Windows gameplay, human playtesting, sustained performance/thermal measurements, balance review and final visual/audio review are not satisfied by CI.
+
 A release is ready only when every applicable gate is verified or explicitly documented as blocked/not applicable. Do not infer success from an export alone.
 
 ## Source and governance
