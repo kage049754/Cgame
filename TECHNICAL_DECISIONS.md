@@ -365,3 +365,10 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - The helper now tests the eight-chip ceiling with the overflow button included, then falls back only if the measured widths exceed the two-row budget.
 - Regression: twelve 72px chips in a 434px rail must yield eight visible chips and a reserved N MORE button.
 - Status: code/test committed on ui006-effects-table; exact-head CI pending. Port/rebase after UI-005 and QA-019 release gates.
+
+
+### External HUD research applied to UI-006 — 19 December 2026
+
+- Airogel's mobile HUD guide recommends a compact top status band, a separate short-lived prompt band, a clear center, and flow-based panels to avoid overlap as text grows. Requiem applies those principles to its landscape table: effects remain in a top strip, the central table/Dealer/hands stay visually dominant, and the chip rail uses HFlow measurement rather than fixed character-count placement. Source: https://docs.airogeledit.org/docs/mobile-hud.
+- The AEVI/ONCE accessibility white paper lists HUD customisation for scale, background, colour and flicker. Requiem's UI-006 work preserves text scaling, shape/text markers and reduced-motion behavior; color customization remains tied to the existing appearance system. Source: https://www.aevi.org.es/web/wp-content/uploads/2023/09/White-Paper-on-Accesibility.pdf#page=73.
+- The external sources inform principles only; no existing game's layout or artwork is copied.
