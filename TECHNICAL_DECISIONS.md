@@ -372,3 +372,12 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - Airogel's mobile HUD guide recommends a compact top status band, a separate short-lived prompt band, a clear center, and flow-based panels to avoid overlap as text grows. Requiem applies those principles to its landscape table: effects remain in a top strip, the central table/Dealer/hands stay visually dominant, and the chip rail uses HFlow measurement rather than fixed character-count placement. Source: https://docs.airogeledit.org/docs/mobile-hud.
 - The AEVI/ONCE accessibility white paper lists HUD customisation for scale, background, colour and flicker. Requiem's UI-006 work preserves text scaling, shape/text markers and reduced-motion behavior; color customization remains tied to the existing appearance system. Source: https://www.aevi.org.es/web/wp-content/uploads/2023/09/White-Paper-on-Accesibility.pdf#page=73.
 - The external sources inform principles only; no existing game's layout or artwork is copied.
+
+
+### UI-006 palette contrast thresholds — 19 December 2026
+
+- Added runtime-palette contrast regression using Godot Color.srgb_to_linear() and relative luminance.
+- Require at least 7:1 for label text against chip fill and 4.5:1 for the semantic marker against fill; this preserves readable text and marker distinction in all three categories.
+- Current hex palette calculations: beneficial 13.86:1 text / 8.46:1 marker; harmful 14.70:1 text / 6.82:1 marker; neutral 13.32:1 text / 9.63:1 marker.
+- The marker glyph remains +, !, or •, so category recognition is not color-only.
+- Exact-head Godot test still pending; static ratios do not replace runtime screenshot review.
