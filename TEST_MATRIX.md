@@ -126,6 +126,7 @@ Do not invent target performance budgets. Establish provisional targets only wit
 | Android ARM64 package | APK ZIP integrity, package ID, signature, ARM64 libraries | Must pass; release APK |
 | Android emulator package | x86_64 APK integrity and package checks | Must pass |
 | Emulator runtime | Install, launch, process survival, logcat, gameplay markers and screenshots | Must pass; emulator only |
+| Android active-run save smoke | Fresh emulator app data; default user:// save, Continue discovery, restore, replace, restore, cleanup marker and graceful exit | Must pass on exact SHA; emulator only |
 | Physical Android | Install, launch, touch play, lifecycle, visual/performance review | Separate mandatory release sign-off; never infer from emulator |
 | Windows | No supported package or runtime | Out of scope |
 
@@ -136,3 +137,10 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - **Required runtime evidence:** Exact-head Android 14/API 34 emulator gameplay screenshot at 2400×1080 (1600×720 logical). Visually confirm the Dealer face/upper silhouette is unobstructed, the table remains visible around the centered hand panels, and no header/effects/card/action overlap occurs.
 - **Separate manual evidence:** Physical Android touch reachability, safe-area/cutout behavior and real-device performance remain open; emulator screenshot does not satisfy these checks.
 - **Current status:** Implementation in progress on `ui005-opponent-staging`; automated CI and exact screenshot review pending.
+
+## QA-019 — Android exported-app default-path save/Continue smoke
+
+- Dedicated x86_64 APK uses the production user:// save path and refuses to run if the primary, .tmp, or .bak already exists.
+- CI clears app data only on its disposable emulator, then requires initial save, Continue Run discovery, first restore, replacement restore, cleanup marker, graceful process exit, and clean app-scoped logs.
+- Inspect the exact APK artifact, signature, package ID, x86_64 ABI, emulator install/launch evidence, both success markers, process exit and diagnostic bundle.
+- This does not prove process-restart durability under power loss or physical-device behavior.
