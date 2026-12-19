@@ -186,7 +186,7 @@ The finished game must deliver the complete visual and audio experience below. T
 
 | Requirement | Current baseline | Completion target |
 | --- | --- | --- |
-| 3D opponent/boss models and scenes | Partial — low-poly/procedural Dealer, Shark and Reaper models plus isolated rig previews exist; in Run #809 only a tiny Dealer face/hat sliver is visible between cards, with no readable upper-body silhouette. | Original, distinct 3D Dealer, Shark, and Reaper models/scenes with integrated lighting, staging, and encounter presentation. |
+| 3D opponent/boss models and scenes | Partial — low-poly/procedural Dealer, Shark and Reaper models plus isolated rig previews exist. UI-005 is verified on Run #50445117210 (artifact 17291554021): Dealer face, both shoulders and upper torso are visible above the hand panel. The centered effects ticker still crosses the stage; UI-006 is moving it to a compact left-aligned rail with projected shoulder clearance. | Original, distinct 3D Dealer, Shark, and Reaper models/scenes with integrated lighting, staging, and encounter presentation. |
 | Card graphics and custom artwork | Partial — original card faces, backs and court portraits exist and appear in gameplay preview; consistency, readability and final presentation polish remain. | Original, legible card faces/backs and cohesive table, class, opponent, and environment artwork; no placeholder art as final content. |
 | Card dealing animations | Not implemented | Smooth deal, draw, flip/reveal, hit, stand, and result animations with responsive timing. |
 | Damage and attack animations | Not implemented | Readable opponent/player attack, hit reaction, damage, shield, healing, and ability feedback. |
