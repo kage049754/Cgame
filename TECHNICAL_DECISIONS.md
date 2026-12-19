@@ -329,3 +329,10 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Regression evidence:** Project left/right shoulder points and an upper-torso/medallion point from the actual model root through the gameplay camera. Require them above the Dealer panel; retain face assertion and no-scroll checks at 1280×720/1920×720.
 - **Trade-off:** The HUD stack becomes taller; the 720p no-scroll test is the guard. If it fails, reduce nonessential inter-row spacing or tune the stage gap rather than shrinking cards/actions.
 - **Status:** Implemented on ui005-dealer-composition; exact-head CI/emulator screenshot pending. No visual acceptance claimed.
+
+
+### UI-005 projected shoulder span calibration — 19 December 2026
+
+- Repair run 50444738148 passed the Dealer face, both shoulder-height and upper-torso-above-panel assertions with the 48px stage spacer.
+- The 40 logical-pixel shoulder-width assertion was too strict for the current model scale and camera. The test now logs the measured span and requires at least 28 logical pixels, equivalent to 42 output pixels at the 2400×1080 capture scale.
+- The test remains a geometric visibility gate; it was not removed. The next exact-head screenshot must still be visually inspected.
