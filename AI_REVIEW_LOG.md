@@ -94,3 +94,13 @@ This log records actual external contributions, reviews, and decisions. It is no
 - **Disposition:** READY FOR PR #32 into `android-only-release`; post-merge exact-head CI remains required.
 
 
+
+
+### ARISE-0025 / QA-019 — Android save smoke and UI review (19 December 2026)
+
+- Operating mode: Mode A; no current-session LMArena reply was visible in Issue #27.
+- Evidence: Issue #27 comment 7860795713; PR #33 merge a417d0b508c86664ba32705d2a13e0fc463e04c3; Run #810 (50399605710) originally cancelled; rerun validation job 155644066957 in progress.
+- Review disposition: UI-005 remains In progress pending exact-head CI and screenshot inspection. Node visibility or a projected face bound alone is insufficient; meaningful upper-body visibility and composition must be inspected.
+- QA-019 implementation: Dedicated Android x86_64 save-smoke export, in-app cleanup marker, emulator runner and CI package/signature/ABI checks committed on qa019-android-save-smoke.
+- Verification: Not yet performed on the feature branch. No build, APK, emulator save/Continue runtime, or artifact is claimed.
+- Remaining risks: Android command-line launch behavior, user:// storage behavior, graceful exit and logcat marker capture must be proven by the exact-head run. Physical-device and human visual checks remain open.
