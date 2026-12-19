@@ -334,7 +334,7 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 
 ### Decision
 
-- Replace the plain ticker with an `EFFECTS` header and an `HFlowContainer` status rail. Show at most eight individual chips plus a `N MORE` button. The button opens a compact touch-friendly overlay listing every remaining effect; tooltips are supplemental, not the only way to read overflow.
+- Replace the plain ticker with an `EFFECTS` header and an `HFlowContainer` status rail. Cap the rail at min(520px, usable viewport width − 32px); measure each label at the current accessibility text scale and clamp chips to 72–144px. Pack a width-driven visible count into at most two rows, with an eight-chip ceiling, and reserve a `N MORE` button whenever effects are omitted. The button opens a compact touch-friendly overlay listing every omitted effect; tooltips are supplemental, not the only way to read overflow.
 - Each chip uses a marker and text as well as a semantic tone: `+` for beneficial, `!` for harmful, `•` for neutral. Default unknown effects to neutral. Use a maximum of two rows in the main HUD; truncate long visible labels with an ellipsis while preserving the full text in the overlay/tooltip. Show a `CLEAR` chip when no effects are active.
 - Keep the main rail visually secondary: small uppercase `EFFECTS` header, compact 12px labels, modest spacing, restrained charcoal/plum panels, antique-gold outline for beneficial state, deep crimson only for harmful state, and parchment text. Do not use color as the sole signal.
 - Shift the table felt from green to deep plum-charcoal `#1B151F` (Godot `Color("#1B151F")`), roughness 0.92 and metallic 0.02. Preserve the existing gold rim, stage details and lighting; do not add a texture/shader in this task.
@@ -348,5 +348,12 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 
 ### Revisit triggers
 
-- Revisit chip count/spacing if more than two rows appear at 1600×720, 1280×720 or 1920×720; if the overlay obscures the hand/actions; if text is not readable at 2400×1080 screenshot scale; or if the table becomes too dark under Android lighting.
+- Revisit chip count/spacing if more than two rows or clipping appears at 640×360 (100%/130% text scale), 1280×720, 1600×720 or 1920×720; if the overlay obscures the hand/actions; if text is not readable at 2400×1080 screenshot scale; or if the table becomes too dark under Android lighting.
 - Final acceptance requires automated layout tests, Android emulator screenshot review, and separate physical-device touch/safe-area review.
+
+### Responsive-width refinement — 19 December 2026
+
+- Fixed-count-only visibility was rejected because a fixed eight chips can crowd or clip a compact phone rail even if a two-row assertion passes. The implementation now measures the current text width, clamps each chip to 72–144px, caps the rail at 520px/usable safe viewport width, packs at most eight visible chips into two rows, and reserves the accurate N MORE button for omitted effects.
+- At 640×360, 100% and 130% text-scale checks cover rail containment, two-row limit, overlay containment, and scaled overflow text. The 1280×720/1600×720/1920×720 tests retain no-scroll and no-clipping checks.
+- Trade-off: a narrow display may show fewer visible effects, but every omitted label remains accessible in the overlay. This is preferable to reducing touch targets or forcing a third row.
+- Status: source/test changes are committed on ui006-effects-table; CI and screenshot review remain pending. Rebase/port after UI-005 and QA-019 release gates.
