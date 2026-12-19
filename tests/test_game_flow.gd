@@ -13,8 +13,12 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	var test_viewport := SubViewport.new()
+	test_viewport.size = Vector2i(1280, 720)
+	test_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(test_viewport)
 	var game: Node3D = MainScene.instantiate()
-	root.add_child(game)
+	test_viewport.add_child(game)
 	await process_frame
 
 	var menu := game.get("menu_panel") as Control
@@ -125,7 +129,7 @@ func _run() -> void:
 	_check(dungeon_mode_button != null and dungeon_mode_button.visible and dungeon_mode_button.custom_minimum_size.y >= 48.0, "Dungeon Run must remain visible with a mobile-sized touch target.")
 	_check(continue_mode_button != null and continue_mode_button.custom_minimum_size.y >= 48.0, "Continue Run must retain a mobile-sized touch target when a run is available.")
 	_check(game.get("audio_settings_button") != null and game.get("accessibility_settings_button") != null, "Lobby audio and accessibility settings must remain reachable after compaction.")
-	var viewport_size := game.size
+	var viewport_size := game.get_viewport().get_visible_rect().size
 	_check(menu.size.x <= viewport_size.x and menu.size.y <= viewport_size.y, "Main menu should fit inside the current viewport (menu %.0fx%.0f, viewport %.0fx%.0f)." % [menu.size.x, menu.size.y, viewport_size.x, viewport_size.y])
 	var menu_rect := menu.get_global_rect()
 	var visible_rect := game.get_viewport().get_visible_rect()
@@ -159,10 +163,9 @@ func _run() -> void:
 
 	# The headless test starts with a square viewport for strict centering checks.
 	# The no-scroll acceptance gate belongs to the actual Android landscape aspect.
-	var original_window_size: Vector2i = root.size
+	var original_window_size: Vector2i = test_viewport.size
 	var original_continue_visibility := continue_mode_button.visible if continue_mode_button != null else false
-	root.size = Vector2i(1600, 720)
-	game.size = Vector2(1600, 720)
+	test_viewport.size = Vector2i(1600, 720)
 	await process_frame
 	game.call("_apply_responsive_layout")
 	if continue_mode_button != null:
@@ -177,8 +180,7 @@ func _run() -> void:
 	_check(continue_mode_button != null and continue_mode_button.visible and landscape_menu_rect.encloses(continue_mode_button.get_global_rect()), "Continue Run should remain visible and inside the landscape menu.")
 	if continue_mode_button != null:
 		continue_mode_button.visible = original_continue_visibility
-	root.size = original_window_size
-	game.size = Vector2(original_window_size)
+	test_viewport.size = original_window_size
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
@@ -191,8 +193,7 @@ func _run() -> void:
 	_check(player_score != null, "Player score label must be connected to the UI.")
 
 	# Verify the deterministic gameplay preview at the Android landscape target.
-	root.size = Vector2i(1600, 720)
-	game.size = Vector2(1600, 720)
+	test_viewport.size = Vector2i(1600, 720)
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
@@ -276,13 +277,12 @@ func _run() -> void:
 	var wide_rail_max := float(game.call("_effects_rail_max_width", 1280.0))
 	_check(absf(compact_rail_max - 280.0) < 0.1 and absf(wide_rail_max - 520.0) < 0.1, "The rail should use a 280px compact cap and reach the 520px wide cap.")
 	_check(transition_rail_after >= transition_rail_before and transition_rail_after - transition_rail_before <= 2.0, "The responsive rail width should scale continuously without a breakpoint jump.")
-	var preview_window_size := root.size
+	var preview_window_size := test_viewport.size
 	game.call("_render_effect_chips", long_effect_fixture)
 	await process_frame
 	for target_viewport_size in [Vector2i(1280, 720), Vector2i(1920, 720)]:
-		root.size = target_viewport_size
-		game.size = Vector2(target_viewport_size)
-		await process_frame
+		test_viewport.size = target_viewport_size
+			await process_frame
 		game.call("_apply_responsive_layout")
 		await process_frame
 		var resized_hands := (game.get("hands_container") as BoxContainer).get_children()
@@ -297,8 +297,7 @@ func _run() -> void:
 		_check(_effect_chip_row_count(effects_chip_row) <= 2, "Long effect rails should stay within two rows at alternate landscape widths.")
 		_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Long effect rails should not force vertical scrolling at alternate landscape widths.")
 	var original_accessibility_state: Dictionary = (game.get("accessibility_state") as Dictionary).duplicate(true)
-	root.size = Vector2i(640, 360)
-	game.size = Vector2(640, 360)
+	test_viewport.size = Vector2i(640, 360)
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
@@ -321,7 +320,7 @@ func _run() -> void:
 	var compact_overflow_button := game.get("effects_overflow_button") as Button
 	_check(_effect_chip_row_count(effects_chip_row) <= 2 and compact_overflow_button != null and compact_overflow_button.visible, "The compact 640×360 effect rail should preserve its two-row limit and overflow access.")
 	_check(compact_overflow_button != null and compact_panel_rect.encloses(compact_overflow_button.get_global_rect()), "The compact overflow control should remain inside the effects rail.")
-	print("UI006_COMPACT_LAYOUT viewport=", game.size, " panel=", compact_panel_rect, " row=", compact_rail_rect, " button=", compact_overflow_button.get_global_rect() if compact_overflow_button != null else Rect2())
+	print("UI006_COMPACT_LAYOUT viewport=", game.get_viewport().get_visible_rect().size, " panel=", compact_panel_rect, " row=", compact_rail_rect, " button=", compact_overflow_button.get_global_rect() if compact_overflow_button != null else Rect2())
 	for compact_child in effects_chip_row.get_children():
 		var compact_child_rect := (compact_child as Control).get_global_rect()
 		_check(compact_rail_rect.encloses(compact_child_rect), "Compact effect chips and overflow control should not clip outside the rail.")
@@ -340,7 +339,7 @@ func _run() -> void:
 	if compact_overflow_button != null:
 		compact_overflow_button.emit_signal("pressed")
 		await process_frame
-		var compact_viewport_rect := Rect2(Vector2.ZERO, game.size)
+		var compact_viewport_rect := Rect2(Vector2.ZERO, game.get_viewport().get_visible_rect().size)
 		_check(effects_overflow_popup != null and compact_viewport_rect.encloses(effects_overflow_popup.get_global_rect()), "The effects overlay should stay inside the 640×360 viewport at 130% text scaling.")
 		var compact_overflow_row := effects_overflow_list.get_child(0) as HBoxContainer if effects_overflow_list != null and effects_overflow_list.get_child_count() > 0 else null
 		var compact_overflow_label := compact_overflow_row.find_child("OverflowEffectLabel", true, false) as Label if compact_overflow_row != null else null
@@ -355,8 +354,7 @@ func _run() -> void:
 			await process_frame
 	game.set("accessibility_state", original_accessibility_state)
 	game.call("_apply_accessibility_settings")
-	root.size = preview_window_size
-	game.size = Vector2(preview_window_size)
+	test_viewport.size = preview_window_size
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
@@ -435,7 +433,7 @@ func _run() -> void:
 		overflow_button.emit_signal("pressed")
 		await process_frame
 		_check(effects_overflow_popup != null and effects_overflow_popup.visible, "The MORE control should open the touch-friendly effects overlay.")
-		var popup_viewport_rect := Rect2(Vector2.ZERO, game.size)
+		var popup_viewport_rect := Rect2(Vector2.ZERO, game.get_viewport().get_visible_rect().size)
 		_check(effects_overflow_popup != null and popup_viewport_rect.encloses(effects_overflow_popup.get_global_rect()), "The effects overlay should remain inside the viewport safe bounds.")
 		_check(effects_overflow_list != null and effects_overflow_list.get_child_count() == omitted_effect_count, "The effects overlay should list every omitted effect.")
 		var overflow_text := ""
@@ -483,8 +481,7 @@ func _run() -> void:
 	var preview_save := ActiveRunStore.load_run()
 	_check(not bool(preview_save.get("valid", false)), "Gameplay preview must not persist an ActiveRunStore save.")
 	game.set("gameplay_preview_mode", false)
-	root.size = original_window_size
-	game.size = Vector2(original_window_size)
+	test_viewport.size = original_window_size
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
