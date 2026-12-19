@@ -333,7 +333,7 @@ func _run() -> void:
 	if compact_overflow_button != null:
 		compact_overflow_button.emit_signal("pressed")
 		await process_frame
-		var compact_viewport_rect := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size)
+		var compact_viewport_rect := Rect2(Vector2.ZERO, game.get_viewport().get_visible_rect().size)
 		_check(effects_overflow_popup != null and compact_viewport_rect.encloses(effects_overflow_popup.get_global_rect()), "The effects overlay should stay inside the 640×360 viewport at 130% text scaling.")
 		var compact_overflow_row := effects_overflow_list.get_child(0) as HBoxContainer if effects_overflow_list != null and effects_overflow_list.get_child_count() > 0 else null
 		var compact_overflow_label := compact_overflow_row.find_child("OverflowEffectLabel", true, false) as Label if compact_overflow_row != null else null
@@ -426,7 +426,7 @@ func _run() -> void:
 		overflow_button.emit_signal("pressed")
 		await process_frame
 		_check(effects_overflow_popup != null and effects_overflow_popup.visible, "The MORE control should open the touch-friendly effects overlay.")
-		var popup_viewport_rect := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size)
+		var popup_viewport_rect := Rect2(Vector2.ZERO, game.get_viewport().get_visible_rect().size)
 		_check(effects_overflow_popup != null and popup_viewport_rect.encloses(effects_overflow_popup.get_global_rect()), "The effects overlay should remain inside the viewport safe bounds.")
 		_check(effects_overflow_list != null and effects_overflow_list.get_child_count() == omitted_effect_count, "The effects overlay should list every omitted effect.")
 		var overflow_text := ""

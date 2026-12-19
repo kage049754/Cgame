@@ -2507,6 +2507,7 @@ func _truncate_effect_chip_label(value: String, label: Label, max_width: float) 
 			return visible_text + "…"
 		visible_text = visible_text.substr(0, visible_text.length() - 1).strip_edges()
 		truncated = true
+	return visible_text + ("…" if truncated else "")
 
 func _effect_chip_style(category: String) -> StyleBoxFlat:
 	var palette := _effect_chip_palette(category)
