@@ -258,7 +258,7 @@ func _run() -> void:
 		_check(first_card.custom_minimum_size.x >= 88.0 and first_card.custom_minimum_size.y >= 126.0, "Gameplay cards should meet the enlarged 88×126 logical size target.")
 	_check(preview_dealer_cards != null and preview_dealer_cards.get_child_count() == 2, "Gameplay preview should render both dealer cards.")
 	if preview_player_cards != null:
-		var original_preview_hand := game.get("player_hand").duplicate(true)
+		var original_preview_hand: Array = (game.get("player_hand") as Array).duplicate(true)
 		var five_card_fixture: Array[Dictionary] = [_card("A", 1, "♠"), _card("4", 4, "♥"), _card("6", 6, "♦"), _card("8", 8, "♣"), _card("K", 10, "♠")]
 		game.call("_render_card_visuals", preview_player_cards, five_card_fixture, false)
 		await process_frame
