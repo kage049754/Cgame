@@ -16,6 +16,16 @@ const DealerOpponentScene = preload("res://scenes/opponents/dealer.tscn")
 const SharkOpponentScene = preload("res://scenes/opponents/shark.tscn")
 const ReaperOpponentScene = preload("res://scenes/opponents/reaper.tscn")
 
+const EFFECTS_RAIL_MAX_WIDTH := 520.0
+const EFFECTS_RAIL_HEADER_WIDTH := 62.0
+const EFFECTS_RAIL_HEADER_GAP := 8.0
+const EFFECTS_RAIL_HORIZONTAL_PADDING := 16.0
+const EFFECT_CHIP_MIN_WIDTH := 72.0
+const EFFECT_CHIP_MAX_WIDTH := 144.0
+const EFFECT_CHIP_GAP := 8.0
+const EFFECT_CHIP_MAX_ROWS := 2
+const EFFECT_MORE_BUTTON_WIDTH := 92.0
+
 var deck: Array = []
 var player_hand: Array = []
 var dealer_hand: Array = []
@@ -765,6 +775,9 @@ func _apply_responsive_layout() -> void:
 	var safe_right := safe_insets.z
 	var safe_bottom := safe_insets.w
 	var usable_width := maxf(200.0, viewport_size.x - safe_left - safe_right)
+	if effects_panel != null:
+		effects_panel.custom_maximum_size.x = minf(EFFECTS_RAIL_MAX_WIDTH, maxf(200.0, usable_width - 32.0))
+		effects_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var usable_height := maxf(280.0, viewport_size.y - safe_top - safe_bottom)
 	var safe_center_offset := Vector2((safe_left - safe_right) * 0.5, (safe_top - safe_bottom) * 0.5)
 	var is_landscape := viewport_size.x > viewport_size.y
@@ -1242,7 +1255,8 @@ func _build_interface() -> void:
 	stats.add_child(enemy_health_label)
 	effects_panel = PanelContainer.new()
 	effects_panel.name = "EffectsPanel"
-	effects_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	effects_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+effects_panel.custom_maximum_size.x = EFFECTS_RAIL_MAX_WIDTH
 	effects_panel.custom_minimum_size.y = 34
 	var effects_panel_style := StyleBoxFlat.new()
 	effects_panel_style.bg_color = Color(0.035, 0.028, 0.045, 0.44)
@@ -1267,7 +1281,7 @@ func _build_interface() -> void:
 	effects_chip_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	effects_chip_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	effects_chip_row.custom_minimum_size.y = 24
-	effects_chip_row.add_theme_constant_override("h_separation", 5)
+	effects_chip_row.add_theme_constant_override("h_separation", EFFECT_CHIP_GAP)
 	effects_chip_row.add_theme_constant_override("v_separation", 3)
 	effects_layout.add_child(effects_chip_row)
 	content.add_child(effects_panel)
@@ -2464,10 +2478,20 @@ func _effect_chip_palette(category: String) -> Dictionary:
 		_:
 			return {"fill": Color("#19161E"), "border": Color("#5C4B3B"), "marker": Color("#C8BDAA"), "text": Color("#E8DDCC")}
 
-func _truncate_effect_chip_label(value: String) -> String:
-	if value.length() <= 24:
-		return value
-	return value.substr(0, 21).strip_edges() + "…"
+func _truncate_effect_chip_label(value: String, label: Label, max_width: float) -> String:
+	var font := label.get_theme_font("font")
+	var font_size := label.get_theme_font_size("font_size")
+	var marker := _effect_chip_marker(value)
+	var visible_text := value
+	var truncated := false
+	while true:
+		var candidate := "%s %s" % [marker, visible_text + ("…" if truncated else "")]
+		if font == null or font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x <= max_width:
+			return visible_text + ("…" if truncated else "")
+		if visible_text.length() <= 1:
+			return visible_text + "…"
+		visible_text = visible_text.substr(0, visible_text.length() - 1).strip_edges()
+		truncated = true
 
 func _effect_chip_style(category: String) -> StyleBoxFlat:
 	var palette := _effect_chip_palette(category)
@@ -2496,6 +2520,52 @@ func _effect_button_style(fill: Color, border: Color) -> StyleBoxFlat:
 	style.content_margin_bottom = 4
 	return style
 
+func _effect_chip_available_width() -> float:
+	if effects_chip_row != null and effects_chip_row.size.x > 1.0:
+		return maxf(EFFECT_MORE_BUTTON_WIDTH, effects_chip_row.size.x)
+	var viewport_width := get_viewport().get_visible_rect().size.x
+	var rail_width := minf(EFFECTS_RAIL_MAX_WIDTH, maxf(200.0, viewport_width - 32.0))
+	return maxf(EFFECT_MORE_BUTTON_WIDTH, rail_width - EFFECTS_RAIL_HEADER_WIDTH - EFFECTS_RAIL_HEADER_GAP - EFFECTS_RAIL_HORIZONTAL_PADDING)
+
+func _effect_chip_layout_fits(
+	chip_widths: Array[float],
+	visible_count: int,
+	total_count: int,
+	available_width: float,
+	overflow_width: float
+) -> bool:
+	var row_count := 1
+	var row_width := 0.0
+	for index in range(visible_count):
+		var chip_width := chip_widths[index]
+		var required_width := chip_width if is_zero_approx(row_width) else EFFECT_CHIP_GAP + chip_width
+		if row_width + required_width > available_width:
+			row_count += 1
+			row_width = chip_width
+		else:
+			row_width += required_width
+		if row_count > EFFECT_CHIP_MAX_ROWS:
+			return false
+	if visible_count < total_count:
+		var more_width := overflow_width if is_zero_approx(row_width) else EFFECT_CHIP_GAP + overflow_width
+		if row_width + more_width > available_width:
+			row_count += 1
+			row_width = overflow_width
+		else:
+			row_width += more_width
+	return row_count <= EFFECT_CHIP_MAX_ROWS
+
+func _calculate_visible_effect_chip_count(chip_widths: Array[float], available_width: float) -> int:
+	var total_count := chip_widths.size()
+	if total_count == 0:
+		return 0
+	if _effect_chip_layout_fits(chip_widths, total_count, total_count, available_width, EFFECT_MORE_BUTTON_WIDTH):
+		return total_count
+	for visible_count in range(total_count - 1, -1, -1):
+		if _effect_chip_layout_fits(chip_widths, visible_count, total_count, available_width, EFFECT_MORE_BUTTON_WIDTH):
+			return visible_count
+	return 0
+
 func _make_effect_chip(effect_text: String) -> PanelContainer:
 	var category := _effect_chip_category(effect_text)
 	var palette := _effect_chip_palette(category)
@@ -2506,11 +2576,19 @@ func _make_effect_chip(effect_text: String) -> PanelContainer:
 	chip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	chip.tooltip_text = effect_text
 	chip.add_theme_stylebox_override("panel", _effect_chip_style(category))
-	var chip_label := _label("%s %s" % [_effect_chip_marker(effect_text), _truncate_effect_chip_label(effect_text)], 12, text_color)
+	var chip_label := _label("", 12, text_color)
 	chip_label.name = "EffectChipLabel"
-	chip_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	chip_label.set_meta("accessibility_base_font_size", 12)
+	var scale := float(accessibility_state.get("text_scale", 1.0))
+	var scaled_font_size := maxi(8, roundi(12.0 * scale))
+	chip_label.add_theme_font_size_override("font_size", scaled_font_size)
+	chip_label.text = "%s %s" % [_effect_chip_marker(effect_text), _truncate_effect_chip_label(effect_text, chip_label, EFFECT_CHIP_MAX_WIDTH - 24.0)]
+	chip_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	chip_label.custom_minimum_size.y = 16
 	chip_label.clip_text = true
+	var chip_font := chip_label.get_theme_font("font")
+	var measured_width := chip_font.get_string_size(chip_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, scaled_font_size).x if chip_font != null else EFFECT_CHIP_MAX_WIDTH - 24.0
+	chip.custom_minimum_size.x = clampf(measured_width + 24.0, EFFECT_CHIP_MIN_WIDTH, EFFECT_CHIP_MAX_WIDTH)
 	chip.add_child(chip_label)
 	return chip
 
@@ -2526,15 +2604,25 @@ func _render_effect_chips(active_effects: Array[String]) -> void:
 		effects_chip_row.add_child(_make_effect_chip("CLEAR"))
 		_hide_effect_overflow()
 		return
-	var visible_count := mini(8, active_effects.size())
-	for index in range(visible_count):
-		effects_chip_row.add_child(_make_effect_chip(active_effects[index]))
-	for index in range(visible_count, active_effects.size()):
-		effects_overflow_items.append(active_effects[index])
+
+	var candidate_chips: Array[PanelContainer] = []
+	var chip_widths: Array[float] = []
+	for effect_text in active_effects:
+		var chip := _make_effect_chip(effect_text)
+		candidate_chips.append(chip)
+		chip_widths.append(chip.custom_minimum_size.x)
+	var visible_count := _calculate_visible_effect_chip_count(chip_widths, _effect_chip_available_width())
+	for index in range(candidate_chips.size()):
+		if index < visible_count:
+			effects_chip_row.add_child(candidate_chips[index])
+		else:
+			candidate_chips[index].free()
+			effects_overflow_items.append(active_effects[index])
+
 	if not effects_overflow_items.is_empty():
 		var more_button := _button("%d MORE" % effects_overflow_items.size(), 11)
 		more_button.name = "EffectsOverflowButton"
-		more_button.custom_minimum_size = Vector2(92, 48)
+		more_button.custom_minimum_size = Vector2(EFFECT_MORE_BUTTON_WIDTH, 48.0)
 		more_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		more_button.add_theme_stylebox_override("normal", _effect_button_style(Color("#211A26"), Color("#8B6A3D")))
 		more_button.add_theme_stylebox_override("hover", _effect_button_style(Color("#332438"), Color("#C8A050")))
