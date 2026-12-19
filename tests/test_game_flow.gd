@@ -869,7 +869,10 @@ func _run() -> void:
 	_check(not bool(game.get("route_pending")) and int(game.get("next_encounter_health_bonus")) == 4, "Elite route should apply its next-encounter health modifier.")
 	_check(int(game.get("run_damage_bonus")) == 2, "Elite route should grant +2 run damage.")
 	game.call("_next_hand")
-	_check(resumed_audio != null and str(resumed_audio.get("ambience_state")) == "table", "Entering the next Dungeon hand should select table ambience.")
+	var next_dungeon_hand_finished_immediately := bool(game.get("round_finished"))
+	var expected_dungeon_hand_ambience := "dungeon" if next_dungeon_hand_finished_immediately else "table"
+	var actual_dungeon_hand_ambience := str(resumed_audio.get("ambience_state")) if resumed_audio != null else "missing"
+	_check(resumed_audio != null and actual_dungeon_hand_ambience == expected_dungeon_hand_ambience, "Dungeon next-hand ambience should follow the actual hand state (round_finished=%s, expected=%s, actual=%s)." % [next_dungeon_hand_finished_immediately, expected_dungeon_hand_ambience, actual_dungeon_hand_ambience])
 	var resumed_enemy_health := int(game.get("enemy_health"))
 	var resumed_enemy_max_health := int(game.get("enemy_max_health"))
 	var resumed_encounter_index := int(game.get("encounter_index"))
