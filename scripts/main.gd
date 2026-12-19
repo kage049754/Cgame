@@ -129,6 +129,7 @@ var effects_overflow_popup: PanelContainer
 var effects_overflow_list: VBoxContainer
 var effects_overflow_close_button: Button
 var effects_overflow_items: Array[String] = []
+var active_effects_cache: Array[String] = []
 var hit_button: Button
 var stand_button: Button
 var double_button: Button
@@ -787,6 +788,8 @@ func _apply_responsive_layout() -> void:
 		var effects_rail_width := minf(effects_rail_max_width, maxf(200.0, usable_width - 32.0))
 		effects_panel.custom_minimum_size.x = effects_rail_width
 		effects_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		if effects_chip_row != null and not active_effects_cache.is_empty():
+			_render_effect_chips(active_effects_cache)
 	var usable_height := maxf(280.0, viewport_size.y - safe_top - safe_bottom)
 	var safe_center_offset := Vector2((safe_left - safe_right) * 0.5, (safe_top - safe_bottom) * 0.5)
 	var is_landscape := viewport_size.x > viewport_size.y
@@ -823,8 +826,8 @@ func _apply_responsive_layout() -> void:
 		_set_centered_panel_layout(accessibility_settings_panel, accessibility_size, safe_center_offset)
 	if class_selector != null:
 		class_selector.custom_minimum_size = Vector2(maxf(200.0, menu_width - 48.0), 44.0 if is_landscape else 46.0)
-	var horizontal_margin := minf(28.0, viewport_size.x * 0.04)
-	var vertical_margin := minf(22.0, viewport_size.y * 0.025)
+	var horizontal_margin := minf(20.0, viewport_size.x * 0.02)
+	var vertical_margin := 0.0 if viewport_size.x > viewport_size.y else minf(22.0, viewport_size.y * 0.025)
 	game_panel.offset_left = safe_left + horizontal_margin
 	game_panel.offset_right = -(safe_right + horizontal_margin)
 	if hands_container != null:
@@ -837,6 +840,17 @@ func _apply_responsive_layout() -> void:
 				hand_control.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	game_panel.offset_top = safe_top + vertical_margin
 	game_panel.offset_bottom = -(safe_bottom + vertical_margin)
+	var gameplay_panel_style := game_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	if gameplay_panel_style != null:
+		gameplay_panel_style.content_margin_left = 4
+		gameplay_panel_style.content_margin_right = 4
+		gameplay_panel_style.content_margin_top = 4
+		gameplay_panel_style.content_margin_bottom = 4
+	var game_scroll := game_panel.find_child("GameScroll", true, false) as ScrollContainer
+	if game_scroll != null and game_scroll.get_child_count() > 0:
+		var game_content := game_scroll.get_child(0) as Control
+		if game_content != null:
+			game_content.custom_minimum_size.x = maxf(0.0, viewport_size.x - safe_left - safe_right - horizontal_margin * 2.0 - 8.0)
 	if effects_overflow_popup != null:
 		var overflow_width: float = minf(520.0, maxf(240.0, usable_width - 32.0))
 		var overflow_height: float = minf(360.0, maxf(220.0, usable_height - 32.0))
@@ -1221,15 +1235,15 @@ func _build_interface() -> void:
 	game_panel.offset_right = -28
 	game_panel.offset_bottom = -22
 	var gameplay_panel_style := _panel_style(Color(0.025, 0.022, 0.025, 0.08), Color(0.34, 0.25, 0.17))
-	gameplay_panel_style.content_margin_left = 12
-	gameplay_panel_style.content_margin_right = 12
-	gameplay_panel_style.content_margin_top = 6
-	gameplay_panel_style.content_margin_bottom = 6
+	gameplay_panel_style.content_margin_left = 4
+	gameplay_panel_style.content_margin_right = 4
+	gameplay_panel_style.content_margin_top = 4
+	gameplay_panel_style.content_margin_bottom = 4
 	game_panel.add_theme_stylebox_override("panel", gameplay_panel_style)
 	root_ui.add_child(game_panel)
 
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 2)
+	content.add_theme_constant_override("separation", 1)
 	var game_scroll := ScrollContainer.new()
 	game_scroll.name = "GameScroll"
 	game_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1293,6 +1307,17 @@ func _build_interface() -> void:
 	effects_chip_row.add_theme_constant_override("h_separation", EFFECT_CHIP_GAP)
 	effects_chip_row.add_theme_constant_override("v_separation", 3)
 	effects_layout.add_child(effects_chip_row)
+	effects_overflow_button = _button("MORE", 11)
+	effects_overflow_button.name = "EffectsOverflowButton"
+	effects_overflow_button.custom_minimum_size = Vector2(EFFECT_MORE_BUTTON_WIDTH, 48)
+	effects_overflow_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	effects_overflow_button.add_theme_stylebox_override("normal", _effect_button_style(Color("#211A26"), Color("#8B6A3D")))
+	effects_overflow_button.add_theme_stylebox_override("hover", _effect_button_style(Color("#332438"), Color("#C8A050")))
+	effects_overflow_button.add_theme_stylebox_override("pressed", _effect_button_style(Color("#151014"), Color("#C8A050")))
+	effects_overflow_button.tooltip_text = "View all active effects"
+	effects_overflow_button.visible = false
+	effects_overflow_button.pressed.connect(_show_effect_overflow)
+	effects_layout.add_child(effects_overflow_button)
 	content.add_child(effects_panel)
 
 	effects_overflow_popup = PanelContainer.new()
@@ -2213,7 +2238,7 @@ func _use_class_ability() -> void:
 		_pulse_combat_label(player_health_label, Color(0.35, 1.0, 0.58))
 		audio.heal()
 	if shield > shield_before_ability:
-		_pulse_combat_label(effects_label, Color(0.38, 0.72, 1.0))
+		_pulse_combat_label(effects_panel, Color(0.38, 0.72, 1.0))
 		audio.shield()
 	if enemy_health < enemy_health_before_ability:
 		_pulse_combat_label(enemy_health_label, Color(1.0, 0.72, 0.34))
@@ -2454,7 +2479,7 @@ func _resolve_round() -> void:
 		_play_opponent_attack()
 		_play_player_hit_reaction()
 	if shield < shield_before:
-		_pulse_combat_label(effects_label, Color(0.38, 0.72, 1.0))
+		_pulse_combat_label(effects_panel, Color(0.38, 0.72, 1.0))
 	if enemy_health <= 0:
 		_record_encounter_victory()
 	if player_health <= 0:
@@ -2540,59 +2565,42 @@ func _effects_rail_max_width(viewport_width: float) -> float:
 	var expansion := clampf((viewport_width - 960.0) / 320.0, 0.0, 1.0)
 	return lerpf(EFFECTS_RAIL_COMPACT_MAX_WIDTH, EFFECTS_RAIL_MAX_WIDTH, expansion)
 
-func _effect_chip_available_width() -> float:
-	if effects_chip_row != null and effects_chip_row.size.x > 1.0:
-		return maxf(EFFECT_MORE_BUTTON_WIDTH, effects_chip_row.size.x)
-	var viewport_size := get_viewport().get_visible_rect().size
-	var physical_screen_size := DisplayServer.screen_get_size()
-	var display_safe_rect := DisplayServer.get_display_safe_area()
-	var safe_insets := SafeAreaLayout.calculate_insets(viewport_size, physical_screen_size, display_safe_rect)
-	var usable_width := maxf(200.0, viewport_size.x - safe_insets.x - safe_insets.z)
-	var rail_max_width := _effects_rail_max_width(viewport_size.x)
-	var rail_width := minf(rail_max_width, maxf(200.0, usable_width - 32.0))
-	return maxf(EFFECT_MORE_BUTTON_WIDTH, rail_width - EFFECTS_RAIL_HEADER_WIDTH - EFFECTS_RAIL_HEADER_GAP - EFFECTS_RAIL_HORIZONTAL_PADDING)
+func _effect_chip_available_width(include_overflow_button: bool = true) -> float:
+	var panel_width := EFFECTS_RAIL_MAX_WIDTH
+	if effects_panel != null:
+		panel_width = effects_panel.custom_minimum_size.x
+		if panel_width <= 1.0:
+			panel_width = effects_panel.size.x
+	var available_width := panel_width - EFFECTS_RAIL_HORIZONTAL_PADDING - EFFECTS_RAIL_HEADER_WIDTH - EFFECTS_RAIL_HEADER_GAP
+	if include_overflow_button and effects_overflow_button != null and effects_overflow_button.visible:
+		available_width -= EFFECTS_RAIL_HEADER_GAP + EFFECT_MORE_BUTTON_WIDTH
+	return maxf(0.0, available_width)
 
-func _effect_chip_layout_fits(
-	chip_widths: Array[float],
-	visible_count: int,
-	total_count: int,
-	available_width: float,
-	overflow_width: float
-) -> bool:
+func _effect_chip_layout_fits(chip_widths: Array[float], visible_count: int, available_width: float) -> bool:
+	if visible_count <= 0:
+		return true
+	if available_width <= 0.0:
+		return false
 	var row_count := 1
 	var row_width := 0.0
 	for index in range(visible_count):
 		var chip_width := chip_widths[index]
 		if chip_width > available_width:
 			return false
-		var required_width := chip_width if is_zero_approx(row_width) else EFFECT_CHIP_GAP + chip_width
-		if row_width + required_width > available_width:
+		var gap := float(EFFECT_CHIP_GAP) if row_width > 0.0 else 0.0
+		if row_width + gap + chip_width > available_width:
 			row_count += 1
 			row_width = chip_width
 		else:
-			row_width += required_width
+			row_width += gap + chip_width
 		if row_count > EFFECT_CHIP_MAX_ROWS:
 			return false
-	if visible_count < total_count:
-		if overflow_width > available_width:
-			return false
-		var more_width := overflow_width if is_zero_approx(row_width) else EFFECT_CHIP_GAP + overflow_width
-		if row_width + more_width > available_width:
-			row_count += 1
-			row_width = overflow_width
-		else:
-			row_width += more_width
-	return row_count <= EFFECT_CHIP_MAX_ROWS
+	return true
 
 func _calculate_visible_effect_chip_count(chip_widths: Array[float], available_width: float) -> int:
-	var total_count := chip_widths.size()
-	if total_count == 0:
-		return 0
-	var maximum_visible := mini(EFFECT_CHIP_MAX_VISIBLE, total_count)
-	if _effect_chip_layout_fits(chip_widths, maximum_visible, total_count, available_width, EFFECT_MORE_BUTTON_WIDTH):
-		return maximum_visible
-	for visible_count in range(maximum_visible - 1, -1, -1):
-		if _effect_chip_layout_fits(chip_widths, visible_count, total_count, available_width, EFFECT_MORE_BUTTON_WIDTH):
+	var maximum_visible := mini(chip_widths.size(), EFFECT_CHIP_MAX_VISIBLE)
+	for visible_count in range(maximum_visible, -1, -1):
+		if _effect_chip_layout_fits(chip_widths, visible_count, available_width):
 			return visible_count
 	return 0
 
@@ -2638,28 +2646,46 @@ func _make_effect_chip(effect_text: String, max_chip_width: float = EFFECT_CHIP_
 	return chip
 
 func _render_effect_chips(active_effects: Array[String]) -> void:
+	active_effects_cache = active_effects.duplicate()
 	if effects_chip_row == null:
 		return
 	for child in effects_chip_row.get_children():
 		effects_chip_row.remove_child(child)
 		child.queue_free()
 	effects_overflow_items.clear()
-	effects_overflow_button = null
+	if effects_overflow_button != null:
+		effects_overflow_button.visible = false
 	if active_effects.is_empty():
-		effects_chip_row.add_child(_make_effect_chip("CLEAR"))
+		effects_chip_row.add_child(_make_effect_chip("CLEAR", EFFECT_CHIP_MIN_WIDTH))
 		_hide_effect_overflow()
 		return
 
-	var available_width := _effect_chip_available_width()
-	var max_chip_width := minf(EFFECT_CHIP_MAX_WIDTH, maxf(EFFECT_CHIP_MIN_WIDTH, available_width))
+	var initial_available_width := _effect_chip_available_width(false)
 	var candidate_chips: Array[PanelContainer] = []
 	var chip_widths: Array[float] = []
+	var initial_max_chip_width := minf(EFFECT_CHIP_MAX_WIDTH, maxf(EFFECT_CHIP_MIN_WIDTH, initial_available_width))
 	for effect_text in active_effects:
-		var chip := _make_effect_chip(effect_text, max_chip_width)
+		var chip := _make_effect_chip(effect_text, initial_max_chip_width)
 		candidate_chips.append(chip)
 		chip_widths.append(chip.custom_minimum_size.x)
-	var visible_count := _calculate_visible_effect_chip_count(chip_widths, available_width)
-	for index in range(candidate_chips.size()):
+	var visible_count := _calculate_visible_effect_chip_count(chip_widths, initial_available_width)
+	var overflow_required := visible_count < active_effects.size()
+	if overflow_required and effects_overflow_button != null:
+		effects_overflow_button.visible = true
+		var overflow_available_width := _effect_chip_available_width(true)
+		if overflow_available_width < initial_available_width:
+			for chip in candidate_chips:
+				chip.free()
+			candidate_chips.clear()
+			chip_widths.clear()
+			var overflow_max_chip_width := minf(EFFECT_CHIP_MAX_WIDTH, maxf(EFFECT_CHIP_MIN_WIDTH, overflow_available_width))
+			for effect_text in active_effects:
+				var chip := _make_effect_chip(effect_text, overflow_max_chip_width)
+				candidate_chips.append(chip)
+				chip_widths.append(chip.custom_minimum_size.x)
+			visible_count = _calculate_visible_effect_chip_count(chip_widths, overflow_available_width)
+
+	for index in range(active_effects.size()):
 		if index < visible_count:
 			effects_chip_row.add_child(candidate_chips[index])
 		else:
@@ -2667,20 +2693,15 @@ func _render_effect_chips(active_effects: Array[String]) -> void:
 			effects_overflow_items.append(active_effects[index])
 
 	if not effects_overflow_items.is_empty():
-		var more_button := _button("%d MORE" % effects_overflow_items.size(), 11)
-		more_button.name = "EffectsOverflowButton"
-		more_button.custom_minimum_size = Vector2(EFFECT_MORE_BUTTON_WIDTH, 48.0)
-		more_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		more_button.add_theme_stylebox_override("normal", _effect_button_style(Color("#211A26"), Color("#8B6A3D")))
-		more_button.add_theme_stylebox_override("hover", _effect_button_style(Color("#332438"), Color("#C8A050")))
-		more_button.add_theme_stylebox_override("pressed", _effect_button_style(Color("#151014"), Color("#C8A050")))
-		more_button.tooltip_text = "\n".join(effects_overflow_items)
-		more_button.pressed.connect(_show_effect_overflow)
-		effects_chip_row.add_child(more_button)
-		effects_overflow_button = more_button
+		if effects_overflow_button != null:
+			effects_overflow_button.text = "%d MORE" % effects_overflow_items.size()
+			effects_overflow_button.tooltip_text = "\n".join(effects_overflow_items)
+			effects_overflow_button.visible = true
 		if effects_overflow_popup != null and effects_overflow_popup.visible:
 			_show_effect_overflow()
 	else:
+		if effects_overflow_button != null:
+			effects_overflow_button.visible = false
 		_hide_effect_overflow()
 
 func _show_effect_overflow() -> void:

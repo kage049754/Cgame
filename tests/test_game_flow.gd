@@ -407,6 +407,7 @@ func _run() -> void:
 	var overflow_button := game.get("effects_overflow_button") as Button
 	var visible_effect_count := _effect_chip_visible_count(effects_chip_row)
 	var omitted_effect_count := long_effect_fixture.size() - visible_effect_count
+	print("UI006_EFFECTS_LAYOUT panel=", effects_panel.get_global_rect(), " row=", effects_chip_row.get_global_rect(), " available=", game.call("_effect_chip_available_width"), " visible=", visible_effect_count, " omitted=", omitted_effect_count, " button=", overflow_button.get_global_rect() if overflow_button != null else Rect2(), " button_text=", overflow_button.text if overflow_button != null else "NULL")
 	_check(effects_chip_row != null and visible_effect_count <= 8 and omitted_effect_count > 0 and overflow_button != null and overflow_button.text == ("%d MORE" % omitted_effect_count), "The effect rail should choose its visible count from measured width and reserve an accurate overflow control.")
 	_check(overflow_button != null and overflow_button.custom_minimum_size.y >= 48.0, "The effect overflow control should retain a 48dp touch target.")
 	for visible_index in range(visible_effect_count):
