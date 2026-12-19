@@ -147,3 +147,12 @@ This log records actual external contributions, reviews, and decisions. It is no
 - Reviewed Airogel Editor's phone HUD guide: top-band status, separate transient prompt band, clear center, and flow-based panels for text growth. Applied as principles to the Requiem landscape table, not as a copied layout. https://docs.airogeledit.org/docs/mobile-hud
 - Reviewed AEVI/ONCE accessibility white paper p.73: HUD customisation includes scale, background, colour and flicker. Requiem retains text scaling, non-colour markers and reduced-motion behavior; color customization remains in the existing appearance system. https://www.aevi.org.es/web/wp-content/uploads/2023/09/White-Paper-on-Accesibility.pdf#page=73
 - UI-006 exact-head CI is still pending; external research does not substitute for the 640×360 and 2400×1080 runtime checks.
+
+
+### BRQ-ARISE-0033 — UI-006 palette contrast regression (19 December 2026)
+
+- Added a Godot runtime test for the actual effect-chip palette using sRGB-to-linear conversion and relative luminance.
+- Text/fill threshold is 7:1; marker/fill threshold is 4.5:1 across beneficial, harmful and neutral categories.
+- Static calculations from the current hex values: text ratios 13.86:1, 14.70:1, 13.32:1; marker ratios 8.46:1, 6.82:1, 9.63:1.
+- Marker glyphs remain distinct (+/!/•), avoiding color-only semantics.
+- Commits 914bca14c5116c51322b317e994d0c5971da6d94 and b115e0f8698b02734c226bcd1149f21b759a95a4; exact-head CI pending.
