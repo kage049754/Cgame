@@ -999,6 +999,15 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 
 - **Active work branch:** `ui006-effects-table`, based on `ui005-postmerge-status` so the merged UI-005 source and current status documentation are present.
 - **Contract/design recorded before code:** `AGENT_TASKS.md`, `TECHNICAL_DECISIONS.md`, `UI_REDESIGN_DIRECTION.md`, `TEST_MATRIX.md`, `ROADMAP.md`, `AI_COMMUNICATION.md` and `AI_REVIEW_LOG.md` now define the effect-chip rail, touch-friendly overflow overlay, and plum-charcoal felt proposal.
-- **Source status:** No UI-006 source changes have started. The planned changes are limited to the effects display and 3D table felt; UI-005 camera/hand-panel geometry remains untouched.
-- **Parallel prerequisite:** UI-REDESIGN-005 is merged as PR #33 commit `a417d0b508c86664ba32705d2a13e0fc463e04c3`; Run #811 (`50399722264`) remains pending on base head `7b0d4bbd1c814d9beb6c0e95ef2d5d21737fdf1d`. If it fails, repair UI-005 before merging UI-006.
+- **Source status:** Partial UI-006 source and tests were already present despite the previous status note. ChatGPT refined the effect rail to use measured text widths (72–144px chips), a 520px/safe-area width cap, dynamic packing into at most two rows with an eight-chip ceiling and reserved N MORE control, and accessibility-scaled overflow labels. Regression coverage now includes 640×360 at 100% and 130% text scale plus viewport containment. The plum felt remains `#1B151F` with the gold rim retained. UI-005 camera/hand-panel geometry remains untouched.
+- **Parallel prerequisite:** UI-REDESIGN-005 is merged as PR #33 commit `a417d0b508c86664ba32705d2a13e0fc463e04c3`; Run #50443531267 is in progress on release commit `03d7f479e58ef29f73ad12253b595efd8b430322`; all Godot test steps through scene/mode-flow have passed, Android exports and emulator screenshot review are pending. If it fails, repair UI-005 before merging UI-006.
 - **Next:** Implement semantic chips and overflow overlay, recolor felt, add automated tests, then review the exact Android screenshot. Do not merge UI-006 until UI-005 exact-head CI and screenshot acceptance are resolved.
+
+## UI-006 responsive effects refinement — 19 December 2026
+
+- Branch: ui006-effects-table; latest reviewed implementation commit: 1df4aeeddbe3eeb150ada002d2a93dbd196f774c (additional source/test commits precede it).
+- Reconciled repository state: source and tests were already present although the previous status said implementation had not started. Treat all branch code as unverified until exact-head CI and screenshot review.
+- Updated chip layout: measured font width at current accessibility scale; 72–144px chip width; 520px rail maximum bounded by safe viewport width; 8px horizontal gap; greedy two-row packing with a maximum of eight visible chips; reserve accurate N MORE for every omitted effect.
+- Updated accessibility: overflow labels inherit text scale and expand line height; 640×360 test checks rail/overlay viewport containment at 130% scaling.
+- Added tests: responsive visible-count/overflow accuracy, chip width bounds, full text preservation, compact rail centering, 640×360 100%/130% behavior, and scaled overlay label size. Fixed the existing untyped original_preview_hand test declaration on this branch.
+- Not yet verified: this branch has not been rebased onto current android-only-release and has no exact-head CI run. UI-005 screenshot acceptance and QA-019 Android save gate remain separate.
