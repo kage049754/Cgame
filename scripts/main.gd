@@ -17,6 +17,7 @@ const SharkOpponentScene = preload("res://scenes/opponents/shark.tscn")
 const ReaperOpponentScene = preload("res://scenes/opponents/reaper.tscn")
 
 const EFFECTS_RAIL_MAX_WIDTH := 520.0
+const EFFECTS_RAIL_COMPACT_MAX_WIDTH := 280.0
 const EFFECTS_RAIL_HEADER_WIDTH := 62.0
 const EFFECTS_RAIL_HEADER_GAP := 8.0
 const EFFECTS_RAIL_HORIZONTAL_PADDING := 16.0
@@ -777,10 +778,11 @@ func _apply_responsive_layout() -> void:
 	var safe_bottom := safe_insets.w
 	var usable_width := maxf(200.0, viewport_size.x - safe_left - safe_right)
 	if effects_panel != null:
-		var effects_rail_width := minf(EFFECTS_RAIL_MAX_WIDTH, maxf(200.0, usable_width - 32.0))
+		var effects_rail_max_width := EFFECTS_RAIL_COMPACT_MAX_WIDTH if viewport_size.x <= 720.0 else EFFECTS_RAIL_MAX_WIDTH
+		var effects_rail_width := minf(effects_rail_max_width, maxf(200.0, usable_width - 32.0))
 		effects_panel.custom_minimum_size.x = effects_rail_width
 		effects_panel.custom_maximum_size.x = effects_rail_width
-		effects_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		effects_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var usable_height := maxf(280.0, viewport_size.y - safe_top - safe_bottom)
 	var safe_center_offset := Vector2((safe_left - safe_right) * 0.5, (safe_top - safe_bottom) * 0.5)
 	var is_landscape := viewport_size.x > viewport_size.y
@@ -1258,7 +1260,7 @@ func _build_interface() -> void:
 	stats.add_child(enemy_health_label)
 	effects_panel = PanelContainer.new()
 	effects_panel.name = "EffectsPanel"
-	effects_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	effects_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 effects_panel.custom_minimum_size.x = EFFECTS_RAIL_MAX_WIDTH
 effects_panel.custom_maximum_size.x = EFFECTS_RAIL_MAX_WIDTH
 	effects_panel.custom_minimum_size.y = 34
@@ -2532,7 +2534,8 @@ func _effect_chip_available_width() -> float:
 	var display_safe_rect := DisplayServer.get_display_safe_area()
 	var safe_insets := SafeAreaLayout.calculate_insets(viewport_size, physical_screen_size, display_safe_rect)
 	var usable_width := maxf(200.0, viewport_size.x - safe_insets.x - safe_insets.z)
-	var rail_width := minf(EFFECTS_RAIL_MAX_WIDTH, maxf(200.0, usable_width - 32.0))
+	var rail_max_width := EFFECTS_RAIL_COMPACT_MAX_WIDTH if viewport_size.x <= 720.0 else EFFECTS_RAIL_MAX_WIDTH
+	var rail_width := minf(rail_max_width, maxf(200.0, usable_width - 32.0))
 	return maxf(EFFECT_MORE_BUTTON_WIDTH, rail_width - EFFECTS_RAIL_HEADER_WIDTH - EFFECTS_RAIL_HEADER_GAP - EFFECTS_RAIL_HORIZONTAL_PADDING)
 
 func _effect_chip_layout_fits(
