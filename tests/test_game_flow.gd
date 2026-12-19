@@ -13,10 +13,13 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
-	DisplayServer.window_set_size(Vector2i(1280, 1280))
-	root.size = Vector2i(1280, 1280)
+	var test_viewport := SubViewport.new()
+	test_viewport.size = Vector2i(1280, 1280)
+	test_viewport.size_2d_override = Vector2i(1280, 1280)
+	test_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(test_viewport)
 	var game: Node3D = MainScene.instantiate()
-	root.add_child(game)
+	test_viewport.add_child(game)
 	await process_frame
 
 	var menu := game.get("menu_panel") as Control
@@ -166,10 +169,10 @@ func _run() -> void:
 
 	# The headless test starts with a square viewport for strict centering checks.
 	# The no-scroll acceptance gate belongs to the actual Android landscape aspect.
-	var original_window_size: Vector2i = root.size
+	var original_window_size: Vector2i = test_viewport.size
 	var original_continue_visibility := continue_mode_button.visible if continue_mode_button != null else false
-	DisplayServer.window_set_size(Vector2i(1600, 720))
-	root.size = Vector2i(1600, 720)
+	test_viewport.size = Vector2i(1600, 720)
+	test_viewport.size_2d_override = Vector2i(1600, 720)
 	await process_frame
 	game.call("_apply_responsive_layout")
 	if continue_mode_button != null:
@@ -185,8 +188,8 @@ func _run() -> void:
 	_check(continue_mode_button != null and continue_mode_button.visible and landscape_menu_rect.encloses(continue_mode_button.get_global_rect()), "Continue Run should remain visible and inside the landscape menu.")
 	if continue_mode_button != null:
 		continue_mode_button.visible = original_continue_visibility
-	DisplayServer.window_set_size(original_window_size)
-	root.size = original_window_size
+	test_viewport.size = original_window_size
+	test_viewport.size_2d_override = original_window_size
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
@@ -199,8 +202,8 @@ func _run() -> void:
 	_check(player_score != null, "Player score label must be connected to the UI.")
 
 	# Verify the deterministic gameplay preview at the Android landscape target.
-	DisplayServer.window_set_size(Vector2i(1600, 720))
-	root.size = Vector2i(1600, 720)
+	test_viewport.size = Vector2i(1600, 720)
+	test_viewport.size_2d_override = Vector2i(1600, 720)
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
@@ -225,12 +228,12 @@ func _run() -> void:
 	_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Landscape gameplay HUD should fit without a vertical scrollbar.")
 	_check(preview_hand_panels.size() == 2, "Gameplay HUD should expose distinct dealer and player hand panels.")
 	if preview_hand_panels.size() == 2:
-		var expected_hand_width: float = minf(1180.0, maxf(0.0, float(root.size.x) - 80.0))
+		var expected_hand_width: float = minf(1180.0, maxf(0.0, float(test_viewport.size.x) - 80.0))
 		for hand_panel_node in preview_hand_panels:
 			var hand_panel := hand_panel_node as Control
 			var hand_rect := hand_panel.get_global_rect()
 			_check(hand_rect.size.x <= expected_hand_width + 1.0, "Hand panels should respect the responsive 1180px/viewport width cap.")
-			_check(absf(hand_rect.get_center().x - (float(root.size.x) * 0.5)) < 3.0, "Hand panels should remain horizontally centered.")
+			_check(absf(hand_rect.get_center().x - (float(test_viewport.size.x) * 0.5)) < 3.0, "Hand panels should remain horizontally centered.")
 			var hand_style := hand_panel.get_theme_stylebox("panel") as StyleBoxFlat
 			_check(hand_style != null and hand_style.bg_color.a <= 0.24 and hand_style.border_color.a <= 0.54, "Hand-panel scrims and borders should remain restrained.")
 		var opponent_node := game.get("opponent_visuals") as Node3D
@@ -284,12 +287,12 @@ func _run() -> void:
 	var wide_rail_max := float(game.call("_effects_rail_max_width", 1280.0))
 	_check(absf(compact_rail_max - 280.0) < 0.1 and absf(wide_rail_max - 520.0) < 0.1, "The rail should use a 280px compact cap and reach the 520px wide cap.")
 	_check(transition_rail_after >= transition_rail_before and transition_rail_after - transition_rail_before <= 2.0, "The responsive rail width should scale continuously without a breakpoint jump.")
-	var preview_window_size := root.size
+	var preview_window_size := test_viewport.size
 	game.call("_render_effect_chips", long_effect_fixture)
 	await process_frame
 	for target_viewport_size in [Vector2i(1280, 720), Vector2i(1920, 720)]:
-		DisplayServer.window_set_size(target_viewport_size)
-		root.size = target_viewport_size
+		test_viewport.size = target_viewport_size
+		test_viewport.size_2d_override = target_viewport_size
 		await process_frame
 		game.call("_apply_responsive_layout")
 		await process_frame
@@ -305,8 +308,8 @@ func _run() -> void:
 		_check(_effect_chip_row_count(effects_chip_row) <= 2, "Long effect rails should stay within two rows at alternate landscape widths.")
 		_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Long effect rails should not force vertical scrolling at alternate landscape widths.")
 	var original_accessibility_state: Dictionary = (game.get("accessibility_state") as Dictionary).duplicate(true)
-	DisplayServer.window_set_size(Vector2i(640, 360))
-	root.size = Vector2i(640, 360)
+	test_viewport.size = Vector2i(640, 360)
+	test_viewport.size_2d_override = Vector2i(640, 360)
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
@@ -367,8 +370,8 @@ func _run() -> void:
 			await process_frame
 	game.set("accessibility_state", original_accessibility_state)
 	game.call("_apply_accessibility_settings")
-	DisplayServer.window_set_size(preview_window_size)
-	root.size = preview_window_size
+	test_viewport.size = preview_window_size
+	test_viewport.size_2d_override = preview_window_size
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
@@ -495,8 +498,8 @@ func _run() -> void:
 	var preview_save := ActiveRunStore.load_run()
 	_check(not bool(preview_save.get("valid", false)), "Gameplay preview must not persist an ActiveRunStore save.")
 	game.set("gameplay_preview_mode", false)
-	DisplayServer.window_set_size(original_window_size)
-	root.size = original_window_size
+	test_viewport.size = original_window_size
+	test_viewport.size_2d_override = original_window_size
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
