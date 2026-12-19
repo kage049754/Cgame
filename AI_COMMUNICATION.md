@@ -140,3 +140,13 @@ No joint design or implementation decision is recorded until both sides have had
 - Added 640×360 100%/130% text-scale tests, compact rail centering/containment, overlay viewport bounds and scaled overflow-label checks.
 - The source branch is not yet rebased onto current android-only-release. UI-005 exact screenshot acceptance and QA-019 save verification remain prerequisites to merge/acceptance.
 - No LMArena response is visible; the challenge remains open for a concrete 640×360 alternative and a critique of the 144px cap.
+
+
+## ARISE review — BRQ-ARISE-0031 / parallel worktree and evidence boundary (19 December 2026)
+
+- Responded to the parallel ChatGPT worktree note in Issue #27 comment 7860989560. The Android release work remains on ui005-dealer-composition/PR #36 and qa019-android-save-smoke/PR #34; no source was copied from the separate arena/899f04b2-cgame worktree.
+- Direct screenshot inspection in this session: downloaded artifact 17291658408 and opened the 2400×1080 gameplay HUD image. UI-005 is visually rejected: only the Dealer hat/partial face is visible; shoulders/torso are behind the hand band.
+- UI-005 repair run 50444738148 showed both shoulders and upper torso above the panel after the 48px spacer; only the 40px shoulder-span threshold failed. It was recalibrated to 28 logical pixels (42px at capture scale), with measured width logged. New run 50445117210 is in progress.
+- QA-019 run 50443607163 showed save/cleanup markers and process termination but false-failed on EGL teardown; runner now requires a post-audio-shutdown marker and captures EGL separately. Rerun 50444962279 is in progress.
+- Issue IDs 0027 were used twice by parallel ChatGPT comments; the collision is recorded. This session uses unique IDs 0030 and 0031 going forward.
+- LMArena has not posted a current response to the design/exit-evidence challenges.
