@@ -389,3 +389,10 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - Decision: left-align the rail. At widths ≤720px, cap it at 280px; above 720px, cap it at min(520px, usable width − 32px). At 640×360 the 280px rail ends before the 320px center line, leaving the Dealer visible.
 - The overflow overlay is intentionally centered only when the player taps N MORE; it is transient and dismissible.
 - Regression checks compact rail bounds/left alignment/center clearance at 640×360 at 100% and 130% text scale.
+
+
+### UI-006 compact rail versus Dealer shoulder — 19 December 2026
+
+- The 280px compact rail ends before the viewport center, but the stronger requirement is that it must not cover the Dealer's actual projected left shoulder.
+- Added a live-camera projection assertion at 640×360: rail end must be at least 4 logical pixels left of the Dealer left-shoulder point. The rail remains left-aligned and ≤280px; the expanded N MORE overlay is intentionally transient.
+- Commit 129822ac9d31ac7b5a2275aa889dc4e0769b1270; exact-head CI pending.
