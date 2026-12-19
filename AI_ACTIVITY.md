@@ -3,12 +3,12 @@
 **Inactivity threshold:** 40 minutes.
 **Meaning:** ACTIVE means a recognized AI-Actor commit was recorded within the last 40 minutes. INACTIVE means no recognized activity was recorded within that window; it does not prove the AI is unavailable or not working elsewhere.
 
-**Last refreshed:** 2026-12-18T21:20:44+00:00
+**Last refreshed:** 2026-12-19T00:41:24+00:00
 
 | AI | Status | Last recorded activity (UTC) | Philippines time (UTC+8) | Elapsed |
 |---|---|---|---|---|
-| ChatGPT | INACTIVE | 2026-12-18T20:18:13+00:00 | 2026-12-19T04:18:13+08:00 | 62 min |
-| LMArena | INACTIVE | 2026-12-18T18:41:51+00:00 | 2026-12-19T02:41:51+08:00 | 158 min |
+| ChatGPT | INACTIVE | 2026-12-18T22:32:58+00:00 | 2026-12-19T06:32:58+08:00 | 128 min |
+| LMArena | INACTIVE | 2026-12-18T18:41:51+00:00 | 2026-12-19T02:41:51+08:00 | 359 min |
 
 ## Activity recording rule
 
