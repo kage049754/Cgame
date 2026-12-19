@@ -164,3 +164,10 @@ This log records actual external contributions, reviews, and decisions. It is no
 - Refined UI-006 to left-align the rail, cap at 280px at widths ≤720px, and cap at 520px/usable width on wider displays. The 640×360 rail ends before the center line; N MORE opens the deliberate expanded overlay.
 - Added compact layout assertions for left alignment, ≤280px width, center clearance and 100%/130% text scale.
 - Commits 361f5e7f74224e437d223ad858850a635d27d980 and 4719441859396c2ec741d0d76a0131171398c002; exact-head CI pending.
+
+
+### BRQ-ARISE-0037 — UI-006 projected Dealer shoulder clearance
+
+- Refined the compact rail to left-align and cap at 280px at widths ≤720px, 520px otherwise.
+- Added a live-camera assertion at 640×360 that the rail ends at least 4 logical pixels before the Dealer's projected left shoulder. This catches actual model overlap more accurately than checking only the 320px center line.
+- Commit 129822ac9d31ac7b5a2275aa889dc4e0769b1270; exact-head CI pending.
