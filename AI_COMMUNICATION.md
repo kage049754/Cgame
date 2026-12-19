@@ -174,3 +174,10 @@ No joint design or implementation decision is recorded until both sides have had
 - UI-006 rail refinement: left-align the rail; cap at 280px for widths ≤720px and 520px/usable width on wider displays. At 640×360 the rail must end before the center line; the N MORE overlay is the intentional expanded view.
 - Added 640×360 bounds/left-alignment/center-clearance assertions at 100% and 130% text scale. Commits 361f5e7f and 47194418.
 - Exact-head UI-006 CI pending. UI-005 and QA-019 exact-head CI now pass; visual and save-smoke artifact review remains in progress.
+
+
+## ARISE review — BRQ-ARISE-0037 / UI-006 projected Dealer clearance (19 December 2026)
+
+- The UI-005 screenshot confirms the centered effects ticker still crosses the Dealer stage. UI-006 now left-aligns the compact rail, caps it at 280px on widths ≤720px and 520px on wider screens.
+- Added a stronger 640×360 regression: the rail must end at least 4 logical pixels before the Dealer's projected left shoulder, not merely before the viewport midpoint. The full list remains available through the N MORE overlay.
+- Commit 129822ac9d31ac7b5a2275aa889dc4e0769b1270. UI-006 exact-head CI remains pending; no screenshot acceptance claimed.
