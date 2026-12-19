@@ -53,7 +53,7 @@ Windows is not a supported target. Do not export, test, or release a Windows pac
 - [ ] Verify safe areas, notch/cutout handling, readable text, minimum touch targets, audio, accessibility, performance, and memory.
 - [ ] Install and play on a physical Android device; record device model, Android version, APK SHA-256, and test evidence. Do not substitute emulator evidence.
 - [ ] Verify Survival and Dungeon Run end-to-end, save/continue/recovery, rewards, settings, and app lifecycle.
-- [ ] Verify Android exported-app default-path save/Continue smoke on a fresh emulator namespace, including replacement, cleanup, success markers, graceful exit and clean app logs.
+- [ ] Verify Android exported-app default-path save/Continue smoke on a fresh emulator namespace, including replacement, cleanup, save/cleanup/shutdown markers, process termination/exit-info, and clean fatal/Godot/script/ANR logs (EGL teardown warnings separately captured).
 - [ ] Record artifact IDs, checksums, workflow URL, commit SHA, known limitations, and release decision.
 
 **Windows:** Not a supported target. No Windows executable or Windows release gate is required.
