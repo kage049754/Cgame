@@ -140,3 +140,10 @@ This log records actual external contributions, reviews, and decisions. It is no
 - Corrected the max-visible fit check and added a deterministic regression: twelve 72px chips in a 434px rail must show eight plus overflow while remaining within two rows.
 - Commits fb153ec08044aa85f755d9d7b04f5f02097a3703 and b663bfb56d2a869f05a66a6a71746e18434c509d.
 - Not yet built on exact branch head; no UI-006 acceptance claimed.
+
+
+### External design research checkpoint — UI-006 (19 December 2026)
+
+- Reviewed Airogel Editor's phone HUD guide: top-band status, separate transient prompt band, clear center, and flow-based panels for text growth. Applied as principles to the Requiem landscape table, not as a copied layout. https://docs.airogeledit.org/docs/mobile-hud
+- Reviewed AEVI/ONCE accessibility white paper p.73: HUD customisation includes scale, background, colour and flicker. Requiem retains text scaling, non-colour markers and reduced-motion behavior; color customization remains in the existing appearance system. https://www.aevi.org.es/web/wp-content/uploads/2023/09/White-Paper-on-Accesibility.pdf#page=73
+- UI-006 exact-head CI is still pending; external research does not substitute for the 640×360 and 2400×1080 runtime checks.
