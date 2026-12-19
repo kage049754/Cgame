@@ -245,6 +245,11 @@ func _run() -> void:
 		"VULNERABLE 1 UNTIL NEXT DEAL",
 		"TRUMP USED 5 TIMES IN THIS RUN"
 	]
+	var minimum_chip_widths: Array[float] = []
+	for _index in range(12):
+		minimum_chip_widths.append(72.0)
+	var measured_maximum_visible := int(game.call("_calculate_visible_effect_chip_count", minimum_chip_widths, 434.0))
+	_check(measured_maximum_visible == 8, "When measured widths permit, the rail should retain the full eight-chip ceiling while reserving N MORE within two rows.")
 	var preview_window_size := root.size
 	game.call("_render_effect_chips", long_effect_fixture)
 	await process_frame
