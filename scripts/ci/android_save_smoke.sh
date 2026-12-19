@@ -6,6 +6,7 @@ DEVICE_ID="${ANDROID_SERIAL:-emulator-5554}"
 APK_PATH="${APK_PATH:-build/BlackjackRequiem-active-run-save-smoke.apk}"
 EVIDENCE_DIR="${EVIDENCE_DIR:-runtime-evidence/active-run-save-smoke}"
 APP_PID=""
+source "$(dirname "${BASH_SOURCE[0]}")/android_save_smoke_summary.sh"
 
 mkdir -p "$EVIDENCE_DIR"
 
@@ -233,5 +234,6 @@ if adb_call shell pidof "$PACKAGE" | tr -d '\r' | grep -q '[0-9]'; then
 fi
 
 printf 'ANDROID_SAVE_SMOKE_PACKAGE=%s\nANDROID_SAVE_SMOKE_APK=%s\nANDROID_SAVE_SMOKE_APP_PID=%s\nANDROID_SAVE_SMOKE_PROCESS_EXITED=true\nANDROID_SAVE_SMOKE_SUCCESS_MARKERS=true\nANDROID_SAVE_SMOKE_NO_FATAL_OR_ANR=true\n' "$PACKAGE" "$APK_PATH" "$APP_PID" > "$EVIDENCE_DIR/result.txt"
+android_save_smoke_emit_success_summary "$PACKAGE" "$APK_PATH" "$APP_PID" "$exit_reason_line" "$EVIDENCE_DIR" || echo "Could not emit optional Android save-smoke success summary." >&2
 echo "ANDROID ACTIVE-RUN SAVE SMOKE: PASS (default user:// save, replace, Continue, cleanup, audio shutdown, and process exit)"
 trap - EXIT

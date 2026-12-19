@@ -387,7 +387,9 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Validate Android save-smoke script syntax
-        run: bash -n scripts/ci/android_save_smoke.sh
+        run: |
+          bash -n scripts/ci/android_save_smoke.sh scripts/ci/android_save_smoke_summary.sh scripts/ci/test_android_save_smoke_summary.sh
+          bash scripts/ci/test_android_save_smoke_summary.sh
 
       - name: Download x86_64 Android emulator APK
         uses: actions/download-artifact@v4
