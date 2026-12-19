@@ -952,3 +952,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Runtime artifact `17272195396`; gameplay screenshot `gameplay-hud-preview/blackjack-requiem.png` at 2400×1080. Android 14/API 34 emulator installed/launched all five paths; gameplay PID `3458` remained the same before/after screenshot; scene-ready marker was observed; app-scoped logcat contained no fatal exception, script error or ANR.
 - Screenshot correction: the Dealer is not completely absent. A very small partial face/hat is visible between the dealer cards, but the upper-body silhouette is not readable and the full-width hand bands still dominate. UI-REDESIGN-004 remains visually unaccepted; UI-REDESIGN-005 is still required.
 - Runtime used SwiftShader/TCG software rendering and only seven frames were captured (about 198 MB PSS; p50 frame duration about 473 ms; p95/max about 1000 ms). This is not a warmed-up gameplay performance baseline and is not physical-device evidence.
+
+## ARISE checkpoint — Android-only verification and QA-019 (19 December 2026)
+
+- UI-REDESIGN-005 is merged in PR #33 (a417d0b508c86664ba32705d2a13e0fc463e04c3), but its original Run #810 was cancelled. The current rerun's validation job 155644066957 is in progress. No visual acceptance is claimed until the exact-head Android screenshot is inspected.
+- QA-019 implementation is in progress on qa019-android-save-smoke: dedicated Android x86_64 export preset, save/Continue/cleanup runtime markers, disposable-emulator save-smoke runner, and CI package/signature/ABI checks.
+- QA-019 remains In progress until the full Godot suite, Android APK checks, emulator save/Continue flow, process exit, logs and runtime evidence artifact pass on one exact SHA.
+- Physical Android gameplay, manual touch/safe-area review and sustained performance/thermal profiling remain separate release gates.
