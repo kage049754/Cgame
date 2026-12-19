@@ -126,7 +126,24 @@ func _run() -> void:
 	game = MainScene.instantiate()
 	test_viewport.add_child(game)
 	await process_frame
-	menu = game.get("menu_panel") as PanelContainer
+	menu = game.get("menu_panel") as Control
+	panel = game.get("game_panel") as Control
+	class_selector = game.get("class_selector") as OptionButton
+	class_ability_button = game.get("class_ability_button") as Button
+	effects = game.get("effects_label") as Label
+	effects_panel = game.get("effects_panel") as PanelContainer
+	effects_chip_row = game.get("effects_chip_row") as HFlowContainer
+	effects_overflow_popup = game.get("effects_overflow_popup") as PanelContainer
+	effects_overflow_list = game.get("effects_overflow_list") as VBoxContainer
+	effects_overflow_close_button = game.get("effects_overflow_close_button") as Button
+	enemy_health_display = game.get("enemy_health_label") as Label
+	player_health_display = game.get("player_health_label") as Label
+	dealer_cards = game.get("dealer_cards_label") as Label
+	player_cards = game.get("player_cards_label") as Label
+	dealer_score = game.get("dealer_score_label") as Label
+	player_score = game.get("player_score_label") as Label
+	audio_settings_panel = game.get("audio_settings_panel") as PanelContainer
+	accessibility_panel = game.get("accessibility_settings_panel") as PanelContainer
 	_check(is_equal_approx(float((game.get("accessibility_state") as Dictionary).get("text_scale", 1.0)), 1.0), "A fresh scene should load the persisted 100% text scale before layout checks.")
 	game.call("_apply_responsive_layout")
 	await process_frame
