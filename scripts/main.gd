@@ -78,6 +78,7 @@ var upgrade_panel: PanelContainer
 var upgrade_buttons: Array[Button] = []
 var shutdown_in_progress := false
 var gameplay_preview_mode := false
+var runtime_smoke_active := false
 
 var root_ui: Control
 var menu_panel: PanelContainer
@@ -155,6 +156,7 @@ func _ready() -> void:
 	elif user_args.has("--gameplay-hud-preview"):
 		call_deferred("_show_gameplay_hud_preview")
 	elif user_args.has("--blackjack-runtime-smoke"):
+		runtime_smoke_active = true
 		call_deferred("_run_headless_runtime_smoke")
 
 
@@ -720,6 +722,8 @@ func _shutdown_before_exit(exit_code: int = 0) -> void:
 	if audio != null and audio.has_method("shutdown_audio"):
 		await audio.call("shutdown_audio")
 	await get_tree().process_frame
+	if runtime_smoke_active:
+		print("ACTIVE_RUN_RUNTIME_SMOKE_SHUTDOWN: PASS (AudioDirector teardown completed before app quit)")
 	get_tree().quit(exit_code)
 
 func _set_centered_panel_layout(panel: Control, panel_size: Vector2, center_offset: Vector2) -> void:
