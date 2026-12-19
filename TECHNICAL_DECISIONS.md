@@ -357,3 +357,11 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - At 640×360, 100% and 130% text-scale checks cover rail containment, two-row limit, overlay containment, and scaled overflow text. The 1280×720/1600×720/1920×720 tests retain no-scroll and no-clipping checks.
 - Trade-off: a narrow display may show fewer visible effects, but every omitted label remains accessible in the overlay. This is preferable to reducing touch targets or forcing a third row.
 - Status: source/test changes are committed on ui006-effects-table; CI and screenshot review remain pending. Rebase/port after UI-005 and QA-019 release gates.
+
+
+### UI-006 eight-chip capacity packing correction — 19 December 2026
+
+- Review found that the maximum-visible branch tested eight chips only when total effect count was eight or fewer. For larger effect sets, it began at seven and could unnecessarily hide a chip even when eight chips plus N MORE fit.
+- The helper now tests the eight-chip ceiling with the overflow button included, then falls back only if the measured widths exceed the two-row budget.
+- Regression: twelve 72px chips in a 434px rail must yield eight visible chips and a reserved N MORE button.
+- Status: code/test committed on ui006-effects-table; exact-head CI pending. Port/rebase after UI-005 and QA-019 release gates.
