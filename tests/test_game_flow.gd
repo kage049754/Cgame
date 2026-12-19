@@ -262,6 +262,35 @@ func _run() -> void:
 			_check(absf(resized_rect.get_center().x - (float(target_viewport_size.x) * 0.5)) < 3.0, "Responsive hand panels should stay centered at alternate landscape aspect ratios.")
 		_check(_effect_chip_row_count(effects_chip_row) <= 2, "Long effect rails should stay within two rows at alternate landscape widths.")
 		_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Long effect rails should not force vertical scrolling at alternate landscape widths.")
+	var original_accessibility_state: Dictionary = (game.get("accessibility_state") as Dictionary).duplicate(true)
+	root.size = Vector2i(640, 360)
+	await process_frame
+	game.call("_apply_responsive_layout")
+	await process_frame
+	game.call("_render_effect_chips", long_effect_fixture)
+	await process_frame
+	var compact_effects_panel := game.get("effects_panel") as PanelContainer
+	var compact_panel_rect := compact_effects_panel.get_global_rect() if compact_effects_panel != null else Rect2()
+	var compact_rail_rect := effects_chip_row.get_global_rect() if effects_chip_row != null else Rect2()
+	_check(compact_effects_panel != null and compact_panel_rect.size.x <= 520.0 + 1.0 and compact_panel_rect.position.x >= -1.0 and compact_panel_rect.end.x <= 641.0, "The compact effect rail should remain within the 520px/safe viewport width budget at 640×360.")
+	_check(_effect_chip_row_count(effects_chip_row) <= 2 and game.get("effects_overflow_button") != null, "The compact 640×360 effect rail should preserve its two-row limit and overflow access.")
+	for compact_child in effects_chip_row.get_children():
+		var compact_child_rect := (compact_child as Control).get_global_rect()
+		_check(compact_rail_rect.encloses(compact_child_rect), "Compact effect chips and overflow control should not clip outside the rail.")
+		if compact_child.name == "EffectChip":
+			_check((compact_child as Control).custom_minimum_size.x <= 144.0, "Compact effect chips should respect the 144px maximum width.")
+	var scaled_accessibility_state := original_accessibility_state.duplicate(true)
+	scaled_accessibility_state["text_scale"] = 1.3
+	game.set("accessibility_state", scaled_accessibility_state)
+	game.call("_apply_accessibility_settings")
+	game.call("_render_effect_chips", long_effect_fixture)
+	await process_frame
+	_check(_effect_chip_row_count(effects_chip_row) <= 2 and game.get("effects_overflow_button") != null, "The 640×360 effect rail should remain readable and overflow-accessible at 130% text scaling.")
+	for scaled_child in effects_chip_row.get_children():
+		var scaled_child_rect := (scaled_child as Control).get_global_rect()
+		_check(compact_rail_rect.encloses(scaled_child_rect), "130%-scaled effect chips should remain inside the compact rail.")
+	game.set("accessibility_state", original_accessibility_state)
+	game.call("_apply_accessibility_settings")
 	root.size = preview_window_size
 	await process_frame
 	game.call("_apply_responsive_layout")
@@ -283,7 +312,7 @@ func _run() -> void:
 		_check(first_card.custom_minimum_size.x >= 88.0 and first_card.custom_minimum_size.y >= 126.0, "Gameplay cards should meet the enlarged 88×126 logical size target.")
 	_check(preview_dealer_cards != null and preview_dealer_cards.get_child_count() == 2, "Gameplay preview should render both dealer cards.")
 	if preview_player_cards != null:
-		var original_preview_hand := game.get("player_hand").duplicate(true)
+		var original_preview_hand: Array = (game.get("player_hand") as Array).duplicate(true)
 		var five_card_fixture: Array[Dictionary] = [_card("A", 1, "♠"), _card("4", 4, "♥"), _card("6", 6, "♦"), _card("8", 8, "♣"), _card("K", 10, "♠")]
 		game.call("_render_card_visuals", preview_player_cards, five_card_fixture, false)
 		await process_frame
@@ -319,12 +348,15 @@ func _run() -> void:
 	game.call("_render_effect_chips", long_effect_fixture)
 	await process_frame
 	var overflow_button := game.get("effects_overflow_button") as Button
-	_check(effects_chip_row != null and effects_chip_row.get_child_count() == 9 and overflow_button != null and overflow_button.text.contains("MORE"), "The effect rail should cap at eight visible chips plus one overflow button.")
+	var visible_effect_count := _effect_chip_visible_count(effects_chip_row)
+	var omitted_effect_count := long_effect_fixture.size() - visible_effect_count
+	_check(effects_chip_row != null and visible_effect_count <= 8 and omitted_effect_count > 0 and overflow_button != null and overflow_button.text == "%d MORE" % omitted_effect_count, "The effect rail should choose its visible count from measured width and reserve an accurate overflow control.")
 	_check(overflow_button != null and overflow_button.custom_minimum_size.y >= 48.0, "The effect overflow control should retain a 48dp touch target.")
-	for visible_index in range(mini(8, long_effect_fixture.size())):
+	for visible_index in range(visible_effect_count):
 		var visible_chip := effects_chip_row.get_child(visible_index) as PanelContainer
 		var visible_label := visible_chip.find_child("EffectChipLabel", true, false) as Label if visible_chip != null else null
-		_check(visible_label != null and visible_label.text.length() <= 26 and visible_label.text.ends_with("…"), "Long visible effect labels should be truncated to a bounded chip label.")
+		_check(visible_label != null and visible_label.text.length() < long_effect_fixture[visible_index].length(), "Long visible effect labels should be width-truncated.")
+		_check(visible_chip != null and visible_chip.custom_minimum_size.x >= 72.0 and visible_chip.custom_minimum_size.x <= 144.0, "Visible effect chips should remain inside the measured 72–144px width budget.")
 		_check(visible_chip != null and visible_chip.tooltip_text == long_effect_fixture[visible_index], "Each truncated effect chip should preserve its complete text in the tooltip.")
 	_check(_effect_chip_row_count(effects_chip_row) <= 2, "The effect rail should wrap to no more than two rows.")
 	_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Long effect lists should not force vertical scrolling in the main HUD.")
@@ -334,12 +366,13 @@ func _run() -> void:
 		_check(effects_overflow_popup != null and effects_overflow_popup.visible, "The MORE control should open the touch-friendly effects overlay.")
 		var popup_viewport_rect := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size)
 		_check(effects_overflow_popup != null and popup_viewport_rect.encloses(effects_overflow_popup.get_global_rect()), "The effects overlay should remain inside the viewport safe bounds.")
-		_check(effects_overflow_list != null and effects_overflow_list.get_child_count() == 4, "The effects overlay should list every overflow effect.")
+		_check(effects_overflow_list != null and effects_overflow_list.get_child_count() == omitted_effect_count, "The effects overlay should list every omitted effect.")
 		var overflow_text := ""
 		if effects_overflow_list != null:
 			for overflow_item in effects_overflow_list.get_children():
 				overflow_text += (overflow_item as Label).text + "\n"
-		_check(overflow_text.contains("POISON 2") and overflow_text.contains("HEAL +3") and overflow_text.contains("VULNERABLE 1") and overflow_text.contains("TRUMP USED 5"), "The overlay should preserve full text for every overflow effect.")
+		for omitted_index in range(visible_effect_count, long_effect_fixture.size()):
+			_check(overflow_text.contains(long_effect_fixture[omitted_index]), "The overlay should preserve each full effect label.")
 		_check(effects_overflow_close_button != null and effects_overflow_close_button.custom_minimum_size.y >= 48.0, "The effects overlay close control should retain a 48dp touch target.")
 		if effects_overflow_close_button != null:
 			effects_overflow_close_button.emit_signal("pressed")
@@ -1013,6 +1046,15 @@ func _effect_chip_contains(row: HFlowContainer, needle: String) -> bool:
 		if chip_label != null and chip_label.text.contains(needle):
 			return true
 	return false
+
+func _effect_chip_visible_count(row: HFlowContainer) -> int:
+	if row == null:
+		return 0
+	var visible_count := 0
+	for child in row.get_children():
+		if child is PanelContainer and child.name == "EffectChip":
+			visible_count += 1
+	return visible_count
 
 func _effect_chip_row_count(row: HFlowContainer) -> int:
 	if row == null:
