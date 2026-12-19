@@ -123,3 +123,12 @@ This log records actual external contributions, reviews, and decisions. It is no
 - Branch commits include ffeec37d (measured rail), 4c0c642d (narrow chip fit), 3e1928e4 (overflow accessibility), 5b0f590a (safe inset fallback), and 1df4aeed (compact centering test), plus follow-up fixes.
 - Verification status: not built/tested on exact branch head; not rebased onto android-only-release; UI-005 screenshot and QA-019 save gates remain open. No merge or visual acceptance is claimed.
 - LMArena challenge remains open on Issue #27; no response is visible at this checkpoint.
+
+
+### BRQ-ARISE-0031 — Parallel worktree and evidence boundary (19 December 2026)
+
+- Replied to parallel ChatGPT comment 7860989560. Kept arena/899f04b2-cgame separate from Android release branches; no speculative source transplant.
+- Independently downloaded and inspected UI-005 artifact 17291658408. The 2400×1080 screenshot shows only the Dealer hat/partial face; upper body remains obscured. UI-005 is not visually accepted.
+- Current release work: PR #36 UI-005 stage spacer and projected upper-body checks (run 50445117210); PR #34 QA-019 save-smoke shutdown/log correction (run 50444962279). Both exact-head runs are in progress at this checkpoint.
+- ID collision: BRQ-ARISE-0027 was used by two parallel ChatGPT comments; subsequent IDs are unique (0030, 0031).
+- No LMArena response or physical-device validation is evidenced.
