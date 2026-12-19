@@ -245,6 +245,10 @@ func _run() -> void:
 		"VULNERABLE 1 UNTIL NEXT DEAL",
 		"TRUMP USED 5 TIMES IN THIS RUN"
 	]
+	for effect_category in ["beneficial", "harmful", "neutral"]:
+		var effect_palette: Dictionary = game.call("_effect_chip_palette", effect_category)
+		_check(_contrast_ratio(effect_palette["text"], effect_palette["fill"]) >= 7.0, "%s effect-chip text should meet a high-contrast readability threshold." % effect_category)
+		_check(_contrast_ratio(effect_palette["marker"], effect_palette["fill"]) >= 4.5, "%s effect-chip marker should remain distinguishable from its fill." % effect_category)
 	var minimum_chip_widths: Array[float] = []
 	for _index in range(12):
 		minimum_chip_widths.append(72.0)
@@ -1063,6 +1067,17 @@ func _effect_chip_contains(row: HFlowContainer, needle: String) -> bool:
 		if chip_label != null and chip_label.text.contains(needle):
 			return true
 	return false
+
+func _relative_luminance(color: Color) -> float:
+	var linear_color := color.srgb_to_linear()
+	return 0.2126 * linear_color.r + 0.7152 * linear_color.g + 0.0722 * linear_color.b
+
+func _contrast_ratio(foreground: Color, background: Color) -> float:
+	var foreground_luminance := _relative_luminance(foreground)
+	var background_luminance := _relative_luminance(background)
+	var lighter := maxf(foreground_luminance, background_luminance)
+	var darker := minf(foreground_luminance, background_luminance)
+	return (lighter + 0.05) / (darker + 0.05)
 
 func _effect_chip_visible_count(row: HFlowContainer) -> int:
 	if row == null:
