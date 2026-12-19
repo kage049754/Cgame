@@ -151,3 +151,5 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - Previous run 50444962279 passed on the pre-UI-005 branch: save, Continue discovery, restore, replacement, second restore and cleanup; all three markers present; process terminated; no fatal/Godot/script/ANR diagnostics; no residual save siblings.
 - Artifact 17292711183 records exit-info SIGNALED status=9 immediately after GodotActivity logged its force-quit sequence. Record this reason; do not label it graceful exit or CRASH/ANR.
 - QA-019 changes have been ported onto the merged UI-005 base in qa019-android-save-smoke-rebased. Require a new exact-head combined Godot/export/emulator run before marking Verified.
+
+- QA-018 randomized Dungeon next-hand path: expected ambience now derives from round_finished after _next_hand(); active hand→table, immediately resolved hand→dungeon intermission. Exact-head combined run pending after Run 50446373812 exposed the stale unconditional assertion.
