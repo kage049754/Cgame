@@ -163,7 +163,6 @@ func _run() -> void:
 	var original_continue_visibility := continue_mode_button.visible if continue_mode_button != null else false
 	root.size = Vector2i(1600, 720)
 	game.size = Vector2(1600, 720)
-	game.size = Vector2(1600, 720)
 	await process_frame
 	game.call("_apply_responsive_layout")
 	if continue_mode_button != null:
@@ -180,7 +179,6 @@ func _run() -> void:
 		continue_mode_button.visible = original_continue_visibility
 	root.size = original_window_size
 	game.size = Vector2(original_window_size)
-	game.size = Vector2(original_window_size)
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
@@ -194,6 +192,7 @@ func _run() -> void:
 
 	# Verify the deterministic gameplay preview at the Android landscape target.
 	root.size = Vector2i(1600, 720)
+	game.size = Vector2(1600, 720)
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
@@ -298,7 +297,6 @@ func _run() -> void:
 		_check(_effect_chip_row_count(effects_chip_row) <= 2, "Long effect rails should stay within two rows at alternate landscape widths.")
 		_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Long effect rails should not force vertical scrolling at alternate landscape widths.")
 	var original_accessibility_state: Dictionary = (game.get("accessibility_state") as Dictionary).duplicate(true)
-		game.size = Vector2(640, 360)
 	root.size = Vector2i(640, 360)
 	game.size = Vector2(640, 360)
 	await process_frame
@@ -357,7 +355,6 @@ func _run() -> void:
 			await process_frame
 	game.set("accessibility_state", original_accessibility_state)
 	game.call("_apply_accessibility_settings")
-		game.size = Vector2(preview_window_size)
 	root.size = preview_window_size
 	game.size = Vector2(preview_window_size)
 	await process_frame
@@ -487,6 +484,7 @@ func _run() -> void:
 	_check(not bool(preview_save.get("valid", false)), "Gameplay preview must not persist an ActiveRunStore save.")
 	game.set("gameplay_preview_mode", false)
 	root.size = original_window_size
+	game.size = Vector2(original_window_size)
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
