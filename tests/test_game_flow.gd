@@ -108,6 +108,11 @@ func _run() -> void:
 	_check(not bool((game.get("accessibility_state") as Dictionary).get("vibration_enabled", true)), "Haptic feedback setting should apply immediately.")
 	game.call("_set_accessibility_text_scale", 1)
 	_check(is_equal_approx(float((game.get("accessibility_state") as Dictionary).get("text_scale", 1.0)), 1.15), "Text size selection should apply the large text preset.")
+	var layout_accessibility_state: Dictionary = (game.get("accessibility_state") as Dictionary).duplicate(true)
+	layout_accessibility_state["text_scale"] = 1.0
+	game.set("accessibility_state", layout_accessibility_state)
+	game.call("_apply_accessibility_settings")
+	await process_frame
 	game.call("_close_accessibility_settings")
 	_check(not accessibility_panel.visible and menu.visible, "Accessibility settings should return to the main menu.")
 	game.call("_set_accessibility_toggle", false, "reduced_motion")
