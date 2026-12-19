@@ -984,3 +984,15 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Screenshot:** `gameplay-hud-preview/blackjack-requiem.png` at 2400×1080. Correction to the earlier visual description: the Dealer is not entirely absent; a tiny face/hat sliver appears between dealer cards, but the upper-body silhouette is unreadable and the broad hand bands still dominate. UI-REDESIGN-004 remains visually unaccepted.
 - **Performance limitation:** SwiftShader/TCG software rendering; seven captured frames, about 198 MB PSS, p50 about 473 ms and p95/max about 1000 ms. Not a valid warmed-up gameplay performance baseline and not physical-device evidence.
 - **Disposition:** QA-018 remains Verified; DOCS-ANDROID-001 is Verified/merged; UI-REDESIGN-005 remains In progress on `ui005-opponent-staging`.
+
+
+## ARISE checkpoint — UI-005 screenshot rejection and composition repair (19 December 2026)
+
+- Release branch: android-only-release; exact source commit 03d7f479e58ef29f73ad12253b595efd8b430322.
+- UI-005 CI result: Run 50443531267 completed successfully. Godot validation and Android emulator runtime job passed; artifact 17291658408 contains gameplay-hud-preview/blackjack-requiem.png (2400×1080).
+- Visual disposition: NOT ACCEPTED. Screenshot shows the Dealer's hat/partial face, but no readable shoulders/upper torso; the Dealer hand panel/cards still cover the model. The face-only projection assertion was insufficient.
+- Repair branch: ui005-dealer-composition. Added a 48px opponent-stage spacer before the two hand panels, moving the card bands and following controls down without reducing 88×126 cards or 64dp/48dp actions. Added projected left/right shoulder and upper-torso landmarks and no-scroll checks at alternate landscape widths.
+- Next verification: full Godot tests, Android APK export/signature/ABI, emulator installation/runtime and new 2400×1080 screenshot. Accept only if both shoulders and upper torso are visibly above the dealer panel, both hand panels/table/actions remain legible, and no vertical scroll/clipping occurs.
+- QA-019: PR #34 run 50443607163 is still in progress; the exported Android default-path save/Continue smoke has not yet produced a verified result.
+- UI-006: separate branch ui006-effects-table contains a partial responsive effects rail implementation and tests; it is not rebased/merged. Keep it separate until UI-005 screenshot and QA-019 save gates are resolved.
+- Physical Android validation remains separate and unperformed.
