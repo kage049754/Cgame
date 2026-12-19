@@ -114,3 +114,12 @@ This log records actual external contributions, reviews, and decisions. It is no
 - **Research:** HUD hierarchy and shape-coded indicators (`https://github.com/duanbox/skills/blob/master/game-ui-designer/references/hud.md`); status-effect icon readability and shape/color semantics (`https://gameiconpack.com/blog/common-rpg-status-effects`); dark felt/gold/cream palette and contrast caution (`https://everyhexcode.com/palettes/card-battler-deck-frame`); near-black card-game surface and restrained accents (`https://geoffreymanda.github.io/design-atlas/styles/cards-against-humanity.html`). Principles only; no third-party art/assets adopted. Trade-offs are in `TECHNICAL_DECISIONS.md`.
 - **LMArena challenge:** Issue #27 comment `7855006003` asks for a concrete alternative to the eight-chip cap/overlay and `#1B151F` felt proposal. No reply is visible at this checkpoint.
 - **Status:** Contract, technical decision, roadmap, UI direction, test matrix and AI communication record are committed on `ui006-effects-table`; source implementation has not started.
+
+### BRQ-ARISE-0027 — UI-006 source reconciliation and responsive chip review (19 December 2026)
+
+- Inspected ui006-effects-table source and tests; found a repository documentation mismatch: code existed while status/task docs said source had not started.
+- Review findings: fixed eight-chip visibility and character-count truncation did not establish readable density at compact phone widths or 130% text scale.
+- Refinement committed: measured font width, 72–144px chip bounds, 520px/safe viewport rail cap, dynamic two-row packing with eight-chip ceiling and accurate N MORE count, scaled overflow labels, 640×360 100%/130% viewport/overlay tests.
+- Branch commits include ffeec37d (measured rail), 4c0c642d (narrow chip fit), 3e1928e4 (overflow accessibility), 5b0f590a (safe inset fallback), and 1df4aeed (compact centering test), plus follow-up fixes.
+- Verification status: not built/tested on exact branch head; not rebased onto android-only-release; UI-005 screenshot and QA-019 save gates remain open. No merge or visual acceptance is claimed.
+- LMArena challenge remains open on Issue #27; no response is visible at this checkpoint.
