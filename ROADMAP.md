@@ -959,3 +959,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - QA-019 implementation is in progress on qa019-android-save-smoke: dedicated Android x86_64 export preset, save/Continue/cleanup runtime markers, disposable-emulator save-smoke runner, and CI package/signature/ABI checks.
 - QA-019 remains In progress until the full Godot suite, Android APK checks, emulator save/Continue flow, process exit, logs and runtime evidence artifact pass on one exact SHA.
 - Physical Android gameplay, manual touch/safe-area review and sustained performance/thermal profiling remain separate release gates.
+
+
+## QA-019 rerun required — EGL teardown false positive (19 December 2026)
+
+- PR #34 run 50443607163 reached the actual Android save/Continue smoke and emitted both save and cleanup PASS markers; the app process then terminated.
+- The runner failed only at final log scanning because a broad ERROR: pattern matched an EGL renderer teardown warning. Android exit-info recorded SIGNALED status=9, not CRASH/ANR.
+- The runner now requires an explicit post-AudioDirector-shutdown marker, captures EGL teardown separately, scans fatal/Godot/script/ANR diagnostics, and records the exit reason. Rerun the exact PR head; QA-019 remains In progress until the complete emulator job passes.
