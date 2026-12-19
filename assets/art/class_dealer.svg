@@ -1,1 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><defs><linearGradient id="coat" x2="0" y2="1"><stop stop-color="#7a2937"/><stop offset="1" stop-color="#271d2b"/></linearGradient></defs><circle cx="64" cy="64" r="60" fill="#2b1e2a" stroke="#b89457" stroke-width="4"/><path d="M18 117q7-33 46-40 39 7 46 40z" fill="url(#coat)" stroke="#b89457" stroke-width="4"/><path d="M40 72q-7-24 4-39 9-12 20-12t20 12q11 15 4 39L64 88z" fill="#d0a27e" stroke="#5d3b30" stroke-width="4"/><path d="M26 38l9-27h58l9 27z" fill="#171a20" stroke="#b89457" stroke-width="4"/><path d="M20 39h88l-7 9H27z" fill="#9b2e3b" stroke="#b89457" stroke-width="3"/><path d="M47 53h12m10 0h12M56 68q8 5 16 0" fill="none" stroke="#50352d" stroke-width="3" stroke-linecap="round"/><path d="M64 80v35" stroke="#d2ad6d" stroke-width="4"/><path d="M64 8l6 9-6 8-6-8z" fill="#d8b76f"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="badge" cx="34%" cy="27%" r="88%">
+      <stop offset="0" stop-color="#503747"/>
+      <stop offset=".62" stop-color="#302330"/>
+      <stop offset="1" stop-color="#1e1922"/>
+    </radialGradient>
+    <linearGradient id="coat" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#873747"/>
+      <stop offset=".48" stop-color="#5e2938"/>
+      <stop offset="1" stop-color="#291b29"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#e1b992"/>
+      <stop offset=".62" stop-color="#c89574"/>
+      <stop offset="1" stop-color="#a66f59"/>
+    </linearGradient>
+    <linearGradient id="hat" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#292831"/>
+      <stop offset="1" stop-color="#12171d"/>
+    </linearGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#b4444d"/>
+      <stop offset="1" stop-color="#7f2635"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#f0d58e"/>
+      <stop offset="1" stop-color="#b58b4e"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="60" fill="url(#badge)" stroke="#b89457" stroke-width="4"/>
+  <circle cx="64" cy="64" r="55" fill="none" stroke="#ead19a" stroke-width="1.2" opacity=".38"/>
+  <path d="M18 117q7-33 46-40 39 7 46 40z" fill="url(#coat)" stroke="#b89457" stroke-width="4"/>
+  <path d="M24 111q11-24 35-29" fill="none" stroke="#e2b975" stroke-width="1.5" opacity=".42"/>
+  <path d="M40 72q-7-24 4-39 9-12 20-12t20 12q11 15 4 39L64 88z" fill="url(#skin)" stroke="#5d3b30" stroke-width="4"/>
+  <path d="M46 38q5-11 13-13" fill="none" stroke="#f5d2a6" stroke-width="2" stroke-linecap="round" opacity=".52"/>
+  <path d="M26 38l9-27h58l9 27z" fill="url(#hat)" stroke="#b89457" stroke-width="4"/>
+  <path d="M39 18h50" fill="none" stroke="#d8c18d" stroke-width="1.4" opacity=".48"/>
+  <path d="M20 39h88l-7 9H27z" fill="url(#band)" stroke="#b89457" stroke-width="3"/>
+  <path d="M31 41h66" fill="none" stroke="#f0c87e" stroke-width="1.2" opacity=".6"/>
+  <path d="M47 53h12m10 0h12M56 68q8 5 16 0" fill="none" stroke="#50352d" stroke-width="3" stroke-linecap="round"/>
+  <path d="M64 80v35" stroke="#d2ad6d" stroke-width="4"/>
+  <path d="M63.5 86v25" stroke="#f0d58e" stroke-width="1.2" opacity=".56"/>
+  <path d="M64 8l6 9-6 8-6-8z" fill="url(#gold)"/>
+  <path d="M64 10l2.4 4" fill="none" stroke="#fff0ba" stroke-width="1.2" stroke-linecap="round" opacity=".78"/>
+</svg>

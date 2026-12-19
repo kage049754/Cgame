@@ -116,3 +116,11 @@ Record every third-party asset before integrating it into a release.
 - **License/provenance:** Original project-generated assets; no external attribution requirement. The generator source is maintained in this repository.
 - **Modification details:** Seven 8-second mono 16-bit/22.05-kHz loop resources, quiet peak normalization, low DC offset, click-safe loop endpoints and distinct state profiles. The generated WAV files are build outputs, not human-performed or recorded ambience.
 - **Limitations:** Procedural ambience is an original implementation baseline, not final human-designed Foley or a professionally mastered mix. Physical speaker/mix review and human art/sound direction remain open.
+
+
+## Original class-selector medallions — ART-015
+- **Assets:** Existing `assets/art/class_dealer.svg`, `class_knight.svg`, and `class_rogue.svg` (each 128×128).
+- **Creator / source:** Original project vector assets, refined in place for tonal depth and matched medallion finishing.
+- **Third-party source / license:** None; no downloaded or generated image assets are used.
+- **Preserved identities:** Dealer top hat/face/crimson coat/diamond, Knight shield/cross/red crest, Rogue hood/twin blades/teal palette.
+- **Limitations:** Source rendering is not Godot-import or in-game runtime proof. Android menu screenshot, physical-device legibility, human usability review and interactive Windows validation remain separate gates.

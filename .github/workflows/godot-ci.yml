@@ -187,9 +187,55 @@ jobs:
 
 
       - name: Run scene and mode-flow smoke tests
+        shell: bash
         run: |
-          godot --headless --verbose --path . --quit-after 600 --script tests/test_game_flow.gd 2>&1 | tee /tmp/game-flow.log
-          if grep -Eq "ERROR:|SCRIPT ERROR:|WARNING: ObjectDB instances leaked|WARNING: Target object freed before starting" /tmp/game-flow.log; then exit 1; fi
+          set -uo pipefail
+          mkdir -p ci-diagnostics
+          set +e
+          godot --headless --verbose --path . --quit-after 600 --script tests/test_game_flow.gd 2>&1 | tee /tmp/game-flow.log ci-diagnostics/game-flow.log
+          godot_status=${PIPESTATUS[0]}
+          set -e
+          if [ "$godot_status" -ne 0 ] || grep -Eq "ERROR:|SCRIPT ERROR:|WARNING: ObjectDB instances leaked|WARNING: Target object freed before starting" /tmp/game-flow.log; then
+            failure_details="$(grep -E 'GAME FLOW CHECK FAILED:|SCRIPT ERROR:|ERROR: BLACKJACK REQUIEM GAME FLOW: FAIL' /tmp/game-flow.log | tail -n 8 || true)"
+            if [ -z "$failure_details" ]; then
+              failure_details="$(tail -n 40 /tmp/game-flow.log)"
+            fi
+            {
+              echo "Game-flow smoke failed (Godot exit: $godot_status). Full output is in game-flow.log."
+              echo
+              echo '### Failed check details'
+              printf '%s\n' "$failure_details"
+              echo
+              echo '### Last 100 log lines'
+              tail -n 100 /tmp/game-flow.log
+            } | tee ci-diagnostics/game-flow-summary.txt
+            {
+              echo '### Game-flow smoke failed'
+              echo "Godot exit status: $godot_status"
+              echo 'Failed check details (full log is attached as the game-flow-diagnostics artifact):'
+              echo '```text'
+              printf '%s\n' "$failure_details"
+              echo '```'
+              echo '### Last 100 log lines'
+              echo '```text'
+              tail -n 100 /tmp/game-flow.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            failure_excerpt="$(printf '%s\n' "$failure_details" | tail -n 8 | cut -c1-240 | sed -e 's/%/%25/g' -e 's/\r/%0D/g' | awk '{printf "%s%%0A", $0}')"
+            error_excerpt="$(tail -n 20 /tmp/game-flow.log | cut -c1-200 | sed -e 's/%/%25/g' -e 's/\r/%0D/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error title=Game-flow smoke failed::Godot exit $godot_status; failed checks: $failure_excerpt; log tail: $error_excerpt"
+            exit 1
+          fi
+          printf 'Game-flow smoke passed (Godot exit: %s).\n' "$godot_status" | tee ci-diagnostics/game-flow-summary.txt
+
+      - name: Upload game-flow diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-flow-diagnostics
+          path: ci-diagnostics/
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Export Android debug APK
         run: |
@@ -250,6 +296,15 @@ jobs:
           unzip -l build/BlackjackRequiem-reaper-rig-preview.apk | grep -q "lib/x86_64/"
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/BlackjackRequiem-reaper-rig-preview.apk | grep "package: name='org.kage049754.blackjackrequiem'"
 
+      - name: Export Android active-run save smoke APK
+        run: |
+          godot --headless --verbose --path . --export-debug "Android Active Run Save Smoke x86_64" build/BlackjackRequiem-active-run-save-smoke.apk
+          test -s build/BlackjackRequiem-active-run-save-smoke.apk
+          unzip -tq build/BlackjackRequiem-active-run-save-smoke.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs build/BlackjackRequiem-active-run-save-smoke.apk
+          unzip -l build/BlackjackRequiem-active-run-save-smoke.apk | grep -q "lib/x86_64/"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/BlackjackRequiem-active-run-save-smoke.apk | grep "package: name='org.kage049754.blackjackrequiem'"
+
       - name: Export Windows desktop build
         run: |
           mkdir -p build/windows
@@ -303,6 +358,14 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Upload Android active-run save smoke APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackjack-requiem-active-run-save-smoke
+          path: build/BlackjackRequiem-active-run-save-smoke.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
         with:
@@ -322,6 +385,9 @@ jobs:
     steps:
       - name: Checkout Android smoke script
         uses: actions/checkout@v4
+
+      - name: Validate Android save-smoke script syntax
+        run: bash -n scripts/ci/android_save_smoke.sh
 
       - name: Download x86_64 Android emulator APK
         uses: actions/download-artifact@v4
@@ -349,6 +415,12 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: blackjack-requiem-reaper-rig-preview
+          path: build
+
+      - name: Download Android active-run save smoke APK
+        uses: actions/download-artifact@v4
+        with:
+          name: blackjack-requiem-active-run-save-smoke
           path: build
 
       - name: Set up Android SDK command-line tools
@@ -463,6 +535,7 @@ jobs:
             APK_PATH=build/BlackjackRequiem-dealer-rig-preview.apk EVIDENCE_DIR=runtime-evidence/dealer-rig-preview EXPECTED_READY_MARKER=BLACKJACK_REQUIEM_DEALER_RIG_PREVIEW_READY bash scripts/ci/android_emulator_smoke.sh
             APK_PATH=build/BlackjackRequiem-shark-rig-preview.apk EVIDENCE_DIR=runtime-evidence/shark-rig-preview EXPECTED_READY_MARKER=BLACKJACK_REQUIEM_SHARK_RIG_PREVIEW_READY bash scripts/ci/android_emulator_smoke.sh
             APK_PATH=build/BlackjackRequiem-reaper-rig-preview.apk EVIDENCE_DIR=runtime-evidence/reaper-rig-preview EXPECTED_READY_MARKER=BLACKJACK_REQUIEM_REAPER_RIG_PREVIEW_READY bash scripts/ci/android_emulator_smoke.sh
+            bash scripts/ci/android_save_smoke.sh
 
 
       - name: Upload Android emulator runtime evidence
@@ -509,10 +582,13 @@ jobs:
           if ($combinedLog -match "SCRIPT ERROR:|ERROR: Failed to load script|FATAL:|ObjectDB instances leaked|Leaked instance:") {
             throw "Windows runtime log contains a fatal engine error or leaked audio/resource instances."
           }
+          if ($combinedLog -notmatch "ACTIVE_RUN_RUNTIME_SMOKE: PASS") {
+            throw "Windows runtime did not complete the active-run save, replacement, and Continue Run smoke path."
+          }
           if ($duration.TotalSeconds -lt 1.0) {
             throw "Windows runtime exited too quickly to establish successful scene startup."
           }
-          "WINDOWS RUNTIME SMOKE: PASS (exported executable loaded the main scene, ran the graceful audio shutdown path, and exited cleanly)." | Set-Content "runtime-evidence/result.txt"
+          "WINDOWS RUNTIME SMOKE: PASS (active-run save/replace/continue and graceful audio shutdown completed)." | Set-Content "runtime-evidence/result.txt"
           Write-Host "WINDOWS RUNTIME SMOKE: PASS"
 
       - name: Upload Windows runtime evidence
