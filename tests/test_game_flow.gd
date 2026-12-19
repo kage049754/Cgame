@@ -15,6 +15,8 @@ func _initialize() -> void:
 func _run() -> void:
 	var test_viewport := SubViewport.new()
 	test_viewport.size = Vector2i(1280, 720)
+	test_viewport.size_2d_override = Vector2i(1280, 720)
+	test_viewport.size_2d_override_stretch = true
 	test_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(test_viewport)
 	var game: Node3D = MainScene.instantiate()
@@ -166,6 +168,7 @@ func _run() -> void:
 	var original_window_size: Vector2i = test_viewport.size
 	var original_continue_visibility := continue_mode_button.visible if continue_mode_button != null else false
 	test_viewport.size = Vector2i(1600, 720)
+	test_viewport.size_2d_override = Vector2i(1600, 720)
 	await process_frame
 	game.call("_apply_responsive_layout")
 	if continue_mode_button != null:
@@ -181,6 +184,7 @@ func _run() -> void:
 	if continue_mode_button != null:
 		continue_mode_button.visible = original_continue_visibility
 	test_viewport.size = original_window_size
+	test_viewport.size_2d_override = original_window_size
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
@@ -194,6 +198,7 @@ func _run() -> void:
 
 	# Verify the deterministic gameplay preview at the Android landscape target.
 	test_viewport.size = Vector2i(1600, 720)
+	test_viewport.size_2d_override = Vector2i(1600, 720)
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
@@ -282,6 +287,7 @@ func _run() -> void:
 	await process_frame
 	for target_viewport_size in [Vector2i(1280, 720), Vector2i(1920, 720)]:
 		test_viewport.size = target_viewport_size
+		test_viewport.size_2d_override = target_viewport_size
 		await process_frame
 		game.call("_apply_responsive_layout")
 		await process_frame
@@ -298,6 +304,7 @@ func _run() -> void:
 		_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Long effect rails should not force vertical scrolling at alternate landscape widths.")
 	var original_accessibility_state: Dictionary = (game.get("accessibility_state") as Dictionary).duplicate(true)
 	test_viewport.size = Vector2i(640, 360)
+	test_viewport.size_2d_override = Vector2i(640, 360)
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
@@ -332,10 +339,14 @@ func _run() -> void:
 	game.call("_apply_accessibility_settings")
 	game.call("_render_effect_chips", long_effect_fixture)
 	await process_frame
+	var scaled_compact_rail_rect := effects_chip_row.get_global_rect()
+	var scaled_compact_panel_rect := compact_effects_panel.get_global_rect()
 	_check(_effect_chip_row_count(effects_chip_row) <= 2 and compact_overflow_button != null and compact_overflow_button.visible, "The 640×360 effect rail should remain readable and overflow-accessible at 130% text scaling.")
 	for scaled_child in effects_chip_row.get_children():
 		var scaled_child_rect := (scaled_child as Control).get_global_rect()
-		_check(compact_rail_rect.encloses(scaled_child_rect), "130%-scaled effect chips should remain inside the compact rail.")
+		_check(scaled_compact_rail_rect.encloses(scaled_child_rect), "130%-scaled effect chips should remain inside the compact rail.")
+	if compact_overflow_button != null:
+		_check(scaled_compact_panel_rect.encloses(compact_overflow_button.get_global_rect()), "The 130%-scaled overflow control should remain inside the compact panel.")
 	if compact_overflow_button != null:
 		compact_overflow_button.emit_signal("pressed")
 		await process_frame
@@ -355,6 +366,7 @@ func _run() -> void:
 	game.set("accessibility_state", original_accessibility_state)
 	game.call("_apply_accessibility_settings")
 	test_viewport.size = preview_window_size
+	test_viewport.size_2d_override = preview_window_size
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
@@ -482,6 +494,7 @@ func _run() -> void:
 	_check(not bool(preview_save.get("valid", false)), "Gameplay preview must not persist an ActiveRunStore save.")
 	game.set("gameplay_preview_mode", false)
 	test_viewport.size = original_window_size
+	test_viewport.size_2d_override = original_window_size
 	await process_frame
 	game.call("_apply_responsive_layout")
 	await process_frame
