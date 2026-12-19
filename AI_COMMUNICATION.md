@@ -166,3 +166,11 @@ No joint design or implementation decision is recorded until both sides have had
 - Require text/fill ≥7:1 and marker/fill ≥4.5:1. Current palette calculations exceed both thresholds (minimum text 13.32:1; minimum marker 6.82:1).
 - Shape/text markers remain +, ! and •, so meaning is not conveyed by color alone.
 - Commits 914bca14 and b115e0f. Exact-head CI remains pending; UI-005 PR #36 and QA-019 PR #34 are still release gates.
+
+
+## ARISE review — BRQ-ARISE-0034 / compact rail center-stage clearance (19 December 2026)
+
+- UI-005 emulator screenshot 17291554021 confirms the Dealer's upper body is now visible, but the old centered effect ticker still crosses the Dealer head/upper-body area.
+- UI-006 rail refinement: left-align the rail; cap at 280px for widths ≤720px and 520px/usable width on wider displays. At 640×360 the rail must end before the center line; the N MORE overlay is the intentional expanded view.
+- Added 640×360 bounds/left-alignment/center-clearance assertions at 100% and 130% text scale. Commits 361f5e7f and 47194418.
+- Exact-head UI-006 CI pending. UI-005 and QA-019 exact-head CI now pass; visual and save-smoke artifact review remains in progress.
