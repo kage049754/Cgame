@@ -767,10 +767,15 @@ func _set_left_panel_layout(panel: Control, panel_size: Vector2, left: float, to
 	panel.offset_right = left + panel_size.x
 	panel.offset_bottom = top + panel_size.y
 
+func _responsive_viewport_size() -> Vector2:
+	if size.x > 1.0 and size.y > 1.0:
+		return size
+	return get_viewport().get_visible_rect().size
+
 func _apply_responsive_layout() -> void:
 	if menu_panel == null or game_panel == null or upgrade_panel == null or route_panel == null or run_summary_panel == null:
 		return
-	var viewport_size := get_viewport().get_visible_rect().size
+	var viewport_size := _responsive_viewport_size()
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
 		return
 	var physical_screen_size := DisplayServer.screen_get_size()
@@ -1376,7 +1381,7 @@ func _build_interface() -> void:
 	content.add_child(opponent_stage_spacer)
 
 	hands_container = BoxContainer.new()
-	var viewport_size := get_viewport().get_visible_rect().size
+	var viewport_size := _responsive_viewport_size()
 	hands_container.vertical = true
 	hands_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hands_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -2656,7 +2661,7 @@ func _render_effect_chips(active_effects: Array[String]) -> void:
 	if effects_overflow_button != null:
 		effects_overflow_button.visible = false
 	if active_effects.is_empty():
-		effects_chip_row.add_child(_make_effect_chip("CLEAR", EFFECT_CHIP_MIN_WIDTH))
+		effects_chip_row.add_child(_make_effect_chip("CLEAR", maxf(96.0, EFFECT_CHIP_MIN_WIDTH)))
 		_hide_effect_overflow()
 		return
 
