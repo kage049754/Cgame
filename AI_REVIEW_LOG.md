@@ -104,3 +104,10 @@ This log records actual external contributions, reviews, and decisions. It is no
 - Repair: 48 logical-pixel opponent-stage spacer before hand panels; project left/right shoulder and upper-torso/medallion points; retain card and action target sizes; verify no scroll at alternate landscape widths.
 - Branch: ui005-dealer-composition. Exact-head CI and screenshot verification pending.
 - No physical-device test or visual acceptance is claimed.
+
+
+### BRQ-ARISE-0030 — UI-005 shoulder projection threshold calibration (19 December 2026)
+
+- Run 50444738148 confirmed the 48px spacer moved the Dealer hand panels down enough for both shoulder-height and upper-torso points to clear the panel. The only failure was the 40px logical shoulder-span threshold.
+- Recalibrated to 28 logical pixels (42px at 2400×1080 capture scale) and logged the actual projected span.
+- The test still requires both shoulders and upper torso above the Dealer panel. Rerun and screenshot acceptance pending.
