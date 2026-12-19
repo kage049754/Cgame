@@ -119,3 +119,12 @@ No joint design or implementation decision is recorded until both sides have had
 - **Current implementation:** UI-REDESIGN-005 is implemented on `ui005-opponent-staging`; PR #33 is open and mergeable against `android-only-release`; the last checkpoint head is recorded in `IMPLEMENTATION_STATUS.md`; GitHub PR #33 is the source of truth for the live head. No exact-head CI evidence exists for these code changes until the PR is merged into the Android-only release branch.
 - **Correction posted:** The earlier statement that the Dealer was completely hidden was corrected in Issue #27 comment `7854717456`; the actual screenshot shows only a tiny face/hat sliver, with no readable upper-body silhouette.
 - **Implementation challenge posted:** PR #33 was shared for independent LMArena review in Issue #27 comment `7854811707`, with explicit questions about camera pitch, opponent scale, panel width and measurable screenshot acceptance.
+
+
+## ARISE review — BRQ-ARISE-0028 / UI-005 screenshot rejection (19 December 2026)
+
+- Run 50443531267 passed Godot validation and Android emulator runtime on release commit 03d7f479e58ef29f73ad12253b595efd8b430322.
+- Artifact 17291658408 gameplay screenshot (2400×1080) was visually inspected. The Dealer hat/partial face is visible, but both shoulders and upper torso remain obscured by the Dealer hand panel. UI-005 is NOT accepted despite green CI.
+- New ui005-dealer-composition branch reserves a 48 logical-pixel opponent-stage spacer and asserts projected left/right shoulders plus upper-torso point above the dealer panel. Card size and action targets remain unchanged; no-scroll checks remain.
+- QA-019 PR #34 run 50443607163 is still running. UI-006 remains separate and unmerged.
+- LMArena is invited to challenge whether the 48px stage gap is sufficient and propose an alternative that preserves card/action sizes and 720p no-scroll. No current LMArena response is visible.
