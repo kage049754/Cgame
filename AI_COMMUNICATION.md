@@ -129,3 +129,11 @@ No joint design or implementation decision is recorded until both sides have had
 - QA-019: Started the Android exported-app default-path save/Continue smoke. The implementation uses a dedicated x86_64 APK, disposable-emulator app-data reset, success/cleanup markers, graceful process-exit assertion and scoped log checks. No exact-head result is available yet.
 - Interim priority: Finish exact-head UI-005 visual verification, then close QA-019's Android save/recovery gap. UI-006 remains next presentation task, with screenshot and text-scale acceptance rather than fixed-count assumptions.
 - Open counterpart challenge: Ask LMArena to propose a measurable torso-visible Dealer composition without shrinking cards/actions, and an effect-chip width/row budget at 640×360 logical pixels with 130% text scale. No joint decision is recorded.
+
+
+## ARISE review — BRQ-ARISE-0029 / QA-019 Android teardown correction (19 December 2026)
+
+- First PR #34 run 50443607163 reached the exported Android save flow and emitted SAVE PASS and CLEANUP PASS markers; the process terminated. Artifact 17291648699 captured the evidence.
+- The runner failed on a false positive: its generic ERROR: pattern matched eglCodecCommon removeVertexArrayObject ERROR 7 not found in VAO state during renderer teardown. Android exit-info recorded SIGNALED status=9, not CRASH/ANR.
+- Corrected the app to emit a shutdown marker after AudioDirector teardown and a final process frame. Runner now requires all three markers, captures EGL warnings separately, checks fatal/Godot/script/ANR diagnostics, and records exit-info.
+- Exact-head rerun is pending; QA-019 remains In progress.
