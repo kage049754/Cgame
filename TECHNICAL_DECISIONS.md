@@ -320,3 +320,14 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Rationale:** The owner has explicitly identified this as an Android game. Windows build maintenance is not part of the product scope.
 - **Coverage preserved:** `tests/test_active_run_store.gd` remains in the primary Godot headless validation path. The Windows-specific wrapper's extra default-path smoke is historical and not sufficient reason to ship a Windows build. Any unique app-level save/continue invariant must be ported to a platform-neutral Godot harness or Android runtime smoke before being considered closed.
 - **Acceptance:** Android ARM64 APK package/signature/ABI checks, Android x86_64 emulator package checks, install/launch/runtime smoke, visual evidence, and separately reported physical-device validation.
+
+
+## QA-019 — Android exported-app default-path save/Continue smoke (19 December 2026)
+
+- Decision: Use a dedicated Android x86_64 export preset with the existing production --blackjack-runtime-smoke path, rather than attempting to drive the normal menu through UI automation. Run it on the same API 34 emulator after the standard visual smoke paths.
+- Safety: The existing in-app preflight refuses to touch a pre-existing user://active_run.json, .tmp, or .bak. The CI runner clears app data only on its disposable emulator before launch; it does not clear a user's physical-device data. Manual invocation retains the refusal behavior.
+- Verification design: Require separate success and cleanup markers, then require the process to terminate after graceful AudioDirector shutdown. Collect PID-scoped logcat and Android exit-info; reject fatal exceptions, Godot script/errors and ANR indicators. The app-level cleanup assertion checks the primary and both recovery siblings are absent before emitting the cleanup marker.
+- Alternatives: Reuse the standard long-running screenshot smoke (rejected because the save-smoke app is expected to exit); test only ActiveRunStore on host (rejected because it does not exercise Android user://); automate taps through the main menu (deferred because deterministic app-level flow is less brittle and exercises the same Continue Run code path).
+- Trade-offs: The test proves same-process app-level save/replace/restore and cleanup on an Android emulator. It does not prove process-restart durability, physical storage interruption, physical-device behavior or interactive human usability.
+- Implementation: export_presets.cfg preset 7; scripts/main.gd cleanup marker; scripts/ci/android_save_smoke.sh; .github/workflows/godot-ci.yml export, package verification, artifact and emulator invocation.
+- Status: In progress; exact-head CI and emulator evidence pending.
