@@ -2,11 +2,11 @@
 
 ## Current workspace checkpoint — 19 December 2026
 
-- **Branch / HEAD:** `arena/899f04b2-cgame` / QA-017 source commit `ab3147f`, based on `175c8a2b1d0a9b53fcf7560ac89edc9a003aa8fa`. The local checkout was fast-forwarded only on the same branch after preserving the prior dirty patch; no branch switch occurred. Worktree is clean.
+- **Branch / HEAD:** `arena/899f04b2-cgame` / docs checkpoint `2a82552` (QA-017 source commit `ab3147f`), pushed to the same branch. The local checkout was fast-forwarded only on the same branch after preserving the prior dirty patch; no branch switch occurred. Worktree is clean.
 - **Highest-priority safety follow-up:** QA-017's exported-runtime smoke previously deleted the default active-run save before running. It now has a non-destructive primary/`.tmp` preflight and preservation tests. Static GDScript parsing, workflow YAML parsing and `git diff --check` pass. Godot 4.4.1 is unavailable locally; the official GitHub release redirected to blocked `release-assets.githubusercontent.com`, so engine tests and exact-head CI remain pending.
 - **Exact historical CI:** Run `50394843797` passed on tested implementation SHA `8f94303518852efa142d50fcde4639e798644d8f`; it predates the current preflight/test edits. Android screenshot artifact `17269813581` could not be retrieved (EOF); rendered visual acceptance remains open.
 - **Collaboration:** Posted BRQ-ARISE-0023 to Issue #27 (`7858145821`) replying to UI-006 proposal BRQ-ARISE-0022. It challenges a fixed eight-chip cap and calls for measured compact/wide screenshot comparisons; no LMArena response or joint decision is recorded.
-- **Next:** Review the complete remaining diff, run Godot validation when an allowed accessible binary is available, then trigger exact-head CI only after safely reviewing the changes. Keep QA-016/017 and visual/device gates open.
+- **Next:** Inspect workflow-dispatch Run `50424251780` on exact docs HEAD `2a82552`; fix any failed test/platform gate and rebuild. If successful, review logs/artifacts for the QA-017 acceptance criteria. Keep QA-016/017 and visual/device gates open until the corresponding evidence is inspected.
 
 ## Current Arena checkpoint — 18 December 2026
 
