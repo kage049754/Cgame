@@ -286,6 +286,15 @@ func _run() -> void:
 	var compact_rail_rect := effects_chip_row.get_global_rect() if effects_chip_row != null else Rect2()
 	_check(compact_effects_panel != null and compact_panel_rect.size.x <= 280.0 + 1.0 and compact_panel_rect.position.x >= -1.0 and compact_panel_rect.end.x <= 301.0, "The compact effect rail should stay left-aligned within 280px and leave the Dealer center stage clear at 640×360.")
 	_check(compact_panel_rect.position.x < 20.0 and compact_panel_rect.end.x < 320.0, "The compact effect rail should align to the left safe area without crossing the center-stage midpoint.")
+	var compact_opponent_node := game.get("opponent_visuals") as Node3D
+	var compact_opponent_model_root := compact_opponent_node.get("model_root") as Node3D if compact_opponent_node != null else null
+	var compact_gameplay_camera := game.get("gameplay_camera") as Camera3D
+	if compact_opponent_model_root != null and compact_gameplay_camera != null:
+		compact_gameplay_camera.force_update_transform()
+		var compact_left_shoulder_screen := compact_gameplay_camera.unproject_position(compact_opponent_model_root.to_global(Vector3(-0.48, 1.52, 0.12)))
+		_check(compact_panel_rect.end.x <= compact_left_shoulder_screen.x - 4.0, "At 640×360 the effects rail must not overlap the Dealer left shoulder.")
+	else:
+		_check(false, "The Dealer model and gameplay camera must remain available for compact rail overlap testing.")
 	_check(_effect_chip_row_count(effects_chip_row) <= 2 and game.get("effects_overflow_button") != null, "The compact 640×360 effect rail should preserve its two-row limit and overflow access.")
 	for compact_child in effects_chip_row.get_children():
 		var compact_child_rect := (compact_child as Control).get_global_rect()
