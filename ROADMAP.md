@@ -957,7 +957,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 
 - **Priority:** High visual/readability improvement; independent of UI-REDESIGN-005's camera and hand-panel geometry.
 - **Contract:** Defined in `AGENT_TASKS.md` before implementation. Replace the plain effect ticker with a compact, shape-coded status-chip rail and a touch-friendly overflow overlay; shift the green felt to near-black plum/charcoal while retaining the antique-gold rim.
-- **Design decision:** Measured 72–144px chips in a rail capped at 520px/usable viewport width, dynamic visible count (maximum eight) plus an accurate N MORE button, maximum two rows, + beneficial / ! harmful / • neutral markers, and text/marker contrast thresholds of 7:1/4.5:1, short visible labels with full text in the overlay, `CLEAR` empty state. Felt target `#1B151F`, roughness 0.92, metallic 0.02.
+- **Design decision:** Measured 72–144px chips in a left-aligned rail capped at 280px on widths ≤720px and 520px/usable viewport width on wider screens, dynamic visible count (maximum eight) plus an accurate N MORE button, maximum two rows, + beneficial / ! harmful / • neutral markers, and text/marker contrast thresholds of 7:1/4.5:1, short visible labels with full text in the overlay, `CLEAR` empty state. Felt target `#1B151F`, roughness 0.92, metallic 0.02.
 - **Dependencies:** UI-REDESIGN-005 is merged as PR #33 commit `a417d0b508c86664ba32705d2a13e0fc463e04c3`; UI-005 screenshot acceptance failed on Run #50443531267. Repair PR #36 Run #50445117210 and QA-019 PR #34 Run #50444962279 are in progress. UI-006 can be developed in parallel, but must be ported/rebased and not merged until both gates pass.
 - **Status:** Contract and technical decision recorded on branch `ui006-effects-table`; partial source implementation and tests are present on `ui006-effects-table`; responsive width and 130% text-scale refinement is in progress, with exact-head CI pending. Automated layout, touch overlay, table-material and Android screenshot verification remain open.
 - **Research:** HUD focal-area hierarchy and shape-coded indicators; status-effect legibility and phone density; dark felt/gold/cream card palette. Sources and trade-offs are recorded in `TECHNICAL_DECISIONS.md`; no external assets are adopted.
@@ -976,3 +976,5 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Latest commits fb153ec08044aa85f755d9d7b04f5f02097a3703 and b663bfb56d2a869f05a66a6a71746e18434c509d. Exact-head CI pending; branch remains unrebased and unmerged.
 
 - Added palette contrast regression for all three effect categories (text/fill ≥7:1; marker/fill ≥4.5:1). Exact-head CI pending; no visual acceptance claimed.
+
+- Compact-layout correction: at 640×360, left-align the rail and cap it at 280px so it ends before the Dealer/table center line; keep the overflow overlay as the deliberate expanded view. Exact-head CI pending.
