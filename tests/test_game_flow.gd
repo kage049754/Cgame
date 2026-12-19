@@ -119,6 +119,15 @@ func _run() -> void:
 	game.call("_set_accessibility_toggle", false, "high_contrast")
 	game.call("_set_accessibility_toggle", true, "vibration_enabled")
 	game.call("_set_accessibility_text_scale", 0)
+	var persisted_text_scale := float((game.get("accessibility_state") as Dictionary).get("text_scale", 1.0))
+	_check(is_equal_approx(persisted_text_scale, 1.0), "Returning text size to normal should persist a 100% scale.")
+	game.queue_free()
+	await process_frame
+	game = MainScene.instantiate()
+	test_viewport.add_child(game)
+	await process_frame
+	menu = game.get("menu_panel") as PanelContainer
+	_check(is_equal_approx(float((game.get("accessibility_state") as Dictionary).get("text_scale", 1.0)), 1.0), "A fresh scene should load the persisted 100% text scale before layout checks.")
 	game.call("_apply_responsive_layout")
 	await process_frame
 	var menu_scroll := game.find_child("MenuScroll", true, false) as ScrollContainer
