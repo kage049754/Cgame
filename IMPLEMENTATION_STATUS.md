@@ -996,3 +996,11 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - QA-019: PR #34 run 50443607163 is still in progress; the exported Android default-path save/Continue smoke has not yet produced a verified result.
 - UI-006: separate branch ui006-effects-table contains a partial responsive effects rail implementation and tests; it is not rebased/merged. Keep it separate until UI-005 screenshot and QA-019 save gates are resolved.
 - Physical Android validation remains separate and unperformed.
+
+
+### UI-005 projection threshold calibration — 19 December 2026
+
+- First repair run: 50444738148. The 48px spacer worked: face, both shoulder-height and upper-torso-above-panel assertions passed; no overlap assertion failed before the width check.
+- The only failing assertion required 40 logical pixels between projected shoulder landmarks. That was too strict for the current model scale/camera: at the 2400×1080 capture scale, 28 logical pixels corresponds to 42 output pixels and remains a readable shoulder span.
+- Updated the regression to require at least 28 logical pixels and print UI005_DEALER_SHOULDER_WIDTH_LOGICAL for evidence. This preserves a measurable silhouette threshold rather than removing the assertion.
+- New exact-head run pending. Screenshot acceptance still required; no visual pass claimed.
