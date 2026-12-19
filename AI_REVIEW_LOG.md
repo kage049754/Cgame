@@ -104,3 +104,12 @@ This log records actual external contributions, reviews, and decisions. It is no
 - QA-019 implementation: Dedicated Android x86_64 save-smoke export, in-app cleanup marker, emulator runner and CI package/signature/ABI checks committed on qa019-android-save-smoke.
 - Verification: Not yet performed on the feature branch. No build, APK, emulator save/Continue runtime, or artifact is claimed.
 - Remaining risks: Android command-line launch behavior, user:// storage behavior, graceful exit and logcat marker capture must be proven by the exact-head run. Physical-device and human visual checks remain open.
+
+
+### BRQ-ARISE-0029 — QA-019 Android teardown/log false-positive repair (19 December 2026)
+
+- Run 50443607163 / emulator job 155647064197 / artifact 17291648699.
+- Actual app flow emitted save/Continue PASS and cleanup PASS markers, then process PID 3605 terminated.
+- Failure cause: broad ERROR: scan matched a nonfatal eglCodecCommon renderer teardown warning. Exit-info recorded SIGNALED status=9; no CRASH/ANR reason was recorded.
+- Fix: explicit post-AudioDirector-shutdown marker; require three markers; capture EGL warning separately; scan fatal/Godot/script/ANR patterns; record Android exit reason/status.
+- Rerun exact-head CI/emulator verification pending; no pass is claimed.
