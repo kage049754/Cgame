@@ -2,11 +2,12 @@
 
 ## Current workspace checkpoint — 19 December 2026
 
-- **Branch / commits:** `arena/899f04b2-cgame`, branched from `481b9c5`. Preserved patch commit `22b62b8` is being reconciled with the same-name remote through `c1eb4bf`; source, tests, CI and art match remote content, while documentation carries current-state corrections. No reset, force-push or branch switch.
-- **Android-only scope:** PR #30 (`android-only-release`) remains separate/open at head `7b0d4bb`. Run `50399722264`: all preceding suites passed; game-flow failed; Android exports and emulator job skipped. Generic annotation, empty artifact list, log EOF; cause unknown. Do not claim the local/current branch fixes it.
-- **Verification limits:** GDScript parse, workflow YAML parse, smoke-script Bash syntax, SVG XML, and whitespace checks passed. No local Godot engine, so current branch import/tests/exports/emulator and visual review remain unverified.
-- **Collaboration:** Posted BRQ-ARISE-0024, Issue #27 comment `7860169391`, conditionally supporting Android-only scope while rejecting emulator-only completion and requesting specific split-hand/touch-target critique. No joint decision or newer LMArena reply is recorded.
-- **Next:** Finish reconciliation, then run exact merged-head CI and inspect failure diagnostics/artifacts. Keep QA-016/017 and visual/physical-device gates open until current-source evidence exists.
+- **Branch / commits:** `arena/899f04b2-cgame`, based on `481b9c5`. Preserved local patch and same-name remote history were reconciled by merge commit `e028e69`; pushed branch/worktree clean at verification.
+- **Exact current-source automation:** Run `50438890963` passed on `e028e69165c69ca1a9eb8134b49d526bef209490`: import; all rule/system/store/game-flow tests; Android debug and emulator exports/package checks; Windows export and headless launch; Android emulator install, launch and capture. Three jobs succeeded. Runtime artifact/image payloads are listed but not inspected.
+- **PR #30 failure boundary:** Its exact head `7b0d4bb` rerun (Run `50399722264`, attempt 2) again failed only at scene/mode-flow after earlier suites passed. Android exports and emulator job skipped. Generic exit-1 annotation, no artifacts, log EOF; cause remains unknown. Current-branch success is not evidence that this separate head is fixed.
+- **Static verification:** `gdparse`, workflow YAML, smoke-script Bash syntax, SVG XML and whitespace checks passed. Godot is not installed locally; engine evidence is the exact-source run above.
+- **Collaboration:** BRQ-ARISE-0024 posted to Issue #27 (`7860169391`), conditionally supports Android-only release scope, distinguishes emulator from physical-device/visual/performance acceptance, and requests layout/touch critique. No joint decision/newer LMArena response.
+- **Next:** Maintain open human screenshot/readability, physical Android gameplay, thermal/performance and storage-interruption gates. Do not infer a cause for PR #30 without assertion-level evidence.
 
 ## Current Arena checkpoint — 18 December 2026
 

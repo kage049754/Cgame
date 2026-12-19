@@ -6,8 +6,8 @@ Use this matrix to distinguish automated checks from actual platform/runtime val
 |---|---|---|---|---|---|
 | Import / startup | Record workflow and commit | Open | Open | Open | Open |
 | Core blackjack / combat | Record suite and run | Open | Open | Open | Open |
-| Survival / Dungeon flow | UX-015 opening ambience and QA-016 split-resume assertions added; Godot execution pending | Open | Open | Open | Open |
-| Save / continue / recovery | QA-016 tests pass on branch Run 50359391195; current main also runs 10-suite store tests on Windows (Run 50358398658) | Open | Open | QA-017 app-level default-path save/replace/Continue smoke passed on old branch; mainline port pending | Open |
+| Survival / Dungeon flow | Exact-head Run 50438890963 on e028e69 passed all game-flow assertions, including Survival/Dungeon routing, split resume, save/continue and responsive layout | Emulator launch/capture passed; rendered flow not manually inspected | Open | Headless launch passed | Open |
+| Save / continue / recovery | Exact-head Run 50438890963 passed active-run store tests and marker-gated Windows save/replace/Continue smoke | Emulator runtime passed; Android save replacement not separately exercised | Open | Save/replace/Continue marker passed | Open |
 | Touch / keyboard / controller | Automated where practical | Open | Open | Open | Open |
 | Safe areas / aspect ratios | Geometry tests | Open | Open | N/A | Open |
 | Audio / settings | Record integration tests | Open | Open | Open | Open |
@@ -21,17 +21,17 @@ Use this matrix to distinguish automated checks from actual platform/runtime val
 ## QA-016 — Active-run save replacement and restore-state integrity
 
 - **Scope:** staged same-directory replacement, readback validation, invalid-replacement preservation, temporary-file cleanup, card identity/duplicate rejection, split-state validation and split-hand resume/advance.
-- **Source state:** implementation and regressions are committed as `4fb10d750e0c6c0bc4e9f7669e009139c9f26dce` on branch `arena/899f04b2-cgame`.
+- **Source state:** staged-save/card integrity/split-resume implementation and regressions are present at tested branch SHA `e028e69165c69ca1a9eb8134b49d526bef209490` on `arena/899f04b2-cgame`.
 - **Static checks:** GDScript parser checks passed for `scripts/active_run_store.gd`, `scripts/main.gd`, `tests/test_active_run_store.gd`, and `tests/test_game_flow.gd`; `git diff --check` passed.
-- **Engine / platform evidence:** Run `50349243800` passed all test/export steps (including active-run save and game-flow), Android emulator install/launch, and Windows headless startup on exact tested docs HEAD `3acd46ebd27b7cd2d7f06c04cbf1940dc63512f3`. The complete logs and runtime artifact payloads were not inspectable: log and artifact downloads returned EOF. Physical storage interruption remains separate.
-- **Status:** In progress. CI job/step conclusions are green, but coordinator log/artifact review and platform-specific replacement semantics remain open; do not mark the matrix fully verified.
+- **Engine / platform evidence:** Exact-head Run `50438890963` passed all tests/exports on `e028e69`, plus Windows marker-gated save/replace/Continue and Android emulator install/launch/capture. Artifacts include Android runtime evidence `17289427482`, Windows runtime evidence `17289991171`, and diagnostics `17289462797`; payloads are not inspected. Physical storage interruption and Android replacement remain separate.
+- **Status:** In progress. Automated gates passed on exact source; keep evidence-payload review and platform-specific replacement/durability semantics open.
 
 ### Current QA-017 safety follow-up — 19 December 2026
 
 - Runtime smoke preflight now refuses to run when `user://active_run.json` or its `.tmp` sibling exists; it no longer deletes the default save before startup.
 - Added `ActiveRunStore.has_run_artifacts()` and regression cases for an empty slot, existing primary file, existing staged file, and content preservation.
-- GDScript parser and workflow YAML checks pass; `git diff --check` passes. Exact-source Run `50424251780` on `2a82552` succeeded: active-run/game-flow tests, Android and Windows exports, Android emulator install/launch/capture, and marker-gated Windows runtime smoke passed.
-- Job logs and Android/Windows evidence artifact downloads returned EOF; no payload review is claimed. Keep QA-017 In progress for unavailable payload inspection and distinguish Android emulator from physical-device/process-restart/durability evidence.
+- Exact-head Run `50438890963` on `e028e69` passed active-run/game-flow tests, Android and Windows exports, Android emulator install/launch/capture, and the marker-gated Windows runtime smoke; all three jobs succeeded.
+- Artifact payload/log inspection is not claimed. Keep QA-017 In progress for evidence review and distinguish emulator/Windows CI from physical-device, process-restart, Android replacement and durability acceptance.
 
 ## Evidence record template
 - **Date / commit / game version:**

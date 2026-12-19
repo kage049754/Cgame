@@ -6,11 +6,12 @@
 
 This checkpoint supersedes the older dated summaries below.
 
-- **Branch / commits:** Current branch is `arena/899f04b2-cgame`, based on `481b9c5`. Preserved the complete prior patch in local commit `22b62b8`; the same-name remote had independently advanced through `c1eb4bf`, so a normal merge is being reconciled (no reset, force-push, or branch switch). Source, tests, CI and art changes compare identical to that remote; six documentation files carry the current checkpoint/collaboration changes.
-- **PR #30 evidence:** Separate `android-only-release` head `7b0d4bb`, Run `50399722264`. `gh run view` confirms every preceding unit suite passed, scene/mode-flow smoke failed, downstream Android exports were skipped, and emulator job was skipped. Annotation remains generic; no artifacts, log download EOF. Failure cause is unknown; do not call it fixed.
-- **Issue #27:** BRQ-ARISE-0024 comment `7860169391` posted. It conditionally supports Android-only release scope while distinguishing emulator CI from physical gameplay/performance/safe-area/visual acceptance, and asks for specific layout/touch counterproposals. No joint decision or newer LMArena reply is claimed.
-- **Checks:** Isolated `gdparse` passed on four touched GDScript files; workflow YAML parsed with PyYAML; emulator shell passed `bash -n`; SVG XML parsed; `git diff --check` passed before reconciliation. Godot engine is unavailable, so no import, engine tests, export, emulator run, or visual review for the current branch state.
-- **Next:** Finish the non-destructive merge of the remote's verified source/history with preserved local documentation updates; run exact merged-HEAD CI, inspect its diagnostics/artifacts if accessible, and keep visual/physical-device acceptance open. Preserve every assertion; diagnose only from exact-run evidence.
+- **Branch / commits:** `arena/899f04b2-cgame`, based on `481b9c5`. Preserved patch commit `22b62b8` and remote history through `c1eb4bf` were reconciled with a normal merge. Exact CI-tested source SHA `e028e69165c69ca1a9eb8134b49d526bef209490`; this checkpoint update is documentation-only. No reset, force-push, or branch switch.
+- **Exact current-branch CI:** Godot CI Run `50438890963` passed on exact HEAD `e028e69`: import; all unit and game-flow suites (including active-run and responsive checks); Android debug/emulator APK exports and structure checks; Windows export; Windows headless launch; Android emulator install, launch, and capture. All three jobs succeeded. Node.js 20 deprecation notices were non-blocking. Artifact payloads/screenshots have not been inspected.
+- **PR #30 rerun:** On the distinct `android-only-release` exact head `7b0d4bb`, Run `50399722264` attempt 2 again failed at scene/mode-flow after every earlier suite passed; Android exports and emulator were skipped. GitHub check annotation still only says exit code 1, artifacts are absent, and logs return EOF. Failure cause remains unknown; do not call it fixed by the separate current-branch pass.
+- **Issue #27:** BRQ-ARISE-0024 comment `7860169391` posted. It conditionally supports Android-only scope while distinguishing emulator CI from physical gameplay/performance/safe-area/visual acceptance and asks for concrete layout/touch counterproposals. No joint decision or newer LMArena reply is claimed.
+- **Static checks:** `gdparse` passed on four touched GDScript files; PyYAML parsed workflow config; `bash -n` passed on the emulator smoke; SVG XML parsed; `git diff --check` passed. Godot is unavailable locally; engine checks above are CI evidence only.
+- **Next:** Keep physical Android gameplay, thermal/performance, human visual/readability and save durability/device replacement gates open. Continue only with changes justified by evidence; preserve all assertions and treat the PR #30 failure as unresolved unless its exact diagnostic is recovered.
 
 ## Active subtask contract — UI-019-R2: Diagnose and validate Android UI regression
 
@@ -19,7 +20,7 @@ This checkpoint supersedes the older dated summaries below.
 - **Out of scope:** Weakening assertions, claiming visual or physical-device usability from source/emulator evidence, changing blackjack rules, or conflating the Android-only PR with this branch.
 - **Acceptance:** Parse/import; all unit and game-flow suites on exact SHA; Android export/package and emulator install/launch; real viewport resize assertions; actionable failure diagnostics; screenshot review if retrievable, otherwise leave visual/device gates open.
 - **Risk / rollback:** Medium. Preserve staged-save, gameplay, UI and CI changes. No reset, force-push, or scope expansion. If CI diagnostics fail, record blocker and keep tests intact.
-- **Status:** In progress; exact current branch CI not yet run. PR #30 failure remains unlocalized.
+- **Status:** In progress; exact current branch Run `50438890963` passed on `e028e69` across suites, exports and emulator/Windows jobs. PR #30 exact-head rerun attempt 2 still fails at game-flow with generic-only evidence; its cause remains unlocalized. Keep screenshot and physical-device gates open.
 
 ## Current Arena continuation checkpoint — 18 December 2026
 

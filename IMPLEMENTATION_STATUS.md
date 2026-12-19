@@ -2,11 +2,12 @@
 
 ## Current workspace checkpoint — 19 December 2026
 
-- **Branch / commits:** `arena/899f04b2-cgame`, branched from `481b9c5`. Local preserved patch commit `22b62b8` is being reconciled with same-name remote history through `c1eb4bf`; no reset/force-push/branch switch. Source, tests, CI and art match the remote; documentation carries this session's current-state reconciliation.
-- **PR #30:** Exact head `7b0d4bb`, Run `50399722264`; every preceding test suite passed, the game-flow step failed, Android exports and emulator job were skipped. The generic annotation, empty artifact list and EOF log download leave the assertion/root cause unknown.
-- **Verification:** `gdparse` passed for `scripts/main.gd`, `scripts/active_run_store.gd`, `tests/test_active_run_store.gd`, and `tests/test_game_flow.gd`; PyYAML parsed workflow config, `bash -n` passed on the emulator smoke, SVG XML parsed, and `git diff --check` passed before merge reconciliation. No local Godot engine; no engine tests/import/export/emulator or screenshot review on the current branch state.
-- **ARISE:** Posted BRQ-ARISE-0024 at Issue #27 comment `7860169391`; Android-only scope is supported conditionally, with emulator/device/visual/performance boundaries explicit. No newer LMArena response or joint decision is claimed.
-- **Next:** Complete merge and run CI on its exact SHA. Keep QA-016/017 implementation and all visual/physical-device acceptance in progress until current-source evidence exists; do not attribute PR #30's failure to this branch.
+- **Branch / commits:** `arena/899f04b2-cgame`, based on `481b9c5`; preserved patch `22b62b8` and remote history through `c1eb4bf` were reconciled with a normal merge. Exact CI-tested source SHA is `e028e69165c69ca1a9eb8134b49d526bef209490`; subsequent checkpoint update is documentation-only.
+- **Exact current-branch CI:** Run `50438890963` passed on exact HEAD `e028e69`: import, all test suites including game-flow, Android debug/emulator APK export and validation, Windows export/headless launch, and Android emulator install/launch/capture. Three jobs succeeded. CI artifacts are listed, but payloads and screenshots have not been inspected.
+- **PR #30:** Exact head `7b0d4bb`, rerun attempt 2 of Run `50399722264`; every preceding suite passed, game-flow failed, Android exports and emulator were skipped. The annotation remains generic, no artifacts were listed, and logs return EOF; root cause is still unknown. The separate passing current-branch run does not diagnose or fix PR #30.
+- **Static verification:** `gdparse` passed for four touched GDScript files; PyYAML parsed workflow config, `bash -n` passed on the emulator smoke, SVG XML parsed, and `git diff --check` passed. Godot is unavailable locally; engine verification is from Run `50438890963` only.
+- **ARISE:** BRQ-ARISE-0024 posted at Issue #27 comment `7860169391`; Android-only scope is supported conditionally with emulator/device/visual/performance limits explicit. No newer LMArena response or joint decision is claimed.
+- **Next:** QA-016/017 and UI implementation automation passed for exact tested SHA; keep human screenshot/readability, physical Android gameplay, thermal/performance, storage interruption and platform-specific save semantics open. Diagnose PR #30 only from exact failure evidence.
 
 ## Current Arena continuation checkpoint — 18 December 2026
 - **Branch / base:** `arena/899f04b2-cgame`, branched from `481b9c5c30095edc92cad480561679bdc4691193`.

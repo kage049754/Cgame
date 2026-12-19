@@ -2,9 +2,9 @@
 
 ## Current blocking evidence — 19 December 2026
 
-- **Current branch verification is pending.** Local preserved patch commit `22b62b8` is being reconciled with same-name remote history through `c1eb4bf`; no exact merged-head build/test has run.
-- **Related PR #30 is not a current-branch pass.** Android-only PR head `7b0d4bb` failed Run `50399722264` at scene/mode-flow after every preceding test suite passed; Android exports and emulator job were skipped. The annotation is generic, no artifacts were listed, and full-log retrieval returned EOF. Root cause remains unknown.
-- **Current acceptance blockers:** exact-tree game-flow/CI; Android package/export and emulator runtime; screenshot/readability review; physical Android gameplay and touch/safe-area/performance checks. Historical QA-016/017 runs on other SHAs do not verify this current branch. Keep release blocked.
+- **Current-source automation passed.** Exact pushed SHA `e028e69165c69ca1a9eb8134b49d526bef209490` passed Run `50438890963`: import, all test suites/game-flow, Android debug/emulator exports and package checks, Windows export/headless launch, and Android emulator install/launch/capture. Three jobs succeeded; CI artifact payloads and screenshots remain uninspected.
+- **Related PR #30 remains unresolved separately.** Exact head `7b0d4bb` rerun attempt 2 of Run `50399722264` failed at scene/mode-flow after earlier suites passed; Android exports and emulator were skipped. Generic annotation, no artifacts, log EOF; cause unknown. Current-branch success is not evidence of a PR #30 fix.
+- **Player acceptance blockers:** screenshot/readability review; physical Android gameplay and touch/safe-area checks; sustained performance/thermal evaluation; storage interruption and platform-specific save semantics. Emulator/CI does not satisfy these gates. Keep release blocked until they are addressed or explicitly dispositioned.
 - **Latest verified baseline:** Run #645 / `50340870744` passed all three jobs on base SHA `481b9c5c30095edc92cad480561679bdc4691193`; that does not verify subsequent changes.
 - **Player acceptance remains open:** physical Android gameplay, interactive Windows gameplay, human playtesting, sustained performance/thermal measurements, balance review and final visual/audio review are not satisfied by CI.
 
