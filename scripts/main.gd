@@ -2526,8 +2526,12 @@ func _effect_button_style(fill: Color, border: Color) -> StyleBoxFlat:
 func _effect_chip_available_width() -> float:
 	if effects_chip_row != null and effects_chip_row.size.x > 1.0:
 		return maxf(EFFECT_MORE_BUTTON_WIDTH, effects_chip_row.size.x)
-	var viewport_width := get_viewport().get_visible_rect().size.x
-	var rail_width := minf(EFFECTS_RAIL_MAX_WIDTH, maxf(200.0, viewport_width - 32.0))
+	var viewport_size := get_viewport().get_visible_rect().size
+	var physical_screen_size := DisplayServer.screen_get_size()
+	var display_safe_rect := DisplayServer.get_display_safe_area()
+	var safe_insets := SafeAreaLayout.calculate_insets(viewport_size, physical_screen_size, display_safe_rect)
+	var usable_width := maxf(200.0, viewport_size.x - safe_insets.x - safe_insets.z)
+	var rail_width := minf(EFFECTS_RAIL_MAX_WIDTH, maxf(200.0, usable_width - 32.0))
 	return maxf(EFFECT_MORE_BUTTON_WIDTH, rail_width - EFFECTS_RAIL_HEADER_WIDTH - EFFECTS_RAIL_HEADER_GAP - EFFECTS_RAIL_HORIZONTAL_PADDING)
 
 func _effect_chip_layout_fits(
