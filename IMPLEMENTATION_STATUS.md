@@ -984,3 +984,15 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Screenshot:** `gameplay-hud-preview/blackjack-requiem.png` at 2400×1080. Correction to the earlier visual description: the Dealer is not entirely absent; a tiny face/hat sliver appears between dealer cards, but the upper-body silhouette is unreadable and the broad hand bands still dominate. UI-REDESIGN-004 remains visually unaccepted.
 - **Performance limitation:** SwiftShader/TCG software rendering; seven captured frames, about 198 MB PSS, p50 about 473 ms and p95/max about 1000 ms. Not a valid warmed-up gameplay performance baseline and not physical-device evidence.
 - **Disposition:** QA-018 remains Verified; DOCS-ANDROID-001 is Verified/merged; UI-REDESIGN-005 remains In progress on `ui005-opponent-staging`.
+
+
+## ARISE execution checkpoint — 19 December 2026
+
+- Release branch: android-only-release; UI-REDESIGN-005 PR #33 merge commit a417d0b508c86664ba32705d2a13e0fc463e04c3.
+- UI-REDESIGN-005 verification: Original Run #810 (50399605710) was cancelled. A job-level rerun was requested; validation job 155644066957 is in progress. No APK, emulator result, screenshot, or visual acceptance is claimed until that rerun finishes and evidence is inspected.
+- Active implementation branch: qa019-android-save-smoke.
+- QA-019 implementation: Added Android x86_64 export preset Android Active Run Save Smoke x86_64 (preset 7), explicit in-app cleanup marker, and scripts/ci/android_save_smoke.sh. CI exports and verifies the APK signature/package/x86_64 ABI, uploads/downloads it, validates shell syntax, and runs it on the disposable Android emulator after clearing only that emulator's app data.
+- Smoke acceptance: The app's existing preflight still refuses a non-empty save/.tmp/.bak namespace. The in-app path verifies initial save, Continue visibility, first restore, replacement, second restore, and cleanup; the runner requires both success markers, process termination, and clean app-scoped fatal/script/ANR diagnostics.
+- Current verification: Source and workflow edits are committed on the feature branch. No exact-head CI run has been triggered yet because the feature branch is not yet submitted as a PR. Godot import/tests, APK export/signature/ABI, emulator execution, and artifact inspection remain pending.
+- Next: Review exact diff and runner assumptions, open PR against android-only-release, wait for the actual build, inspect logs/artifacts, fix failures and rebuild. Continue with UI-006 after the P0 visual composition gate and QA-019 save gate are resolved.
+- Limitations: No physical Android device, human visual approval, or sustained performance/thermal measurement was performed in this session.
