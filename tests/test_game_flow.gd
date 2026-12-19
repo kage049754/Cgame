@@ -218,12 +218,12 @@ func _run() -> void:
 	_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Landscape gameplay HUD should fit without a vertical scrollbar.")
 	_check(preview_hand_panels.size() == 2, "Gameplay HUD should expose distinct dealer and player hand panels.")
 	if preview_hand_panels.size() == 2:
-		var expected_hand_width: float = minf(1180.0, maxf(0.0, float(root.size.x) - 80.0))
+		var expected_hand_width: float = minf(1180.0, maxf(0.0, float(test_viewport.size.x) - 80.0))
 		for hand_panel_node in preview_hand_panels:
 			var hand_panel := hand_panel_node as Control
 			var hand_rect := hand_panel.get_global_rect()
 			_check(hand_rect.size.x <= expected_hand_width + 1.0, "Hand panels should respect the responsive 1180px/viewport width cap.")
-			_check(absf(hand_rect.get_center().x - (float(root.size.x) * 0.5)) < 3.0, "Hand panels should remain horizontally centered.")
+			_check(absf(hand_rect.get_center().x - (float(test_viewport.size.x) * 0.5)) < 3.0, "Hand panels should remain horizontally centered.")
 			var hand_style := hand_panel.get_theme_stylebox("panel") as StyleBoxFlat
 			_check(hand_style != null and hand_style.bg_color.a <= 0.24 and hand_style.border_color.a <= 0.54, "Hand-panel scrims and borders should remain restrained.")
 		var opponent_node := game.get("opponent_visuals") as Node3D
