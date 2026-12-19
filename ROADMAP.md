@@ -978,3 +978,5 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Added palette contrast regression for all three effect categories (text/fill ≥7:1; marker/fill ≥4.5:1). Exact-head CI pending; no visual acceptance claimed.
 
 - Compact-layout correction: at 640×360, left-align the rail and cap it at 280px so it ends before the Dealer/table center line; keep the overflow overlay as the deliberate expanded view. Exact-head CI pending.
+
+- Added a compact 640×360 projection assertion: the left-aligned rail must end at least 4 logical pixels before the Dealer's projected left shoulder, not merely before the viewport midpoint. Commit 129822ac; exact-head CI pending.
