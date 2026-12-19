@@ -141,6 +141,13 @@ Do not invent target performance budgets. Establish provisional targets only wit
 ## QA-019 — Android exported-app default-path save/Continue smoke
 
 - Dedicated x86_64 APK uses the production user:// save path and refuses to run if the primary, .tmp, or .bak already exists.
-- CI clears app data only on its disposable emulator, then requires initial save, Continue Run discovery, first restore, replacement restore, cleanup marker, graceful process exit, and clean app-scoped logs.
+- CI clears app data only on its disposable emulator, then requires initial save, Continue Run discovery, first restore, replacement restore, cleanup marker, app-level AudioDirector teardown marker followed by Android process termination; record exit-info and reject CRASH/ANR, and clean app-scoped logs.
 - Inspect the exact APK artifact, signature, package ID, x86_64 ABI, emulator install/launch evidence, both success markers, process exit and diagnostic bundle.
 - This does not prove process-restart durability under power loss or physical-device behavior.
+
+
+### QA-019 Android teardown/log acceptance refinement
+
+- Require three app markers: save/Continue/restore/replace PASS, cleanup PASS (primary/.tmp/.bak absent), and shutdown PASS emitted only after AudioDirector shutdown and a final process frame.
+- Require the Android process to terminate and record the latest ApplicationExitInfo reason/status. A SIGNALED status=9 record is not automatically called a crash; accept only with the app-level shutdown marker and no CRASH/ANR reason or fatal/Godot/script diagnostics.
+- Capture known EGL renderer teardown warnings separately; do not let a nonfatal emulator driver warning mask the save/Continue result. Keep all raw app-scoped logcat in the artifact.
