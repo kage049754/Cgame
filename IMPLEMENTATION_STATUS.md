@@ -1004,3 +1004,21 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - The only failing assertion required 40 logical pixels between projected shoulder landmarks. That was too strict for the current model scale/camera: at the 2400×1080 capture scale, 28 logical pixels corresponds to 42 output pixels and remains a readable shoulder span.
 - Updated the regression to require at least 28 logical pixels and print UI005_DEALER_SHOULDER_WIDTH_LOGICAL for evidence. This preserves a measurable silhouette threshold rather than removing the assertion.
 - New exact-head run pending. Screenshot acceptance still required; no visual pass claimed.
+
+
+## ARISE checkpoint — UI-005 merged; QA-019 rebased for combined verification (19 December 2026)
+
+- UI-005 PR #36 merged into android-only-release as commit a8b98b8424ea1e5af08260b3ac3ba146c4880c64. Exact-head Run 50445117210 passed both validation/export and Android emulator jobs. Artifact 17291554021 gameplay screenshot (2400×1080) was directly inspected and accepted: Dealer face, both shoulders and upper torso visible above hand panel; table rim, both hands/cards/actions remain readable; no overlap/vertical scroll. Projected shoulder span 36.80 logical pixels. Physical Android review remains separate.
+- UI-005's centered effects ticker still crosses the Dealer stage and felt remains green; UI-006 branch is refining this into a left-aligned compact rail and plum-charcoal table surface.
+- QA-019 PR #34 Run 50444962279 passed on its old base. Artifact 17292711183 shows save/Continue/restore/replace/cleanup, all three markers, AudioDirector teardown marker, process termination, no fatal/Godot/script/ANR diagnostics, and no residual save siblings. Android exit-info recorded SIGNALED status=9 immediately after GodotActivity logged its force-quit sequence; this is recorded transparently, not called a graceful process exit.
+- PR #34 became non-mergeable after PR #36 changed the base. New branch qa019-android-save-smoke-rebased was created from the merged UI-005 head and now contains the QA-019 Android export preset, workflow steps, non-destructive runner, runtime marker and teardown checks. Exact-head combined CI/emulator run is pending.
+- The old PR #34 is superseded; use the rebased branch for combined verification and close the old PR after PR #37 is opened.
+
+
+### Post-UI-005 merge build failure — QA-018 randomized Dungeon ambience assertion (19 December 2026)
+
+- Release push Run 50446373812 failed in the game-flow suite at: "Entering the next Dungeon hand should select table ambience."
+- This is the same state-sensitive condition covered by QA-018: the randomly dealt next Dungeon hand may be resolved immediately by a natural blackjack/dealer blackjack. In that case, the correct ambience is dungeon intermission, not active table ambience.
+- No production behavior failure was evidenced; the assertion assumed every newly dealt hand remains active.
+- Fixed tests/test_game_flow.gd to derive expected ambience from round_finished after _next_hand(): "table" while active, "dungeon" when immediately resolved. The failure message now includes round_finished, expected and actual state. No production randomness or audio transition was changed.
+- Commit is on qa019-android-save-smoke-rebased; exact-head combined CI pending. QA-018 remains reopened until the full suite passes.

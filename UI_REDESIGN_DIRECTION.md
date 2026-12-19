@@ -101,3 +101,6 @@ Run #799's 2400×1080 screenshot confirms the centered hand bands and table visi
 ## UI-005 correction — Dealer upper-body stage
 
 The exact-head screenshot shows only a partial face/hat; the upper-body silhouette remains hidden. Reserve a 48 logical-pixel stage gap above the hand panels and verify the face, both shoulders and upper torso above the Dealer panel. Preserve card dimensions and touch targets; no vertical scroll or overlap is permitted.
+
+
+UI-005 verified: the Dealer face, both shoulders and upper torso now project above the Dealer hand panel with original card/action sizes. The 2400×1080 screenshot passed visual review on Run 50445117210 (artifact 17291554021). The centered effects ticker still crosses the Dealer stage; UI-006 replaces it with a left-aligned compact rail to keep the center clear.

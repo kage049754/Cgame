@@ -56,3 +56,9 @@ Windows is not a supported target. Do not export, test, or release a Windows pac
 - [ ] Record artifact IDs, checksums, workflow URL, commit SHA, known limitations, and release decision.
 
 **Windows:** Not a supported target. No Windows executable or Windows release gate is required.
+
+
+## Android default-path save smoke status
+
+- Pre-UI-005 run 50444962279 passed all three app markers, save/Continue/restore/replace/cleanup, process termination and fatal/Godot/script/ANR checks. Artifact 17292711183 records SIGNALED status=9 after GodotActivity's force-quit log; no CRASH/ANR.
+- Rebased QA-019 changes onto the UI-005 merged head. Do not release until the combined exact-head PR run repeats APK package/signature/ABI/ZIP checks and emulator save-smoke evidence.

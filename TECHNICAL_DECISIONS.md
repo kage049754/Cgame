@@ -336,3 +336,17 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - Repair run 50444738148 passed the Dealer face, both shoulder-height and upper-torso-above-panel assertions with the 48px stage spacer.
 - The 40 logical-pixel shoulder-width assertion was too strict for the current model scale and camera. The test now logs the measured span and requires at least 28 logical pixels, equivalent to 42 output pixels at the 2400×1080 capture scale.
 - The test remains a geometric visibility gate; it was not removed. The next exact-head screenshot must still be visually inspected.
+
+
+## UI-005 and QA-019 integration decision — 19 December 2026
+
+- UI-005 visual acceptance passed on Run 50445117210 and was merged as a8b98b8424ea1e5af08260b3ac3ba146c4880c64. The 2400×1080 artifact 17291554021 shows the Dealer's face, shoulders and upper torso above the hand panel without shrinking cards/actions.
+- QA-019 old-base Run 50444962279 passed the Android save flow. Its exit-info is SIGNALED status=9 after GodotActivity's "Force quitting Godot instance" log, following the app's explicit post-AudioDirector-shutdown marker. This is recorded as platform process termination, not a graceful exit claim or a crash/ANR.
+- Because PR #34 became non-mergeable after UI-005 merged, ported its workflow/export preset/runner/runtime changes onto a fresh branch from the merged release head. Combined exact-head verification is mandatory before merge.
+
+
+### QA-018 randomized Dungeon next-hand expectation — 19 December 2026
+
+- Release push Run 50446373812 failed because the test unconditionally expected table ambience after _next_hand(). The shuffled opening hand may be a natural blackjack/dealer blackjack and immediately resolve, in which case dungeon intermission ambience is correct.
+- Keep production behavior unchanged. Derive expected test state from round_finished after _next_hand(): active→table, resolved→dungeon.
+- Include round_finished/expected/actual in the failure message to make any future regression diagnosable.

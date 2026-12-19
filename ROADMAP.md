@@ -966,3 +966,17 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Repair run 50444738148 confirmed the 48px spacer exposes both shoulders and the upper-torso landmark above the Dealer panel. The only failure was a 40-logical-pixel shoulder-span threshold.
 - Calibrated the minimum to 28 logical pixels (42 pixels in the 2400×1080 screenshot) and added a numeric log marker. This is a measured projection threshold, not removal of the silhouette assertion.
 - Rerun and screenshot review remain required.
+
+
+## UI-005 verified; QA-019 combined-base verification
+
+- UI-005 is Verified and merged as a8b98b8424ea1e5af08260b3ac3ba146c4880c64. Run 50445117210 and screenshot artifact 17291554021 prove the Dealer face/shoulders/upper torso are visible above the hand panel with readable hands/cards/table/actions and no scroll.
+- QA-019's old PR #34 run 50444962279 passed the save flow, all three app markers, cleanup and no-fatal checks, but PR #34 became non-mergeable after UI-005 merged. Its changes are ported to qa019-android-save-smoke-rebased. The combined-base run is required before merge.
+- UI-006 remains in development; it must be rebased onto the combined release head after QA-019 is verified. Its compact effects rail will move left to keep the Dealer center stage clear.
+
+
+### QA-018 reopened after merged-base CI
+
+- Release push Run 50446373812 exposed a remaining random Dungeon next-hand assertion that assumed table ambience even when the newly dealt hand resolved immediately.
+- Test now derives expected state from round_finished and checks table for active play / dungeon for immediate intermission. Production behavior is unchanged.
+- Exact-head combined CI on qa019-android-save-smoke-rebased is required before QA-018/QA-019 can be marked verified.
