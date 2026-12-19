@@ -24,6 +24,7 @@ const EFFECT_CHIP_MIN_WIDTH := 72.0
 const EFFECT_CHIP_MAX_WIDTH := 144.0
 const EFFECT_CHIP_GAP := 8
 const EFFECT_CHIP_MAX_ROWS := 2
+const EFFECT_CHIP_MAX_VISIBLE := 8
 const EFFECT_MORE_BUTTON_WIDTH := 92.0
 
 var deck: Array = []
@@ -2570,9 +2571,10 @@ func _calculate_visible_effect_chip_count(chip_widths: Array[float], available_w
 	var total_count := chip_widths.size()
 	if total_count == 0:
 		return 0
-	if _effect_chip_layout_fits(chip_widths, total_count, total_count, available_width, EFFECT_MORE_BUTTON_WIDTH):
-		return total_count
-	for visible_count in range(total_count - 1, -1, -1):
+	var maximum_visible := mini(EFFECT_CHIP_MAX_VISIBLE, total_count)
+	if maximum_visible == total_count and _effect_chip_layout_fits(chip_widths, maximum_visible, total_count, available_width, EFFECT_MORE_BUTTON_WIDTH):
+		return maximum_visible
+	for visible_count in range(maximum_visible - 1, -1, -1):
 		if _effect_chip_layout_fits(chip_widths, visible_count, total_count, available_width, EFFECT_MORE_BUTTON_WIDTH):
 			return visible_count
 	return 0
