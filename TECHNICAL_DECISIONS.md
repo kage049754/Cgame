@@ -320,3 +320,12 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Rationale:** The owner has explicitly identified this as an Android game. Windows build maintenance is not part of the product scope.
 - **Coverage preserved:** `tests/test_active_run_store.gd` remains in the primary Godot headless validation path. The Windows-specific wrapper's extra default-path smoke is historical and not sufficient reason to ship a Windows build. Any unique app-level save/continue invariant must be ported to a platform-neutral Godot harness or Android runtime smoke before being considered closed.
 - **Acceptance:** Android ARM64 APK package/signature/ABI checks, Android x86_64 emulator package checks, install/launch/runtime smoke, visual evidence, and separately reported physical-device validation.
+
+
+## UI-005 — Dedicated opponent-stage vertical allocation (19 December 2026)
+
+- **Evidence:** Run 50443531267 passed validation and Android emulator runtime, but artifact 17291658408 screenshot review showed only the Dealer hat/partial face; shoulders/torso remained behind the Dealer hand panel. The prior face-only projection assertion was inadequate.
+- **Decision:** Reserve a 48 logical-pixel opponent-stage spacer between the status/effects row and hand panels. This shifts both hand panels and following controls down while leaving card dimensions and touch targets unchanged.
+- **Regression evidence:** Project left/right shoulder points and an upper-torso/medallion point from the actual model root through the gameplay camera. Require them above the Dealer panel; retain face assertion and no-scroll checks at 1280×720/1920×720.
+- **Trade-off:** The HUD stack becomes taller; the 720p no-scroll test is the guard. If it fails, reduce nonessential inter-row spacing or tune the stage gap rather than shrinking cards/actions.
+- **Status:** Implemented on ui005-dealer-composition; exact-head CI/emulator screenshot pending. No visual acceptance claimed.
