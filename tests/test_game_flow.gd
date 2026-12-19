@@ -246,9 +246,12 @@ func _run() -> void:
 		"TRUMP USED 5 TIMES IN THIS RUN"
 	]
 	for effect_category in ["beneficial", "harmful", "neutral"]:
-		var effect_palette: Dictionary = game.call("_effect_chip_palette", effect_category)
-		_check(_contrast_ratio(effect_palette["text"], effect_palette["fill"]) >= 7.0, "%s effect-chip text should meet a high-contrast readability threshold." % effect_category)
-		_check(_contrast_ratio(effect_palette["marker"], effect_palette["fill"]) >= 4.5, "%s effect-chip marker should remain distinguishable from its fill." % effect_category)
+		var effect_palette: Dictionary = game.call("_effect_chip_palette", effect_category) as Dictionary
+		var effect_text_color: Color = effect_palette["text"]
+		var effect_marker_color: Color = effect_palette["marker"]
+		var effect_fill_color: Color = effect_palette["fill"]
+		_check(_contrast_ratio(effect_text_color, effect_fill_color) >= 7.0, "%s effect-chip text should meet a high-contrast readability threshold." % effect_category)
+		_check(_contrast_ratio(effect_marker_color, effect_fill_color) >= 4.5, "%s effect-chip marker should remain distinguishable from its fill." % effect_category)
 	var minimum_chip_widths: Array[float] = []
 	for _index in range(12):
 		minimum_chip_widths.append(72.0)
