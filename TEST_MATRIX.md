@@ -135,7 +135,7 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - **Automated coverage:** `tests/test_game_flow.gd` asserts two distinct hand panels, responsive maximum width and horizontal centering, restrained panel fill/border alpha, visible opponent model, projected Dealer-face position above the dealer panel, five-card visual bounds, split-hand status/active-hand rendering, 1280×720 and 1920×720 landscape width behavior, and long effect/status text without vertical scrolling.
 - **Required runtime evidence:** Exact-head Android 14/API 34 emulator gameplay screenshot at 2400×1080 (1600×720 logical). Visually confirm the Dealer face/upper silhouette is unobstructed, the table remains visible around the centered hand panels, and no header/effects/card/action overlap occurs.
 - **Separate manual evidence:** Physical Android touch reachability, safe-area/cutout behavior and real-device performance remain open; emulator screenshot does not satisfy these checks.
-- **Current status:** Implementation in progress on `ui005-opponent-staging`; automated CI and exact screenshot review pending.
+- **Current status:** Verified on Run 50445117210; screenshot artifact 17291554021 inspected. Dealer face/shoulders/upper torso visible, both hand panels and actions legible, no overlap/scroll. Physical Android review remains separate.
 
 ## UI-005 composition regression evidence
 
@@ -144,3 +144,10 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - Verify no vertical scrollbar at 1600×720, 1280×720 and 1920×720; inspect the exact 2400×1080 screenshot for table rim, upper-body silhouette, both hands, status and actions without overlap.
 
 - Log the projected shoulder span as `UI005_DEALER_SHOULDER_WIDTH_LOGICAL`; minimum accepted width is 28 logical pixels.
+
+
+## QA-019 Android default-path save smoke — combined release verification
+
+- Previous run 50444962279 passed on the pre-UI-005 branch: save, Continue discovery, restore, replacement, second restore and cleanup; all three markers present; process terminated; no fatal/Godot/script/ANR diagnostics; no residual save siblings.
+- Artifact 17292711183 records exit-info SIGNALED status=9 immediately after GodotActivity logged its force-quit sequence. Record this reason; do not label it graceful exit or CRASH/ANR.
+- QA-019 changes have been ported onto the merged UI-005 base in qa019-android-save-smoke-rebased. Require a new exact-head combined Godot/export/emulator run before marking Verified.
