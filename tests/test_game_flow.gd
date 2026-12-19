@@ -400,6 +400,11 @@ func _run() -> void:
 	for visible_index in range(visible_effect_count):
 		var visible_chip := effects_chip_row.get_child(visible_index) as PanelContainer
 		var visible_label := visible_chip.find_child("EffectChipLabel", true, false) as Label if visible_chip != null else null
+		var visible_marker := visible_chip.find_child("EffectChipMarker", true, false) as Label if visible_chip != null else null
+		var visible_category := str(game.call("_effect_chip_category", long_effect_fixture[visible_index]))
+		var visible_palette: Dictionary = game.call("_effect_chip_palette", visible_category) as Dictionary
+		_check(visible_marker != null and visible_marker.text == str(game.call("_effect_chip_marker", long_effect_fixture[visible_index])) and visible_marker.get_theme_color("font_color").is_equal_approx(visible_palette["marker"]), "Each effect marker should render with its semantic category color.")
+		_check(visible_label != null and visible_label.get_theme_color("font_color").is_equal_approx(visible_palette["text"]), "Effect text should render with its high-contrast palette color.")
 		_check(visible_label != null and visible_label.text.length() < long_effect_fixture[visible_index].length(), "Long visible effect labels should be width-truncated.")
 		_check(visible_chip != null and visible_chip.custom_minimum_size.x >= 72.0 and visible_chip.custom_minimum_size.x <= 144.0, "Visible effect chips should remain inside the measured 72–144px width budget.")
 		_check(visible_chip != null and visible_chip.tooltip_text == long_effect_fixture[visible_index], "Each truncated effect chip should preserve its complete text in the tooltip.")

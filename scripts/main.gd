@@ -2497,13 +2497,12 @@ func _effect_chip_palette(category: String) -> Dictionary:
 func _truncate_effect_chip_label(value: String, label: Label, max_width: float) -> String:
 	var font := label.get_theme_font("font")
 	var font_size := label.get_theme_font_size("font_size")
-	var marker := _effect_chip_marker(value)
 	var visible_text := value
 	var truncated := false
 	while true:
-		var candidate := "%s %s" % [marker, visible_text + ("…" if truncated else "")]
+		var candidate := visible_text + ("…" if truncated else "")
 		if font == null or font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x <= max_width:
-			return visible_text + ("…" if truncated else "")
+			return candidate
 		if visible_text.length() <= 1:
 			return visible_text + "…"
 		visible_text = visible_text.substr(0, visible_text.length() - 1).strip_edges()
@@ -2596,27 +2595,41 @@ func _make_effect_chip(effect_text: String, max_chip_width: float = EFFECT_CHIP_
 	var category := _effect_chip_category(effect_text)
 	var palette := _effect_chip_palette(category)
 	var text_color: Color = palette["text"]
+	var marker_color: Color = palette["marker"]
+	var marker_width := 16.0
+	var marker_gap := 4.0
 	var chip := PanelContainer.new()
 	chip.name = "EffectChip"
 	chip.custom_minimum_size.y = 24
 	chip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	chip.tooltip_text = effect_text
 	chip.add_theme_stylebox_override("panel", _effect_chip_style(category))
+	var chip_content := HBoxContainer.new()
+	chip_content.add_theme_constant_override("separation", int(marker_gap))
+	chip_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chip.add_child(chip_content)
+	var scale := float(accessibility_state.get("text_scale", 1.0))
+	var scaled_font_size := maxi(8, roundi(12.0 * scale))
+	var marker_label := _label(_effect_chip_marker(effect_text), 12, marker_color)
+	marker_label.name = "EffectChipMarker"
+	marker_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	marker_label.custom_minimum_size = Vector2(marker_width, 16)
+	marker_label.add_theme_font_size_override("font_size", scaled_font_size)
+	marker_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	chip_content.add_child(marker_label)
 	var chip_label := _label("", 12, text_color)
 	chip_label.name = "EffectChipLabel"
 	chip_label.set_meta("accessibility_base_font_size", 12)
-	var scale := float(accessibility_state.get("text_scale", 1.0))
-	var scaled_font_size := maxi(8, roundi(12.0 * scale))
 	chip_label.add_theme_font_size_override("font_size", scaled_font_size)
-	chip_label.text = "%s %s" % [_effect_chip_marker(effect_text), _truncate_effect_chip_label(effect_text, chip_label, max_chip_width - 24.0)]
+	chip_label.text = _truncate_effect_chip_label(effect_text, chip_label, max_chip_width - 24.0 - marker_width - marker_gap)
 	chip_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	chip_label.custom_minimum_size.y = 16
 	chip_label.clip_text = true
 	var chip_font := chip_label.get_theme_font("font")
-	var measured_width := chip_font.get_string_size(chip_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, scaled_font_size).x if chip_font != null else maxf(0.0, max_chip_width - 24.0)
+	var measured_width := chip_font.get_string_size(chip_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, scaled_font_size).x if chip_font != null else maxf(0.0, max_chip_width - 24.0 - marker_width - marker_gap)
 	var minimum_chip_width := minf(EFFECT_CHIP_MIN_WIDTH, max_chip_width)
-	chip.custom_minimum_size.x = clampf(measured_width + 24.0, minimum_chip_width, max_chip_width)
-	chip.add_child(chip_label)
+	chip.custom_minimum_size.x = clampf(measured_width + 24.0 + marker_width + marker_gap, minimum_chip_width, max_chip_width)
+	chip_content.add_child(chip_label)
 	return chip
 
 func _render_effect_chips(active_effects: Array[String]) -> void:
