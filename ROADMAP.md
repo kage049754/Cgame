@@ -952,3 +952,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Runtime artifact `17272195396`; gameplay screenshot `gameplay-hud-preview/blackjack-requiem.png` at 2400×1080. Android 14/API 34 emulator installed/launched all five paths; gameplay PID `3458` remained the same before/after screenshot; scene-ready marker was observed; app-scoped logcat contained no fatal exception, script error or ANR.
 - Screenshot correction: the Dealer is not completely absent. A very small partial face/hat is visible between the dealer cards, but the upper-body silhouette is not readable and the full-width hand bands still dominate. UI-REDESIGN-004 remains visually unaccepted; UI-REDESIGN-005 is still required.
 - Runtime used SwiftShader/TCG software rendering and only seven frames were captured (about 198 MB PSS; p50 frame duration about 473 ms; p95/max about 1000 ms). This is not a warmed-up gameplay performance baseline and is not physical-device evidence.
+
+## UI-005 visual acceptance correction — 19 December 2026
+
+- Run 50443531267 passed Godot validation and Android emulator runtime, but the exact 2400×1080 screenshot in artifact 17291658408 failed the upper-body visibility criterion: only the Dealer hat/partial face is readable; shoulders and torso remain obscured.
+- UI-005 is not Verified. The new ui005-dealer-composition branch reserves a 48 logical-pixel opponent-stage area above the hand panels and adds projected shoulder/upper-torso regression assertions. Card dimensions and touch targets are unchanged.
+- Required next evidence: exact-head Godot/game-flow pass, Android APK integrity/signature/ABI, emulator launch/logcat, screenshot with readable Dealer upper body and no overlap/scroll. Physical-device review remains separate.
+- QA-019 Android default-path save smoke is running in PR #34; no result is claimed yet.
