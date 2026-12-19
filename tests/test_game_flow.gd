@@ -14,9 +14,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var test_viewport := SubViewport.new()
-	test_viewport.size = Vector2i(1280, 720)
-	test_viewport.size_2d_override = Vector2i(1280, 720)
-	test_viewport.size_2d_override_stretch = true
+	test_viewport.size = Vector2i(1280, 1280)
+	test_viewport.size_2d_override = Vector2i(1280, 1280)
 	test_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(test_viewport)
 	var game: Node3D = MainScene.instantiate()
@@ -178,6 +177,7 @@ func _run() -> void:
 	var landscape_menu_rect := menu.get_global_rect()
 	_check(menu_scroll != null and not menu_scroll.get_v_scroll_bar().visible, "Android landscape lobby should fit without a vertical scrollbar when Continue Run is available.")
 	_check(landscape_visible_rect.encloses(landscape_menu_rect), "Android landscape lobby should remain inside the viewport.")
+	_check(landscape_menu_rect.position.x <= 20.0 and landscape_menu_rect.end.x <= landscape_visible_rect.size.x * 0.45, "Landscape lobby should remain left-aligned to expose the 3D table.")
 	_check(survival_mode_button != null and landscape_menu_rect.encloses(survival_mode_button.get_global_rect()), "Survival control should remain inside the landscape menu.")
 	_check(dungeon_mode_button != null and landscape_menu_rect.encloses(dungeon_mode_button.get_global_rect()), "Dungeon Run control should remain inside the landscape menu.")
 	_check(continue_mode_button != null and continue_mode_button.visible and landscape_menu_rect.encloses(continue_mode_button.get_global_rect()), "Continue Run should remain visible and inside the landscape menu.")
