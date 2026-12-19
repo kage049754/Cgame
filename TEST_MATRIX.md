@@ -136,3 +136,11 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - **Required runtime evidence:** Exact-head Android 14/API 34 emulator gameplay screenshot at 2400×1080 (1600×720 logical). Visually confirm the Dealer face/upper silhouette is unobstructed, the table remains visible around the centered hand panels, and no header/effects/card/action overlap occurs.
 - **Separate manual evidence:** Physical Android touch reachability, safe-area/cutout behavior and real-device performance remain open; emulator screenshot does not satisfy these checks.
 - **Current status:** Implementation in progress on `ui005-opponent-staging`; automated CI and exact screenshot review pending.
+
+## UI-005 composition regression evidence
+
+- Project the Dealer face, left/right shoulder landmarks and upper-torso/medallion point from the live opponent model through the gameplay camera. Require both shoulders and upper torso to be above the Dealer hand panel; face visibility alone is insufficient.
+- Reserve a 48 logical-pixel stage spacer above hand panels; preserve 88×126 logical cards and 64dp/48dp action targets.
+- Verify no vertical scrollbar at 1600×720, 1280×720 and 1920×720; inspect the exact 2400×1080 screenshot for table rim, upper-body silhouette, both hands, status and actions without overlap.
+
+- Log the projected shoulder span as `UI005_DEALER_SHOULDER_WIDTH_LOGICAL`; minimum accepted width is 28 logical pixels.

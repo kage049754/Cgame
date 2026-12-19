@@ -221,11 +221,21 @@ func _run() -> void:
 		var opponent_model_root := opponent_node.get("model_root") as Node3D if opponent_node != null else null
 		var gameplay_camera_for_hud := game.get("gameplay_camera") as Camera3D
 		_check(opponent_node != null and opponent_node.visible and opponent_model_root != null and opponent_model_root.visible, "The active opponent model should be present and visible in the gameplay scene.")
+		var opponent_stage_spacer := game.find_child("OpponentStageSpacer", true, false) as Control
+		_check(opponent_stage_spacer != null and opponent_stage_spacer.custom_minimum_size.y >= 48.0, "The gameplay layout should reserve a dedicated upper-body stage above the Dealer hand panel.")
 		if opponent_model_root != null and gameplay_camera_for_hud != null:
 			gameplay_camera_for_hud.force_update_transform()
 			var dealer_face_screen := gameplay_camera_for_hud.unproject_position(opponent_model_root.to_global(Vector3(0.0, 2.02, 0.50)))
+			var dealer_left_shoulder_screen := gameplay_camera_for_hud.unproject_position(opponent_model_root.to_global(Vector3(-0.48, 1.52, 0.12)))
+			var dealer_right_shoulder_screen := gameplay_camera_for_hud.unproject_position(opponent_model_root.to_global(Vector3(0.48, 1.52, 0.12)))
+			var dealer_upper_torso_screen := gameplay_camera_for_hud.unproject_position(opponent_model_root.to_global(Vector3(0.0, 1.42, 0.55)))
 			var dealer_panel_rect := (preview_hand_panels[0] as Control).get_global_rect()
 			_check(dealer_face_screen.y < dealer_panel_rect.position.y - 4.0, "Dealer face should project above the dealer hand panel rather than be obscured by it.")
+			_check(dealer_left_shoulder_screen.y < dealer_panel_rect.position.y - 8.0 and dealer_right_shoulder_screen.y < dealer_panel_rect.position.y - 8.0, "Both Dealer shoulders should project visibly above the Dealer hand panel.")
+			_check(dealer_upper_torso_screen.y < dealer_panel_rect.position.y - 4.0, "The Dealer upper torso/medallion should remain visible above the Dealer hand panel.")
+			var dealer_shoulder_width := absf(dealer_right_shoulder_screen.x - dealer_left_shoulder_screen.x)
+			print("UI005_DEALER_SHOULDER_WIDTH_LOGICAL=%s" % str(dealer_shoulder_width))
+			_check(dealer_shoulder_width >= 28.0, "The projected Dealer shoulder silhouette should span at least 28 logical pixels (42px at the 2400×1080 capture scale).")
 	var preview_window_size := root.size
 	for target_viewport_size in [Vector2i(1280, 720), Vector2i(1920, 720)]:
 		root.size = target_viewport_size
@@ -239,6 +249,8 @@ func _run() -> void:
 			var resized_rect := resized_panel.get_global_rect()
 			_check(resized_rect.size.x <= resized_expected_width + 1.0, "Responsive hand width should clamp at alternate landscape aspect ratios.")
 			_check(absf(resized_rect.get_center().x - (float(target_viewport_size.x) * 0.5)) < 3.0, "Responsive hand panels should stay centered at alternate landscape aspect ratios.")
+		var resized_scroll := game.find_child("GameScroll", true, false) as ScrollContainer
+		_check(resized_scroll != null and not resized_scroll.get_v_scroll_bar().visible, "Dealer stage spacing should not introduce vertical scrolling at alternate landscape widths.")
 	root.size = preview_window_size
 	await process_frame
 	game.call("_apply_responsive_layout")

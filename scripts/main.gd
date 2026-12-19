@@ -1231,6 +1231,12 @@ func _build_interface() -> void:
 	effects_label.custom_minimum_size.y = 18
 	content.add_child(effects_label)
 
+	var opponent_stage_spacer := Control.new()
+	opponent_stage_spacer.name = "OpponentStageSpacer"
+	opponent_stage_spacer.custom_minimum_size.y = 48.0
+	opponent_stage_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_child(opponent_stage_spacer)
+
 	hands_container = BoxContainer.new()
 	var viewport_size := get_viewport().get_visible_rect().size
 	hands_container.vertical = true

@@ -97,3 +97,7 @@ Run #799's 2400×1080 screenshot confirms the centered hand bands and table visi
 - The gameplay camera is adjusted to a steeper top-down angle and the opponent stage is moved slightly farther back and enlarged. Inspect the exact screenshot to ensure the Dealer face/upper silhouette is visible without colliding with the effects line, header, table edge or player hand.
 - Automated assertions cover panel width/centering, scrim alpha, projected Dealer-face position, five-card visual bounds, split-hand status/active-hand rendering, alternate landscape widths and long-status no-scroll. Physical safe-area/cutout review remains manual. Screenshot review is mandatory; node visibility alone is not acceptance.
 - Preserve 88×126 cards, 64dp primary actions, 48dp secondary actions, safe areas, split-hand behavior, and no-scroll layout. Effects-chip redesign is a separate follow-up task.
+
+## UI-005 correction — Dealer upper-body stage
+
+The exact-head screenshot shows only a partial face/hat; the upper-body silhouette remains hidden. Reserve a 48 logical-pixel stage gap above the hand panels and verify the face, both shoulders and upper torso above the Dealer panel. Preserve card dimensions and touch targets; no vertical scroll or overlap is permitted.
