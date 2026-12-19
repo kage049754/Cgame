@@ -289,6 +289,17 @@ func _run() -> void:
 	for scaled_child in effects_chip_row.get_children():
 		var scaled_child_rect := (scaled_child as Control).get_global_rect()
 		_check(compact_rail_rect.encloses(scaled_child_rect), "130%-scaled effect chips should remain inside the compact rail.")
+	var compact_overflow_button := game.get("effects_overflow_button") as Button
+	if compact_overflow_button != null:
+		compact_overflow_button.emit_signal("pressed")
+		await process_frame
+		var compact_viewport_rect := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size)
+		_check(effects_overflow_popup != null and compact_viewport_rect.encloses(effects_overflow_popup.get_global_rect()), "The effects overlay should stay inside the 640×360 viewport at 130% text scaling.")
+		var compact_overflow_label := effects_overflow_list.get_child(0) as Label if effects_overflow_list != null and effects_overflow_list.get_child_count() > 0 else null
+		_check(compact_overflow_label != null and compact_overflow_label.get_theme_font_size("font_size") >= 17 and compact_overflow_label.custom_minimum_size.y >= 25.0, "Overflow labels should honor 130% text scaling and grow to a readable line height.")
+		if effects_overflow_close_button != null:
+			effects_overflow_close_button.emit_signal("pressed")
+			await process_frame
 	game.set("accessibility_state", original_accessibility_state)
 	game.call("_apply_accessibility_settings")
 	root.size = preview_window_size
