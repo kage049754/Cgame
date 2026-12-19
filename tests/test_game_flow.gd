@@ -282,7 +282,7 @@ func _run() -> void:
 	await process_frame
 	for target_viewport_size in [Vector2i(1280, 720), Vector2i(1920, 720)]:
 		test_viewport.size = target_viewport_size
-			await process_frame
+		await process_frame
 		game.call("_apply_responsive_layout")
 		await process_frame
 		var resized_hands := (game.get("hands_container") as BoxContainer).get_children()
