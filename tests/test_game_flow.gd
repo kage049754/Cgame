@@ -329,8 +329,14 @@ func _run() -> void:
 		await process_frame
 		var compact_viewport_rect := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size)
 		_check(effects_overflow_popup != null and compact_viewport_rect.encloses(effects_overflow_popup.get_global_rect()), "The effects overlay should stay inside the 640×360 viewport at 130% text scaling.")
-		var compact_overflow_label := effects_overflow_list.get_child(0) as Label if effects_overflow_list != null and effects_overflow_list.get_child_count() > 0 else null
+		var compact_overflow_row := effects_overflow_list.get_child(0) as HBoxContainer if effects_overflow_list != null and effects_overflow_list.get_child_count() > 0 else null
+		var compact_overflow_label := compact_overflow_row.find_child("OverflowEffectLabel", true, false) as Label if compact_overflow_row != null else null
+		var compact_overflow_marker := compact_overflow_row.find_child("OverflowEffectMarker", true, false) as Label if compact_overflow_row != null else null
 		_check(compact_overflow_label != null and compact_overflow_label.get_theme_font_size("font_size") >= 17 and compact_overflow_label.custom_minimum_size.y >= 25.0, "Overflow labels should honor 130% text scaling and grow to a readable line height.")
+		_check(compact_overflow_marker != null and compact_overflow_marker.get_theme_font_size("font_size") >= 17 and compact_overflow_marker.custom_minimum_size.y >= 25.0, "Overflow markers should honor 130% text scaling and retain readable line height.")
+		if compact_overflow_row != null and compact_overflow_label != null and compact_overflow_marker != null:
+			var compact_palette: Dictionary = game.call("_effect_chip_palette", game.call("_effect_chip_category", compact_overflow_label.text)) as Dictionary
+			_check(compact_overflow_marker.get_theme_color("font_color").is_equal_approx(compact_palette["marker"]), "Overflow markers should retain their semantic category color.")
 		if effects_overflow_close_button != null:
 			effects_overflow_close_button.emit_signal("pressed")
 			await process_frame
@@ -419,8 +425,16 @@ func _run() -> void:
 		_check(effects_overflow_list != null and effects_overflow_list.get_child_count() == omitted_effect_count, "The effects overlay should list every omitted effect.")
 		var overflow_text := ""
 		if effects_overflow_list != null:
-			for overflow_item in effects_overflow_list.get_children():
-				overflow_text += (overflow_item as Label).text + "\n"
+			for overflow_index in range(effects_overflow_list.get_child_count()):
+				var overflow_row := effects_overflow_list.get_child(overflow_index) as HBoxContainer
+				var overflow_label := overflow_row.find_child("OverflowEffectLabel", true, false) as Label if overflow_row != null else null
+				var overflow_marker := overflow_row.find_child("OverflowEffectMarker", true, false) as Label if overflow_row != null else null
+				if overflow_label != null:
+					overflow_text += overflow_label.text + "\n"
+				var expected_effect := long_effect_fixture[visible_effect_count + overflow_index]
+				var expected_palette: Dictionary = game.call("_effect_chip_palette", game.call("_effect_chip_category", expected_effect)) as Dictionary
+				_check(overflow_label != null and overflow_label.text == expected_effect, "The overflow list should preserve each complete effect label.")
+				_check(overflow_marker != null and overflow_marker.text == str(game.call("_effect_chip_marker", expected_effect)) and overflow_marker.get_theme_color("font_color").is_equal_approx(expected_palette["marker"]), "Each overflow marker should preserve its semantic category color.")
 		for omitted_index in range(visible_effect_count, long_effect_fixture.size()):
 			_check(overflow_text.contains(long_effect_fixture[omitted_index]), "The overlay should preserve each full effect label.")
 		_check(effects_overflow_close_button != null and effects_overflow_close_button.custom_minimum_size.y >= 48.0, "The effects overlay close control should retain a 48dp touch target.")
