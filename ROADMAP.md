@@ -958,7 +958,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Priority:** High visual/readability improvement; independent of UI-REDESIGN-005's camera and hand-panel geometry.
 - **Contract:** Defined in `AGENT_TASKS.md` before implementation. Replace the plain effect ticker with a compact, shape-coded status-chip rail and a touch-friendly overflow overlay; shift the green felt to near-black plum/charcoal while retaining the antique-gold rim.
 - **Design decision:** Measured 72–144px chips in a rail capped at 520px/usable viewport width, dynamic visible count (maximum eight) plus an accurate `N MORE` button, maximum two rows, `+` beneficial / `!` harmful / `•` neutral markers, short visible labels with full text in the overlay, `CLEAR` empty state. Felt target `#1B151F`, roughness 0.92, metallic 0.02.
-- **Dependencies:** UI-REDESIGN-005 is merged as PR #33 commit `a417d0b508c86664ba32705d2a13e0fc463e04c3`; its exact-head Run #811 remains pending on `android-only-release` head `7b0d4bbd1c814d9beb6c0e95ef2d5d21737fdf1d`. UI-006 is independent and can be developed in parallel, but UI-005 failures must be repaired before UI-006 is merged/accepted.
+- **Dependencies:** UI-REDESIGN-005 is merged as PR #33 commit `a417d0b508c86664ba32705d2a13e0fc463e04c3`; UI-005 screenshot acceptance failed on Run #50443531267. Repair PR #36 Run #50445117210 and QA-019 PR #34 Run #50444962279 are in progress. UI-006 can be developed in parallel, but must be ported/rebased and not merged until both gates pass.
 - **Status:** Contract and technical decision recorded on branch `ui006-effects-table`; partial source implementation and tests are present on `ui006-effects-table`; responsive width and 130% text-scale refinement is in progress, with exact-head CI pending. Automated layout, touch overlay, table-material and Android screenshot verification remain open.
 - **Research:** HUD focal-area hierarchy and shape-coded indicators; status-effect legibility and phone density; dark felt/gold/cream card palette. Sources and trade-offs are recorded in `TECHNICAL_DECISIONS.md`; no external assets are adopted.
 
@@ -967,3 +967,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - Source already existed on ui006-effects-table despite earlier documentation saying it had not started. The branch now measures chip text at current accessibility scale, caps chips at 72–144px and the rail at 520px/safe viewport width, packs at most eight chips into two rows, and reserves N MORE for every omitted effect.
 - Added compact 640×360 checks at 100% and 130% text scale, including rail/overlay containment and scaled overflow labels.
 - Branch remains unverified and must be rebased/ported onto current android-only-release after UI-005 screenshot acceptance and QA-019 save validation. No merge or visual approval is claimed.
+
+
+### UI-006 maximum-capacity packing correction
+
+- The packing helper now checks whether the full eight-chip ceiling plus the reserved N MORE button fits before reducing the count. It only hides a ninth or later effect when required by the two-row width budget.
+- Added a twelve-chip/72px-width regression with a 434px rail; expected eight visible chips plus overflow.
+- Latest commits fb153ec08044aa85f755d9d7b04f5f02097a3703 and b663bfb56d2a869f05a66a6a71746e18434c509d. Exact-head CI pending; branch remains unrebased and unmerged.
