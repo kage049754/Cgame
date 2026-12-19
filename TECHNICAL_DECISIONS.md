@@ -326,8 +326,16 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 
 - Decision: Use a dedicated Android x86_64 export preset with the existing production --blackjack-runtime-smoke path, rather than attempting to drive the normal menu through UI automation. Run it on the same API 34 emulator after the standard visual smoke paths.
 - Safety: The existing in-app preflight refuses to touch a pre-existing user://active_run.json, .tmp, or .bak. The CI runner clears app data only on its disposable emulator before launch; it does not clear a user's physical-device data. Manual invocation retains the refusal behavior.
-- Verification design: Require separate success and cleanup markers, then require the process to terminate after graceful AudioDirector shutdown. Collect PID-scoped logcat and Android exit-info; reject fatal exceptions, Godot script/errors and ANR indicators. The app-level cleanup assertion checks the primary and both recovery siblings are absent before emitting the cleanup marker.
+- Verification design: Require separate success and cleanup markers, then require an explicit app-level marker after AudioDirector shutdown and a final process frame, followed by Android process termination. Collect PID-scoped logcat and Android exit-info; reject fatal exceptions, Godot engine/script errors and ANR indicators; capture known EGL renderer teardown warnings separately. The app-level cleanup assertion checks the primary and both recovery siblings are absent before emitting the cleanup marker.
 - Alternatives: Reuse the standard long-running screenshot smoke (rejected because the save-smoke app is expected to exit); test only ActiveRunStore on host (rejected because it does not exercise Android user://); automate taps through the main menu (deferred because deterministic app-level flow is less brittle and exercises the same Continue Run code path).
 - Trade-offs: The test proves same-process app-level save/replace/restore and cleanup on an Android emulator. It does not prove process-restart durability, physical storage interruption, physical-device behavior or interactive human usability.
 - Implementation: export_presets.cfg preset 7; scripts/main.gd cleanup marker; scripts/ci/android_save_smoke.sh; .github/workflows/godot-ci.yml export, package verification, artifact and emulator invocation.
 - Status: In progress; exact-head CI and emulator evidence pending.
+
+
+### QA-019 — Android renderer teardown and process-exit evidence refinement (19 December 2026)
+
+- **Observed result:** Run 50443607163 artifact 17291648699 showed both save and cleanup PASS markers, then an EGL teardown warning from eglCodecCommon. The broad ERROR: scan incorrectly classified it as a fatal app error. Android exit-info recorded SIGNALED status=9 after the markers.
+- **Correction:** Add a third marker after AudioDirector.shutdown_audio and a final process frame; wait for all three markers before accepting the smoke. Capture EGL teardown warnings separately. Scan FATAL EXCEPTION, fatal signals, Godot-tagged errors, SCRIPT ERROR and ANR patterns, and record the latest Android ApplicationExitInfo reason/status.
+- **Acceptance interpretation:** Process termination alone is insufficient; require the post-audio-shutdown marker and no CRASH/ANR/fatal diagnostics. A SIGNALED status=9 record is reported transparently as Android process termination, not described as a graceful exit.
+- **Status:** Fix committed on qa019-android-save-smoke; rerun pending.
