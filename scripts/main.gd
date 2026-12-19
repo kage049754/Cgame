@@ -2657,8 +2657,12 @@ func _show_effect_overflow() -> void:
 		var text_color: Color = palette["text"]
 		var effect_label := _label("%s  %s" % [_effect_chip_marker(effect_text), effect_text], 13, text_color)
 		effect_label.name = "OverflowEffectLabel"
+		effect_label.set_meta("accessibility_base_font_size", 13)
+		var text_scale := float(accessibility_state.get("text_scale", 1.0))
+		var scaled_font_size := maxi(8, roundi(13.0 * text_scale))
+		effect_label.add_theme_font_size_override("font_size", scaled_font_size)
 		effect_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		effect_label.custom_minimum_size.y = 22
+		effect_label.custom_minimum_size.y = maxf(22.0, float(scaled_font_size + 8))
 		effects_overflow_list.add_child(effect_label)
 	effects_overflow_popup.visible = true
 	effects_overflow_popup.move_to_front()
