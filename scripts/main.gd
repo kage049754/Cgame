@@ -783,7 +783,7 @@ func _apply_responsive_layout() -> void:
 	var safe_bottom := safe_insets.w
 	var usable_width := maxf(200.0, viewport_size.x - safe_left - safe_right)
 	if effects_panel != null:
-		var effects_rail_max_width := EFFECTS_RAIL_COMPACT_MAX_WIDTH if viewport_size.x <= 720.0 else EFFECTS_RAIL_MAX_WIDTH
+		var effects_rail_max_width := _effects_rail_max_width(viewport_size.x)
 		var effects_rail_width := minf(effects_rail_max_width, maxf(200.0, usable_width - 32.0))
 		effects_panel.custom_minimum_size.x = effects_rail_width
 		effects_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -2535,6 +2535,10 @@ func _effect_button_style(fill: Color, border: Color) -> StyleBoxFlat:
 	style.content_margin_bottom = 4
 	return style
 
+func _effects_rail_max_width(viewport_width: float) -> float:
+	var expansion := clampf((viewport_width - 960.0) / 320.0, 0.0, 1.0)
+	return lerpf(EFFECTS_RAIL_COMPACT_MAX_WIDTH, EFFECTS_RAIL_MAX_WIDTH, expansion)
+
 func _effect_chip_available_width() -> float:
 	if effects_chip_row != null and effects_chip_row.size.x > 1.0:
 		return maxf(EFFECT_MORE_BUTTON_WIDTH, effects_chip_row.size.x)
@@ -2543,7 +2547,7 @@ func _effect_chip_available_width() -> float:
 	var display_safe_rect := DisplayServer.get_display_safe_area()
 	var safe_insets := SafeAreaLayout.calculate_insets(viewport_size, physical_screen_size, display_safe_rect)
 	var usable_width := maxf(200.0, viewport_size.x - safe_insets.x - safe_insets.z)
-	var rail_max_width := EFFECTS_RAIL_COMPACT_MAX_WIDTH if viewport_size.x <= 720.0 else EFFECTS_RAIL_MAX_WIDTH
+	var rail_max_width := _effects_rail_max_width(viewport_size.x)
 	var rail_width := minf(rail_max_width, maxf(200.0, usable_width - 32.0))
 	return maxf(EFFECT_MORE_BUTTON_WIDTH, rail_width - EFFECTS_RAIL_HEADER_WIDTH - EFFECTS_RAIL_HEADER_GAP - EFFECTS_RAIL_HORIZONTAL_PADDING)
 

@@ -267,6 +267,12 @@ func _run() -> void:
 		minimum_chip_widths.append(72.0)
 	var measured_maximum_visible := int(game.call("_calculate_visible_effect_chip_count", minimum_chip_widths, 434.0))
 	_check(measured_maximum_visible == 8, "When measured widths permit, the rail should retain the full eight-chip ceiling while reserving N MORE within two rows.")
+	var compact_rail_max := float(game.call("_effects_rail_max_width", 640.0))
+	var transition_rail_before := float(game.call("_effects_rail_max_width", 959.0))
+	var transition_rail_after := float(game.call("_effects_rail_max_width", 961.0))
+	var wide_rail_max := float(game.call("_effects_rail_max_width", 1280.0))
+	_check(absf(compact_rail_max - 280.0) < 0.1 and absf(wide_rail_max - 520.0) < 0.1, "The rail should use a 280px compact cap and reach the 520px wide cap.")
+	_check(transition_rail_after >= transition_rail_before and transition_rail_after - transition_rail_before <= 2.0, "The responsive rail width should scale continuously without a breakpoint jump.")
 	var preview_window_size := root.size
 	game.call("_render_effect_chips", long_effect_fixture)
 	await process_frame
