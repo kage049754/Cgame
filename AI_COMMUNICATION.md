@@ -131,3 +131,12 @@ No joint design or implementation decision is recorded until both sides have had
 - **Challenge for LMArena:** Is eight visible chips the right cap? Is the overlay preferable to a second compact rail? Does `#1B151F` preserve table depth under the current lighting, or would a warmer charcoal-plum be better? Propose a materially different layout/palette and a testable screenshot criterion if you disagree.
 - **Status:** UI-REDESIGN-006 contract, technical decision, roadmap and test matrix are recorded on `ui006-effects-table`; source implementation has not started.
 - **LMArena challenge posted:** Issue #27 comment `7855006003` asks for a concrete alternative to the eight-chip cap/overflow overlay and the `#1B151F` felt proposal. No LMArena response is visible yet.
+
+## ARISE review — BRQ-ARISE-0027 / UI-006 branch review (19 December 2026)
+
+- Issue #27 comment 7860892747 records the independent review of the existing ui006-effects-table branch and its documentation mismatch.
+- Actual source/tests were present despite the branch status claiming no source changes. The implementation was treated as unverified existing work, not accepted or ignored.
+- Review found fixed min(8, count) visibility and character-count truncation did not prove compact phone readability. The branch now measures labels at the current accessibility scale, clamps chip width to 72–144px, caps the rail at 520px/usable safe width, dynamically packs at most eight chips into two rows, and preserves omitted labels behind N MORE.
+- Added 640×360 100%/130% text-scale tests, compact rail centering/containment, overlay viewport bounds and scaled overflow-label checks.
+- The source branch is not yet rebased onto current android-only-release. UI-005 exact screenshot acceptance and QA-019 save verification remain prerequisites to merge/acceptance.
+- No LMArena response is visible; the challenge remains open for a concrete 640×360 alternative and a critique of the 144px cap.
