@@ -3,9 +3,9 @@ name: Godot CI
 
 on:
   push:
-    branches: [main]
+    branches: [android-only-release]
   pull_request:
-    branches: [main]
+    branches: [android-only-release]
   workflow_dispatch:
 
 # Prevent documentation/source commits from piling up competing Android emulators.
