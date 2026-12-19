@@ -776,7 +776,9 @@ func _apply_responsive_layout() -> void:
 	var safe_bottom := safe_insets.w
 	var usable_width := maxf(200.0, viewport_size.x - safe_left - safe_right)
 	if effects_panel != null:
-		effects_panel.custom_maximum_size.x = minf(EFFECTS_RAIL_MAX_WIDTH, maxf(200.0, usable_width - 32.0))
+		var effects_rail_width := minf(EFFECTS_RAIL_MAX_WIDTH, maxf(200.0, usable_width - 32.0))
+		effects_panel.custom_minimum_size.x = effects_rail_width
+		effects_panel.custom_maximum_size.x = effects_rail_width
 		effects_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var usable_height := maxf(280.0, viewport_size.y - safe_top - safe_bottom)
 	var safe_center_offset := Vector2((safe_left - safe_right) * 0.5, (safe_top - safe_bottom) * 0.5)
@@ -1256,6 +1258,7 @@ func _build_interface() -> void:
 	effects_panel = PanelContainer.new()
 	effects_panel.name = "EffectsPanel"
 	effects_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+effects_panel.custom_minimum_size.x = EFFECTS_RAIL_MAX_WIDTH
 effects_panel.custom_maximum_size.x = EFFECTS_RAIL_MAX_WIDTH
 	effects_panel.custom_minimum_size.y = 34
 	var effects_panel_style := StyleBoxFlat.new()
