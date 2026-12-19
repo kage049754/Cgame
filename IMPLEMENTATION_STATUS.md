@@ -996,3 +996,13 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Current verification: Source and workflow edits are committed on the feature branch. PR #34 is open as a draft against android-only-release. PR #35 merged the Android release-branch workflow trigger and the UI-005 type fix; this branch synchronization commit should now activate the exact-head PR validation. Godot import/tests, APK export/signature/ABI, emulator execution, and artifact inspection remain pending.
 - Next: Review exact diff and runner assumptions, open PR against android-only-release, wait for the actual build, inspect logs/artifacts, fix failures and rebuild. Continue with UI-006 after the P0 visual composition gate and QA-019 save gate are resolved.
 - Limitations: No physical Android device, human visual approval, or sustained performance/thermal measurement was performed in this session.
+
+
+## QA-019 Android save-smoke failure analysis — 19 December 2026
+
+- First exact-head PR #34 run: 50443607163; Android emulator job 155647064197; artifact 17291648699.
+- The app emitted ACTIVE_RUN_RUNTIME_SMOKE: PASS and ACTIVE_RUN_RUNTIME_SMOKE_CLEANUP: PASS. Evidence shows initial default-path save, Continue discovery, restore, replacement, second restore and cleanup completed; process PID 3605 terminated.
+- The runner false-failed because a broad ERROR: grep matched a nonfatal emulator renderer teardown line: eglCodecCommon removeVertexArrayObject ERROR 7 not found in VAO state. This is not a Godot SCRIPT ERROR or Java fatal; the warning is now captured separately.
+- Android exit-info recorded reason=SIGNALED status=9 after the app had already emitted both success markers. This does not prove a crash, but the previous code lacked an explicit post-audio-shutdown marker.
+- Fix committed on qa019-android-save-smoke: set runtime_smoke_active from the launch argument; emit ACTIVE_RUN_RUNTIME_SMOKE_SHUTDOWN: PASS only after AudioDirector.shutdown_audio and a final process frame; require all three markers; scan AndroidRuntime/Godot/script/ANR diagnostics without treating EGL teardown as fatal; record exit-info and reject CRASH/ANR reasons.
+- Status: rerun pending. Do not claim QA-019 Verified until the new run passes the complete emulator job and its evidence artifact confirms all three markers, process termination, exit reason, no fatal/script/ANR, and no residual save siblings.
