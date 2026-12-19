@@ -2541,6 +2541,8 @@ func _effect_chip_layout_fits(
 	var row_width := 0.0
 	for index in range(visible_count):
 		var chip_width := chip_widths[index]
+		if chip_width > available_width:
+			return false
 		var required_width := chip_width if is_zero_approx(row_width) else EFFECT_CHIP_GAP + chip_width
 		if row_width + required_width > available_width:
 			row_count += 1
@@ -2550,6 +2552,8 @@ func _effect_chip_layout_fits(
 		if row_count > EFFECT_CHIP_MAX_ROWS:
 			return false
 	if visible_count < total_count:
+		if overflow_width > available_width:
+			return false
 		var more_width := overflow_width if is_zero_approx(row_width) else EFFECT_CHIP_GAP + overflow_width
 		if row_width + more_width > available_width:
 			row_count += 1
@@ -2569,7 +2573,7 @@ func _calculate_visible_effect_chip_count(chip_widths: Array[float], available_w
 			return visible_count
 	return 0
 
-func _make_effect_chip(effect_text: String) -> PanelContainer:
+func _make_effect_chip(effect_text: String, max_chip_width: float = EFFECT_CHIP_MAX_WIDTH) -> PanelContainer:
 	var category := _effect_chip_category(effect_text)
 	var palette := _effect_chip_palette(category)
 	var text_color: Color = palette["text"]
@@ -2585,13 +2589,14 @@ func _make_effect_chip(effect_text: String) -> PanelContainer:
 	var scale := float(accessibility_state.get("text_scale", 1.0))
 	var scaled_font_size := maxi(8, roundi(12.0 * scale))
 	chip_label.add_theme_font_size_override("font_size", scaled_font_size)
-	chip_label.text = "%s %s" % [_effect_chip_marker(effect_text), _truncate_effect_chip_label(effect_text, chip_label, EFFECT_CHIP_MAX_WIDTH - 24.0)]
+	chip_label.text = "%s %s" % [_effect_chip_marker(effect_text), _truncate_effect_chip_label(effect_text, chip_label, max_chip_width - 24.0)]
 	chip_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	chip_label.custom_minimum_size.y = 16
 	chip_label.clip_text = true
 	var chip_font := chip_label.get_theme_font("font")
-	var measured_width := chip_font.get_string_size(chip_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, scaled_font_size).x if chip_font != null else EFFECT_CHIP_MAX_WIDTH - 24.0
-	chip.custom_minimum_size.x = clampf(measured_width + 24.0, EFFECT_CHIP_MIN_WIDTH, EFFECT_CHIP_MAX_WIDTH)
+	var measured_width := chip_font.get_string_size(chip_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, scaled_font_size).x if chip_font != null else maxf(0.0, max_chip_width - 24.0)
+	var minimum_chip_width := minf(EFFECT_CHIP_MIN_WIDTH, max_chip_width)
+	chip.custom_minimum_size.x = clampf(measured_width + 24.0, minimum_chip_width, max_chip_width)
 	chip.add_child(chip_label)
 	return chip
 
@@ -2608,13 +2613,15 @@ func _render_effect_chips(active_effects: Array[String]) -> void:
 		_hide_effect_overflow()
 		return
 
+	var available_width := _effect_chip_available_width()
+	var max_chip_width := minf(EFFECT_CHIP_MAX_WIDTH, maxf(EFFECT_CHIP_MIN_WIDTH, available_width))
 	var candidate_chips: Array[PanelContainer] = []
 	var chip_widths: Array[float] = []
 	for effect_text in active_effects:
-		var chip := _make_effect_chip(effect_text)
+		var chip := _make_effect_chip(effect_text, max_chip_width)
 		candidate_chips.append(chip)
 		chip_widths.append(chip.custom_minimum_size.x)
-	var visible_count := _calculate_visible_effect_chip_count(chip_widths, _effect_chip_available_width())
+	var visible_count := _calculate_visible_effect_chip_count(chip_widths, available_width)
 	for index in range(candidate_chips.size()):
 		if index < visible_count:
 			effects_chip_row.add_child(candidate_chips[index])
