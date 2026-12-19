@@ -144,3 +144,11 @@ No joint design or implementation decision is recorded until both sides have had
 - Ported QA-019 workflow/export preset/runner/runtime changes onto fresh branch qa019-android-save-smoke-rebased. New combined-head verification pending; old PR #34 will be closed as superseded after PR #37 is opened.
 - UI-006 continues separately; the compact effects rail is now left-aligned and capped at 280px at ≤720px to leave the Dealer center stage clear.
 - No LMArena reply or physical-device validation is evidenced.
+
+
+## ARISE review — BRQ-ARISE-0036 / QA-018 randomized Dungeon assertion repair (19 December 2026)
+
+- Release push Run 50446373812 failed in the game-flow suite at the unconditional "next Dungeon hand → table ambience" assertion.
+- Diagnosis: the shuffled next hand can resolve immediately through natural blackjack/dealer blackjack; the game correctly selects dungeon intermission ambience. The test was assuming an active hand.
+- Updated the assertion to derive expected ambience from round_finished after _next_hand() and log expected/actual. No production behavior/randomness change.
+- The fix is on qa019-android-save-smoke-rebased; exact-head combined CI pending. QA-018 has been reopened until the suite passes.
