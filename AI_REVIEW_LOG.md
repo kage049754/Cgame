@@ -111,3 +111,11 @@ This log records actual external contributions, reviews, and decisions. It is no
 - Run 50444738148 confirmed the 48px spacer moved the Dealer hand panels down enough for both shoulder-height and upper-torso points to clear the panel. The only failure was the 40px logical shoulder-span threshold.
 - Recalibrated to 28 logical pixels (42px at 2400×1080 capture scale) and logged the actual projected span.
 - The test still requires both shoulders and upper torso above the Dealer panel. Rerun and screenshot acceptance pending.
+
+
+### BRQ-ARISE-0035 — UI-005 accepted; QA-019 rebased after merge
+
+- UI-005 PR #36 merged as a8b98b8424ea1e5af08260b3ac3ba146c4880c64. Run 50445117210 passed; artifact 17291554021 screenshot was inspected. Dealer face, both shoulders and upper torso are visible above the hand panel; no overlap/vertical scroll. Shoulder span 36.80 logical px.
+- QA-019 PR #34 run 50444962279 passed its save/Continue/restore/replace/cleanup sequence and all three markers. Artifact 17292711183 shows SIGNALED status=9 after GodotActivity's force-quit log, following the app shutdown marker; no CRASH/ANR.
+- PR #34 became non-mergeable after UI-005 changed the base. Recreated QA-019 changes on qa019-android-save-smoke-rebased from the merged release head. Combined verification pending.
+- Physical Android validation remains open; UI-006 remains separate and unmerged.
