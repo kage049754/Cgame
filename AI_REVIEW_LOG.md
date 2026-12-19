@@ -94,3 +94,13 @@ This log records actual external contributions, reviews, and decisions. It is no
 - **Disposition:** READY FOR PR #32 into `android-only-release`; post-merge exact-head CI remains required.
 
 
+
+
+### BRQ-ARISE-0028 — UI-005 screenshot review and stage allocation repair (19 December 2026)
+
+- Exact evidence: Run 50443531267; artifact 17291658408; 2400×1080 gameplay HUD screenshot.
+- Result: Godot validation and emulator runtime passed, but screenshot acceptance failed. Dealer hat/partial face is visible; upper torso and shoulders remain obscured by hand panel/cards.
+- Root cause: face-only projection assertion passed without proving a meaningful upper-body silhouette.
+- Repair: 48 logical-pixel opponent-stage spacer before hand panels; project left/right shoulder and upper-torso/medallion points; retain card and action target sizes; verify no scroll at alternate landscape widths.
+- Branch: ui005-dealer-composition. Exact-head CI and screenshot verification pending.
+- No physical-device test or visual acceptance is claimed.
