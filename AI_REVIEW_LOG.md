@@ -132,3 +132,11 @@ This log records actual external contributions, reviews, and decisions. It is no
 - Current release work: PR #36 UI-005 stage spacer and projected upper-body checks (run 50445117210); PR #34 QA-019 save-smoke shutdown/log correction (run 50444962279). Both exact-head runs are in progress at this checkpoint.
 - ID collision: BRQ-ARISE-0027 was used by two parallel ChatGPT comments; subsequent IDs are unique (0030, 0031).
 - No LMArena response or physical-device validation is evidenced.
+
+
+### BRQ-ARISE-0032 — UI-006 maximum-capacity packing correction (19 December 2026)
+
+- Found a logic defect: for more than eight active effects, the helper skipped testing eight visible chips plus N MORE and started at seven.
+- Corrected the max-visible fit check and added a deterministic regression: twelve 72px chips in a 434px rail must show eight plus overflow while remaining within two rows.
+- Commits fb153ec08044aa85f755d9d7b04f5f02097a3703 and b663bfb56d2a869f05a66a6a71746e18434c509d.
+- Not yet built on exact branch head; no UI-006 acceptance claimed.
