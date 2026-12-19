@@ -11,12 +11,13 @@ mkdir -p "$EVIDENCE_DIR"
 
 capture_runtime_failure() {
   local exit_code=$?
+  local failed_command="$BASH_COMMAND"
   trap - EXIT
   if (( exit_code == 0 )); then
     return 0
   fi
   set +e
-  printf 'ANDROID_SMOKE_EXIT_CODE=%s\nDEVICE_ID=%s\n' "$exit_code" "$DEVICE_ID" > "$EVIDENCE_DIR/failure.txt"
+  printf 'ANDROID_SMOKE_EXIT_CODE=%s\nFAILED_COMMAND=%s\nDEVICE_ID=%s\n' "$exit_code" "$failed_command" "$DEVICE_ID" > "$EVIDENCE_DIR/failure.txt"
   adb devices -l > "$EVIDENCE_DIR/adb-devices.txt" 2>&1
   adb -s "$DEVICE_ID" get-state > "$EVIDENCE_DIR/device-state.txt" 2>&1
   adb -s "$DEVICE_ID" shell getprop sys.boot_completed > "$EVIDENCE_DIR/boot-complete.txt" 2>&1
@@ -34,6 +35,30 @@ capture_runtime_failure() {
   if [[ ! -s "$EVIDENCE_DIR/failure-screen.png" ]]; then
     echo "Failure screenshot was empty." >> "$EVIDENCE_DIR/screencap-result.txt"
   fi
+  {
+    echo "Android emulator runtime failure diagnostics (exit $exit_code)."
+    cat "$EVIDENCE_DIR/failure.txt"
+    for diagnostic in "$EVIDENCE_DIR/readiness.txt" "$EVIDENCE_DIR/orientation-ready.txt" "$EVIDENCE_DIR/package-path-before-launch.txt" "$EVIDENCE_DIR/launch.txt"; do
+      if [[ -s "$diagnostic" ]]; then
+        echo "--- $(basename "$diagnostic") ---"
+        tail -n 10 "$diagnostic"
+      fi
+    done
+    for diagnostic in "$EVIDENCE_DIR/app-logcat-failure.txt" "$EVIDENCE_DIR/logcat-failure.txt"; do
+      if [[ -s "$diagnostic" ]]; then
+        echo "--- $(basename "$diagnostic"): relevant tail ---"
+        grep -Ei 'BLACKJACK_REQUIEM|FATAL EXCEPTION|Fatal signal|SCRIPT ERROR|ANR in|SIGSEGV|SIGABRT|godot.*(ERROR|Error)' "$diagnostic" | tail -n 20
+        tail -n 10 "$diagnostic"
+      fi
+    done
+  } > "$EVIDENCE_DIR/failure-summary.txt"
+  cat "$EVIDENCE_DIR/failure-summary.txt" >&2
+  if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+    cat "$EVIDENCE_DIR/failure-summary.txt" >> "$GITHUB_STEP_SUMMARY"
+  fi
+  local annotation
+  annotation="$(tr '\n' ' ' < "$EVIDENCE_DIR/failure-summary.txt" | cut -c1-1800 | sed -e 's/%/%25/g' -e 's/\r/%0D/g')"
+  echo "::error title=Android emulator smoke diagnostics::$annotation"
   # EXIT traps also run for explicit "exit 1" acceptance failures. Preserve
   # the original status while ensuring the diagnostic collector cannot mask it.
   return 0

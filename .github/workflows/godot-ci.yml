@@ -530,12 +530,20 @@ jobs:
           # restart system services under CI memory pressure.
           disable-animations: false
           script: |
+            set -euo pipefail
+            echo "ANDROID_SMOKE_STAGE=default-game-launch"
             bash scripts/ci/android_emulator_smoke.sh
+            echo "ANDROID_SMOKE_STAGE=card-art-preview"
             APK_PATH=build/BlackjackRequiem-card-art-preview.apk EVIDENCE_DIR=runtime-evidence/card-art-preview EXPECTED_READY_MARKER=BLACKJACK_REQUIEM_CARD_ART_PREVIEW_READY bash scripts/ci/android_emulator_smoke.sh
+            echo "ANDROID_SMOKE_STAGE=dealer-rig-preview"
             APK_PATH=build/BlackjackRequiem-dealer-rig-preview.apk EVIDENCE_DIR=runtime-evidence/dealer-rig-preview EXPECTED_READY_MARKER=BLACKJACK_REQUIEM_DEALER_RIG_PREVIEW_READY bash scripts/ci/android_emulator_smoke.sh
+            echo "ANDROID_SMOKE_STAGE=shark-rig-preview"
             APK_PATH=build/BlackjackRequiem-shark-rig-preview.apk EVIDENCE_DIR=runtime-evidence/shark-rig-preview EXPECTED_READY_MARKER=BLACKJACK_REQUIEM_SHARK_RIG_PREVIEW_READY bash scripts/ci/android_emulator_smoke.sh
+            echo "ANDROID_SMOKE_STAGE=reaper-rig-preview"
             APK_PATH=build/BlackjackRequiem-reaper-rig-preview.apk EVIDENCE_DIR=runtime-evidence/reaper-rig-preview EXPECTED_READY_MARKER=BLACKJACK_REQUIEM_REAPER_RIG_PREVIEW_READY bash scripts/ci/android_emulator_smoke.sh
+            echo "ANDROID_SMOKE_STAGE=QA-021-active-run-save-replacement"
             bash scripts/ci/android_save_smoke.sh
+            echo "ANDROID_SMOKE_STAGE=complete"
 
 
       - name: Upload Android emulator runtime evidence

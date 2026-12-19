@@ -11,12 +11,13 @@ mkdir -p "$EVIDENCE_DIR"
 
 capture_failure() {
   local exit_code=$?
+  local failed_command="$BASH_COMMAND"
   trap - EXIT
   if (( exit_code == 0 )); then
     return 0
   fi
   set +e
-  printf 'ANDROID_SAVE_SMOKE_EXIT_CODE=%s\nDEVICE_ID=%s\nAPP_PID=%s\n' "$exit_code" "$DEVICE_ID" "$APP_PID" > "$EVIDENCE_DIR/failure.txt"
+  printf 'ANDROID_SAVE_SMOKE_EXIT_CODE=%s\nFAILED_COMMAND=%s\nDEVICE_ID=%s\nAPP_PID=%s\n' "$exit_code" "$failed_command" "$DEVICE_ID" "$APP_PID" > "$EVIDENCE_DIR/failure.txt"
   adb devices -l > "$EVIDENCE_DIR/adb-devices.txt" 2>&1
   adb -s "$DEVICE_ID" get-state > "$EVIDENCE_DIR/device-state.txt" 2>&1
   adb -s "$DEVICE_ID" shell dumpsys window windows > "$EVIDENCE_DIR/window-state-failure.txt" 2>&1
@@ -26,6 +27,30 @@ capture_failure() {
     adb -s "$DEVICE_ID" logcat -b all -d -v threadtime --pid="$APP_PID" > "$EVIDENCE_DIR/app-logcat-failure.txt" 2>&1
   fi
   adb -s "$DEVICE_ID" logcat -b all -d -v time > "$EVIDENCE_DIR/logcat-failure.txt" 2>&1
+  {
+    echo "Android save-smoke failure diagnostics (exit $exit_code)."
+    cat "$EVIDENCE_DIR/failure.txt"
+    for diagnostic in "$EVIDENCE_DIR/save-smoke-pass.txt" "$EVIDENCE_DIR/process-exit.txt" "$EVIDENCE_DIR/exit-info-failure.txt"; do
+      if [[ -s "$diagnostic" ]]; then
+        echo "--- $(basename "$diagnostic") ---"
+        tail -n 12 "$diagnostic"
+      fi
+    done
+    for diagnostic in "$EVIDENCE_DIR/app-logcat-failure.txt" "$EVIDENCE_DIR/logcat-failure.txt"; do
+      if [[ -s "$diagnostic" ]]; then
+        echo "--- $(basename "$diagnostic"): relevant tail ---"
+        grep -Ei 'ACTIVE_RUN_RUNTIME_SMOKE|ACTIVE RUN RUNTIME SMOKE FAILED|Active run could not be saved|FATAL EXCEPTION|Fatal signal|SCRIPT ERROR|ANR in|SIGSEGV|SIGABRT|godot.*(ERROR|Error)' "$diagnostic" | tail -n 24
+        tail -n 12 "$diagnostic"
+      fi
+    done
+  } > "$EVIDENCE_DIR/failure-summary.txt"
+  cat "$EVIDENCE_DIR/failure-summary.txt" >&2
+  if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+    cat "$EVIDENCE_DIR/failure-summary.txt" >> "$GITHUB_STEP_SUMMARY"
+  fi
+  local annotation
+  annotation="$(tr '\n' ' ' < "$EVIDENCE_DIR/failure-summary.txt" | cut -c1-1800 | sed -e 's/%/%25/g' -e 's/\r/%0D/g')"
+  echo "::error title=Android save-smoke diagnostics::$annotation"
   return 0
 }
 trap capture_failure EXIT
