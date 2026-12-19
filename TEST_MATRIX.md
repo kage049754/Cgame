@@ -30,8 +30,8 @@ Use this matrix to distinguish automated checks from actual platform/runtime val
 
 - Runtime smoke preflight now refuses to run when `user://active_run.json` or its `.tmp` sibling exists; it no longer deletes the default save before startup.
 - Added `ActiveRunStore.has_run_artifacts()` and regression cases for an empty slot, existing primary file, existing staged file, and content preservation.
-- GDScript parser and workflow YAML checks pass; `git diff --check` passes.
-- Godot 4.4.1 could not be downloaded because the GitHub release redirects to `release-assets.githubusercontent.com`. No engine test, exact-head CI, or Windows runtime result is available for this update. Keep QA-017 In progress.
+- GDScript parser and workflow YAML checks pass; `git diff --check` passes. Exact-source Run `50424251780` on `2a82552` succeeded: active-run/game-flow tests, Android and Windows exports, Android emulator install/launch/capture, and marker-gated Windows runtime smoke passed.
+- Job logs and Android/Windows evidence artifact downloads returned EOF; no payload review is claimed. Keep QA-017 In progress for unavailable payload inspection and distinguish Android emulator from physical-device/process-restart/durability evidence.
 
 ## Evidence record template
 - **Date / commit / game version:**

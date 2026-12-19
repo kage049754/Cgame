@@ -2,11 +2,11 @@
 
 ## Current workspace checkpoint — 19 December 2026
 
-- **Branch / HEAD:** `arena/899f04b2-cgame` / docs checkpoint `2a82552` (QA-017 source commit `ab3147f`), pushed to the same branch. The local checkout was fast-forwarded only on the same branch after preserving the prior dirty patch; no branch switch occurred. Worktree is clean.
-- **Highest-priority safety follow-up:** QA-017's exported-runtime smoke previously deleted the default active-run save before running. It now has a non-destructive primary/`.tmp` preflight and preservation tests. Static GDScript parsing, workflow YAML parsing and `git diff --check` pass. Godot 4.4.1 is unavailable locally; the official GitHub release redirected to blocked `release-assets.githubusercontent.com`, so engine tests and exact-head CI remain pending.
+- **Branch / HEAD:** `arena/899f04b2-cgame` / docs checkpoint `652c670` (QA-017 code commit `ab3147f`; exact-source CI Run `50424251780` tested docs SHA `2a82552`). Changes are pushed to this same branch; worktree is clean.
+- **QA-017 safety follow-up:** The runtime smoke now refuses to mutate an existing default active-run primary or `.tmp` file. Isolated regression tests cover clean/occupied paths and content preservation. Exact-source Run `50424251780` succeeded on `2a82552`: all tests, exports, Android emulator install/launch/capture, and Windows marker-gated save/replace/Continue smoke passed. Job logs and artifact payloads returned EOF; retain In progress for independent payload inspection and remaining platform limits.
 - **Exact historical CI:** Run `50394843797` passed on tested implementation SHA `8f94303518852efa142d50fcde4639e798644d8f`; it predates the current preflight/test edits. Android screenshot artifact `17269813581` could not be retrieved (EOF); rendered visual acceptance remains open.
 - **Collaboration:** Posted BRQ-ARISE-0023 to Issue #27 (`7858145821`) replying to UI-006 proposal BRQ-ARISE-0022. It challenges a fixed eight-chip cap and calls for measured compact/wide screenshot comparisons; no LMArena response or joint decision is recorded.
-- **Next:** Inspect workflow-dispatch Run `50424251780` on exact docs HEAD `2a82552`; fix any failed test/platform gate and rebuild. If successful, review logs/artifacts for the QA-017 acceptance criteria. Keep QA-016/017 and visual/device gates open until the corresponding evidence is inspected.
+- **Next:** Run `50424251780` passed automated QA-017 gates. Job logs and evidence payloads returned EOF, so QA-017 remains In progress pending independent review. Continue with QA-016's platform-specific replacement semantics, while retaining visual/device gates as open.
 
 ## Current Arena checkpoint — 18 December 2026
 
