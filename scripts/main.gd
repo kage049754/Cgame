@@ -786,7 +786,7 @@ func _apply_responsive_layout() -> void:
 		var effects_rail_max_width := EFFECTS_RAIL_COMPACT_MAX_WIDTH if viewport_size.x <= 720.0 else EFFECTS_RAIL_MAX_WIDTH
 		var effects_rail_width := minf(effects_rail_max_width, maxf(200.0, usable_width - 32.0))
 		effects_panel.custom_minimum_size.x = effects_rail_width
-			effects_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		effects_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var usable_height := maxf(280.0, viewport_size.y - safe_top - safe_bottom)
 	var safe_center_offset := Vector2((safe_left - safe_right) * 0.5, (safe_top - safe_bottom) * 0.5)
 	var is_landscape := viewport_size.x > viewport_size.y
