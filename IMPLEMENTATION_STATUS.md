@@ -1000,8 +1000,9 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - **Active work branch:** `ui006-effects-table`, based on `ui005-postmerge-status` so the merged UI-005 source and current status documentation are present.
 - **Contract/design recorded before code:** `AGENT_TASKS.md`, `TECHNICAL_DECISIONS.md`, `UI_REDESIGN_DIRECTION.md`, `TEST_MATRIX.md`, `ROADMAP.md`, `AI_COMMUNICATION.md` and `AI_REVIEW_LOG.md` now define the effect-chip rail, touch-friendly overflow overlay, and plum-charcoal felt proposal.
 - **Source status:** Partial UI-006 source and tests were already present despite the previous status note. ChatGPT refined the effect rail to use measured text widths (72–144px chips), a 520px/safe-area width cap, dynamic packing into at most two rows with an eight-chip ceiling and reserved N MORE control, and accessibility-scaled overflow labels. Regression coverage now includes 640×360 at 100% and 130% text scale plus viewport containment. The plum felt remains `#1B151F` with the gold rim retained. UI-005 camera/hand-panel geometry remains untouched.
-- **Parallel prerequisite:** UI-REDESIGN-005 is merged as PR #33 commit `a417d0b508c86664ba32705d2a13e0fc463e04c3`; Run #50443531267 is in progress on release commit `03d7f479e58ef29f73ad12253b595efd8b430322`; all Godot test steps through scene/mode-flow have passed, Android exports and emulator screenshot review are pending. If it fails, repair UI-005 before merging UI-006.
-- **Next:** Implement semantic chips and overflow overlay, recolor felt, add automated tests, then review the exact Android screenshot. Do not merge UI-006 until UI-005 exact-head CI and screenshot acceptance are resolved.
+- **Parallel prerequisite:** UI-REDESIGN-005 PR #33 is merged, but screenshot acceptance failed on Run #50443531267. Repair PR #36 Run #50445117210 is in progress; QA-019 PR #34 Run #50444962279 is in progress. Do not merge UI-006 until both pass and UI-005 screenshot is visually accepted.
+- **Latest branch commits:** fb153ec08044aa85f755d9d7b04f5f02097a3703 fixes the maximum-visible fit check so eight chips remain visible when the measured widths and reserved N MORE fit; b663bfb56d2a869f05a66a6a71746e18434c509d adds the capacity regression. The source branch has not had its own CI run.
+- **Next:** Review the full UI-006 diff, port/rebase onto the latest android-only-release after PR #36 and PR #34 gates, then run exact-head Godot tests, Android export/emulator screenshot and visual review. Do not merge UI-006 until UI-005 and QA-019 are verified.
 
 ## UI-006 responsive effects refinement — 19 December 2026
 
@@ -1011,3 +1012,12 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - Updated accessibility: overflow labels inherit text scale and expand line height; 640×360 test checks rail/overlay viewport containment at 130% scaling.
 - Added tests: responsive visible-count/overflow accuracy, chip width bounds, full text preservation, compact rail centering, 640×360 100%/130% behavior, and scaled overlay label size. Fixed the existing untyped original_preview_hand test declaration on this branch.
 - Not yet verified: this branch has not been rebased onto current android-only-release and has no exact-head CI run. UI-005 screenshot acceptance and QA-019 Android save gate remain separate.
+
+
+### UI-006 capacity-fit correction — 19 December 2026
+
+- Code review found the visible-count helper only tested the eight-chip ceiling when all effects totalled eight or fewer. With more than eight effects it started at seven, unnecessarily hiding a chip even when eight chips plus N MORE fit in two rows.
+- Fixed the helper to test the maximum eight first while accounting for the reserved overflow button; it falls back to seven or fewer only when measured widths require it.
+- Added a regression with twelve 72px chips and a 434px rail; expected visible count is eight with N MORE reserved.
+- Commits: fb153ec08044aa85f755d9d7b04f5f02097a3703 and b663bfb56d2a869f05a66a6a71746e18434c509d.
+- Not built or verified on exact branch head; UI-005 and QA-019 remain release gates.
