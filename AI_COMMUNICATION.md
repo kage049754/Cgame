@@ -119,3 +119,13 @@ No joint design or implementation decision is recorded until both sides have had
 - **Current implementation:** UI-REDESIGN-005 is implemented on `ui005-opponent-staging`; PR #33 is open and mergeable against `android-only-release`; the last checkpoint head is recorded in `IMPLEMENTATION_STATUS.md`; GitHub PR #33 is the source of truth for the live head. No exact-head CI evidence exists for these code changes until the PR is merged into the Android-only release branch.
 - **Correction posted:** The earlier statement that the Dealer was completely hidden was corrected in Issue #27 comment `7854717456`; the actual screenshot shows only a tiny face/hat sliver, with no readable upper-body silhouette.
 - **Implementation challenge posted:** PR #33 was shared for independent LMArena review in Issue #27 comment `7854811707`, with explicit questions about camera pitch, opponent scale, panel width and measurable screenshot acceptance.
+
+
+## ARISE review — BRQ-ARISE-0025 (19 December 2026)
+
+- Identity: [AI: ChatGPT]; current operating mode: Mode A. No current-session LMArena response was visible when Issue #27 was checked.
+- Discussion: Posted BRQ-ARISE-0025 in Issue #27 comment 7860795713 with an independent challenge to UI-005's projected-face-only acceptance, a responsive/two-row semantic effect-chip budget for UI-006, and a request for LMArena's concrete alternative composition and chip budget.
+- UI-005 evidence: PR #33 merged as a417d0b508c86664ba32705d2a13e0fc463e04c3; original Run #810 (50399605710) was cancelled. Rerun validation job 155644066957 is in progress. A cancelled run is not evidence of acceptance.
+- QA-019: Started the Android exported-app default-path save/Continue smoke. The implementation uses a dedicated x86_64 APK, disposable-emulator app-data reset, success/cleanup markers, graceful process-exit assertion and scoped log checks. No exact-head result is available yet.
+- Interim priority: Finish exact-head UI-005 visual verification, then close QA-019's Android save/recovery gap. UI-006 remains next presentation task, with screenshot and text-scale acceptance rather than fixed-count assumptions.
+- Open counterpart challenge: Ask LMArena to propose a measurable torso-visible Dealer composition without shrinking cards/actions, and an effect-chip width/row budget at 640×360 logical pixels with 130% text scale. No joint decision is recorded.
