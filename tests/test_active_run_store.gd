@@ -18,6 +18,7 @@ func _initialize() -> void:
 	_test_card_integrity()
 	_test_split_snapshot_validation()
 	_test_atomic_save_replacement()
+	_test_save_artifact_preflight()
 	if failures == 0:
 		print("ACTIVE RUN SAVE TESTS: PASS (%d suites)" % suites)
 	else:
@@ -177,4 +178,27 @@ func _test_atomic_save_replacement() -> void:
 	loaded = Store.load_run(TEST_PATH)
 	_check(bool(loaded.get("valid", false)) and int(loaded.get("snapshot", {}).get("player_health", 0)) == 16, "The previous valid save should survive a rejected write.")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH + ".tmp"))
+	Store.delete_run(TEST_PATH)
+
+func _test_save_artifact_preflight() -> void:
+	_begin_suite()
+	Store.delete_run(TEST_PATH)
+	_check(not Store.has_run_artifacts(TEST_PATH), "An empty save slot should pass the non-destructive smoke preflight.")
+	_write_raw("preserve existing save")
+	_check(Store.has_run_artifacts(TEST_PATH), "An existing primary save should block the runtime smoke preflight.")
+	var primary := FileAccess.open(TEST_PATH, FileAccess.READ)
+	_check(primary != null and primary.get_as_text() == "preserve existing save", "Preflight must not alter the existing primary save.")
+	if primary != null:
+		primary.close()
+	Store.delete_run(TEST_PATH)
+	var staged := FileAccess.open(TEST_PATH + ".tmp", FileAccess.WRITE)
+	_check(staged != null, "A staged-save fixture should be writable.")
+	if staged != null:
+		staged.store_string("preserve staged data")
+		staged.close()
+	_check(Store.has_run_artifacts(TEST_PATH), "An interrupted staged save should block the runtime smoke preflight.")
+	var staged_read := FileAccess.open(TEST_PATH + ".tmp", FileAccess.READ)
+	_check(staged_read != null and staged_read.get_as_text() == "preserve staged data", "Preflight must not alter an existing staged file.")
+	if staged_read != null:
+		staged_read.close()
 	Store.delete_run(TEST_PATH)

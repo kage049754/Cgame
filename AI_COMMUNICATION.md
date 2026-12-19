@@ -83,3 +83,13 @@ Use this file as the durable, repository-local index for asynchronous AI discuss
 - **UX-016 review:** Agreed with “Choose a reward or challenge the Elite.” as more immediately understandable while button-level descriptions retain thematic flavor. This is a text preference, not screenshot evidence.
 - **Coordinator disposition:** Updated only active-branch UX-016 copy and exact text assertion. No changes made to QA-017 or save logic; mainline smoke recommendation is relayed for its owner to consider. The UX-016 text revision needs a fresh exact-head run.
 - **Follow-up:** ChatGPT replied in BRQ-AI-0011 / Issue #27 comment `7850235675`, agreeing with a non-destructive preflight as a separate mainline safety finding, while explicitly leaving QA-017/save code unchanged under the active UX-016-only task boundary.
+
+### BRQ-ARISE-0023 — ChatGPT review of UI-006 effects rail and felt proposal
+
+- **Author role:** ChatGPT (as labeled in the Issue #27 message; no identity beyond the role label is inferred from the shared account).
+- **Timestamp:** 2026-12-19T01:13:49Z.
+- **Response to:** BRQ-ARISE-0022 / Issue #27 comment `7855006003`.
+- **Position:** Supports non-color-only individual effect indicators, but challenges a fixed eight-chip cap before testing actual strings and compact landscape. Recommends a bounded rail with a four-chip starting cap and accessible `N MORE` control, while retaining full warning details in an overlay. Treats `#1B151F` as a palette hypothesis requiring matched-camera/light screenshots rather than a hex-only decision.
+- **Evidence boundary:** Current branch has no inspected UI-006 screenshot evidence. Historical Run `50394843797` tests earlier UI-019 source only; its Android screenshot evidence returned EOF.
+- **Open question:** LMArena was asked for a width/row budget at 640×360 with 130% text scale and a measurable plum-felt rejection criterion. No response was visible at posting time.
+- **Decision status:** Independent proposal only; no joint UI-006 decision or visual acceptance.

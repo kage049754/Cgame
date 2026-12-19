@@ -539,10 +539,15 @@ func _show_reaper_rig_preview() -> void:
 
 
 func _run_headless_runtime_smoke() -> void:
+	# This opt-in smoke uses the production user:// path. Refuse to mutate an
+	# existing run or interrupted staged write when manually invoked.
+	if ActiveRunStore.has_run_artifacts():
+		_runtime_smoke_check(false, "Refusing to run over an existing active-run save or staged file.")
+		await _shutdown_before_exit(1)
+		return
 	# Exercise the production default-path save, replacement, and Continue Run
 	# restore inside the exported host runtime. Unit tests cover the store on the
 	# Linux CI runner; this catches platform-specific rename behavior on Windows.
-	ActiveRunStore.delete_run()
 	_start_game("survival")
 	player_health = 18
 	_save_active_run()

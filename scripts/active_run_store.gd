@@ -225,6 +225,9 @@ static func delete_run(path: String = DEFAULT_PATH) -> void:
 		if FileAccess.file_exists(candidate_path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(candidate_path))
 
+static func has_run_artifacts(path: String = DEFAULT_PATH) -> bool:
+	return FileAccess.file_exists(path) or FileAccess.file_exists(path + ".tmp")
+
 static func has_valid_run(path: String = DEFAULT_PATH) -> bool:
 	return bool(load_run(path).get("valid", false))
 

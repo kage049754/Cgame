@@ -26,6 +26,13 @@ Use this matrix to distinguish automated checks from actual platform/runtime val
 - **Engine / platform evidence:** Run `50349243800` passed all test/export steps (including active-run save and game-flow), Android emulator install/launch, and Windows headless startup on exact tested docs HEAD `3acd46ebd27b7cd2d7f06c04cbf1940dc63512f3`. The complete logs and runtime artifact payloads were not inspectable: log and artifact downloads returned EOF. Physical storage interruption remains separate.
 - **Status:** In progress. CI job/step conclusions are green, but coordinator log/artifact review and platform-specific replacement semantics remain open; do not mark the matrix fully verified.
 
+### Current QA-017 safety follow-up — 19 December 2026
+
+- Runtime smoke preflight now refuses to run when `user://active_run.json` or its `.tmp` sibling exists; it no longer deletes the default save before startup.
+- Added `ActiveRunStore.has_run_artifacts()` and regression cases for an empty slot, existing primary file, existing staged file, and content preservation.
+- GDScript parser and workflow YAML checks pass; `git diff --check` passes.
+- Godot 4.4.1 could not be downloaded because the GitHub release redirects to `release-assets.githubusercontent.com`. No engine test, exact-head CI, or Windows runtime result is available for this update. Keep QA-017 In progress.
+
 ## Evidence record template
 - **Date / commit / game version:**
 - **Platform / device / OS / hardware:**
