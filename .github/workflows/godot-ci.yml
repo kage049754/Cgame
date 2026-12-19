@@ -269,6 +269,15 @@ jobs:
           unzip -l build/BlackjackRequiem-gameplay-hud-preview.apk | grep -q "lib/x86_64/"
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/BlackjackRequiem-gameplay-hud-preview.apk | grep "package: name='org.kage049754.blackjackrequiem'"
 
+      - name: Export Android active-run save smoke APK
+        run: |
+          godot --headless --verbose --path . --export-debug "Android Active Run Save Smoke x86_64" build/BlackjackRequiem-active-run-save-smoke.apk
+          test -s build/BlackjackRequiem-active-run-save-smoke.apk
+          unzip -tq build/BlackjackRequiem-active-run-save-smoke.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs build/BlackjackRequiem-active-run-save-smoke.apk
+          unzip -l build/BlackjackRequiem-active-run-save-smoke.apk | grep -q "lib/x86_64/"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/BlackjackRequiem-active-run-save-smoke.apk | grep "package: name='org.kage049754.blackjackrequiem'"
+
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
@@ -322,6 +331,14 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Upload Android active-run save smoke APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackjack-requiem-active-run-save-smoke
+          path: build/BlackjackRequiem-active-run-save-smoke.apk
+          if-no-files-found: error
+          retention-days: 14
+
   android-emulator-smoke:
     name: Install and launch on Android emulator
     needs: validate-and-export
@@ -365,6 +382,12 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: blackjack-requiem-gameplay-hud-preview
+          path: build
+
+      - name: Download Android active-run save smoke APK
+        uses: actions/download-artifact@v4
+        with:
+          name: blackjack-requiem-active-run-save-smoke
           path: build
 
       - name: Set up Android SDK command-line tools
@@ -480,6 +503,7 @@ jobs:
             APK_PATH=build/BlackjackRequiem-shark-rig-preview.apk EVIDENCE_DIR=runtime-evidence/shark-rig-preview EXPECTED_READY_MARKER=BLACKJACK_REQUIEM_SHARK_RIG_PREVIEW_READY bash scripts/ci/android_emulator_smoke.sh
             APK_PATH=build/BlackjackRequiem-reaper-rig-preview.apk EVIDENCE_DIR=runtime-evidence/reaper-rig-preview EXPECTED_READY_MARKER=BLACKJACK_REQUIEM_REAPER_RIG_PREVIEW_READY bash scripts/ci/android_emulator_smoke.sh
             APK_PATH=build/BlackjackRequiem-gameplay-hud-preview.apk EVIDENCE_DIR=runtime-evidence/gameplay-hud-preview EXPECTED_READY_MARKER=BLACKJACK_REQUIEM_GAMEPLAY_HUD_PREVIEW_READY bash scripts/ci/android_emulator_smoke.sh
+            bash scripts/ci/android_save_smoke.sh
 
 
       - name: Upload Android emulator runtime evidence
