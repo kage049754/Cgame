@@ -168,7 +168,7 @@ if [[ -z "$exit_reason_line" ]]; then
   echo "Android exit-info did not record the save-smoke process termination." >&2
   exit 1
 fi
-printf "%s\\n" "$exit_reason_line" > "$EVIDENCE_DIR/exit-reason.txt"
+printf "%s\n" "$exit_reason_line" > "$EVIDENCE_DIR/exit-reason.txt"
 if grep -Eiq "reason=.*(CRASH|ANR|NATIVE CRASH)" "$EVIDENCE_DIR/exit-reason.txt"; then
   echo "Android exit-info reports a crash or ANR termination." >&2
   exit 1
