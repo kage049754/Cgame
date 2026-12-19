@@ -102,7 +102,7 @@ Run #799's 2400×1080 screenshot confirms the centered hand bands and table visi
 
 - Keep the table/cards as the focal point. Move persistent effect data into a compact secondary rail; do not let it compete with the player/dealer hands or primary actions.
 - Use an `EFFECTS` header and a wrapping chip row. Shape/text markers communicate meaning (`+` beneficial, `!` harmful, `•` neutral) in addition to color. Use restrained plum/charcoal and antique-gold for beneficial/neutral states; reserve deep crimson for harmful states.
-- Cap the rail at min(520px, usable viewport width − 32px). Measure text at the current accessibility scale and size chips within 72–144px; calculate the visible count from available width, a two-row maximum, and an eight-chip ceiling. Reserve an accurate touch-activatable `N MORE` button for omitted effects; its compact overlay contains every omitted label and a close control. Keep full text available in the overlay; truncate visible labels to fit their measured chip width.
+- Left-align the rail to keep the Dealer/table center stage clear. At widths ≤720px cap it at 280px; on wider screens cap it at min(520px, usable viewport width − 32px). Measure text at the current accessibility scale and size chips within 72–144px; calculate the visible count from available width, a two-row maximum, and an eight-chip ceiling. Reserve an accurate touch-activatable `N MORE` button for omitted effects; its compact overlay contains every omitted label and a close control. Keep full text available in the overlay; truncate visible labels to fit their measured chip width.
 - Empty effects state is a compact `CLEAR` chip. Pulse the rail only for meaningful shield/ability changes and preserve reduced-motion behavior.
 - Shift the table felt from green to near-black plum/charcoal `#1B151F`; retain the existing antique-gold rim and lighting. Do not add external assets, a new shader, or decorative noise in this task.
 - Design references inform hierarchy and readability only; no layouts, icons, art, branding or proprietary assets are copied. See `TECHNICAL_DECISIONS.md` for sources and trade-offs.
@@ -118,3 +118,5 @@ The implementation adapts general mobile-game HUD principles rather than copying
 
 
 UI-006 accessibility gate: effect-chip text/fill contrast ≥7:1 and semantic marker/fill contrast ≥4.5:1 for beneficial, harmful and neutral states; marker glyphs remain distinct so meaning never relies on color alone.
+
+- At 640×360, the left-aligned rail must end before the 320px center line; use the N MORE overlay for the full list instead of letting status chips cover the Dealer.
