@@ -100,7 +100,8 @@ smoke_passed=false
 for attempt in $(seq 1 90); do
   adb -s "$DEVICE_ID" logcat -b all -d -v threadtime --pid="$APP_PID" > "$EVIDENCE_DIR/app-logcat.txt"
   if grep -q "ACTIVE_RUN_RUNTIME_SMOKE: PASS" "$EVIDENCE_DIR/app-logcat.txt" \
-    && grep -q "ACTIVE_RUN_RUNTIME_SMOKE_CLEANUP: PASS" "$EVIDENCE_DIR/app-logcat.txt"; then
+    && grep -q "ACTIVE_RUN_RUNTIME_SMOKE_CLEANUP: PASS" "$EVIDENCE_DIR/app-logcat.txt" \
+    && grep -q "ACTIVE_RUN_RUNTIME_SMOKE_SHUTDOWN: PASS" "$EVIDENCE_DIR/app-logcat.txt"; then
     smoke_passed=true
     printf 'SAVE_SMOKE_PASS_ATTEMPT=%s\n' "$attempt" > "$EVIDENCE_DIR/save-smoke-pass.txt"
     break
@@ -111,12 +112,13 @@ for attempt in $(seq 1 90); do
     sleep 2
     adb -s "$DEVICE_ID" logcat -b all -d -v threadtime --pid="$APP_PID" > "$EVIDENCE_DIR/app-logcat.txt"
     if grep -q "ACTIVE_RUN_RUNTIME_SMOKE: PASS" "$EVIDENCE_DIR/app-logcat.txt" \
-      && grep -q "ACTIVE_RUN_RUNTIME_SMOKE_CLEANUP: PASS" "$EVIDENCE_DIR/app-logcat.txt"; then
+      && grep -q "ACTIVE_RUN_RUNTIME_SMOKE_CLEANUP: PASS" "$EVIDENCE_DIR/app-logcat.txt" \
+      && grep -q "ACTIVE_RUN_RUNTIME_SMOKE_SHUTDOWN: PASS" "$EVIDENCE_DIR/app-logcat.txt"; then
       smoke_passed=true
       printf 'SAVE_SMOKE_PASS_ATTEMPT=%s\nPROCESS_EXITED_BEFORE_POLL=true\n' "$attempt" > "$EVIDENCE_DIR/save-smoke-pass.txt"
       break
     fi
-    echo "Save-smoke app exited before emitting both success markers." >&2
+    echo "Save-smoke app exited before emitting all three success markers." >&2
     exit 1
   fi
   if (( attempt == 1 || attempt % 15 == 0 )); then
@@ -129,9 +131,10 @@ if [[ "$smoke_passed" != true ]]; then
   exit 1
 fi
 
-# The application prints its success markers only after verifying the first save,
-# Continue discovery, first restore, replacement, second restore, and cleanup.
-# It then performs graceful audio teardown and exits; require process termination.
+# The application prints its save/Continue and cleanup markers, then emits a
+# shutdown marker only after AudioDirector teardown and a final process frame.
+# Android may record the finished native process as SIGNALED(9); require the
+# app-level shutdown marker and clean diagnostics before accepting termination.
 process_exited=false
 for attempt in $(seq 1 30); do
   current_pid="$(adb -s "$DEVICE_ID" shell pidof "$PACKAGE" 2>/dev/null | tr -d '\r' || true)"
@@ -155,8 +158,19 @@ if grep -Eiq "Application Not Responding|ANR dialog|Process system isn't respond
   echo "Android emulator displayed an ANR dialog during save-smoke." >&2
   exit 1
 fi
-if grep -E "FATAL EXCEPTION|Fatal signal|SIGSEGV|SIGABRT|SCRIPT ERROR:|ERROR:|ANR in $PACKAGE|Input dispatching timed out" "$EVIDENCE_DIR/app-logcat.txt"; then
-  echo "Android save-smoke app log contains a fatal, script, or ANR diagnostic." >&2
+grep -Ei "eglCodecCommon:.*(ERROR|failed)|Failed to find ColorBuffer" "$EVIDENCE_DIR/app-logcat.txt" > "$EVIDENCE_DIR/renderer-teardown-warnings.txt" || true
+if grep -Ei "FATAL EXCEPTION|Fatal signal|SIGSEGV|SIGABRT|SCRIPT ERROR:|ANR in $PACKAGE|Input dispatching timed out|E[[:space:]]+godot[[:space:]]*:" "$EVIDENCE_DIR/app-logcat.txt"; then
+  echo "Android save-smoke app log contains a fatal, Godot engine/script, or ANR diagnostic." >&2
+  exit 1
+fi
+exit_reason_line="$(grep -m1 "process=.*reason=" "$EVIDENCE_DIR/exit-info.txt" || true)"
+if [[ -z "$exit_reason_line" ]]; then
+  echo "Android exit-info did not record the save-smoke process termination." >&2
+  exit 1
+fi
+printf "%s\\n" "$exit_reason_line" > "$EVIDENCE_DIR/exit-reason.txt"
+if grep -Eiq "reason=.*(CRASH|ANR|NATIVE CRASH)" "$EVIDENCE_DIR/exit-reason.txt"; then
+  echo "Android exit-info reports a crash or ANR termination." >&2
   exit 1
 fi
 if adb -s "$DEVICE_ID" shell pidof "$PACKAGE" | tr -d '\r' | grep -q '[0-9]'; then
@@ -164,6 +178,6 @@ if adb -s "$DEVICE_ID" shell pidof "$PACKAGE" | tr -d '\r' | grep -q '[0-9]'; th
   exit 1
 fi
 
-printf 'ANDROID_SAVE_SMOKE_PACKAGE=%s\nANDROID_SAVE_SMOKE_APK=%s\nANDROID_SAVE_SMOKE_APP_PID=%s\nANDROID_SAVE_SMOKE_PROCESS_EXITED=true\nANDROID_SAVE_SMOKE_SUCCESS_MARKERS=true\nANDROID_SAVE_SMOKE_NO_FATAL_OR_ANR=true\n' "$PACKAGE" "$APK_PATH" "$APP_PID" > "$EVIDENCE_DIR/result.txt"
-echo "ANDROID ACTIVE-RUN SAVE SMOKE: PASS (default user:// save, Continue discovery, restore, replace, restore, cleanup, and graceful process exit)"
+printf 'ANDROID_SAVE_SMOKE_PACKAGE=%s\nANDROID_SAVE_SMOKE_APK=%s\nANDROID_SAVE_SMOKE_APP_PID=%s\nANDROID_SAVE_SMOKE_PROCESS_EXITED=true\nANDROID_SAVE_SMOKE_SUCCESS_MARKERS=true\nANDROID_SAVE_SMOKE_NO_FATAL_OR_ANR=true\nANDROID_SAVE_SMOKE_SHUTDOWN_MARKER=true\n' "$PACKAGE" "$APK_PATH" "$APP_PID" > "$EVIDENCE_DIR/result.txt"
+echo "ANDROID ACTIVE-RUN SAVE SMOKE: PASS (default user:// save, Continue discovery, restore, replace, cleanup, app-level audio teardown, and Android process termination)"
 trap - EXIT
