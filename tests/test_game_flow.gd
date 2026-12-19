@@ -284,8 +284,8 @@ func _run() -> void:
 	var compact_effects_panel := game.get("effects_panel") as PanelContainer
 	var compact_panel_rect := compact_effects_panel.get_global_rect() if compact_effects_panel != null else Rect2()
 	var compact_rail_rect := effects_chip_row.get_global_rect() if effects_chip_row != null else Rect2()
-	_check(compact_effects_panel != null and compact_panel_rect.size.x <= 520.0 + 1.0 and compact_panel_rect.position.x >= -1.0 and compact_panel_rect.end.x <= 641.0, "The compact effect rail should remain within the 520px/safe viewport width budget at 640×360.")
-	_check(absf(compact_panel_rect.get_center().x - 320.0) < 3.0, "The compact effect rail should remain centered at 640×360.")
+	_check(compact_effects_panel != null and compact_panel_rect.size.x <= 280.0 + 1.0 and compact_panel_rect.position.x >= -1.0 and compact_panel_rect.end.x <= 301.0, "The compact effect rail should stay left-aligned within 280px and leave the Dealer center stage clear at 640×360.")
+	_check(compact_panel_rect.position.x < 20.0 and compact_panel_rect.end.x < 320.0, "The compact effect rail should align to the left safe area without crossing the center-stage midpoint.")
 	_check(_effect_chip_row_count(effects_chip_row) <= 2 and game.get("effects_overflow_button") != null, "The compact 640×360 effect rail should preserve its two-row limit and overflow access.")
 	for compact_child in effects_chip_row.get_children():
 		var compact_child_rect := (compact_child as Control).get_global_rect()
