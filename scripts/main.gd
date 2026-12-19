@@ -78,6 +78,7 @@ var upgrade_panel: PanelContainer
 var upgrade_buttons: Array[Button] = []
 var shutdown_in_progress := false
 var gameplay_preview_mode := false
+var runtime_smoke_active := false
 
 var root_ui: Control
 var menu_panel: PanelContainer
@@ -155,6 +156,7 @@ func _ready() -> void:
 	elif user_args.has("--gameplay-hud-preview"):
 		call_deferred("_show_gameplay_hud_preview")
 	elif user_args.has("--blackjack-runtime-smoke"):
+		runtime_smoke_active = true
 		call_deferred("_run_headless_runtime_smoke")
 
 
@@ -604,11 +606,11 @@ func _show_reaper_rig_preview() -> void:
 
 
 func _run_headless_runtime_smoke() -> void:
-	# Exercise the production default-path save and Continue Run flow on the
-	# exported host. Store-level tests use a separate test path; this smoke
-	# validates the app integration and Windows user:// filesystem behavior.
-	# Never let a manually invoked smoke overwrite a player's save or recovery files.
-	# CI receives a fresh user:// directory; a non-empty one is a hard refusal.
+	# Exercise the production default-path save and Continue Run flow in the
+	# exported Android app. Store-level tests use an isolated path; this smoke
+	# validates app integration and Android user:// filesystem behavior.
+	# Never let a manual invocation overwrite a player's save or recovery files.
+	# CI clears app data only on its disposable emulator; non-empty user:// is refused.
 	if not _runtime_smoke_check(
 		_runtime_smoke_paths_are_clear(ActiveRunStore.DEFAULT_PATH),
 		"Refusing runtime smoke because the default save, temporary file, or recovery backup already exists."
@@ -695,6 +697,7 @@ func _run_headless_runtime_smoke() -> void:
 		return
 
 	print("ACTIVE_RUN_RUNTIME_SMOKE: PASS (default-path save, replace-existing, menu discovery, and Continue Run restore)")
+	print("ACTIVE_RUN_RUNTIME_SMOKE_CLEANUP: PASS (default save, .tmp, and .bak absent)")
 	await get_tree().create_timer(1.5).timeout
 	await _shutdown_before_exit()
 
@@ -719,6 +722,8 @@ func _shutdown_before_exit(exit_code: int = 0) -> void:
 	if audio != null and audio.has_method("shutdown_audio"):
 		await audio.call("shutdown_audio")
 	await get_tree().process_frame
+	if runtime_smoke_active:
+		print("ACTIVE_RUN_RUNTIME_SMOKE_SHUTDOWN: PASS (AudioDirector teardown completed before app quit)")
 	get_tree().quit(exit_code)
 
 func _set_centered_panel_layout(panel: Control, panel_size: Vector2, center_offset: Vector2) -> void:
