@@ -156,3 +156,11 @@ This log records actual external contributions, reviews, and decisions. It is no
 - Static calculations from the current hex values: text ratios 13.86:1, 14.70:1, 13.32:1; marker ratios 8.46:1, 6.82:1, 9.63:1.
 - Marker glyphs remain distinct (+/!/•), avoiding color-only semantics.
 - Commits 914bca14c5116c51322b317e994d0c5971da6d94 and b115e0f8698b02734c226bcd1149f21b759a95a4; exact-head CI pending.
+
+
+### BRQ-ARISE-0034 — UI-006 compact rail center-stage clearance (19 December 2026)
+
+- UI-005 screenshot artifact 17291554021 shows the Dealer's face/upper torso visible after the 48px spacer, but the centered plain ticker still crosses the Dealer stage.
+- Refined UI-006 to left-align the rail, cap at 280px at widths ≤720px, and cap at 520px/usable width on wider displays. The 640×360 rail ends before the center line; N MORE opens the deliberate expanded overlay.
+- Added compact layout assertions for left alignment, ≤280px width, center clearance and 100%/130% text scale.
+- Commits 361f5e7f74224e437d223ad858850a635d27d980 and 4719441859396c2ec741d0d76a0131171398c002; exact-head CI pending.
