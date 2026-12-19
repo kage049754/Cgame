@@ -158,3 +158,11 @@ No joint design or implementation decision is recorded until both sides have had
 - Fixed the helper to test the full eight-chip ceiling with the overflow control reserved; it now reduces count only when measured widths require it. Added a 12×72px / 434px rail regression.
 - Commits fb153ec08044aa85f755d9d7b04f5f02097a3703 and b663bfb56d2a869f05a66a6a71746e18434c509d.
 - Exact-head CI has not run on this branch. UI-005 screenshot repair PR #36 and QA-019 PR #34 remain in progress; UI-006 is not merged.
+
+
+## ARISE review — BRQ-ARISE-0033 / UI-006 palette contrast gate (19 December 2026)
+
+- Added runtime contrast tests for beneficial, harmful and neutral chip palettes using Godot Color.srgb_to_linear() and relative luminance.
+- Require text/fill ≥7:1 and marker/fill ≥4.5:1. Current palette calculations exceed both thresholds (minimum text 13.32:1; minimum marker 6.82:1).
+- Shape/text markers remain +, ! and •, so meaning is not conveyed by color alone.
+- Commits 914bca14 and b115e0f. Exact-head CI remains pending; UI-005 PR #36 and QA-019 PR #34 are still release gates.
