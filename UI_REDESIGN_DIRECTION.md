@@ -107,3 +107,11 @@ Run #799's 2400×1080 screenshot confirms the centered hand bands and table visi
 - Shift the table felt from green to near-black plum/charcoal `#1B151F`; retain the existing antique-gold rim and lighting. Do not add external assets, a new shader, or decorative noise in this task.
 - Design references inform hierarchy and readability only; no layouts, icons, art, branding or proprietary assets are copied. See `TECHNICAL_DECISIONS.md` for sources and trade-offs.
 - Acceptance requires 640×360 at 100%/130% text scale plus 1280×720, 1600×720 and 1920×720 automated layout coverage, and a 2400×1080 Android screenshot review. Physical touch/safe-area checks remain separate.
+
+## External HUD/accessibility research — 19 December 2026
+
+The implementation adapts general mobile-game HUD principles rather than copying another game's layout:
+
+- Airogel's phone-HUD guidance recommends keeping always-on status in a compact top band, short-lived prompts in a separate prompt band, and the center clear for the character/game action. It also recommends flow-based panels so changing text does not overlap separately positioned labels. Adaptation for Requiem: keep the effects rail above the table/card action area, reserve the center for the Dealer/table/hands, and let measured flow layout handle changing effect labels. Source: https://docs.airogeledit.org/docs/mobile-hud (last reviewed 2026-11-09).
+- The AEVI/ONCE accessibility white paper identifies HUD customisation (including scale, background, colour and flicker) as an accessibility guideline. Adaptation for Requiem: preserve text scaling, distinct non-colour markers, reduced-motion behavior and a readable overlay; keep the rail's visual tone adjustable through the existing appearance system. Source: https://www.aevi.org.es/web/wp-content/uploads/2023/09/White-Paper-on-Accesibility.pdf#page=73.
+- These are design principles, not a pixel-level template. The 640×360 landscape layout, two-row rail, 72–144px chip widths and 520px maximum are Requiem-specific constraints and still require screenshot review.
