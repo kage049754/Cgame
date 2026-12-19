@@ -1013,3 +1013,12 @@ Run #235 is the last fully completed baseline. Later main validation/export jobs
 - QA-019 PR #34 Run 50444962279 passed on its old base. Artifact 17292711183 shows save/Continue/restore/replace/cleanup, all three markers, AudioDirector teardown marker, process termination, no fatal/Godot/script/ANR diagnostics, and no residual save siblings. Android exit-info recorded SIGNALED status=9 immediately after GodotActivity logged its force-quit sequence; this is recorded transparently, not called a graceful process exit.
 - PR #34 became non-mergeable after PR #36 changed the base. New branch qa019-android-save-smoke-rebased was created from the merged UI-005 head and now contains the QA-019 Android export preset, workflow steps, non-destructive runner, runtime marker and teardown checks. Exact-head combined CI/emulator run is pending.
 - The old PR #34 is superseded; use the rebased branch for combined verification and close the old PR after PR #37 is opened.
+
+
+### Post-UI-005 merge build failure — QA-018 randomized Dungeon ambience assertion (19 December 2026)
+
+- Release push Run 50446373812 failed in the game-flow suite at: "Entering the next Dungeon hand should select table ambience."
+- This is the same state-sensitive condition covered by QA-018: the randomly dealt next Dungeon hand may be resolved immediately by a natural blackjack/dealer blackjack. In that case, the correct ambience is dungeon intermission, not active table ambience.
+- No production behavior failure was evidenced; the assertion assumed every newly dealt hand remains active.
+- Fixed tests/test_game_flow.gd to derive expected ambience from round_finished after _next_hand(): "table" while active, "dungeon" when immediately resolved. The failure message now includes round_finished, expected and actual state. No production randomness or audio transition was changed.
+- Commit is on qa019-android-save-smoke-rebased; exact-head combined CI pending. QA-018 remains reopened until the full suite passes.
