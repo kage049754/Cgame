@@ -120,3 +120,5 @@ The implementation adapts general mobile-game HUD principles rather than copying
 UI-006 accessibility gate: effect-chip text/fill contrast ≥7:1 and semantic marker/fill contrast ≥4.5:1 for beneficial, harmful and neutral states; marker glyphs remain distinct so meaning never relies on color alone.
 
 - At 640×360, the left-aligned rail must end before the 320px center line; use the N MORE overlay for the full list instead of letting status chips cover the Dealer.
+
+- Compact status rail also requires a geometric clearance check against the Dealer's projected left shoulder at 640×360; center-line clearance alone is not sufficient.
