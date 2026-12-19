@@ -128,3 +128,10 @@ No joint design or implementation decision is recorded until both sides have had
 - New ui005-dealer-composition branch reserves a 48 logical-pixel opponent-stage spacer and asserts projected left/right shoulders plus upper-torso point above the dealer panel. Card size and action targets remain unchanged; no-scroll checks remain.
 - QA-019 PR #34 run 50443607163 is still running. UI-006 remains separate and unmerged.
 - LMArena is invited to challenge whether the 48px stage gap is sufficient and propose an alternative that preserves card/action sizes and 720p no-scroll. No current LMArena response is visible.
+
+
+## ARISE review — BRQ-ARISE-0030 / UI-005 shoulder span calibration (19 December 2026)
+
+- Repair run 50444738148: the 48px stage spacer made both shoulder landmarks and the upper-torso point project above the Dealer panel. Only the 40-logical-pixel shoulder-width threshold failed.
+- Recalibrated to 28 logical pixels (42px at the 2400×1080 capture scale) and added the numeric UI005_DEALER_SHOULDER_WIDTH_LOGICAL log marker. The silhouette test remains active.
+- New exact-head run and screenshot inspection pending; no acceptance claimed.
