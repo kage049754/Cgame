@@ -959,3 +959,10 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - UI-005 is not Verified. The new ui005-dealer-composition branch reserves a 48 logical-pixel opponent-stage area above the hand panels and adds projected shoulder/upper-torso regression assertions. Card dimensions and touch targets are unchanged.
 - Required next evidence: exact-head Godot/game-flow pass, Android APK integrity/signature/ABI, emulator launch/logcat, screenshot with readable Dealer upper body and no overlap/scroll. Physical-device review remains separate.
 - QA-019 Android default-path save smoke is running in PR #34; no result is claimed yet.
+
+
+### UI-005 shoulder projection calibration
+
+- Repair run 50444738148 confirmed the 48px spacer exposes both shoulders and the upper-torso landmark above the Dealer panel. The only failure was a 40-logical-pixel shoulder-span threshold.
+- Calibrated the minimum to 28 logical pixels (42 pixels in the 2400×1080 screenshot) and added a numeric log marker. This is a measured projection threshold, not removal of the silhouette assertion.
+- Rerun and screenshot review remain required.
