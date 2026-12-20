@@ -5,7 +5,7 @@ A dark-fantasy blackjack roguelite built with **Godot 4.4.1 / GDScript**.
 ## Direction
 - 2D card-table interface with cinematic 3D presentation.
 - Survival and Dungeon Run modes.
-- Android ARM64 and Windows x86-64 targets.
+- Android only (ARM64 release APK; x86_64 Android emulator APK for CI testing). Windows is not a supported game target.
 - Offline-first local gameplay, active-run recovery, class progression, and roguelite upgrades.
 - Fresh Godot implementation informed by design ideas from the earlier ♠ Twenty One and Dungeon Dealer projects.
 
@@ -32,9 +32,16 @@ A dark-fantasy blackjack roguelite built with **Godot 4.4.1 / GDScript**.
 Open the repository in Godot 4.4.1 and run the main scene.
 
 ## Automated checks
-GitHub Actions imports the Godot project and runs blackjack rules, Trump Card effects, class, progression, build, active-run recovery, encounter, Dungeon route, safe-area, accessibility settings, opponent mechanics, opponent visuals, and full game-flow tests. It then exports an Android ARM64 debug APK and Windows x86-64 executable, verifies APK signatures/package/native libraries and Windows binary architecture, and uploads both artifacts.
+GitHub Actions imports the Godot project and runs blackjack rules, Trump Card effects, class, progression, build, active-run recovery, encounter, Dungeon route, safe-area, accessibility settings, opponent mechanics, opponent visuals, and full game-flow tests. It exports and verifies Android ARM64 and x86_64 emulator APKs, then installs and launches the emulator APK for runtime smoke testing. No Windows game package is produced.
 
-## Latest CI checkpoint
+## Current platform and UI direction
+
+The supported release platform is **Android only**. Windows export presets and Windows CI runtime jobs are retired. The UI is being redesigned around a premium dark-fantasy card-table identity, with mobile-first touch controls, safe-area handling, portrait/landscape adaptation, and screenshot-led review. See [UI_REDESIGN_DIRECTION.md](UI_REDESIGN_DIRECTION.md). The current lobby and gameplay layout changes are in [PR #30](https://github.com/kage049754/Cgame/pull/30); they are not visually accepted until exact-head Android emulator screenshots have been reviewed.
+
+## Historical CI checkpoints
+
+The following older runs predate the Android-only scope and are retained as historical records, not current release gates.
+
 
 [Run #262](https://github.com/kage049754/Cgame/actions/runs/49525146489) passed its main validation/export job on commit `2058166414e7f0c8b6501269e54c878a4dd08bf4`.
 - All 13 automated suites and full scene/game-flow smoke test passed.
