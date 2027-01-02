@@ -90,13 +90,13 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Versioned release package, release notes, and installation instructions.
 
 ## Current engineering priorities
-1. **P0 — Android runtime verification:** install the exported APK on an emulator and physical Android devices separately; validate first launch, onboarding/menu, Survival, Dungeon, Continue Run, touch controls, audio, and safe areas.
-2. **P0 — Mobile quality:** measure frame time and memory on target hardware; validate narrow/tall aspect ratios, cutouts/insets, readability, text scaling, and haptic feedback.
-4. **P1 — Production opponent presentation:** replace primitive procedural Dealer, Shark, and Reaper prototypes with original production-quality models, materials, staged boss scenes, animation rigs, and verified gameplay reactions.
-5. **P1 — Complete card and environment art:** add original illustrated numeric card faces, alternate card backs, complete environment dressing, and visual variation while preserving pip readability.
-6. **P2 — Final audio:** replace procedural music, ambience, and synthesized effects with a cohesive designed or properly licensed sound library.
-7. **P2 — Animation and accessibility polish:** complete attack/stand/heal/ability/victory/defeat choreography; add focus/navigation support and perform broader accessibility checks.
 
+1. **P0 — Android runtime and mobile UX:** exact-head emulator install/launch, gameplay HUD, compact lobby, effects rail, safe areas, and save/Continue smoke.
+2. **P0 — Physical Android validation:** phone installation, real touch ergonomics, safe areas/cutouts, audio, memory, thermal behavior, and sustained gameplay.
+3. **P1 — Production opponent presentation:** advance Dealer, Shark, and Reaper from procedural prototypes toward original production-quality models, materials, rigs, staged scenes, and verified reactions.
+4. **P1 — Complete card and environment art:** original illustrated numeric faces, alternate backs, complete environment dressing, and visual variation while preserving pip readability.
+5. **P2 — Final audio:** cohesive designed or properly licensed music, ambience, and effects, with human speaker/mix review.
+6. **P2 — Animation and accessibility:** complete attack/stand/heal/ability/victory/defeat choreography; add focus/navigation and broader device accessibility checks.
 
 ## AND-UI-001 — Android-only release and mobile UI integration (2 January 2027)
 

@@ -76,7 +76,7 @@ Preserve working behavior. Implement integrated functionality, not dead controls
 - On failure, inspect the exact commit, failed job, full relevant logs, annotations, and artifacts. Fix the root cause, add a regression test where practical, and rebuild.
 - Inspect artifacts from the exact successful commit. Verify Android APK signature, package identity, ABI/native libraries, ZIP integrity, and artifact availability. Do not export or verify a Windows package; Windows is retired.
 - Keep evidence levels separate: source review, automated tests, CI export, Android emulator runtime, physical Android device, physical Android gameplay, performance profiling, and human visual/audio approval.
-- Never claim physical-device, interactive Windows, performance, or human review from CI-only evidence.
+- Never claim physical Android gameplay, performance, or human review from CI-only evidence.
 - Record unperformed checks as open with the reason. Use `Verified` only when inspected evidence satisfies every applicable acceptance criterion.
 
 ### 5A. Do not stop after one task — continue until the roadmap is done

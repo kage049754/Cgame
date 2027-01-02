@@ -93,15 +93,16 @@ Physical haptic behavior, device-level contrast/readability, focus/navigation, a
 
 ## Next priorities
 
-1. Android emulator installation and gameplay validation.
+1. Android emulator install/launch and the exact gameplay/lobby screenshot review for the latest Android-only main commit.
 2. Physical Android device installation and gameplay validation, separate from emulator testing.
-3. Mobile safe areas, aspect ratios, touch targets, readability, performance, memory, and haptic checks on real hardware.
-4. Windows executable runtime launch and gameplay validation.
-5. Replace procedural opponent prototypes with production-quality Dealer, Shark, and Reaper models, materials, staged scenes, rigs, and full reaction choreography.
-6. Original numeric-card illustrations, alternate card backs, and complete casino/environment art.
-7. Designed/recorded music, ambience, and sound effects.
-8. Complete attack, stand, damage, healing, ability, victory, defeat, and boss-transition choreography.
+3. Mobile safe areas, portrait/landscape/tablet aspect ratios, touch targets, readability, text scaling and haptics on real hardware.
+4. Sustained frame-time, memory, battery and thermal measurements on physical Android devices.
+5. Save/continue/recovery validation, including process restart and storage-interruption durability.
+6. Production Dealer/Shark/Reaper models, materials, rigs, staged scenes and reaction choreography.
+7. Original numeric-card illustrations, alternate card backs, and complete casino/environment art.
+8. Designed/recorded music, ambience, sound effects, and the remaining attack/result cinematics.
 9. Broader accessibility polish, including focus/navigation and device-level validation.
+
 
 ## Release verification boundaries
 
