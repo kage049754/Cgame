@@ -312,3 +312,14 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Safety refinement:** Before starting Survival or touching save state, refuse if the production primary, `.tmp`, or `.bak` path already exists. The refusal path performs no cleanup or writes. `tests/test_runtime_smoke_preflight.gd` verifies an empty namespace is accepted and each collision is rejected while exact sentinel bytes remain unchanged.
 - **Verification:** Main Run #745 (`50366971402`) on source commit `7337f69e3004e954c09869d49e89806cb063780b` passed the four-case preflight test, all Godot/game-flow suites, Android/Windows exports, Windows exported-app default-path smoke, Windows 10-suite save-store tests, and Android five-path emulator runtime. Artifacts `17258481907`, `17257913081`, `17258921467`, and `17258980831` were inspected; ZIP integrity and CI APK v1/v2/v3 signing checks passed.
 - **Status:** Verified for automated and CI runtime scope. Interactive Windows gameplay, process-restart durability, physical storage interruption/power-loss, and physical Android validation remain open.
+
+
+## GOV-002 — Solo ChatGPT ownership for Cgame (2 January 2027)
+
+- **Context:** The repository previously contained a dual-AI governance system with shared discussions, external review logs, and a scheduled activity heartbeat. The user has explicitly changed the operating model to ChatGPT-only.
+- **Options considered:** (1) Retain dormant collaboration documents and reminders (rejected because they continue to prompt and imply another AI); (2) remove active collaboration/communication/review/heartbeat mechanisms while retaining historical GitHub Issues and commits (selected).
+- **Decision:** ChatGPT is the sole authorized AI developer, project owner, implementer, reviewer, and verifier. Remove `AI_COLLABORATION_PROTOCOL.md`, `AI_COMMUNICATION.md`, `AI_REVIEW_LOG.md`, `AI_ACTIVITY.md`, and `.github/workflows/ai-activity-heartbeat.yml`. Remove active references to a second AI and Issue #27 communication. Keep old issue threads, commits, PRs and branch history for auditability.
+- **Command:** `GAME` is the sole one-word start/resume trigger. `ARISE_COMMAND.md` remains only as a deprecated compatibility link to `GAME_COMMAND.md`.
+- **Scope:** Governance and documentation only; no gameplay code, meaningful tests, assets, export settings, release-platform configuration, or Godot CI workflow changes.
+- **Verification:** Confirm deleted paths are absent; read back all changed instructions; inspect exact commit diff and actual Actions result. A documentation update does not certify a new game build.
+- **Revisit:** Only if the user explicitly authorizes a different project operating model.

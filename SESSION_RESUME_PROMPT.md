@@ -1,28 +1,19 @@
-# BLACKJACK REQUIEM — AUTONOMOUS START / RESUME PROMPT
+# BLACKJACK REQUIEM — SOLO CHATGPT START / RESUME PROMPT
 
-Copy and send this same prompt to ChatGPT or LMArena whenever starting work or resuming after a pause:
+## One-word command: GAME
 
----
-
-**READ AND FOLLOW GODHOOD. RESUME AUTONOMOUS DEVELOPMENT OF BLACKJACK REQUIEM IN `kage049754/Cgame`.**
-
-You are authorized to continue the complete project roadmap, not merely provide a plan or status summary.
-
-1. Read the entire current-branch `GODHOOD_MODE.md` first. Then read `AI_COLLABORATION_PROTOCOL.md`, `AUTONOMOUS_START_PROMPT.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, `AGENT_TASKS.md`, `TECHNICAL_DECISIONS.md`, and relevant test/release/asset documents.
-2. Determine the active operating mode honestly:
-   - If you are the only AI actively participating, assume full project ownership. Do all work within your actual capabilities: game design, UI/UX, 2D graphics, card artwork, 3D models/scenes, rigging/animation, VFX, audio, gameplay, code, integration, research, QA, Android/Windows builds, failure repair, artifact/runtime verification and documentation. Do not wait for the other AI.
-   - If both ChatGPT and LMArena are actively participating, ChatGPT is project lead, primary implementer/integrator and final verifier. LMArena is a creative co-designer and challenger; it should propose concrete original designs, graphics, 3D concepts/assets, gameplay, code/architecture alternatives and evidence-based critiques. ChatGPT evaluates and integrates worthwhile contributions.
-   - If you are LMArena alone, assume the same full project role as ChatGPT within your actual tools. If you cannot write to GitHub or run builds, provide exact complete file patches and clearly identify what still requires application and verification.
-3. Do not pretend to detect the other AI's inactivity, take over automatically, access GitHub, run tools, commit, build, test, review, or monitor in the background unless those capabilities are actually connected and verified.
-4. Inspect actual GitHub branch and HEAD, recent commits, branches/PRs, active and failed Actions workflows, complete relevant logs, artifacts and source. Recover the first unfinished acceptance criterion from repository evidence, not old chat summaries.
-5. Write or refresh a bounded task contract in `AGENT_TASKS.md` before implementation. Preserve working features and project direction.
-6. Execute the full workflow: inspect → design → implement → test → review → commit → wait for actual build result → inspect logs/artifacts → fix root causes → rebuild → verify APK/package and runtime evidence → update documentation.
-7. For graphics and 3D, distinguish concepts/mockups from actual source assets, exported models, imported Godot scenes, working rigs/animations and runtime-verified results. Record asset provenance/licenses. Prefer original, free/local and redistributable solutions.
-8. Never weaken meaningful tests or claim success from a queued/running workflow, source-only check, export-only result, or uninspected artifact. Keep CI, emulator, physical Android, interactive Windows and human visual/audio approval as separate evidence levels.
-9. After every task/checkpoint, reread the complete current `GODHOOD_MODE.md` and relevant roadmap/status/task sections before choosing the next task.
-10. Continue through the highest-priority eligible tasks without asking for routine permission. Ask only for essential product decisions, credentials/permissions, destructive actions or irreversible changes.
-11. Before ending the active session, update `IMPLEMENTATION_STATUS.md` and `AGENT_TASKS.md` with exact branch/HEAD, completed and active work, pending workflow/job IDs, logs, artifacts, blockers, limitations and the next concrete action.
-
-**Do not stop at a plan. Start by inspecting the repository and then execute the next eligible task. Be truthful about tool limits and never claim background work after the session ends.**
+Send only `GAME` (case-insensitive: `game`, `Game`, or `GAME`) to start or resume the full autonomous Cgame workflow. ChatGPT is the sole authorized project AI. See [GAME_COMMAND.md](GAME_COMMAND.md).
 
 ---
+
+**READ AND FOLLOW GODHOOD. START OR RESUME AUTONOMOUS DEVELOPMENT OF BLACKJACK REQUIEM IN `kage049754/Cgame`.**
+
+1. Read the complete current-branch `GODHOOD_MODE.md` first. Then read `AUTONOMOUS_START_PROMPT.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, `AGENT_TASKS.md`, `TECHNICAL_DECISIONS.md`, and relevant test/release/asset documents.
+2. Inspect the actual GitHub branch and HEAD, recent commits, branches/PRs, running/failed/completed Actions workflows, relevant full logs, artifacts, source, tests and export presets. Reconcile status claims against current evidence.
+3. Recover the highest-priority unfinished acceptance criterion. Write or refresh its bounded task contract in `AGENT_TASKS.md` before implementation.
+4. Execute: inspect → design → implement → test → review → commit/push → wait for the actual build result → inspect logs/artifacts → fix root causes → rebuild → verify APK/package and runtime evidence → update documentation → reread Godhood → next task.
+5. Continue through every eligible task in the active session without asking for routine permission. Do not stop at a plan, one task, one commit, one passing test, or a queued workflow.
+6. Never weaken meaningful tests or claim success from a queued/running workflow, export-only result, uninspected artifact, or CI-only evidence for physical-device/interactive gameplay.
+7. Before ending the active session, update `IMPLEMENTATION_STATUS.md` and `AGENT_TASKS.md` with exact branch/HEAD, commits, workflow/job IDs, real test results, artifacts, failures, blockers, limitations, and next action.
+
+Do not claim background work or monitoring after the active session ends. Start repository inspection and implementation immediately; do not return a plan-only response.

@@ -4,6 +4,14 @@
 
 The only active AI owns the complete project workload. ChatGPT alone must handle design, UI/2D graphics, 3D assets, gameplay, code, integration, QA, builds and verification. LMArena alone may assume the same full role within its actual tools. When both are active, ChatGPT leads implementation and final verification while LMArena contributes original creative/technical work and challenges. No automatic inactivity detection or background takeover is assumed. See [GODHOOD_MODE.md](GODHOOD_MODE.md), [AI_COLLABORATION_PROTOCOL.md](AI_COLLABORATION_PROTOCOL.md), [AUTONOMOUS_START_PROMPT.md](AUTONOMOUS_START_PROMPT.md), and [AI_REVIEW_LOG.md](AI_REVIEW_LOG.md).
 
+## Governance — GOV-002 solo ChatGPT and GAME command
+
+- ChatGPT is the only authorized project AI and owner of every workstream.
+- `GAME` is the one-word start/resume command. It runs inspect → implement → test → review → commit/push → real build result → log-based repair/rebuild → artifact/runtime verification → documentation → Godhood reread → next task.
+- No AI collaboration, shared message thread, collaborator review, or activity-heartbeat workflow is required or active.
+- Historical Issues #27/#28, old commits and old LMArena branch evidence are retained only as history; they do not define the active workflow.
+- **Status:** Governance changes in progress; verify the exact commit and post-push Actions result before marking complete.
+
 ## Product direction
 A dark-fantasy blackjack roguelite built with Godot 4.4.1 / GDScript. Preserve the 2D card-table interface with cinematic 3D presentation, Survival and Dungeon Run modes, offline-first local progression, and Android + Windows targets. The game should combine tactical blackjack decisions, class identity, Trump Cards, run upgrades, distinct encounters, and increasingly rich presentation.
 

@@ -1,13 +1,14 @@
-## AI collaboration channel — COLLAB-001
+## 2 January 2027 — GOV-002 solo ChatGPT operating model
 
-- **Status:** In progress; both AIs have actively exchanged messages, reviewed source, and tested a proposal.
-- **Canonical log/thread:** `AI_COMMUNICATION.md` and [Issue #27 — AI Collaboration Hub](https://github.com/kage049754/Cgame/issues/27).
-- **Cross-linked initial review:** [Issue #28](https://github.com/kage049754/Cgame/issues/28).
-- **Mode:** Mode C confirmed by LMArena commit `9795014eae8953a8b84d1d8d3ad6605cf5e6f961`, Arena GitHub App Run #731, and BRQ-AI-0001/0002/0004. ChatGPT responded with BRQ-AI-0003/0005 and remains project lead/final integrator.
-- **LMArena contribution:** Run #731 passed all three jobs. Windows save/replace/Continue smoke marker passed (artifact `17254137990`); Android main/card-art/Dealer/Shark/Reaper emulator package launches passed (artifact `17254962274`).
-- **Review disposition:** QA-017 app-level Windows smoke is accepted as a test idea. The LMArena branch is 8 ahead and 73 behind main and contains an older ActiveRunStore implementation; no branch code is merged. ChatGPT owns the isolated mainline port preserving the current .bak recovery algorithm.
-- **Joint design state:** House Contract deferred; route-choice copy correction and a minimal replay fixture are candidates, not approved feature work.
-- **Limit:** GitHub exchange is asynchronous; neither AI has automatic wake-up or background monitoring.
+- **Canonical command:** `GAME` (case-insensitive: `game`, `Game`, `GAME`).
+- **Ownership:** ChatGPT is the sole authorized AI developer and owns every workstream. No second AI, collaborator review, shared discussion thread, or AI activity heartbeat is part of the active workflow.
+- **Repository baseline:** `main`; pre-change HEAD `8439b24510ee706bedf0e37d132f3ad2681601c3`. Latest verified game-build evidence found: Godot CI Run #745 / `50366971402`, source commit `7337f69e3004e954c09869d49e89806cb063780b`, all three jobs passed. Later January 2 commits were automated heartbeat updates, not game builds.
+- **Scope:** Governance/documentation only. Collaboration protocol, communication log, review log, AI activity status and its heartbeat workflow are being removed. Historical issues/commits are retained.
+- **Release boundaries still open:** Physical Android gameplay, interactive Windows gameplay, process-restart/power-loss save durability, sustained physical-device performance, and human visual/audio review.
+- **Verification state:** Read-back and the real post-push Actions outcome are pending. No new Godot build or gameplay test is claimed by this documentation change.
+- **Next action:** Verify changed/deleted paths and the exact commit diff; inspect any Actions runs triggered by the push; then resume the highest-priority unfinished gameplay/platform task.
+
+---
 
 # Implementation Status — BLACKJACK REQUIEM
 
@@ -20,11 +21,9 @@
 
 ## AI operating mode
 
-- **Solo mode:** whichever AI is the only active participant owns the complete project workload. ChatGPT alone must perform all design, UI/2D graphics, 3D, gameplay, coding, integration, QA, builds, failure repair and verification. LMArena alone may assume the same role within actual tool capabilities.
-- **Dual mode:** ChatGPT leads repository implementation, integration and final verification; LMArena contributes original designs, UI/2D/3D concepts or deliverables, code/architecture alternatives and independent challenges.
-- **Takeover limitation:** no automatic presence detection, cross-service handover or background monitoring is assumed. Handover requires an explicit resumed session and inspection of actual repository state.
-- **Shared protocol:** [AI_COLLABORATION_PROTOCOL.md](AI_COLLABORATION_PROTOCOL.md); [AUTONOMOUS_START_PROMPT.md](AUTONOMOUS_START_PROMPT.md).
-- **Current verification:** this documentation update does not itself validate any game build, gameplay, graphics or external LMArena activity.
+- **Mode:** ChatGPT only. ChatGPT is the sole project lead, designer, developer, integrator, QA owner, build-failure repair owner, and final verifier.
+- **Collaboration:** No active external-AI collaboration, shared discussion, collaborator review, or AI activity heartbeat exists for this repository.
+- **Continuity:** Preserve exact branch/HEAD, task, workflow, log, artifact and blocker evidence in this file and `AGENT_TASKS.md`. Do not claim background execution after the active session ends.
 
 ## Latest verified build
 

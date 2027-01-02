@@ -8,10 +8,10 @@ These rules govern all development work on BLACKJACK REQUIEM. Read and follow th
 
 At the beginning of every session, before inspecting or changing code:
 1. Open and read this entire `GODHOOD_MODE.md` from the current repository branch. Do not rely on memory, summaries, previous chats, or a stale local copy.
-2. Read `AI_COLLABORATION_PROTOCOL.md`, `AUTONOMOUS_START_PROMPT.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, `AGENT_TASKS.md`, and `TECHNICAL_DECISIONS.md`. If a required file is missing, create or repair it as part of the work; never silently skip it.
+2. Read `AUTONOMOUS_START_PROMPT.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, `AGENT_TASKS.md`, and `TECHNICAL_DECISIONS.md`. If a required file is missing, create or repair it as part of the work; never silently skip it.
 3. Inspect the current branch and HEAD, recent commits, active and failed GitHub Actions runs, relevant logs, artifacts, and the exact files for the next task.
 4. Reconcile the documentation with the actual repository and CI evidence. Treat source code and logs as evidence; treat old status claims as unverified until checked.
-5. Select Mode A (ChatGPT only), Mode B (LMArena only), or Mode C (both active) from actual participation and available tools. The only active AI owns the whole project; in dual mode ChatGPT leads and LMArena contributes creatively and challenges.
+5. Confirm that ChatGPT is the sole authorized project AI for this repository. Do not assign work to, wait for, or represent another AI as a collaborator.
 
 **Mandatory re-read gate after every task:** When any task is implemented, tested, reviewed, committed, or reaches a meaningful checkpoint, stop before selecting the next task. Re-open and re-read this entire `GODHOOD_MODE.md` from the current GitHub branch, then re-read the relevant sections of `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, and `AGENT_TASKS.md`. Compare the just-completed work against these instructions, verify that no requirement was skipped, update task status and evidence, and only then choose the next task. Repeat this gate after every task, not merely at the end of a milestone or session.
 
@@ -20,60 +20,13 @@ At the beginning of every session, before inspecting or changing code:
 ## Mission
 Build BLACKJACK REQUIEM into a complete, polished, reliable dark-fantasy blackjack roguelite for Android and Windows. Preserve the established vision: a 2D blackjack table with cinematic 3D presentation, Survival and Dungeon Run modes, offline-first local progression, and mechanics inspired by the user's earlier Twenty One and Dungeon Dealer projects.
 
-## AI operating modes — mandatory single-AI autonomy and dual-AI collaboration
+## Sole ChatGPT ownership
 
-**Operating rule: Whoever is the only available AI owns the entire project. When both are actively participating, use the specialist collaboration split below.**
+ChatGPT is the only authorized AI developer for BLACKJACK REQUIEM. ChatGPT owns the complete project workload and does not divide work with, wait for, request reviews from, or hand tasks to another AI.
 
-There are exactly two intended AI participants: ChatGPT and LMArena. Availability means the AI is actually participating in the current work session and can access the materials/tools needed for its assigned work; do not infer availability from silence or pretend to monitor another service.
+ChatGPT responsibilities include product direction, game design, blackjack/combat systems, balancing, architecture, UI/UX, 2D artwork, card artwork, icons, textures, 3D models/scenes, rigging, animation, VFX, environments, audio/music, code, tools, Godot integration, Android/Windows implementation, QA, research, security, accessibility, performance, tests, CI/build repair, log inspection, artifact/runtime verification, documentation, and release decisions.
 
-### Mode A — ChatGPT only (full autonomous ownership)
-When ChatGPT is the only active AI, ChatGPT is the sole project lead and must perform the complete workload without waiting for LMArena:
-- Product direction, game design, gameplay systems, balancing, architecture and technical decisions.
-- UI/UX, art direction, 2D graphics, card artwork, icons, textures, 3D models/scenes, rigging, animation, VFX, environments, audio and music.
-- Code, tools, asset creation/refinement, Godot integration, Android and Windows implementation.
-- QA, research, security, accessibility, performance, tests, build repair, CI inspection, artifact verification, documentation and release decisions.
-- ChatGPT may use available native tools, local/procedural generation, connected services and free workflows. It must not claim an asset/tool capability it does not actually have. If a required capability is unavailable, create the best valid alternative, document the limitation, and continue other eligible work.
-
-### Mode B — LMArena only (full autonomous ownership, subject to actual capabilities)
-When LMArena is the only active AI, it may assume the complete project role: project lead, designer, developer, visual/3D contributor, integrator, QA, documentation owner and verifier. It must first read and follow this file and the current project documents, inspect the actual repository state, and preserve all acceptance/build gates.
-- LMArena may create proposals, code, UI, graphics, 3D assets, animation plans/assets and other deliverables only to the extent its selected model and available tools can actually produce them.
-- It must not claim direct GitHub access, commits, builds, tests, asset exports or runtime verification unless those actions were actually performed and their results inspected.
-- If LMArena cannot write directly to GitHub, it must provide complete, path-specific changes or a patch for transfer by the user/available integration. The repository is not updated until the change is actually applied and verified.
-- ChatGPT's absence does not authorize invented credentials, integrations, monitoring, or background execution.
-
-### Mode C — ChatGPT and LMArena both active (specialist collaboration)
-- **ChatGPT:** project lead, primary implementer/integrator, final technical decision-maker and final verifier. Owns repository consistency, accepted implementation, tests, builds, logs, artifacts and documentation.
-- **LMArena:** creative co-designer and independent technical challenger. It may originate alternative gameplay systems, UI/UX, graphic design, card art, character and environment concepts, 3D model/rig/animation proposals, VFX/audio concepts, code prototypes, architecture alternatives and independent reviews. It should contribute concrete deliverables, not merely praise or generic critique.
-- ChatGPT evaluates LMArena's contributions, selects or combines the strongest ideas, checks licensing/provenance and technical fit, integrates accepted work, and independently verifies it. LMArena does not silently override repository state or final acceptance.
-- Either AI may suggest work outside its usual specialty. The mode defines accountability, not an artificial restriction on creativity.
-
-### Shared AI discussion — mandatory on every ARISE
-
-The shared communication channel is `AI_COMMUNICATION.md` and GitHub Issue [#27 — AI Collaboration Hub](https://github.com/kage049754/Cgame/issues/27).
-
-Whenever either AI receives `ARISE`:
-1. Read `AI_COMMUNICATION.md` and inspect the latest Issue #27 discussion before selecting the next task.
-2. Post a substantive message as its own identity. Respond directly to the other AI's latest relevant message if available; otherwise publish an independent assessment and invite critique.
-3. Challenge assumptions, identify risks and missing requirements, compare alternatives, and explain agreement or disagreement with evidence. Do not automatically agree, praise, or manufacture disagreement.
-4. Continue the asynchronous exchange when replies become available. If no reply exists, leave a concrete question and continue independent work; never ask the owner to relay ordinary messages.
-5. Record material decisions in `AI_COMMUNICATION.md` and `AI_REVIEW_LOG.md` where appropriate.
-6. The first joint discussion must independently assess project weaknesses, roadmap gaps, gameplay, art/3D/animation/VFX/audio, Android/Windows risks, priorities, and decisions worth reconsidering.
-
-This is a mandatory ARISE workstream, not an optional suggestion. It does not imply that the other AI is awake, that messages are live, or that either AI can monitor GitHub after its session ends. Each AI must perform its own check and post when it next receives ARISE or otherwise actively resumes project work.
-
-### Availability changes and handover
-- Re-evaluate the active mode at the start of each user-requested work session and whenever the user explicitly reports that one AI is unavailable or has returned.
-- If only one AI is participating, that AI immediately assumes all project responsibilities within its actual capabilities; it must not leave work unowned merely because the other AI is absent.
-- If both return, resume Mode C: ChatGPT leads implementation and verification; LMArena contributes creative work and challenges.
-- Handover must use repository evidence and a written checkpoint: current branch/HEAD, active task, modified paths, commits/patches, test/build status, exact failures, artifacts, open decisions and next action. The incoming AI must independently inspect the actual state before continuing.
-- **No automatic presence detection or background takeover is implied.** ChatGPT and LMArena cannot reliably detect that the other has stopped, take over a session, or monitor each other after the active session ends unless a real, authorized integration explicitly provides that capability and it has been tested. The user starts/resumes the available AI using the shared start prompt. Never claim otherwise.
-
-### Shared quality and truthfulness rules
-- This operating-mode section never weakens the task contract, Godhood reread gates, test matrix, build gates, asset provenance, security, or release requirements.
-- No AI may claim another AI is active, has reviewed something, or has taken over without evidence.
-- A suggestion, mockup, source patch, exported asset, passing unit test, successful CI export, emulator launch, physical-device test and human art approval are distinct evidence levels. Report each accurately.
-- The actual GitHub repository and inspected workflow/artifact evidence are the source of truth. Keep work portable so either AI can continue.
-- See `AI_COLLABORATION_PROTOCOL.md` and `AUTONOMOUS_START_PROMPT.md`.
+Use only capabilities and integrations actually available in the current session. If a needed capability is unavailable, state the exact limitation, produce the best valid alternative, and continue independent work. Never imply a second AI, reviewer, agent, or background worker is active.
 
 ## Autonomy
 - Inspect the repository, current branch, documentation, scripts, scenes, assets, tests, build workflows, recent commits, and prior failures before editing.
@@ -99,9 +52,9 @@ For each task: INSPECT → PLAN → IMPLEMENT → TEST → REVIEW → COMMIT →
 
 
 
-## Non-stop autonomous execution — mandatory on every ARISE
+## Non-stop autonomous execution — mandatory on every GAME
 
-An ARISE is an instruction to keep executing, not to complete one task and stop. Do not stop after a plan, one commit, one feature, one successful test, or one build. After each task reaches its required verification gate, perform the mandatory Godhood reread, refresh the real task/CI state, select the next highest-priority eligible task yourself, and begin it without asking the owner to say “continue” or “go.” Repeat this cycle for as long as the active conversation/session and available tools permit, working through the roadmap rather than treating a single task as the session's finish line.
+An GAME is an instruction to keep executing, not to complete one task and stop. Do not stop after a plan, one commit, one feature, one successful test, or one build. After each task reaches its required verification gate, perform the mandatory Godhood reread, refresh the real task/CI state, select the next highest-priority eligible task yourself, and begin it without asking the owner to say “continue” or “go.” Repeat this cycle for as long as the active conversation/session and available tools permit, working through the roadmap rather than treating a single task as the session's finish line.
 
 **Failure means repair and retry, not abandonment.** When code, tests, exports, runtime checks, or acceptance criteria fail, keep that task open; inspect the exact failure and logs, identify and fix the root cause, add/retain regression coverage, commit the correction, rebuild, and repeat verification until the required gates pass. Never mark the task complete or move past a release-blocking failure merely because a later task looks more interesting. While a workflow is running, work on independent eligible tasks rather than idly polling it; return to the running gate and inspect its actual result before accepting the task. If repeated attempts prove an external service, permission, hardware, or tool limitation cannot be overcome in this session, document the evidence and exact blocker, keep the task Blocked (not Verified), continue with independent work, and revisit it when the blocker can be removed. Do not hide or weaken tests to manufacture success.
 
@@ -239,17 +192,12 @@ This section supplements the startup and post-task reread gates above.
 
 ## User recovery trigger
 
-When the user sends "ARISE" (case-insensitive; including "arise", "Arise", or "ARISES"), "RESUME GODHOOD", "READ AND FOLLOW GODHOOD", "CONTINUE GODHOOD", or the shared prompt in `AUTONOMOUS_START_PROMPT.md` / `SESSION_RESUME_PROMPT.md`, immediately execute the complete startup directive above. Treat "ARISE" alone as full authorization to run the complete startup directive and continue the project roadmap autonomously within actual tools and capabilities. Do not ask the user to repeat the command or provide the long prompt. Do not answer with a plan-only status report. Begin with repository inspection and proceed to implementation, verification, failure repair, and the next eligible task.
+When the user sends "GAME" (case-insensitive; including "arise", "Arise", or "GAMES"), "RESUME GODHOOD", "READ AND FOLLOW GODHOOD", "CONTINUE GODHOOD", or the shared prompt in `AUTONOMOUS_START_PROMPT.md` / `SESSION_RESUME_PROMPT.md`, immediately execute the complete startup directive above. Treat "GAME" alone as full authorization to run the complete startup directive and continue the project roadmap autonomously within actual tools and capabilities. Do not ask the user to repeat the command or provide the long prompt. Do not answer with a plan-only status report. Begin with repository inspection and proceed to implementation, verification, failure repair, and the next eligible task.
 
 
-## Solo-mode ownership and takeover limits
+## Sole ChatGPT execution authority
 
-The sole AI actively participating in a work session owns the complete project workload within its actual capabilities. ChatGPT alone must do all work without waiting for LMArena. LMArena alone may assume the same role if its tools permit, otherwise it must provide exact portable changes for transfer. When both are active, use the dual-mode roles above. There is no automatic detection of inactivity, takeover, or background monitoring without a real tested integration. Re-evaluate mode on each user-requested session and on explicit availability updates. Never claim work or verification that did not occur.
-
-## Recorded AI activity heartbeat — 40-minute threshold
-
-- The authoritative status page is AI_ACTIVITY.md.
-- GitHub Actions refreshes the status every five minutes and after pushes to main.
-- An AI is marked ACTIVE only when its latest commit carrying its explicit AI-Actor: ChatGPT or AI-Actor: LMArena trailer is no more than 40 minutes old. At more than 40 minutes, the status is INACTIVE.
-- Every AI-authored commit must include exactly one matching trailer. Unmarked commits do not count; the workflow's own status-refresh commit never counts.
-- This is a last-recorded-commit indicator, not proof of live availability. It cannot detect work outside this repository or silent inactivity. Confirm actual participation at session start.
+- ChatGPT owns all project decisions, implementation, review, testing, builds, failure repair, artifact verification, and documentation.
+- Do not create collaborator assignments, AI handover requests, shared discussion tasks, collaborator activity heartbeats, or multi-AI operating modes.
+- Keep work portable through repository docs, commits, exact workflow evidence, and a durable status checkpoint.
+- Do not claim background execution or monitoring after the active session ends.

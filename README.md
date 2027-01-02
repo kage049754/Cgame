@@ -2,6 +2,10 @@
 
 A dark-fantasy blackjack roguelite built with **Godot 4.4.1 / GDScript**.
 
+## Development command
+
+Type **`GAME`** to start or resume autonomous Cgame development. ChatGPT is the sole authorized project AI. The command reads the project rules, inspects the real GitHub state, resumes the highest-priority unfinished task, and follows the inspect/test/build/log-repair/artifact-verification/documentation loop. See [GAME_COMMAND.md](GAME_COMMAND.md) and [GODHOOD_MODE.md](GODHOOD_MODE.md).
+
 ## Direction
 - 2D card-table interface with cinematic 3D presentation.
 - Survival and Dungeon Run modes.
@@ -34,17 +38,15 @@ Open the repository in Godot 4.4.1 and run the main scene.
 ## Automated checks
 GitHub Actions imports the Godot project and runs blackjack rules, Trump Card effects, class, progression, build, active-run recovery, encounter, Dungeon route, safe-area, accessibility settings, opponent mechanics, opponent visuals, and full game-flow tests. It then exports an Android ARM64 debug APK and Windows x86-64 executable, verifies APK signatures/package/native libraries and Windows binary architecture, and uploads both artifacts.
 
-## Latest CI checkpoint
+## Latest verified mainline CI checkpoint
 
-[Run #262](https://github.com/kage049754/Cgame/actions/runs/49525146489) passed its main validation/export job on commit `2058166414e7f0c8b6501269e54c878a4dd08bf4`.
-- All 13 automated suites and full scene/game-flow smoke test passed.
-- Dealer hole-card reveal regression passed.
-- Android ARM64 and emulator x86_64 APK exports and structural/signature/package checks passed.
-- Windows x86-64 export passed.
-- Windows runtime and Android emulator runtime jobs were still running at this checkpoint.
+[Godot CI Run #745](https://github.com/kage049754/Cgame/actions/runs/50366971402) passed all three jobs on tested source commit `7337f69e3004e954c09869d49e89806cb063780b` (19 December 2026).
 
-[Run #259](https://github.com/kage049754/Cgame/actions/runs/49523027358) also passed all tests, both Android APK exports/verification, Windows export, and the Windows headless runtime smoke. Its Android emulator attempt failed before installation because the runner's post-boot animation setting commands caused Android's settings service to return `Broken pipe (32)`. [Run #261](https://github.com/kage049754/Cgame/actions/runs/49524678940) removes those settings mutations and optional display-service queries; its Android runtime job was still in progress.
+- Project import, all registered Godot suites, four-case non-destructive runtime-smoke preflight, and full game-flow validation passed.
+- Android ARM64 debug and x86_64 emulator APK exports passed package/signature/ABI/ZIP checks. The main app and card-art, Dealer, Shark, and Reaper preview paths installed, reached their expected markers, and passed the recorded emulator smoke checks.
+- Windows x86-64 export and headless runtime passed. The exported-app default-path save/replace/Continue Run smoke passed.
+- Inspected artifacts: Android APK archive `17258481907`, Android emulator evidence `17257913081`, Windows package `17258921467`, and Windows runtime evidence `17258980831`.
 
-CI export and structural checks do not prove successful Android installation/gameplay. Windows headless startup and graceful shutdown smoke passed on Runs #257, #259, #260, #261, and #262; full interactive desktop gameplay remains open. Android emulator installs on Runs #261/#262 failed before app installation because Android's package manager service was unavailable after boot; the workflow now moves to API 35 and waits for package-manager readiness with diagnostic capture. Physical Android testing and mobile performance/safe-area validation remain open. Dealer, Shark, and Reaper now have distinct first-pass signature attack motions. Their models remain procedural prototypes, and fully illustrated cards/environments, designed music/ambience/SFX, and complete combat/victory/defeat cinematics are still outstanding.
+This is the latest verified mainline game-build checkpoint found during the January 2, 2027 repository inspection. Later January 2 commits were automated activity-heartbeat refreshes, not new Godot game builds. Physical Android gameplay, interactive Windows gameplay, process-restart/power-loss save durability, sustained physical-device performance, and human visual/audio review remain open. CI emulator/export evidence does not replace those checks.
 
-See [ROADMAP.md](ROADMAP.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), and [GODHOOD_MODE.md](GODHOOD_MODE.md).
+See [ROADMAP.md](ROADMAP.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), [GODHOOD_MODE.md](GODHOOD_MODE.md), and [GAME_COMMAND.md](GAME_COMMAND.md).

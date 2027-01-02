@@ -1,24 +1,14 @@
 # AGENT TASKS — BLACKJACK REQUIEM
 
-**Operating model:** The only active AI owns the entire project. If ChatGPT is alone, ChatGPT performs all design, graphics, 3D, gameplay, coding, integration, QA, builds and verification. If LMArena is alone, it assumes the same full role within its actual tools and must provide exact patches when direct repository writes are unavailable. If both are active, ChatGPT leads implementation/integration/final verification while LMArena contributes original creative/technical proposals, assets/prototypes and independent challenges. No automatic presence detection or background takeover is assumed.
+**Operating model: ChatGPT only.** ChatGPT is the sole authorized AI developer and owns all product decisions, design, UI/UX, 2D/3D art, gameplay, audio, implementation, QA, research, builds, failure repair, artifact/runtime verification, and documentation. Do not create tasks for another AI, ask for an outside AI review, or wait for a collaborator. Use only tools actually connected in the current session.
 
-## Solo-mode responsibilities (whichever AI is active)
-- Read the complete current Godhood and required project documents before work.
-- Own product direction, task selection, game/UI/art/3D/audio design, implementation, integration, tests, CI/build repair, logs, artifact verification and documentation.
-- Continue independently within actual capabilities; document unavailable tools and use portable patches rather than claiming nonexistent access.
+## ChatGPT responsibilities
+- Read the complete current-branch Godhood and all required project documents before work.
+- Own task selection, product direction, game/UI/art/3D/audio design, implementation, integration, tests, CI/build repair, logs, artifact/runtime verification, security, accessibility, performance, release gates and documentation.
+- Continue independently within actual capabilities; document exact tool or external blockers and keep blocked tasks open.
+- Preserve evidence-based status. A task is not Verified without its stated acceptance evidence.
 
-## Dual-mode responsibilities
-- ChatGPT: project lead, primary repository implementer, integrator, final decision-maker and verifier.
-- LMArena: creative co-designer and challenger; may originate gameplay, UI/UX, 2D art, 3D model/environment, rigging/animation, VFX/audio, code and architecture contributions.
-- ChatGPT validates and integrates accepted contributions. Neither AI invents activity or claims unverified work.
-
-## Mandatory AI discussion task
-
-| ID | Lane | Task | Status | Owner / file boundary | Acceptance evidence |
-|---|---|---|---|---|---|
-| COLLAB-001 | Collaboration | Establish and maintain substantive ChatGPT ↔ LMArena discussion on every ARISE | In progress | Both AIs; `AI_COMMUNICATION.md`, GitHub Issue #27, `AI_REVIEW_LOG.md` | Each AI posts independently; replies challenge or substantiate positions; initial project assessment covers weaknesses, roadmap, gameplay, visuals/audio, platform risks and priorities; material decisions/dissent are recorded. No assumed live chat or background monitoring. |
-
-## Engineering lanes (owned by the active solo AI; in dual mode led/integrated by ChatGPT with LMArena contributions)
+## Engineering lanes (all owned by ChatGPT)
 | Lane | Scope | Completion evidence |
 |---|---|---|
 | Gameplay | Blackjack, combat, classes, Trump Cards, bosses, modes, progression, save/recovery | Unit + integration + game-flow tests and inspected logs |
@@ -27,7 +17,7 @@
 | Audio | Music, SFX, ambience, routing, mix, accessibility | Audio integration tests, state-transition checks, runtime evidence |
 | Android | Mobile UX, touch, safe areas, performance, APK, emulator/device | APK signature/package/ABI/integrity checks plus separate install/launch/gameplay evidence |
 | Windows | Desktop UX, controls, export, runtime | Export/package checks plus actual executable launch and gameplay evidence |
-| QA/Security | Independent regression, save integrity, crash/leak, security, release | Reproducible test results, inspected logs, documented findings |
+| QA/Security | Regression, save integrity, crash/leak, security, release | Reproducible test results, inspected logs, documented findings |
 | Research | Current docs, technical comparisons, risks and recommendations | Source links, date checked where relevant, clear fact/hypothesis distinction |
 
 ## Task board
@@ -1118,3 +1108,15 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Safety regression:** Added `tests/test_runtime_smoke_preflight.gd` to exercise an empty directory plus primary, `.tmp`, and `.bak` collision cases. Each collision uses an isolated sentinel and asserts the preflight refuses while preserving the exact bytes. CI runs this test before exports.
 - **Current verification:** Main Run #745 (`50366971402`) passed all three jobs on source commit `7337f69e3004e954c09869d49e89806cb063780b`. The four-case preflight regression passed; all Godot suites and game-flow passed; Android/Windows exports passed; Windows exported runtime emitted `ACTIVE_RUN_RUNTIME_SMOKE: PASS`, exited 0, and its active-run store suite passed 10 suites. Android API 34 emulator installed/launched all five app/preview paths, each reached its expected scene/preview marker, retained the same PID after screenshot capture, and had no fatal app exception or active ANR. Android debug artifact `17258481907`, Android emulator evidence `17257913081`, Windows x64 artifact `17258921467`, and Windows runtime evidence `17258980831` were downloaded; ZIP integrity passed. CI apksigner verified v1/v2/v3 schemes. The current main HEAD `5daeffdc51302c8cbbd1ef565c3bc5fc4dfdd9ac` is a documentation/activity-only descendant of the tested source commit.
 - **Status:** Verified for automated tests, exports, Android emulator launch smoke, and Windows exported-app default-path save/replace/Continue smoke. Still open: physical Android gameplay, interactive Windows gameplay, process-restart/power-loss durability, and visual/human usability review.
+
+
+## Active task contract — GOV-002: Enforce solo ChatGPT ownership
+
+- **Objective / user value:** Remove the multi-AI collaboration system so the repository's operating rules match the user's decision that ChatGPT alone develops Cgame.
+- **Scope:** Make ChatGPT the only authorized AI in Godhood and command/start/resume files; remove collaboration, communication, review-log and AI activity heartbeat files/workflow; remove Issue #27 posting requirements; update README, roadmap, status, task board and technical decision records.
+- **Out of scope:** Do not delete old Issues #27/#28, old commits, old PR branches or historical work evidence. Do not change game code, assets, gameplay tests, save format, release platforms or the Godot CI workflow.
+- **Acceptance criteria:** (1) ChatGPT-only ownership is explicit; (2) `GAME` is the only active command; (3) no active instruction references LMArena, dual-AI operation, shared discussion or another AI review; (4) collaboration/communication/review/heartbeat files and heartbeat workflow are removed; (5) old shared issue and commit history remains intact; (6) docs accurately state the latest verified game CI result; (7) no gameplay source or tests change.
+- **Verification:** Read back every changed file, inspect the full commit diff and exact push-triggered Actions result. A documentation-only change does not constitute a new Godot gameplay build.
+- **Risk / rollback:** Low. Restore the removed documentation/workflow only if the owner reverses the solo-only decision. The Godot CI workflow remains untouched.
+- **Owner:** ChatGPT.
+- **Status:** In progress until exact GitHub read-back and post-push workflow inspection pass.
