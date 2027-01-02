@@ -1,5 +1,7 @@
 # AGENT TASKS — BLACKJACK REQUIEM
 
+**Active product platform: Android only.** Release output is Android ARM64; x86_64 is a CI emulator target. Windows export/runtime is retired and is not an active test or release gate. Keep old Windows results only as historical evidence.
+
 **Operating model: ChatGPT only.** ChatGPT is the sole authorized AI developer and owns all product decisions, design, UI/UX, 2D/3D art, gameplay, audio, implementation, QA, research, builds, failure repair, artifact/runtime verification, and documentation. Do not create tasks for another AI, ask for an outside AI review, or wait for a collaborator. Use only tools actually connected in the current session.
 
 ## ChatGPT responsibilities
@@ -1120,3 +1122,27 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Risk / rollback:** Low. Restore the removed documentation/workflow only if the owner reverses the solo-only decision. The Godot CI workflow remains untouched.
 - **Owner:** ChatGPT.
 - **Status:** In progress until exact GitHub read-back and post-push workflow inspection pass.
+
+
+## Active task contract — AND-UI-001: Android-only release scope and mobile-first UI integration
+
+- **Priority:** P0 — align the release pipeline with the Android-only product decision and fix the highest-impact mobile UI defects already observed in emulator evidence.
+- **Objective / player value:** Ship one coherent Android release workflow with a readable mobile lobby and gameplay HUD. Keep the 3D table and Dealer visible, make primary play actions unmistakable and touch-friendly, expose secondary combat effects without clutter, and preserve safe save/Continue behavior.
+- **Scope:** Port the tested mobile lobby/gameplay layout and deterministic gameplay HUD preview from the existing Android UI branch; port the semantic effects rail and plum-charcoal table refinements; preserve the existing mainline blackjack/combat/save systems; add Android exported-app default-path save/Continue smoke; make GitHub Actions and export presets Android-only; update active project documentation and release matrix to Android-only; preserve ChatGPT-only ownership and the canonical `GAME` command.
+- **Out of scope:** Changing blackjack rules, combat balance, encounter design, progression rules, ActiveRunStore data format/algorithm, or adding new monetization/network/account services. Do not delete historical Windows commits/artifacts/issues; mark them as retired historical evidence only.
+- **Dependencies:** Current mainline Godot 4.4.1 source, current Android emulator CI runner, existing QA-016 save-store implementation, existing responsive safe-area/accessibility stores, Android UI redesign branch evidence and UI-006 changes.
+- **Affected files:** `scripts/main.gd`, `tests/test_game_flow.gd`, `export_presets.cfg`, `.github/workflows/godot-ci.yml`, `scripts/ci/android_save_smoke.sh`, `GODHOOD_MODE.md`, `README.md`, `GAME_COMMAND.md`, `AUTONOMOUS_START_PROMPT.md`, `ROADMAP.md`, `AGENT_TASKS.md`, `IMPLEMENTATION_STATUS.md`, `TECHNICAL_DECISIONS.md`, `TEST_MATRIX.md`, `RELEASE_CHECKLIST.md`, `UI_REDESIGN_DIRECTION.md`, and `VISUAL_QUALITY_CHARTER.md`.
+- **Acceptance criteria:**
+  1. Main release workflow exports Android ARM64 and x86_64 emulator APKs, checks signatures/package/ABI/ZIP integrity, and runs emulator install/launch/screenshot/logcat checks. No Windows export preset or Windows workflow job remains active.
+  2. Existing Godot import, all rules/system/save/accessibility/audio/opponent/card-art/game-flow tests remain enabled and pass. No assertions are removed or weakened; randomized ambience checks derive expected routing from actual hand resolution state.
+  3. Landscape lobby positions its compact panel on the left, exposes the 3D table, keeps Survival, Dungeon Run, Continue Run and both settings entries accessible, and has no vertical overflow at the tested landscape viewport with Continue Run visible.
+  4. Gameplay HUD preview uses a fixed A♠/7♥ player hand, concealed K♣/6♦ dealer hole card, fixed health/effect state, does not write an ActiveRunStore save, and emits a deterministic ready marker.
+  5. Gameplay hand panels are centered and bounded to 1180 logical pixels, Dealer face/shoulders/upper torso are projected clear above the panel, table remains visible, cards are 88×126 logical pixels, primary Hit/Stand/Double actions meet 64dp, secondary actions meet 48dp, and tested landscape widths do not scroll or clip.
+  6. Effects rail classifies beneficial/harmful/neutral effects with semantic markers, uses measured chip widths, caps display to two rows/eight chips, exposes every omitted effect in a complete overflow list via a 48dp MORE control, respects high contrast/text scaling/reduced motion, and stays clear of the Dealer stage at compact sizes.
+  7. Table surface is near-black plum/charcoal and matte; existing warm metallic rim remains intact.
+  8. Android default-path save smoke proves save, Continue discovery, restore, replacement, second restore, cleanup, audio teardown and process termination on the disposable emulator; refusal paths never overwrite an existing save namespace.
+  9. Exact-head CI passes; Android ARM64 and x86_64 APK packages are inspected; all emulator screenshot paths and app-scoped logs are inspected. Physical-phone play/performance, touch ergonomics, human art/audio review and power-loss durability remain separate open gates.
+- **Risk / rollback:** Medium. Layout or effect-chip overflow can hide the table/controls or cause clipping; save smoke can damage data if not isolated. Keep no-save preview separate, require non-destructive preflight, test all aspect widths, and only run save smoke after clearing app data on disposable CI emulator. Revert UI scope separately from Android-only workflow only if a regression proves a component cannot be corrected.
+- **Evidence required:** Exact commit and CI run/job IDs, complete Godot test logs, APK SHA-256/signature/package/ABI/ZIP results, emulator screenshots at 2400×1080 (1600×720 logical), screenshot inspection, process markers/PID and app-scoped logcat, QA-019 save smoke evidence.
+- **Owner:** ChatGPT only.
+- **Status:** In progress. Task contract recorded before implementation. The starting mainline Run #862 completed successfully on `d0f204064641235d6e45b25c3c6570b78ba3209c`; its three jobs passed the existing Android/Windows matrix. Windows remains historical and will be removed from the active target pipeline in this task.
