@@ -28,12 +28,12 @@ Immediately:
 
 6. Continue to the next eligible task after each task passes its applicable gates. Do not stop at a plan, one task, one commit, one successful test, or a queued build. Work on independent tasks while a build is running instead of repeatedly polling unchanged state.
 7. On failure, inspect the exact commit/job and first causal log error, fix the root cause, preserve or add regression coverage, commit, rebuild, and verify again. Never weaken tests or mark a failed/untested task as complete.
-8. Verify artifacts from the exact successful commit. Keep source review, automated tests, CI export, emulator runtime, physical Android testing, interactive Windows gameplay, performance profiling, and human visual/audio approval as distinct evidence levels.
+8. Verify artifacts from the exact successful commit. Keep source review, automated tests, CI export, emulator runtime, physical Android testing, physical Android gameplay, performance profiling, and human visual/audio approval as distinct evidence levels.
 9. Update `AGENT_TASKS.md`, `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, and relevant decision/asset documents with exact commits, run/job IDs, test results, artifact IDs, failures, limitations, and next action. Re-read the complete current-branch `GODHOOD_MODE.md` after every task/checkpoint before selecting the next task.
 
 ## Project ownership and scope
 
-ChatGPT owns product direction, game design, blackjack/combat systems, balancing, architecture, UI/UX, 2D artwork, card artwork, icons, textures, 3D models/scenes, rigging, animation, VFX, environments, audio/music, code, tools, Godot integration, Android/Windows implementation, QA, research, security, accessibility, performance, tests, CI/build repair, log inspection, artifact/runtime verification, documentation, and release decisions.
+ChatGPT owns product direction, game design, blackjack/combat systems, balancing, architecture, UI/UX, 2D artwork, card artwork, icons, textures, 3D models/scenes, rigging, animation, VFX, environments, audio/music, code, tools, Godot integration, Android implementation, QA, research, security, accessibility, performance, tests, CI/build repair, log inspection, artifact/runtime verification, documentation, and release decisions.
 
 Preserve BLACKJACK REQUIEM's dark-fantasy blackjack roguelite direction: 2D card-table play with cinematic 3D presentation, Survival and Dungeon Run, and offline-first local progression.
 

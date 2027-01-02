@@ -6,47 +6,31 @@ A dark-fantasy blackjack roguelite built with **Godot 4.4.1 / GDScript**.
 
 Type **`GAME`** to start or resume autonomous Cgame development. ChatGPT is the sole authorized project AI. The command reads the project rules, inspects the real GitHub state, resumes the highest-priority unfinished task, and follows the inspect/test/build/log-repair/artifact-verification/documentation loop. See [GAME_COMMAND.md](GAME_COMMAND.md) and [GODHOOD_MODE.md](GODHOOD_MODE.md).
 
-## Direction
-- 2D card-table interface with cinematic 3D presentation.
-- Survival and Dungeon Run modes.
-- Android ARM64 and Windows x86-64 targets.
-- Offline-first local gameplay, active-run recovery, class progression, and roguelite upgrades.
-- Fresh Godot implementation informed by design ideas from the earlier ♠ Twenty One and Dungeon Dealer projects.
+## Platform
 
-## Implemented gameplay
-- Standard 52-card deck, ace-aware scoring, natural blackjack precedence, and dealer soft-17 rules.
-- Hit, stand, double down, pair split, late surrender, and dealer-ace insurance.
-- Player health versus opponent health, shield, healing, and combat status feedback.
-- Six Trump Cards: Second Chance, Iron Veil, Loaded Draw, Blood Pact, Perfect Draw, and Reincarnation.
-- Knight, Rogue, and Dealer classes with abilities, passives, and Trump Card synergies.
-- Local victory progression, class unlocks, and run-based upgrade choices.
-- Dealer → Shark → Reaper encounter rotation; Survival opponent health scales by +4 each completed three-opponent cycle.
-- Shark — Debt Collector: doubled losing hands deal 2 additional damage.
-- Reaper — Soul Toll: losing hands deal 1 additional damage; pushes drain 1 health.
-- Finite three-opponent Dungeon sequence with Reaper as its final encounter.
-- Branching Dungeon routes, Sanctuary healing, Treasure Vault shield, and Elite Table modifiers.
-- Versioned local active-run save/resume and run-end records.
-- Responsive mobile-first interface, safe-area inset handling, card dealing motion, and a horizontal dealer hole-card reveal transition.
-- Parchment card faces, custom card back, vector court-card and class portraits, and rank-accurate suit pips for numeric cards 2–10.
-- Procedural 3D Dealer/Shark/Reaper prototypes with encounter-specific costume/creature accessories, named detail meshes, nested model roots, and subtle idle motion.
-- Procedural casino-table dressing: brass inlays, a house seal, chip stacks, candle props, and local candle lighting.
-- Persisted independent SFX/Music/Ambience bus mix settings and accessibility controls for reduced motion, high contrast, haptics, and text scaling.
+- **Android ARM64:** supported release target.
+- **Android x86_64:** disposable CI emulator target only; not a distributable APK.
+- **Windows:** not a supported target; Windows export/runtime/release jobs are retired.
 
-## Run locally
-Open the repository in Godot 4.4.1 and run the main scene.
+## Game
 
-## Automated checks
-GitHub Actions imports the Godot project and runs blackjack rules, Trump Card effects, class, progression, build, active-run recovery, encounter, Dungeon route, safe-area, accessibility settings, opponent mechanics, opponent visuals, and full game-flow tests. It then exports an Android ARM64 debug APK and Windows x86-64 executable, verifies APK signatures/package/native libraries and Windows binary architecture, and uploads both artifacts.
+- 2D blackjack table with cinematic 3D presentation.
+- Survival and finite Dungeon Run modes.
+- Offline-first local gameplay, versioned active-run saves, recovery, class progression, and run upgrades.
+- Standard blackjack rules plus hit, stand, double, split, surrender, and insurance.
+- Knight, Rogue, and Dealer classes with abilities/passives and six Trump Cards.
+- Dealer → Shark → Reaper encounters with distinct mechanics and branching Dungeon routes.
+- Original card faces/backs, vector court/class portraits, rank-accurate numeric suit pips, and detailed casino-table dressing.
+- Original procedural opponent rigs, card dealing/reveal motion, encounter-specific presentation, original SFX/music/ambience, and persisted accessibility/audio controls.
 
-## Latest verified mainline CI checkpoint
+## Build and validation
 
-[Godot CI Run #745](https://github.com/kage049754/Cgame/actions/runs/50366971402) passed all three jobs on tested source commit `7337f69e3004e954c09869d49e89806cb063780b` (19 December 2026).
+GitHub Actions imports the project, runs the Godot rules/system/save/encounter/accessibility/audio/opponent/card-art/game-flow suites, exports the Android ARM64 release APK and x86_64 emulator/visual-preview APKs, verifies APK signature/package/ABI/ZIP integrity, and installs the emulator packages to inspect scene-ready markers, screenshots, process survival, and logs. A separate disposable-emulator smoke validates Android default-path save, Continue discovery, restore, replacement, cleanup, and shutdown.
 
-- Project import, all registered Godot suites, four-case non-destructive runtime-smoke preflight, and full game-flow validation passed.
-- Android ARM64 debug and x86_64 emulator APK exports passed package/signature/ABI/ZIP checks. The main app and card-art, Dealer, Shark, and Reaper preview paths installed, reached their expected markers, and passed the recorded emulator smoke checks.
-- Windows x86-64 export and headless runtime passed. The exported-app default-path save/replace/Continue Run smoke passed.
-- Inspected artifacts: Android APK archive `17258481907`, Android emulator evidence `17257913081`, Windows package `17258921467`, and Windows runtime evidence `17258980831`.
+## Mobile UI direction
 
-This is the latest verified mainline game-build checkpoint found during the January 2, 2027 repository inspection. Later January 2 commits were automated activity-heartbeat refreshes, not new Godot game builds. Physical Android gameplay, interactive Windows gameplay, process-restart/power-loss save durability, sustained physical-device performance, and human visual/audio review remain open. CI emulator/export evidence does not replace those checks.
+The current work makes the lobby compact and left-aligned in landscape, keeps the 3D table visible, separates primary Hit/Stand/Double actions from tactical actions, enlarges card faces, exposes the Dealer's upper-body stage, and adds a semantic effects rail with complete overflow access. See [UI_REDESIGN_DIRECTION.md](UI_REDESIGN_DIRECTION.md) and [VISUAL_QUALITY_CHARTER.md](VISUAL_QUALITY_CHARTER.md).
 
-See [ROADMAP.md](ROADMAP.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), [GODHOOD_MODE.md](GODHOOD_MODE.md), and [GAME_COMMAND.md](GAME_COMMAND.md).
+Physical Android gameplay, long-session/device performance, power-loss durability, tablet/human usability and final visual/audio review remain separate release gates. CI emulator/export evidence does not replace physical-phone validation.
+
+See [ROADMAP.md](ROADMAP.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), [AGENT_TASKS.md](AGENT_TASKS.md), [TEST_MATRIX.md](TEST_MATRIX.md), and [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).

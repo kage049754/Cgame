@@ -13,8 +13,13 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	var test_viewport := SubViewport.new()
+	test_viewport.size = Vector2i(1280, 1280)
+	test_viewport.size_2d_override = Vector2i(1280, 1280)
+	test_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(test_viewport)
 	var game: Node3D = MainScene.instantiate()
-	root.add_child(game)
+	test_viewport.add_child(game)
 	await process_frame
 
 	var menu := game.get("menu_panel") as Control
@@ -22,6 +27,11 @@ func _run() -> void:
 	var class_selector := game.get("class_selector") as OptionButton
 	var class_ability_button := game.get("class_ability_button") as Button
 	var effects := game.get("effects_label") as Label
+	var effects_panel := game.get("effects_panel") as PanelContainer
+	var effects_chip_row := game.get("effects_chip_row") as HFlowContainer
+	var effects_overflow_popup := game.get("effects_overflow_popup") as PanelContainer
+	var effects_overflow_list := game.get("effects_overflow_list") as VBoxContainer
+	var effects_overflow_close_button := game.get("effects_overflow_close_button") as Button
 	var enemy_health_display := game.get("enemy_health_label") as Label
 	var player_health_display := game.get("player_health_label") as Label
 	var dealer_cards := game.get("dealer_cards_label") as Label
@@ -101,13 +111,53 @@ func _run() -> void:
 	_check(not bool((game.get("accessibility_state") as Dictionary).get("vibration_enabled", true)), "Haptic feedback setting should apply immediately.")
 	game.call("_set_accessibility_text_scale", 1)
 	_check(is_equal_approx(float((game.get("accessibility_state") as Dictionary).get("text_scale", 1.0)), 1.15), "Text size selection should apply the large text preset.")
+	game.call("_set_accessibility_text_scale", 0)
+	await process_frame
 	game.call("_close_accessibility_settings")
 	_check(not accessibility_panel.visible and menu.visible, "Accessibility settings should return to the main menu.")
 	game.call("_set_accessibility_toggle", false, "reduced_motion")
 	game.call("_set_accessibility_toggle", false, "high_contrast")
 	game.call("_set_accessibility_toggle", true, "vibration_enabled")
 	game.call("_set_accessibility_text_scale", 0)
+	var persisted_text_scale := float((game.get("accessibility_state") as Dictionary).get("text_scale", 1.0))
+	_check(is_equal_approx(persisted_text_scale, 1.0), "Returning text size to normal should persist a 100% scale.")
+	game.queue_free()
+	await process_frame
+	game = MainScene.instantiate()
+	test_viewport.add_child(game)
+	await process_frame
+	menu = game.get("menu_panel") as Control
+	panel = game.get("game_panel") as Control
+	class_selector = game.get("class_selector") as OptionButton
+	class_ability_button = game.get("class_ability_button") as Button
+	effects = game.get("effects_label") as Label
+	effects_panel = game.get("effects_panel") as PanelContainer
+	effects_chip_row = game.get("effects_chip_row") as HFlowContainer
+	effects_overflow_popup = game.get("effects_overflow_popup") as PanelContainer
+	effects_overflow_list = game.get("effects_overflow_list") as VBoxContainer
+	effects_overflow_close_button = game.get("effects_overflow_close_button") as Button
+	enemy_health_display = game.get("enemy_health_label") as Label
+	player_health_display = game.get("player_health_label") as Label
+	dealer_cards = game.get("dealer_cards_label") as Label
+	player_cards = game.get("player_cards_label") as Label
+	dealer_score = game.get("dealer_score_label") as Label
+	player_score = game.get("player_score_label") as Label
+	audio_settings_panel = game.get("audio_settings_panel") as PanelContainer
+	accessibility_panel = game.get("accessibility_settings_panel") as PanelContainer
+	_check(is_equal_approx(float((game.get("accessibility_state") as Dictionary).get("text_scale", 1.0)), 1.0), "A fresh scene should load the persisted 100% text scale before layout checks.")
 	game.call("_apply_responsive_layout")
+	await process_frame
+	var menu_scroll := game.find_child("MenuScroll", true, false) as ScrollContainer
+	_check(menu_scroll != null, "Main menu should expose its scroll container for overflow regression checks.")
+	# Scroll behavior is asserted separately at the Android landscape target below.
+	var survival_mode_button := menu.find_child("SurvivalModeButton", true, false) as Button
+	var dungeon_mode_button := menu.find_child("DungeonRunModeButton", true, false) as Button
+	var continue_mode_button := menu.find_child("ContinueRunButton", true, false) as Button
+	_check(survival_mode_button != null and dungeon_mode_button != null and continue_mode_button != null, "Lobby should retain Survival, Dungeon Run, and Continue Run controls.")
+	_check(survival_mode_button != null and survival_mode_button.visible and survival_mode_button.custom_minimum_size.y >= 48.0, "Survival must remain visible with a mobile-sized touch target.")
+	_check(dungeon_mode_button != null and dungeon_mode_button.visible and dungeon_mode_button.custom_minimum_size.y >= 48.0, "Dungeon Run must remain visible with a mobile-sized touch target.")
+	_check(continue_mode_button != null and continue_mode_button.custom_minimum_size.y >= 48.0, "Continue Run must retain a mobile-sized touch target when a run is available.")
+	_check(game.get("audio_settings_button") != null and game.get("accessibility_settings_button") != null, "Lobby audio and accessibility settings must remain reachable after compaction.")
 	var viewport_size := game.get_viewport().get_visible_rect().size
 	_check(menu.size.x <= viewport_size.x and menu.size.y <= viewport_size.y, "Main menu should fit inside the current viewport (menu %.0fx%.0f, viewport %.0fx%.0f)." % [menu.size.x, menu.size.y, viewport_size.x, viewport_size.y])
 	var menu_rect := menu.get_global_rect()
@@ -122,9 +172,50 @@ func _run() -> void:
 		_check(audio_panel_for_layout.get_global_rect().get_center().distance_to(visible_rect.get_center()) <= 2.0, "Audio settings panel should be centered in the visible viewport.")
 	if accessibility_panel_for_layout != null:
 		_check(accessibility_panel_for_layout.get_global_rect().get_center().distance_to(visible_rect.get_center()) <= 2.0, "Accessibility settings panel should be centered in the visible viewport.")
-	var action_controls := game.find_child("ActionControls", true, false) as HFlowContainer
-	_check(action_controls != null, "Gameplay actions should use wrapping controls for narrow screens.")
+	var action_controls := game.find_child("ActionControls", true, false) as VBoxContainer
+	var primary_action_controls := game.find_child("PrimaryActions", true, false) as HBoxContainer
+	var secondary_action_controls := game.find_child("SecondaryActions", true, false) as HFlowContainer
+	_check(action_controls != null, "Gameplay actions should use a structured primary/secondary action stack.")
+	_check(primary_action_controls != null and primary_action_controls.get_child_count() == 3, "Hit, Stand and Double should remain grouped as the three primary actions.")
+	_check((game.get("hit_button") as Button).custom_minimum_size.y >= 64.0 and (game.get("stand_button") as Button).custom_minimum_size.y >= 64.0 and (game.get("double_button") as Button).custom_minimum_size.y >= 64.0, "Primary Hit, Stand and Double controls should meet the 64dp-class touch target.")
+	_check(secondary_action_controls != null and secondary_action_controls.get_child_count() == 6, "Split, Surrender, class ability, Trump, cycle and Next Hand should remain discoverable in the secondary action row.")
 	_check(class_selector != null and class_selector.item_count == 3, "Class selector should list Knight, Rogue, and Dealer.")
+	var compact_class_icons := 0
+	if class_selector != null:
+		for icon_index in range(class_selector.item_count):
+			var class_icon := class_selector.get_item_icon(icon_index)
+			_check(class_icon != null, "Every class should retain its portrait icon.")
+			if class_icon != null:
+				_check(class_icon.get_width() <= 44 and class_icon.get_height() <= 44, "Class selector portraits should be resized to a compact 44 px bound.")
+				compact_class_icons += 1
+	_check(compact_class_icons == 3, "Knight, Rogue, and Dealer should all have compact class portraits.")
+
+	# The headless test starts with a square viewport for strict centering checks.
+	# The no-scroll acceptance gate belongs to the actual Android landscape aspect.
+	var original_window_size: Vector2i = test_viewport.size
+	var original_continue_visibility := continue_mode_button.visible if continue_mode_button != null else false
+	test_viewport.size = Vector2i(1600, 720)
+	test_viewport.size_2d_override = Vector2i(1600, 720)
+	await process_frame
+	game.call("_apply_responsive_layout")
+	if continue_mode_button != null:
+		continue_mode_button.visible = true
+	await process_frame
+	var landscape_visible_rect := game.get_viewport().get_visible_rect()
+	var landscape_menu_rect := menu.get_global_rect()
+	_check(menu_scroll != null and not menu_scroll.get_v_scroll_bar().visible, "Android landscape lobby should fit without a vertical scrollbar when Continue Run is available.")
+	_check(landscape_visible_rect.encloses(landscape_menu_rect), "Android landscape lobby should remain inside the viewport.")
+	_check(landscape_menu_rect.position.x <= 20.0 and landscape_menu_rect.end.x <= landscape_visible_rect.size.x * 0.45, "Landscape lobby should remain left-aligned to expose the 3D table.")
+	_check(survival_mode_button != null and landscape_menu_rect.encloses(survival_mode_button.get_global_rect()), "Survival control should remain inside the landscape menu.")
+	_check(dungeon_mode_button != null and landscape_menu_rect.encloses(dungeon_mode_button.get_global_rect()), "Dungeon Run control should remain inside the landscape menu.")
+	_check(continue_mode_button != null and continue_mode_button.visible and landscape_menu_rect.encloses(continue_mode_button.get_global_rect()), "Continue Run should remain visible and inside the landscape menu.")
+	if continue_mode_button != null:
+		continue_mode_button.visible = original_continue_visibility
+	test_viewport.size = original_window_size
+	test_viewport.size_2d_override = original_window_size
+	await process_frame
+	game.call("_apply_responsive_layout")
+	await process_frame
 	_check(class_ability_button != null, "Class ability button should exist.")
 	_check(str(game.get("selected_class_id")) == "knight", "Knight should be the default unlocked class.")
 	_check(effects != null, "Combat status label should be present.")
@@ -132,6 +223,310 @@ func _run() -> void:
 	_check(player_cards != null, "Player card label must be connected to the UI.")
 	_check(dealer_score != null, "Opponent score label must be connected to the UI.")
 	_check(player_score != null, "Player score label must be connected to the UI.")
+
+	# Verify the deterministic gameplay preview at the Android landscape target.
+	test_viewport.size = Vector2i(1600, 720)
+	test_viewport.size_2d_override = Vector2i(1600, 720)
+	await process_frame
+	game.call("_apply_responsive_layout")
+	await process_frame
+	# The preview exercises the production HUD without writing a resumable run.
+	ActiveRunStore.delete_run()
+	game.call("_show_gameplay_hud_preview")
+	await process_frame
+	var preview_player_cards := game.get("player_card_visuals") as HFlowContainer
+	var preview_dealer_cards := game.get("dealer_card_visuals") as HFlowContainer
+	var preview_hit_button := game.get("hit_button") as Button
+	var preview_stand_button := game.get("stand_button") as Button
+	var preview_status := game.get("status_label") as Label
+	var preview_player_health := game.get("player_health_label") as Label
+	var preview_enemy_health := game.get("enemy_health_label") as Label
+	var gameplay_scroll := game.find_child("GameScroll", true, false) as ScrollContainer
+	var preview_hands_container := game.get("hands_container") as BoxContainer
+	var preview_hand_panels: Array[Node] = preview_hands_container.get_children() if preview_hands_container != null else []
+	_check(bool(game.get("gameplay_preview_mode")), "Gameplay preview should explicitly enter its no-save mode.")
+	_check(panel.visible and not menu.visible, "Gameplay preview should show the production gameplay panel, not the lobby.")
+	if gameplay_scroll != null and gameplay_scroll.get_child_count() > 0:
+		print("GAMEPLAY HUD LANDSCAPE METRICS scroll=", gameplay_scroll.size, " content_min=", gameplay_scroll.get_child(0).get_combined_minimum_size(), " vertical_max=", gameplay_scroll.get_v_scroll_bar().max_value, " page=", gameplay_scroll.get_v_scroll_bar().page)
+	_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Landscape gameplay HUD should fit without a vertical scrollbar.")
+	_check(preview_hand_panels.size() == 2, "Gameplay HUD should expose distinct dealer and player hand panels.")
+	if preview_hand_panels.size() == 2:
+		var expected_hand_width: float = minf(1180.0, maxf(0.0, float(test_viewport.size.x) - 80.0))
+		for hand_panel_node in preview_hand_panels:
+			var hand_panel := hand_panel_node as Control
+			var hand_rect := hand_panel.get_global_rect()
+			_check(hand_rect.size.x <= expected_hand_width + 1.0, "Hand panels should respect the responsive 1180px/viewport width cap.")
+			_check(absf(hand_rect.get_center().x - (float(test_viewport.size.x) * 0.5)) < 3.0, "Hand panels should remain horizontally centered.")
+			var hand_style := hand_panel.get_theme_stylebox("panel") as StyleBoxFlat
+			_check(hand_style != null and hand_style.bg_color.a <= 0.24 and hand_style.border_color.a <= 0.54, "Hand-panel scrims and borders should remain restrained.")
+		var opponent_node := game.get("opponent_visuals") as Node3D
+		var opponent_model_root := opponent_node.get("model_root") as Node3D if opponent_node != null else null
+		var gameplay_camera_for_hud := game.get("gameplay_camera") as Camera3D
+		_check(opponent_node != null and opponent_node.visible and opponent_model_root != null and opponent_model_root.visible, "The active opponent model should be present and visible in the gameplay scene.")
+		var opponent_stage_spacer := game.find_child("OpponentStageSpacer", true, false) as Control
+		_check(opponent_stage_spacer != null and opponent_stage_spacer.custom_minimum_size.y >= 48.0, "The gameplay layout should reserve a dedicated upper-body stage above the Dealer hand panel.")
+		if opponent_model_root != null and gameplay_camera_for_hud != null:
+			gameplay_camera_for_hud.force_update_transform()
+			var dealer_face_screen := gameplay_camera_for_hud.unproject_position(opponent_model_root.to_global(Vector3(0.0, 2.02, 0.50)))
+			var dealer_left_shoulder_screen := gameplay_camera_for_hud.unproject_position(opponent_model_root.to_global(Vector3(-0.48, 1.52, 0.12)))
+			var dealer_right_shoulder_screen := gameplay_camera_for_hud.unproject_position(opponent_model_root.to_global(Vector3(0.48, 1.52, 0.12)))
+			var dealer_upper_torso_screen := gameplay_camera_for_hud.unproject_position(opponent_model_root.to_global(Vector3(0.0, 1.42, 0.55)))
+			var dealer_panel_rect := (preview_hand_panels[0] as Control).get_global_rect()
+			_check(dealer_face_screen.y < dealer_panel_rect.position.y - 4.0, "Dealer face should project above the dealer hand panel rather than be obscured by it.")
+			_check(dealer_left_shoulder_screen.y < dealer_panel_rect.position.y - 8.0 and dealer_right_shoulder_screen.y < dealer_panel_rect.position.y - 8.0, "Both Dealer shoulders should project visibly above the Dealer hand panel.")
+			_check(dealer_upper_torso_screen.y < dealer_panel_rect.position.y - 4.0, "The Dealer upper torso/medallion should remain visible above the Dealer hand panel.")
+			var dealer_shoulder_width := absf(dealer_right_shoulder_screen.x - dealer_left_shoulder_screen.x)
+			print("UI005_DEALER_SHOULDER_WIDTH_LOGICAL=%s" % str(dealer_shoulder_width))
+			_check(dealer_shoulder_width >= 28.0, "The projected Dealer shoulder silhouette should span at least 28 logical pixels (42px at the 2400×1080 capture scale).")
+	var long_effect_fixture: Array[String] = [
+		"SHIELD 3 FROM THE KNIGHT'S IRON VEIL",
+		"GUARD -1 FROM THE HOUSE RULES",
+		"NEXT WIN +2 DAMAGE AFTER THE NEXT HAND",
+		"RUN DMG +1 FROM THE CURSED CONTRACT",
+		"TRUMP SECOND CHANCE READY FOR THIS RUN",
+		"CLASS ABILITY READY AFTER THREE WINS",
+		"BOSS PRESSURE 2 EVERY THIRD HAND",
+		"UPGRADES 4 ACTIVE IN THIS DESCENT",
+		"POISON 2 FROM THE REAPER'S TOUCH",
+		"HEAL +3 AFTER A PERFECT HAND",
+		"VULNERABLE 1 UNTIL NEXT DEAL",
+		"TRUMP USED 5 TIMES IN THIS RUN"
+	]
+	for effect_category in ["beneficial", "harmful", "neutral"]:
+		var effect_palette: Dictionary = game.call("_effect_chip_palette", effect_category) as Dictionary
+		var effect_text_color: Color = effect_palette["text"]
+		var effect_marker_color: Color = effect_palette["marker"]
+		var effect_fill_color: Color = effect_palette["fill"]
+		_check(_contrast_ratio(effect_text_color, effect_fill_color) >= 7.0, "%s effect-chip text should meet a high-contrast readability threshold." % effect_category)
+		_check(_contrast_ratio(effect_marker_color, effect_fill_color) >= 4.5, "%s effect-chip marker should remain distinguishable from its fill." % effect_category)
+	var minimum_chip_widths: Array[float] = []
+	for _index in range(12):
+		minimum_chip_widths.append(72.0)
+	var measured_maximum_visible := int(game.call("_calculate_visible_effect_chip_count", minimum_chip_widths, 434.0))
+	_check(measured_maximum_visible == 8, "When measured widths permit, the rail should retain the full eight-chip ceiling while reserving N MORE within two rows.")
+	var compact_rail_max := float(game.call("_effects_rail_max_width", 640.0))
+	var transition_rail_before := float(game.call("_effects_rail_max_width", 959.0))
+	var transition_rail_after := float(game.call("_effects_rail_max_width", 961.0))
+	var wide_rail_max := float(game.call("_effects_rail_max_width", 1280.0))
+	_check(absf(compact_rail_max - 280.0) < 0.1 and absf(wide_rail_max - 520.0) < 0.1, "The rail should use a 280px compact cap and reach the 520px wide cap.")
+	_check(transition_rail_after >= transition_rail_before and transition_rail_after - transition_rail_before <= 2.0, "The responsive rail width should scale continuously without a breakpoint jump.")
+	var preview_window_size := test_viewport.size
+	game.call("_render_effect_chips", long_effect_fixture)
+	await process_frame
+	for target_viewport_size in [Vector2i(1280, 720), Vector2i(1920, 720)]:
+		test_viewport.size = target_viewport_size
+		test_viewport.size_2d_override = target_viewport_size
+		await process_frame
+		game.call("_apply_responsive_layout")
+		await process_frame
+		var resized_hands := (game.get("hands_container") as BoxContainer).get_children()
+		var resized_expected_width: float = minf(1180.0, maxf(0.0, float(target_viewport_size.x) - 80.0))
+		for resized_panel_node in resized_hands:
+			var resized_panel := resized_panel_node as Control
+			var resized_rect := resized_panel.get_global_rect()
+			_check(resized_rect.size.x <= resized_expected_width + 1.0, "Responsive hand width should clamp at alternate landscape aspect ratios.")
+			_check(absf(resized_rect.get_center().x - (float(target_viewport_size.x) * 0.5)) < 3.0, "Responsive hand panels should stay centered at alternate landscape aspect ratios.")
+		var resized_scroll := game.find_child("GameScroll", true, false) as ScrollContainer
+		_check(resized_scroll != null and not resized_scroll.get_v_scroll_bar().visible, "Dealer stage spacing should not introduce vertical scrolling at alternate landscape widths.")
+		_check(_effect_chip_row_count(effects_chip_row) <= 2, "Long effect rails should stay within two rows at alternate landscape widths.")
+		_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Long effect rails should not force vertical scrolling at alternate landscape widths.")
+	var original_accessibility_state: Dictionary = (game.get("accessibility_state") as Dictionary).duplicate(true)
+	test_viewport.size = Vector2i(640, 360)
+	test_viewport.size_2d_override = Vector2i(640, 360)
+	await process_frame
+	game.call("_apply_responsive_layout")
+	await process_frame
+	game.call("_render_effect_chips", long_effect_fixture)
+	await process_frame
+	var compact_effects_panel := game.get("effects_panel") as PanelContainer
+	var compact_panel_rect := compact_effects_panel.get_global_rect() if compact_effects_panel != null else Rect2()
+	var compact_rail_rect := effects_chip_row.get_global_rect() if effects_chip_row != null else Rect2()
+	_check(compact_effects_panel != null and compact_panel_rect.size.x <= 280.0 + 1.0 and compact_panel_rect.position.x >= -1.0 and compact_panel_rect.end.x <= 301.0, "The compact effect rail should stay left-aligned within 280px and leave the Dealer center stage clear at 640×360.")
+	_check(compact_panel_rect.position.x < 20.0 and compact_panel_rect.end.x < 320.0, "The compact effect rail should align to the left safe area without crossing the center-stage midpoint.")
+	var compact_opponent_node := game.get("opponent_visuals") as Node3D
+	var compact_opponent_model_root := compact_opponent_node.get("model_root") as Node3D if compact_opponent_node != null else null
+	var compact_gameplay_camera := game.get("gameplay_camera") as Camera3D
+	if compact_opponent_model_root != null and compact_gameplay_camera != null:
+		compact_gameplay_camera.force_update_transform()
+		var compact_left_shoulder_screen := compact_gameplay_camera.unproject_position(compact_opponent_model_root.to_global(Vector3(-0.48, 1.52, 0.12)))
+		_check(compact_panel_rect.end.x <= compact_left_shoulder_screen.x - 4.0, "At 640×360 the effects rail must not overlap the Dealer left shoulder.")
+	else:
+		_check(false, "The Dealer model and gameplay camera must remain available for compact rail overlap testing.")
+	var compact_overflow_button := game.get("effects_overflow_button") as Button
+	_check(_effect_chip_row_count(effects_chip_row) <= 2 and compact_overflow_button != null and compact_overflow_button.visible, "The compact 640×360 effect rail should preserve its two-row limit and overflow access.")
+	_check(compact_overflow_button != null and compact_panel_rect.encloses(compact_overflow_button.get_global_rect()), "The compact overflow control should remain inside the effects rail.")
+	print("UI006_COMPACT_LAYOUT viewport=", game.get_viewport().get_visible_rect().size, " panel=", compact_panel_rect, " row=", compact_rail_rect, " button=", compact_overflow_button.get_global_rect() if compact_overflow_button != null else Rect2())
+	for compact_child in effects_chip_row.get_children():
+		var compact_child_rect := (compact_child as Control).get_global_rect()
+		_check(compact_rail_rect.encloses(compact_child_rect), "Compact effect chips and overflow control should not clip outside the rail.")
+		if compact_child is PanelContainer:
+			_check((compact_child as Control).custom_minimum_size.x <= 144.0, "Compact effect chips should respect the 144px maximum width.")
+	var scaled_accessibility_state := original_accessibility_state.duplicate(true)
+	scaled_accessibility_state["text_scale"] = 1.3
+	game.set("accessibility_state", scaled_accessibility_state)
+	game.call("_apply_accessibility_settings")
+	game.call("_render_effect_chips", long_effect_fixture)
+	await process_frame
+	var scaled_compact_rail_rect := effects_chip_row.get_global_rect()
+	var scaled_compact_panel_rect := compact_effects_panel.get_global_rect()
+	_check(_effect_chip_row_count(effects_chip_row) <= 2 and compact_overflow_button != null and compact_overflow_button.visible, "The 640×360 effect rail should remain readable and overflow-accessible at 130% text scaling.")
+	for scaled_child in effects_chip_row.get_children():
+		var scaled_child_rect := (scaled_child as Control).get_global_rect()
+		_check(scaled_compact_rail_rect.encloses(scaled_child_rect), "130%-scaled effect chips should remain inside the compact rail.")
+	if compact_overflow_button != null:
+		_check(scaled_compact_panel_rect.encloses(compact_overflow_button.get_global_rect()), "The 130%-scaled overflow control should remain inside the compact panel.")
+	if compact_overflow_button != null:
+		compact_overflow_button.emit_signal("pressed")
+		await process_frame
+		var compact_viewport_rect := Rect2(Vector2.ZERO, game.get_viewport().get_visible_rect().size)
+		_check(effects_overflow_popup != null and compact_viewport_rect.encloses(effects_overflow_popup.get_global_rect()), "The effects overlay should stay inside the 640×360 viewport at 130% text scaling.")
+		var compact_overflow_row := effects_overflow_list.get_child(0) as HBoxContainer if effects_overflow_list != null and effects_overflow_list.get_child_count() > 0 else null
+		var compact_overflow_label := compact_overflow_row.find_child("OverflowEffectLabel", true, false) as Label if compact_overflow_row != null else null
+		var compact_overflow_marker := compact_overflow_row.find_child("OverflowEffectMarker", true, false) as Label if compact_overflow_row != null else null
+		_check(compact_overflow_label != null and compact_overflow_label.get_theme_font_size("font_size") >= 17 and compact_overflow_label.custom_minimum_size.y >= 25.0, "Overflow labels should honor 130% text scaling and grow to a readable line height.")
+		_check(compact_overflow_marker != null and compact_overflow_marker.get_theme_font_size("font_size") >= 17 and compact_overflow_marker.custom_minimum_size.y >= 25.0, "Overflow markers should honor 130% text scaling and retain readable line height.")
+		if compact_overflow_row != null and compact_overflow_label != null and compact_overflow_marker != null:
+			var compact_palette: Dictionary = game.call("_effect_chip_palette", game.call("_effect_chip_category", compact_overflow_label.text)) as Dictionary
+			_check(compact_overflow_marker.get_theme_color("font_color").is_equal_approx(compact_palette["marker"]), "Overflow markers should retain their semantic category color.")
+		if effects_overflow_close_button != null:
+			effects_overflow_close_button.emit_signal("pressed")
+			await process_frame
+	game.set("accessibility_state", original_accessibility_state)
+	game.call("_apply_accessibility_settings")
+	test_viewport.size = preview_window_size
+	test_viewport.size_2d_override = preview_window_size
+	await process_frame
+	game.call("_apply_responsive_layout")
+	await process_frame
+	game.call("_update_ui")
+	await process_frame
+	_check(bool((game.get("hands_container") as BoxContainer).vertical), "Landscape gameplay should stack dealer and player hands around the table center.")
+	_check((game.get("player_hand") as Array).size() == 2 and Rules.hand_value(game.get("player_hand")) == 18, "Gameplay preview should use the deterministic A-spade/7-heart player hand.")
+	_check((game.get("dealer_hand") as Array).size() == 2, "Gameplay preview should include a two-card dealer hand.")
+	_check(preview_player_cards != null and preview_player_cards.get_child_count() == 2, "Gameplay preview should render both player cards.")
+	if preview_player_cards != null and preview_player_cards.get_child_count() == 2:
+		var first_card := preview_player_cards.get_child(0) as Control
+		var second_card := preview_player_cards.get_child(1) as Control
+		var card_left: float = first_card.global_position.x
+		var card_right: float = second_card.global_position.x + second_card.size.x
+		var card_center: float = (card_left + card_right) / 2.0
+		var visual_rect: Rect2 = preview_player_cards.get_global_rect()
+		_check(absf(card_center - (visual_rect.position.x + visual_rect.size.x / 2.0)) < 24.0, "Player cards should be centered within the table hand zone.")
+		_check(first_card.custom_minimum_size.x >= 88.0 and first_card.custom_minimum_size.y >= 126.0, "Gameplay cards should meet the enlarged 88×126 logical size target.")
+	_check(preview_dealer_cards != null and preview_dealer_cards.get_child_count() == 2, "Gameplay preview should render both dealer cards.")
+	if preview_player_cards != null:
+		var original_preview_hand: Array = (game.get("player_hand") as Array).duplicate(true)
+		var five_card_fixture: Array[Dictionary] = [_card("A", 1, "♠"), _card("4", 4, "♥"), _card("6", 6, "♦"), _card("8", 8, "♣"), _card("K", 10, "♠")]
+		game.call("_render_card_visuals", preview_player_cards, five_card_fixture, false)
+		await process_frame
+		_check(preview_player_cards.get_child_count() == 5, "Five-card player hands should render every card in the constrained panel.")
+		var five_card_panel_rect := (preview_hand_panels[1] as Control).get_global_rect() if preview_hand_panels.size() > 1 else Rect2()
+		for five_card_node in preview_player_cards.get_children():
+			var five_card_rect := (five_card_node as Control).get_global_rect()
+			_check(five_card_panel_rect.encloses(five_card_rect), "Five-card hand visuals should remain inside the player hand panel.")
+		game.call("_render_card_visuals", preview_player_cards, original_preview_hand, false)
+		await process_frame
+		var original_split_active := bool(game.get("split_active"))
+		var original_split_hands: Array = game.get("split_hands").duplicate(true)
+		var original_split_index := int(game.get("split_hand_index"))
+		var original_status_message := str(game.get("status_message"))
+		var original_player_hand := (game.get("player_hand") as Array).duplicate(true)
+		var split_fixture: Array[Dictionary] = [_card("8", 8, "♠"), _card("8", 8, "♥")]
+		game.set("split_hands", [split_fixture.duplicate(true), split_fixture.duplicate(true)])
+		game.set("split_active", true)
+		game.set("split_hand_index", 0)
+		game.set("player_hand", split_fixture.duplicate(true))
+		game.set("status_message", "SPLIT — PLAY HAND 1 OF 2.")
+		game.call("_update_ui")
+		await process_frame
+		_check((game.get("status_label") as Label).text.contains("HAND 1 OF 2"), "Split-hand status should remain visible in the compact HUD.")
+		_check(preview_player_cards.get_child_count() == 2 and gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Split-hand cards should render without introducing vertical scrolling.")
+		game.set("split_hands", original_split_hands)
+		game.set("split_active", original_split_active)
+		game.set("split_hand_index", original_split_index)
+		game.set("player_hand", original_player_hand)
+		game.set("status_message", original_status_message)
+		game.call("_update_ui")
+		await process_frame
+	game.call("_render_effect_chips", long_effect_fixture)
+	await process_frame
+	var overflow_button := game.get("effects_overflow_button") as Button
+	var visible_effect_count := _effect_chip_visible_count(effects_chip_row)
+	var omitted_effect_count := long_effect_fixture.size() - visible_effect_count
+	print("UI006_EFFECTS_LAYOUT panel=", effects_panel.get_global_rect(), " row=", effects_chip_row.get_global_rect(), " available=", game.call("_effect_chip_available_width"), " visible=", visible_effect_count, " omitted=", omitted_effect_count, " button=", overflow_button.get_global_rect() if overflow_button != null else Rect2(), " button_text=", overflow_button.text if overflow_button != null else "NULL")
+	_check(effects_chip_row != null and visible_effect_count <= 8 and omitted_effect_count > 0 and overflow_button != null and overflow_button.text == ("%d MORE" % omitted_effect_count), "The effect rail should choose its visible count from measured width and reserve an accurate overflow control.")
+	_check(overflow_button != null and overflow_button.custom_minimum_size.y >= 48.0, "The effect overflow control should retain a 48dp touch target.")
+	for visible_index in range(visible_effect_count):
+		var visible_chip := effects_chip_row.get_child(visible_index) as PanelContainer
+		var visible_label := visible_chip.find_child("EffectChipLabel", true, false) as Label if visible_chip != null else null
+		var visible_marker := visible_chip.find_child("EffectChipMarker", true, false) as Label if visible_chip != null else null
+		var visible_category := str(game.call("_effect_chip_category", long_effect_fixture[visible_index]))
+		var visible_palette: Dictionary = game.call("_effect_chip_palette", visible_category) as Dictionary
+		_check(visible_marker != null and visible_marker.text == str(game.call("_effect_chip_marker", long_effect_fixture[visible_index])) and visible_marker.get_theme_color("font_color").is_equal_approx(visible_palette["marker"]), "Each effect marker should render with its semantic category color.")
+		_check(visible_label != null and visible_label.get_theme_color("font_color").is_equal_approx(visible_palette["text"]), "Effect text should render with its high-contrast palette color.")
+		_check(visible_label != null and visible_label.text.length() < long_effect_fixture[visible_index].length(), "Long visible effect labels should be width-truncated.")
+		_check(visible_chip != null and visible_chip.custom_minimum_size.x >= 72.0 and visible_chip.custom_minimum_size.x <= 144.0, "Visible effect chips should remain inside the measured 72–144px width budget.")
+		_check(visible_chip != null and visible_chip.tooltip_text == long_effect_fixture[visible_index], "Each truncated effect chip should preserve its complete text in the tooltip.")
+	_check(_effect_chip_row_count(effects_chip_row) <= 2, "The effect rail should wrap to no more than two rows.")
+	_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Long effect lists should not force vertical scrolling in the main HUD.")
+	if overflow_button != null:
+		overflow_button.emit_signal("pressed")
+		await process_frame
+		_check(effects_overflow_popup != null and effects_overflow_popup.visible, "The MORE control should open the touch-friendly effects overlay.")
+		var popup_viewport_rect := Rect2(Vector2.ZERO, game.get_viewport().get_visible_rect().size)
+		_check(effects_overflow_popup != null and popup_viewport_rect.encloses(effects_overflow_popup.get_global_rect()), "The effects overlay should remain inside the viewport safe bounds.")
+		_check(effects_overflow_list != null and effects_overflow_list.get_child_count() == omitted_effect_count, "The effects overlay should list every omitted effect.")
+		var overflow_text := ""
+		if effects_overflow_list != null:
+			for overflow_index in range(effects_overflow_list.get_child_count()):
+				var overflow_row := effects_overflow_list.get_child(overflow_index) as HBoxContainer
+				var overflow_label := overflow_row.find_child("OverflowEffectLabel", true, false) as Label if overflow_row != null else null
+				var overflow_marker := overflow_row.find_child("OverflowEffectMarker", true, false) as Label if overflow_row != null else null
+				if overflow_label != null:
+					overflow_text += overflow_label.text + "\n"
+				var expected_effect := long_effect_fixture[visible_effect_count + overflow_index]
+				var expected_palette: Dictionary = game.call("_effect_chip_palette", game.call("_effect_chip_category", expected_effect)) as Dictionary
+				_check(overflow_label != null and overflow_label.text == expected_effect, "The overflow list should preserve each complete effect label.")
+				_check(overflow_marker != null and overflow_marker.text == str(game.call("_effect_chip_marker", expected_effect)) and overflow_marker.get_theme_color("font_color").is_equal_approx(expected_palette["marker"]), "Each overflow marker should preserve its semantic category color.")
+		for omitted_index in range(visible_effect_count, long_effect_fixture.size()):
+			_check(overflow_text.contains(long_effect_fixture[omitted_index]), "The overlay should preserve each full effect label.")
+		_check(effects_overflow_close_button != null and effects_overflow_close_button.custom_minimum_size.y >= 48.0, "The effects overlay close control should retain a 48dp touch target.")
+		if effects_overflow_close_button != null:
+			effects_overflow_close_button.emit_signal("pressed")
+			await process_frame
+			_check(not effects_overflow_popup.visible, "The effects overlay close control should dismiss the overlay.")
+	var empty_effects: Array[String] = []
+	game.call("_render_effect_chips", empty_effects)
+	await process_frame
+	print("UI006_EMPTY_EFFECTS children=", effects_chip_row.get_child_count() if effects_chip_row != null else -1, " clear_label=", _effect_chip_contains(effects_chip_row, "CLEAR"))
+	_check(effects_chip_row != null and effects_chip_row.get_child_count() == 1 and _effect_chip_contains(effects_chip_row, "CLEAR"), "An empty effect state should display one compact CLEAR chip.")
+	_check(str(game.call("_effect_chip_marker", "SHIELD 3")) == "+" and str(game.call("_effect_chip_marker", "GUARD -1")) == "!" and str(game.call("_effect_chip_marker", "THE DEALER")) == "•", "Effect categories should use explicit positive, harmful and neutral markers.")
+	game.call("_update_ui")
+	await process_frame
+	_check(dealer_cards != null and dealer_cards.text.contains("[hidden card]"), "Gameplay preview should keep the dealer hole card concealed.")
+	_check((game.get("deck") as Array).size() == 48, "Gameplay preview should remove its four visible cards from the remaining deck.")
+	_check(effects != null and effects.text == "EFFECTS" and _effect_chip_contains(effects_chip_row, "SHIELD 3"), "Gameplay preview should show its active shield as a semantic chip under the fixed EFFECTS header.")
+	_check(preview_hit_button != null and not preview_hit_button.disabled and preview_stand_button != null and not preview_stand_button.disabled, "Gameplay preview should expose enabled primary Hit and Stand actions.")
+	_check(preview_status != null and preview_status.text.contains("YOUR MOVE"), "Gameplay preview should show the deterministic action prompt.")
+	_check(preview_player_health != null and preview_player_health.text.contains("16/20"), "Gameplay preview should show player health.")
+	_check(preview_enemy_health != null and preview_enemy_health.text.contains("14/18"), "Gameplay preview should show opponent health.")
+	_check(effects_panel != null and effects_chip_row != null and effects_panel.get_global_rect().encloses(effects_chip_row.get_global_rect()), "Combat effects should remain in a compact, bounded chip rail.")
+	var table_surface := game.find_child("TableSurface", true, false) as MeshInstance3D
+	var felt_material := table_surface.material_override as StandardMaterial3D if table_surface != null else null
+	_check(felt_material != null and felt_material.albedo_color.r < 0.2 and felt_material.albedo_color.g < 0.15 and felt_material.albedo_color.b < 0.2 and felt_material.albedo_color.b > felt_material.albedo_color.g, "Table felt should use a near-black plum/charcoal material rather than green.")
+	_check(felt_material != null and felt_material.roughness >= 0.9 and felt_material.metallic <= 0.05, "Table felt should remain matte and non-metallic.")
+	var table_rim := game.find_child("TableRim", true, false) as MeshInstance3D
+	var rim_material := table_rim.material_override as StandardMaterial3D if table_rim != null else null
+	_check(rim_material != null and rim_material.metallic >= 0.4 and rim_material.albedo_color.r > rim_material.albedo_color.g and rim_material.albedo_color.g > rim_material.albedo_color.b, "The existing warm metallic table rim should remain visible around the plum felt.")
+	var preview_save := ActiveRunStore.load_run()
+	_check(not bool(preview_save.get("valid", false)), "Gameplay preview must not persist an ActiveRunStore save.")
+	game.set("gameplay_preview_mode", false)
+	test_viewport.size = original_window_size
+	test_viewport.size_2d_override = original_window_size
+	await process_frame
+	game.call("_apply_responsive_layout")
+	await process_frame
+	game.call("_show_menu")
 
 	game.call("_start_game", "dungeon")
 	_check(bool(game.get("game_active")), "Starting a mode should activate the game.")
@@ -285,7 +680,7 @@ func _run() -> void:
 	game.call("_use_class_ability")
 	_check(int(game.get("shield")) == 4 and bool(game.get("class_ability_used")), "Knight Aegis Guard should work in a live run.")
 	var ability_feedback: Dictionary = game.get("combat_feedback_tweens")
-	_check(ability_feedback.has(effects.get_instance_id()), "A shield-granting class ability should pulse the combat status display.")
+	_check(effects_panel != null and ability_feedback.has(effects_panel.get_instance_id()), "A shield-granting class ability should pulse the combat status rail.")
 	var sound_director := game.get("audio") as Node
 	var sound_player := sound_director.get_node_or_null("SFXPlayer") as AudioStreamPlayer if sound_director != null else null
 	var music_player := sound_director.get("music_player") as AudioStreamPlayer if sound_director != null else null
@@ -399,11 +794,11 @@ func _run() -> void:
 	game.set("round_finished", false)
 	game.call("_use_trump")
 	_check(int(game.get("shield")) == 5, "Knight Iron Veil synergy should add five shield points in the live game.")
-	_check(effects.text.contains("IRON VEIL SHIELD 5"), "Iron Veil synergy status should be visible in the HUD.")
+	_check(_effect_chip_contains(effects_chip_row, "SHIELD 5") and _effect_chip_contains(effects_chip_row, "GUARD -1"), "Iron Veil synergy should show the five-point shield and Knight guard effect as separate chips.")
 	game.call("_stand")
 	_check(int(game.get("player_health")) == 20 and int(game.get("shield")) == 3, "Knight reduces the incoming hit by one before the five-point Iron Veil shield absorbs the remainder.")
 	var feedback_after_shield: Dictionary = game.get("combat_feedback_tweens")
-	_check(feedback_after_shield.has(effects.get_instance_id()), "Shield absorption should pulse the combat status indicator.")
+	_check(effects_panel != null and feedback_after_shield.has(effects_panel.get_instance_id()), "Shield absorption should pulse the complete effects rail.")
 
 	game.set("used_trump_cards", [])
 	game.set("player_health", 20)
@@ -415,7 +810,7 @@ func _run() -> void:
 	game.set("round_finished", false)
 	game.call("_use_trump")
 	_check(int(game.get("player_health")) == 18 and int(game.get("next_damage_bonus")) == 3, "Blood Pact should cost two health and prime bonus damage.")
-	_check(effects.text.contains("NEXT WIN +3 DAMAGE"), "A primed next-win damage bonus should be visible in the HUD.")
+	_check(_effect_chip_contains(effects_chip_row, "NEXT WIN +3"), "A primed next-win damage bonus should be visible as a beneficial chip.")
 	game.call("_stand")
 	_check(int(game.get("enemy_health")) == 6, "Blood Pact should add three damage to the next winning hand.")
 
@@ -532,7 +927,26 @@ func _run() -> void:
 
 	game.call("_start_game", "survival")
 	var ambience_director := game.get("audio") as Node
+	var expected_start_ambience := "table" if not bool(game.get("round_finished")) else "survival"
+	_check(ambience_director != null and str(ambience_director.get("ambience_state")) == expected_start_ambience, "A newly started Survival hand should use table ambience unless a natural blackjack immediately resolves it.")
+	game.call("_set_encounter_ambience", true)
 	_check(ambience_director != null and str(ambience_director.get("ambience_state")) == "table", "Active Survival blackjack hands should use the distinct table ambience loop.")
+	game.call("_set_encounter_ambience", false)
+	_check(ambience_director != null and str(ambience_director.get("ambience_state")) == "survival", "Resolved Survival hands should return to the Survival ambience loop.")
+	game.set("mode", "dungeon")
+	game.set("encounter_index", 0)
+	game.call("_set_encounter_ambience", true)
+	_check(str(ambience_director.get("ambience_state")) == "table", "Active Dungeon hands should use table ambience.")
+	game.call("_set_encounter_ambience", false)
+	_check(str(ambience_director.get("ambience_state")) == "dungeon", "Dungeon intermissions should restore Dungeon ambience.")
+	game.set("encounter_index", EncounterDirectorScript.encounter_count() - 1)
+	game.call("_set_encounter_ambience", true)
+	_check(str(ambience_director.get("ambience_state")) == "boss", "Reaper active hands should retain boss ambience.")
+	game.call("_set_encounter_ambience", false)
+	_check(str(ambience_director.get("ambience_state")) == "boss", "Reaper intermissions should retain boss ambience.")
+	game.set("mode", "survival")
+	game.set("encounter_index", 0)
+	game.call("_set_encounter_ambience", true)
 	game.set("enemy_health", 0)
 	game.set("player_health", 14)
 	game.call("_record_encounter_victory")
@@ -656,7 +1070,10 @@ func _run() -> void:
 	_check(not bool(game.get("route_pending")) and int(game.get("next_encounter_health_bonus")) == 4, "Elite route should apply its next-encounter health modifier.")
 	_check(int(game.get("run_damage_bonus")) == 2, "Elite route should grant +2 run damage.")
 	game.call("_next_hand")
-	_check(resumed_audio != null and str(resumed_audio.get("ambience_state")) == "table", "Entering the next Dungeon hand should select table ambience.")
+	var next_dungeon_hand_finished_immediately := bool(game.get("round_finished"))
+	var expected_dungeon_hand_ambience := "dungeon" if next_dungeon_hand_finished_immediately else "table"
+	var actual_dungeon_hand_ambience := str(resumed_audio.get("ambience_state")) if resumed_audio != null else "missing"
+	_check(resumed_audio != null and actual_dungeon_hand_ambience == expected_dungeon_hand_ambience, "Dungeon next-hand ambience should follow the actual hand state (round_finished=%s, expected=%s, actual=%s)." % [next_dungeon_hand_finished_immediately, expected_dungeon_hand_ambience, actual_dungeon_hand_ambience])
 	var resumed_enemy_health := int(game.get("enemy_health"))
 	var resumed_enemy_max_health := int(game.get("enemy_max_health"))
 	var resumed_encounter_index := int(game.get("encounter_index"))
@@ -742,6 +1159,48 @@ func _has_imported_core(parent: Node, node_name: String) -> bool:
 		largest_extent = maxf(largest_extent, mesh_instance.mesh.get_aabb().size.length())
 	return surface_count >= 3 and largest_extent > 2.0
 
+
+func _effect_chip_contains(row: HFlowContainer, needle: String) -> bool:
+	if row == null:
+		return false
+	for child in row.get_children():
+		var chip_label := child.find_child("EffectChipLabel", true, false) as Label
+		if chip_label != null and chip_label.text.contains(needle):
+			return true
+	return false
+
+func _relative_luminance(color: Color) -> float:
+	var linear_color := color.srgb_to_linear()
+	return 0.2126 * linear_color.r + 0.7152 * linear_color.g + 0.0722 * linear_color.b
+
+func _contrast_ratio(foreground: Color, background: Color) -> float:
+	var foreground_luminance := _relative_luminance(foreground)
+	var background_luminance := _relative_luminance(background)
+	var lighter := maxf(foreground_luminance, background_luminance)
+	var darker := minf(foreground_luminance, background_luminance)
+	return (lighter + 0.05) / (darker + 0.05)
+
+func _effect_chip_visible_count(row: HFlowContainer) -> int:
+	if row == null:
+		return 0
+	var visible_count := 0
+	for child in row.get_children():
+		if child is PanelContainer:
+			visible_count += 1
+	return visible_count
+
+func _effect_chip_row_count(row: HFlowContainer) -> int:
+	if row == null:
+		return 0
+	var row_positions: Array[int] = []
+	for child in row.get_children():
+		var control := child as Control
+		if control == null:
+			continue
+		var row_y := int(round(control.position.y))
+		if not row_positions.has(row_y):
+			row_positions.append(row_y)
+	return row_positions.size()
 
 func _check(condition: bool, message: String) -> void:
 	if not condition:

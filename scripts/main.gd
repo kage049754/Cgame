@@ -16,6 +16,18 @@ const DealerOpponentScene = preload("res://scenes/opponents/dealer.tscn")
 const SharkOpponentScene = preload("res://scenes/opponents/shark.tscn")
 const ReaperOpponentScene = preload("res://scenes/opponents/reaper.tscn")
 
+const EFFECTS_RAIL_MAX_WIDTH := 520.0
+const EFFECTS_RAIL_COMPACT_MAX_WIDTH := 280.0
+const EFFECTS_RAIL_HEADER_WIDTH := 62.0
+const EFFECTS_RAIL_HEADER_GAP := 8.0
+const EFFECTS_RAIL_HORIZONTAL_PADDING := 16.0
+const EFFECT_CHIP_MIN_WIDTH := 72.0
+const EFFECT_CHIP_MAX_WIDTH := 144.0
+const EFFECT_CHIP_GAP := 8
+const EFFECT_CHIP_MAX_ROWS := 2
+const EFFECT_CHIP_MAX_VISIBLE := 8
+const EFFECT_MORE_BUTTON_WIDTH := 92.0
+
 var deck: Array = []
 var player_hand: Array = []
 var dealer_hand: Array = []
@@ -77,9 +89,13 @@ var run_encounters_cleared := 0
 var upgrade_panel: PanelContainer
 var upgrade_buttons: Array[Button] = []
 var shutdown_in_progress := false
+var gameplay_preview_mode := false
+var runtime_smoke_active := false
 
 var root_ui: Control
 var menu_panel: PanelContainer
+var menu_title_label: Label
+var menu_subtitle_label: Label
 var audio_settings_panel: PanelContainer
 var audio_settings_button: Button
 var accessibility_settings_panel: PanelContainer
@@ -93,6 +109,7 @@ var sfx_enabled_toggle: CheckButton
 var ambience_enabled_toggle: CheckButton
 var continue_button: Button
 var game_panel: PanelContainer
+var hands_container: BoxContainer
 var title_label: Label
 var subtitle_label: Label
 var dealer_cards_label: Label
@@ -105,6 +122,14 @@ var player_health_label: Label
 var enemy_health_label: Label
 var status_label: Label
 var effects_label: Label
+var effects_panel: PanelContainer
+var effects_chip_row: HFlowContainer
+var effects_overflow_button: Button
+var effects_overflow_popup: PanelContainer
+var effects_overflow_list: VBoxContainer
+var effects_overflow_close_button: Button
+var effects_overflow_items: Array[String] = []
+var active_effects_cache: Array[String] = []
 var hit_button: Button
 var stand_button: Button
 var double_button: Button
@@ -148,8 +173,88 @@ func _ready() -> void:
 		call_deferred("_show_shark_rig_preview")
 	elif user_args.has("--reaper-rig-preview"):
 		call_deferred("_show_reaper_rig_preview")
+	elif user_args.has("--gameplay-hud-preview"):
+		call_deferred("_show_gameplay_hud_preview")
 	elif user_args.has("--blackjack-runtime-smoke"):
+		runtime_smoke_active = true
 		call_deferred("_run_headless_runtime_smoke")
+
+
+
+func _show_gameplay_hud_preview() -> void:
+	# Deterministic visual QA only; never create or replace a player's saved run.
+	# Build the production HUD state directly so random opening cards cannot
+	# trigger a blackjack, reward, or defeat cinematic before the screenshot.
+	gameplay_preview_mode = true
+	mode = "survival"
+	encounter_index = 0
+	selected_class_id = "knight"
+	game_active = true
+	menu_panel.visible = false
+	game_panel.visible = true
+	upgrade_panel.visible = false
+	route_panel.visible = false
+	run_summary_panel.visible = false
+	mode_label.text = "SURVIVAL"
+	audio.call("set_music_state", mode)
+	_set_opponent_scene("THE DEALER")
+	var encounter := _get_encounter_for_index(mode, encounter_index)
+	var opponent_definition := OpponentRules.get_definition("THE DEALER")
+	subtitle_label.text = str(encounter.get("title", "THE HOUSE ALWAYS WATCHES")) + "  •  " + str(opponent_definition.get("ability_name", "HOUSE RULES"))
+
+	max_player_health = 20
+	player_health = 16
+	enemy_health = 14
+	enemy_max_health = 18
+	second_chance_used = false
+	used_trump_cards.clear()
+	shield = 3
+	next_damage_bonus = 2
+	run_damage_bonus = 1
+	owned_builds.clear()
+	owned_builds.append("fortified")
+	reward_choices.clear()
+	reward_pending = false
+	route_pending = false
+	next_encounter_health_bonus = 0
+	run_hands_won = 0
+	run_hands_lost = 0
+	run_hands_pushed = 0
+	run_encounters_cleared = 0
+	selected_trump_index = 0
+	double_active = false
+	split_hands.clear()
+	split_double_flags.clear()
+	split_hand_index = 0
+	split_count = 0
+	split_active = false
+	player_actions_taken = 0
+	round_finished = false
+	insurance_offer = false
+	insurance_taken = false
+	insurance_decided = true
+	class_ability_used = false
+	rogue_passive_used = false
+	player_hand = [
+		{"rank": "A", "suit": "♠", "value": 11},
+		{"rank": "7", "suit": "♥", "value": 7}
+	]
+	dealer_hand = [
+		{"rank": "K", "suit": "♣", "value": 10},
+		{"rank": "6", "suit": "♦", "value": 6}
+	]
+	deck = EngineRules.create_deck()
+	for fixed_card in player_hand + dealer_hand:
+		for deck_index in range(deck.size()):
+			var deck_card: Dictionary = deck[deck_index]
+			if deck_card.get("rank") == fixed_card.get("rank") and deck_card.get("suit") == fixed_card.get("suit"):
+				deck.remove_at(deck_index)
+				break
+	status_message = "YOUR MOVE. THE HOUSE IS WATCHING."
+	_set_encounter_ambience(true)
+	_update_ui()
+	_set_action_buttons(true)
+	print("BLACKJACK_REQUIEM_GAMEPLAY_HUD_PREVIEW_READY")
 
 
 func _show_card_art_gallery() -> void:
@@ -521,11 +626,11 @@ func _show_reaper_rig_preview() -> void:
 
 
 func _run_headless_runtime_smoke() -> void:
-	# Exercise the production default-path save and Continue Run flow on the
-	# exported host. Store-level tests use a separate test path; this smoke
-	# validates the app integration and Windows user:// filesystem behavior.
-	# Never let a manually invoked smoke overwrite a player's save or recovery files.
-	# CI receives a fresh user:// directory; a non-empty one is a hard refusal.
+	# Exercise the production default-path save and Continue Run flow in the
+	# exported Android app. Store-level tests use an isolated path; this smoke
+	# validates app integration and Android user:// filesystem behavior.
+	# Never let a manual invocation overwrite a player's save or recovery files.
+	# CI clears app data only on its disposable emulator; non-empty user:// is refused.
 	if not _runtime_smoke_check(
 		_runtime_smoke_paths_are_clear(ActiveRunStore.DEFAULT_PATH),
 		"Refusing runtime smoke because the default save, temporary file, or recovery backup already exists."
@@ -612,6 +717,7 @@ func _run_headless_runtime_smoke() -> void:
 		return
 
 	print("ACTIVE_RUN_RUNTIME_SMOKE: PASS (default-path save, replace-existing, menu discovery, and Continue Run restore)")
+	print("ACTIVE_RUN_RUNTIME_SMOKE_CLEANUP: PASS (default save, .tmp, and .bak absent)")
 	await get_tree().create_timer(1.5).timeout
 	await _shutdown_before_exit()
 
@@ -636,16 +742,30 @@ func _shutdown_before_exit(exit_code: int = 0) -> void:
 	if audio != null and audio.has_method("shutdown_audio"):
 		await audio.call("shutdown_audio")
 	await get_tree().process_frame
+	if runtime_smoke_active:
+		print("ACTIVE_RUN_RUNTIME_SMOKE_SHUTDOWN: PASS (AudioDirector teardown completed before app quit)")
 	get_tree().quit(exit_code)
 
 func _set_centered_panel_layout(panel: Control, panel_size: Vector2, center_offset: Vector2) -> void:
 	if panel == null:
 		return
 	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.offset_left = center_offset.x - panel_size.x * 0.5
-	panel.offset_top = center_offset.y - panel_size.y * 0.5
-	panel.offset_right = center_offset.x + panel_size.x * 0.5
-	panel.offset_bottom = center_offset.y + panel_size.y * 0.5
+	# Child controls can impose a minimum width larger than the requested layout
+	# width. Center against the effective width so the panel does not drift right.
+	var effective_size := Vector2(maxf(panel_size.x, panel.get_combined_minimum_size().x), panel_size.y)
+	panel.offset_left = center_offset.x - effective_size.x * 0.5
+	panel.offset_top = center_offset.y - effective_size.y * 0.5
+	panel.offset_right = center_offset.x + effective_size.x * 0.5
+	panel.offset_bottom = center_offset.y + effective_size.y * 0.5
+
+func _set_left_panel_layout(panel: Control, panel_size: Vector2, left: float, top: float) -> void:
+	if panel == null:
+		return
+	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	panel.offset_left = left
+	panel.offset_top = top
+	panel.offset_right = left + panel_size.x
+	panel.offset_bottom = top + panel_size.y
 
 func _apply_responsive_layout() -> void:
 	if menu_panel == null or game_panel == null or upgrade_panel == null or route_panel == null or run_summary_panel == null:
@@ -663,11 +783,41 @@ func _apply_responsive_layout() -> void:
 	var safe_right := safe_insets.z
 	var safe_bottom := safe_insets.w
 	var usable_width := maxf(200.0, viewport_size.x - safe_left - safe_right)
+	if effects_panel != null:
+		var effects_rail_max_width := _effects_rail_max_width(viewport_size.x)
+		var effects_rail_width := minf(effects_rail_max_width, maxf(200.0, usable_width - 32.0))
+		effects_panel.custom_minimum_size.x = effects_rail_width
+		effects_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		if effects_chip_row != null and not active_effects_cache.is_empty():
+			_render_effect_chips(active_effects_cache)
 	var usable_height := maxf(280.0, viewport_size.y - safe_top - safe_bottom)
 	var safe_center_offset := Vector2((safe_left - safe_right) * 0.5, (safe_top - safe_bottom) * 0.5)
-	var menu_width := minf(600.0, maxf(200.0, usable_width - 24.0))
-	var menu_height := minf(600.0, maxf(280.0, usable_height - 24.0))
-	_set_centered_panel_layout(menu_panel, Vector2(menu_width, menu_height), safe_center_offset)
+	var is_landscape := viewport_size.x > viewport_size.y
+	# Keep the landscape lobby compact without hiding controls or disabling
+	# scrolling for genuinely narrow/short displays.
+	var menu_content := menu_panel.find_child("MenuContent", true, false) as VBoxContainer
+	if menu_content != null:
+		menu_content.add_theme_constant_override("separation", 4 if is_landscape else 8)
+	var menu_style := menu_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	if menu_style != null:
+		menu_style.content_margin_top = 14.0 if is_landscape else 24.0
+		menu_style.content_margin_bottom = 14.0 if is_landscape else 24.0
+	for button_name in ["SurvivalModeButton", "DungeonRunModeButton", "ContinueRunButton"]:
+		var menu_button := menu_panel.find_child(button_name, true, false) as Button
+		if menu_button != null:
+			menu_button.custom_minimum_size.y = 48.0 if is_landscape else 54.0
+	var menu_width := minf(560.0, maxf(280.0, usable_width - 28.0))
+	var menu_height := minf(680.0, maxf(360.0, usable_height - 28.0))
+	if is_landscape:
+		menu_width = minf(480.0, maxf(280.0, usable_width * 0.42))
+		menu_height = minf(620.0, maxf(300.0, usable_height - 24.0))
+		_set_left_panel_layout(menu_panel, Vector2(menu_width, menu_height), safe_left + 16.0, safe_top + 12.0)
+	else:
+		_set_centered_panel_layout(menu_panel, Vector2(menu_width, menu_height), safe_center_offset)
+	if menu_title_label != null:
+		_set_accessibility_font_size(menu_title_label, 25 if is_landscape else (29 if viewport_size.x < 520.0 else 36))
+	if menu_subtitle_label != null:
+		_set_accessibility_font_size(menu_subtitle_label, 12 if viewport_size.x < 520.0 else 14)
 	if audio_settings_panel != null:
 		var settings_size := Vector2(minf(520.0, maxf(240.0, usable_width - 24.0)), minf(560.0, maxf(300.0, usable_height - 24.0)))
 		_set_centered_panel_layout(audio_settings_panel, settings_size, safe_center_offset)
@@ -675,13 +825,36 @@ func _apply_responsive_layout() -> void:
 		var accessibility_size := Vector2(minf(520.0, maxf(240.0, usable_width - 24.0)), minf(560.0, maxf(300.0, usable_height - 24.0)))
 		_set_centered_panel_layout(accessibility_settings_panel, accessibility_size, safe_center_offset)
 	if class_selector != null:
-		class_selector.custom_minimum_size = Vector2(maxf(200.0, menu_width - 48.0), 46.0)
-	var horizontal_margin := minf(28.0, viewport_size.x * 0.04)
-	var vertical_margin := minf(22.0, viewport_size.y * 0.025)
+		class_selector.custom_minimum_size = Vector2(maxf(200.0, menu_width - 48.0), 44.0 if is_landscape else 46.0)
+	var horizontal_margin := minf(20.0, viewport_size.x * 0.02)
+	var vertical_margin := 0.0 if viewport_size.x > viewport_size.y else minf(22.0, viewport_size.y * 0.025)
 	game_panel.offset_left = safe_left + horizontal_margin
 	game_panel.offset_right = -(safe_right + horizontal_margin)
+	if hands_container != null:
+		var hand_content_width: float = maxf(0.0, usable_width - (horizontal_margin * 2.0) - 24.0)
+		var hand_panel_width: float = minf(1180.0, hand_content_width)
+		for hand_panel in hands_container.get_children():
+			var hand_control := hand_panel as Control
+			if hand_control != null:
+				hand_control.custom_minimum_size.x = hand_panel_width
+				hand_control.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	game_panel.offset_top = safe_top + vertical_margin
 	game_panel.offset_bottom = -(safe_bottom + vertical_margin)
+	var gameplay_panel_style := game_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	if gameplay_panel_style != null:
+		gameplay_panel_style.content_margin_left = 4
+		gameplay_panel_style.content_margin_right = 4
+		gameplay_panel_style.content_margin_top = 4
+		gameplay_panel_style.content_margin_bottom = 4
+	var game_scroll := game_panel.find_child("GameScroll", true, false) as ScrollContainer
+	if game_scroll != null and game_scroll.get_child_count() > 0:
+		var game_content := game_scroll.get_child(0) as Control
+		if game_content != null:
+			game_content.custom_minimum_size.x = maxf(0.0, viewport_size.x - safe_left - safe_right - horizontal_margin * 2.0 - 8.0)
+	if effects_overflow_popup != null:
+		var overflow_width: float = minf(520.0, maxf(240.0, usable_width - 32.0))
+		var overflow_height: float = minf(360.0, maxf(220.0, usable_height - 32.0))
+		_set_centered_panel_layout(effects_overflow_popup, Vector2(overflow_width, overflow_height), safe_center_offset)
 	var reward_width := minf(620.0, maxf(240.0, viewport_size.x - 24.0))
 	var reward_height := minf(440.0, maxf(280.0, viewport_size.y - 24.0))
 	var reward_size := Vector2(minf(reward_width, usable_width - 16.0), minf(reward_height, usable_height - 16.0))
@@ -694,6 +867,9 @@ func _apply_responsive_layout() -> void:
 	for button in upgrade_buttons:
 		button.custom_minimum_size = Vector2(maxf(200.0, reward_width - 60.0), 76.0)
 	var compact := viewport_size.x < 520.0
+	if hands_container != null:
+		hands_container.vertical = true
+		hands_container.add_theme_constant_override("separation", 4)
 	if title_label != null:
 		_set_accessibility_font_size(title_label, 20 if compact else 25)
 	if subtitle_label != null:
@@ -718,6 +894,7 @@ func _build_3d_table() -> void:
 	add_child(world)
 
 	var table := MeshInstance3D.new()
+	table.name = "TableSurface"
 	var table_mesh := CylinderMesh.new()
 	table_mesh.top_radius = 5.8
 	table_mesh.bottom_radius = 5.8
@@ -725,12 +902,14 @@ func _build_3d_table() -> void:
 	table.mesh = table_mesh
 	table.position = Vector3(0, -1.0, 0)
 	var table_material := StandardMaterial3D.new()
-	table_material.albedo_color = Color(0.055, 0.20, 0.15)
-	table_material.roughness = 0.82
+	table_material.albedo_color = Color("#1B151F")
+	table_material.roughness = 0.92
+	table_material.metallic = 0.02
 	table.material_override = table_material
 	add_child(table)
 
 	var rim := MeshInstance3D.new()
+	rim.name = "TableRim"
 	var rim_mesh := CylinderMesh.new()
 	rim_mesh.top_radius = 6.0
 	rim_mesh.bottom_radius = 6.0
@@ -747,7 +926,7 @@ func _build_3d_table() -> void:
 
 	gameplay_camera = Camera3D.new()
 	gameplay_camera.position = Vector3(0, 7.2, 10.8)
-	gameplay_camera.rotation_degrees = Vector3(-31, 0, 0)
+	gameplay_camera.rotation_degrees = Vector3(-39, 0, 0)
 	gameplay_camera.current = true
 	gameplay_camera.fov = default_gameplay_camera_fov
 	add_child(gameplay_camera)
@@ -766,8 +945,8 @@ func _build_3d_table() -> void:
 	add_child(fill)
 
 	opponent_visuals = DealerOpponentScene.instantiate() as Node3D
-	opponent_visuals.position = Vector3(0, -0.82, -3.35)
-	opponent_visuals.scale = Vector3(0.56, 0.56, 0.56)
+	opponent_visuals.position = Vector3(0, -0.82, -3.85)
+	opponent_visuals.scale = Vector3(0.66, 0.66, 0.66)
 	opponent_home_transform = opponent_visuals.transform
 	add_child(opponent_visuals)
 
@@ -902,48 +1081,87 @@ func _build_interface() -> void:
 
 	menu_panel = PanelContainer.new()
 	menu_panel.set_anchors_preset(Control.PRESET_CENTER)
-	menu_panel.position = Vector2(-300, -225)
-	menu_panel.size = Vector2(600, 450)
-	menu_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.035, 0.025, 0.03, 0.94), Color(0.55, 0.34, 0.16)))
+	menu_panel.add_theme_stylebox_override("panel", _menu_panel_style())
 	root_ui.add_child(menu_panel)
 
 	var menu_scroll := ScrollContainer.new()
+	menu_scroll.name = "MenuScroll"
 	menu_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	menu_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	menu_panel.add_child(menu_scroll)
 	var menu_box := VBoxContainer.new()
 	menu_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	menu_box.add_theme_constant_override("separation", 14)
+	menu_box.name = "MenuContent"
+	menu_box.add_theme_constant_override("separation", 5)
 	menu_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	menu_scroll.add_child(menu_box)
-	menu_box.add_child(_label("BLACKJACK REQUIEM", 38, Color(0.91, 0.76, 0.52), HORIZONTAL_ALIGNMENT_CENTER))
-	menu_box.add_child(_label("EVERY HAND HAS A PRICE", 15, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER))
-	menu_box.add_child(HSeparator.new())
-	menu_box.add_child(_label("A dark-fantasy blackjack survival game.", 17, Color(0.86, 0.83, 0.78), HORIZONTAL_ALIGNMENT_CENTER))
-	menu_box.add_child(_label("CHOOSE YOUR CLASS", 13, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER))
+
+	menu_box.add_child(_label("A GAME OF CHANCE. A FIGHT FOR SURVIVAL.", 11, Color("#c5a46b"), HORIZONTAL_ALIGNMENT_CENTER))
+	menu_title_label = _label("BLACKJACK\nREQUIEM", 36, Color("#f1e2c7"), HORIZONTAL_ALIGNMENT_CENTER)
+	menu_title_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.72))
+	menu_title_label.add_theme_constant_override("shadow_offset_x", 0)
+	menu_title_label.add_theme_constant_override("shadow_offset_y", 2)
+	menu_box.add_child(menu_title_label)
+	menu_subtitle_label = _label("EVERY HAND HAS A PRICE", 14, Color("#b99a72"), HORIZONTAL_ALIGNMENT_CENTER)
+	menu_box.add_child(menu_subtitle_label)
+	var menu_divider := HSeparator.new()
+	menu_divider.add_theme_color_override("separator", Color("#60452f"))
+	menu_box.add_child(menu_divider)
+	menu_box.add_child(_label("CHOOSE YOUR CLASS", 12, Color("#d0b88f"), HORIZONTAL_ALIGNMENT_CENTER))
 	class_selector = OptionButton.new()
-	class_selector.custom_minimum_size = Vector2(360, 46)
+	class_selector.custom_minimum_size = Vector2(360, 50)
+	class_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	class_selector.item_selected.connect(_on_class_selected)
 	menu_box.add_child(class_selector)
 	_refresh_class_selector()
-	var survival := _button("SURVIVAL  —  Endure the table", 21)
+
+	menu_box.add_child(_label("CHOOSE YOUR DESCENT", 12, Color("#d0b88f"), HORIZONTAL_ALIGNMENT_CENTER))
+	var survival := _button("SURVIVAL", 21)
+	survival.name = "SurvivalModeButton"
+	survival.custom_minimum_size = Vector2(130, 48)
+	survival.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	survival.add_theme_color_override("font_color", Color("#f5e7ce"))
 	survival.pressed.connect(func(): _start_game("survival"))
 	menu_box.add_child(survival)
-	var dungeon := _button("DUNGEON RUN  —  Descend through encounters", 21)
+	var survival_hint := _label("Endure the table. Build your deck. Outlast the house.", 12, Color("#a99b8b"), HORIZONTAL_ALIGNMENT_CENTER)
+	survival_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	menu_box.add_child(survival_hint)
+	var dungeon := _button("DUNGEON RUN", 21)
+	dungeon.name = "DungeonRunModeButton"
+	dungeon.custom_minimum_size = Vector2(130, 48)
+	dungeon.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dungeon.add_theme_color_override("font_color", Color("#f0d8d0"))
+	dungeon.add_theme_stylebox_override("normal", _panel_style(Color("#281b20"), Color("#8c5147")))
+	dungeon.add_theme_stylebox_override("hover", _panel_style(Color("#3b242b"), Color("#bd7563")))
+	dungeon.add_theme_stylebox_override("pressed", _panel_style(Color("#1a1216"), Color("#bd7563")))
 	dungeon.pressed.connect(func(): _start_game("dungeon"))
 	menu_box.add_child(dungeon)
-	continue_button = _button("CONTINUE RUN", 18)
+	var dungeon_hint := _label("Descend through hostile encounters and claim your way out.", 12, Color("#a99b8b"), HORIZONTAL_ALIGNMENT_CENTER)
+	dungeon_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	menu_box.add_child(dungeon_hint)
+
+	continue_button = _button("CONTINUE RUN", 17)
+	continue_button.name = "ContinueRunButton"
+	continue_button.custom_minimum_size = Vector2(130, 48)
+	continue_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	continue_button.pressed.connect(_continue_run)
 	menu_box.add_child(continue_button)
-	audio_settings_button = _button("AUDIO SETTINGS", 16)
+	menu_box.add_child(_label("SETTINGS", 11, Color("#8e7c68"), HORIZONTAL_ALIGNMENT_CENTER))
+	var menu_utility_row := HBoxContainer.new()
+	menu_utility_row.add_theme_constant_override("separation", 10)
+	menu_box.add_child(menu_utility_row)
+	audio_settings_button = _button("AUDIO", 14)
+	audio_settings_button.custom_minimum_size = Vector2(110, 44)
+	audio_settings_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	audio_settings_button.pressed.connect(_show_audio_settings)
-	menu_box.add_child(audio_settings_button)
-	accessibility_settings_button = _button("ACCESSIBILITY", 16)
+	menu_utility_row.add_child(audio_settings_button)
+	accessibility_settings_button = _button("ACCESSIBILITY", 14)
+	accessibility_settings_button.custom_minimum_size = Vector2(110, 44)
+	accessibility_settings_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	accessibility_settings_button.pressed.connect(_show_accessibility_settings)
-	menu_box.add_child(accessibility_settings_button)
-	menu_box.add_child(_label("Offline • Single-player • Local progression", 13, Color(0.58, 0.56, 0.53), HORIZONTAL_ALIGNMENT_CENTER))
-
+	menu_utility_row.add_child(accessibility_settings_button)
+	menu_box.add_child(_label("A DARK-FANTASY BLACKJACK ROGUELIKE", 10, Color("#786b5e"), HORIZONTAL_ALIGNMENT_CENTER))
 	audio_settings_panel = PanelContainer.new()
 	audio_settings_panel.set_anchors_preset(Control.PRESET_CENTER)
 	audio_settings_panel.size = Vector2(520, 560)
@@ -1016,12 +1234,18 @@ func _build_interface() -> void:
 	game_panel.offset_top = 22
 	game_panel.offset_right = -28
 	game_panel.offset_bottom = -22
-	game_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.025, 0.022, 0.025, 0.88), Color(0.34, 0.25, 0.17)))
+	var gameplay_panel_style := _panel_style(Color(0.025, 0.022, 0.025, 0.08), Color(0.34, 0.25, 0.17))
+	gameplay_panel_style.content_margin_left = 4
+	gameplay_panel_style.content_margin_right = 4
+	gameplay_panel_style.content_margin_top = 4
+	gameplay_panel_style.content_margin_bottom = 4
+	game_panel.add_theme_stylebox_override("panel", gameplay_panel_style)
 	root_ui.add_child(game_panel)
 
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 10)
+	content.add_theme_constant_override("separation", 1)
 	var game_scroll := ScrollContainer.new()
+	game_scroll.name = "GameScroll"
 	game_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	game_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	game_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1044,28 +1268,128 @@ func _build_interface() -> void:
 	subtitle_label = _label("THE HOUSE ALWAYS WATCHES", 16, Color(0.78, 0.42, 0.31), HORIZONTAL_ALIGNMENT_CENTER)
 	content.add_child(subtitle_label)
 	var stats := HBoxContainer.new()
-	stats.alignment = BoxContainer.ALIGNMENT_CENTER
-	stats.add_theme_constant_override("separation", 34)
+	stats.alignment = BoxContainer.ALIGNMENT_BEGIN
+	stats.add_theme_constant_override("separation", 0)
 	content.add_child(stats)
 	player_health_label = _label("YOU  ♥ 20", 17, Color(0.80, 0.85, 0.75))
 	stats.add_child(player_health_label)
 	enemy_health_label = _label("OPPONENT  ♥ 12", 17, Color(0.88, 0.55, 0.48))
+	enemy_health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	stats.add_child(enemy_health_label)
-	effects_label = _label("COMBAT STATUS: CLEAR", 13, Color(0.72, 0.66, 0.59), HORIZONTAL_ALIGNMENT_CENTER)
-	content.add_child(effects_label)
+	effects_panel = PanelContainer.new()
+	effects_panel.name = "EffectsPanel"
+	effects_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	effects_panel.custom_minimum_size.x = EFFECTS_RAIL_MAX_WIDTH
+	effects_panel.custom_minimum_size.y = 34
+	var effects_panel_style := StyleBoxFlat.new()
+	effects_panel_style.bg_color = Color(0.035, 0.028, 0.045, 0.44)
+	effects_panel_style.border_color = Color(0.42, 0.31, 0.18, 0.34)
+	effects_panel_style.set_border_width_all(1)
+	effects_panel_style.set_corner_radius_all(7)
+	effects_panel_style.content_margin_left = 8
+	effects_panel_style.content_margin_right = 8
+	effects_panel_style.content_margin_top = 4
+	effects_panel_style.content_margin_bottom = 4
+	effects_panel.add_theme_stylebox_override("panel", effects_panel_style)
+	var effects_layout := HBoxContainer.new()
+	effects_layout.add_theme_constant_override("separation", 8)
+	effects_panel.add_child(effects_layout)
+	effects_label = _label("EFFECTS", 11, Color("#C8A050"))
+	effects_label.name = "EffectsLabel"
+	effects_label.custom_minimum_size.x = 62
+	effects_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	effects_layout.add_child(effects_label)
+	effects_chip_row = HFlowContainer.new()
+	effects_chip_row.name = "EffectsChipRow"
+	effects_chip_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	effects_chip_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	effects_chip_row.custom_minimum_size.y = 24
+	effects_chip_row.add_theme_constant_override("h_separation", EFFECT_CHIP_GAP)
+	effects_chip_row.add_theme_constant_override("v_separation", 3)
+	effects_layout.add_child(effects_chip_row)
+	effects_overflow_button = _button("MORE", 11)
+	effects_overflow_button.name = "EffectsOverflowButton"
+	effects_overflow_button.custom_minimum_size = Vector2(EFFECT_MORE_BUTTON_WIDTH, 48)
+	effects_overflow_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	effects_overflow_button.add_theme_stylebox_override("normal", _effect_button_style(Color("#211A26"), Color("#8B6A3D")))
+	effects_overflow_button.add_theme_stylebox_override("hover", _effect_button_style(Color("#332438"), Color("#C8A050")))
+	effects_overflow_button.add_theme_stylebox_override("pressed", _effect_button_style(Color("#151014"), Color("#C8A050")))
+	effects_overflow_button.tooltip_text = "View all active effects"
+	effects_overflow_button.visible = false
+	effects_overflow_button.pressed.connect(_show_effect_overflow)
+	effects_layout.add_child(effects_overflow_button)
+	content.add_child(effects_panel)
 
-	var hands := HBoxContainer.new()
-	hands.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	hands.add_theme_constant_override("separation", 24)
-	content.add_child(hands)
+	effects_overflow_popup = PanelContainer.new()
+	effects_overflow_popup.name = "EffectsOverflowPopup"
+	effects_overflow_popup.set_anchors_preset(Control.PRESET_CENTER)
+	effects_overflow_popup.size = Vector2(460, 320)
+	effects_overflow_popup.position = Vector2(-230, -160)
+	effects_overflow_popup.visible = false
+	effects_overflow_popup.z_index = 100
+	effects_overflow_popup.mouse_filter = Control.MOUSE_FILTER_STOP
+	var overflow_style := StyleBoxFlat.new()
+	overflow_style.bg_color = Color(0.035, 0.025, 0.04, 0.98)
+	overflow_style.border_color = Color("#87633C")
+	overflow_style.set_border_width_all(2)
+	overflow_style.set_corner_radius_all(12)
+	overflow_style.content_margin_left = 12
+	overflow_style.content_margin_right = 12
+	overflow_style.content_margin_top = 10
+	overflow_style.content_margin_bottom = 10
+	effects_overflow_popup.add_theme_stylebox_override("panel", overflow_style)
+	var overflow_content := VBoxContainer.new()
+	overflow_content.add_theme_constant_override("separation", 8)
+	effects_overflow_popup.add_child(overflow_content)
+	var overflow_header := HBoxContainer.new()
+	overflow_header.add_theme_constant_override("separation", 8)
+	overflow_content.add_child(overflow_header)
+	var overflow_title := _label("ACTIVE EFFECTS", 14, Color("#C8A050"))
+	overflow_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	overflow_header.add_child(overflow_title)
+	effects_overflow_close_button = _button("CLOSE", 12)
+	effects_overflow_close_button.name = "EffectsOverflowCloseButton"
+	effects_overflow_close_button.custom_minimum_size = Vector2(92, 48)
+	effects_overflow_close_button.add_theme_stylebox_override("normal", _effect_button_style(Color("#211A26"), Color("#8B6A3D")))
+	effects_overflow_close_button.add_theme_stylebox_override("hover", _effect_button_style(Color("#332438"), Color("#C8A050")))
+	effects_overflow_close_button.add_theme_stylebox_override("pressed", _effect_button_style(Color("#151014"), Color("#C8A050")))
+	effects_overflow_close_button.pressed.connect(_hide_effect_overflow)
+	overflow_header.add_child(effects_overflow_close_button)
+	var overflow_scroll := ScrollContainer.new()
+	overflow_scroll.name = "EffectsOverflowScroll"
+	overflow_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	overflow_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	overflow_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	overflow_content.add_child(overflow_scroll)
+	effects_overflow_list = VBoxContainer.new()
+	effects_overflow_list.name = "EffectsOverflowList"
+	effects_overflow_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	effects_overflow_list.add_theme_constant_override("separation", 6)
+	overflow_scroll.add_child(effects_overflow_list)
+	root_ui.add_child(effects_overflow_popup)
+
+
+	var opponent_stage_spacer := Control.new()
+	opponent_stage_spacer.name = "OpponentStageSpacer"
+	opponent_stage_spacer.custom_minimum_size.y = 48.0
+	opponent_stage_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_child(opponent_stage_spacer)
+
+	hands_container = BoxContainer.new()
+	var viewport_size := get_viewport().get_visible_rect().size
+	hands_container.vertical = true
+	hands_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hands_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	hands_container.add_theme_constant_override("separation", 8)
+	content.add_child(hands_container)
 	var dealer_box := _hand_box("OPPONENT")
-	hands.add_child(dealer_box)
-	dealer_cards_label = dealer_box.get_node("Content/Cards") as Label
+	hands_container.add_child(dealer_box)
+	dealer_cards_label = dealer_box.get_node("Content/Identity/Cards") as Label
 	dealer_card_visuals = dealer_box.get_node("Content/Visuals") as HFlowContainer
 	dealer_score_label = dealer_box.get_node("Content/Score") as Label
 	var player_box := _hand_box("YOUR HAND")
-	hands.add_child(player_box)
-	player_cards_label = player_box.get_node("Content/Cards") as Label
+	hands_container.add_child(player_box)
+	player_cards_label = player_box.get_node("Content/Identity/Cards") as Label
 	player_card_visuals = player_box.get_node("Content/Visuals") as HFlowContainer
 	player_score_label = player_box.get_node("Content/Score") as Label
 
@@ -1082,41 +1406,66 @@ func _build_interface() -> void:
 	insurance_controls.add_child(decline_insurance_button)
 	insurance_controls.visible = false
 	content.add_child(insurance_controls)
-	var controls := HFlowContainer.new()
+	var controls := VBoxContainer.new()
 	controls.name = "ActionControls"
-	controls.alignment = FlowContainer.ALIGNMENT_CENTER
-	controls.add_theme_constant_override("h_separation", 10)
-	controls.add_theme_constant_override("v_separation", 8)
 	controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	controls.add_theme_constant_override("separation", 4)
 	content.add_child(controls)
+
+	var primary_controls := HBoxContainer.new()
+	primary_controls.name = "PrimaryActions"
+	primary_controls.alignment = BoxContainer.ALIGNMENT_CENTER
+	primary_controls.add_theme_constant_override("separation", 12)
+	controls.add_child(primary_controls)
 	hit_button = _button("HIT", 18)
+	hit_button.custom_minimum_size = Vector2(170, 64)
+	_set_button_palette(hit_button, "#173c31", "#245744", "#67977b")
 	hit_button.pressed.connect(_hit)
-	controls.add_child(hit_button)
+	primary_controls.add_child(hit_button)
 	stand_button = _button("STAND", 18)
+	stand_button.custom_minimum_size = Vector2(170, 64)
+	_set_button_palette(stand_button, "#59451f", "#80652e", "#b3914c")
 	stand_button.pressed.connect(_stand)
-	controls.add_child(stand_button)
+	primary_controls.add_child(stand_button)
 	double_button = _button("DOUBLE", 18)
+	double_button.custom_minimum_size = Vector2(170, 64)
+	_set_button_palette(double_button, "#4b3024", "#70452f", "#a97850")
 	double_button.pressed.connect(_double_down)
-	controls.add_child(double_button)
-	split_button = _button("SPLIT", 16)
+	primary_controls.add_child(double_button)
+
+	controls.add_child(_label("TACTICAL OPTIONS", 11, Color(0.66, 0.58, 0.45), HORIZONTAL_ALIGNMENT_CENTER))
+	var secondary_controls := HFlowContainer.new()
+	secondary_controls.name = "SecondaryActions"
+	secondary_controls.alignment = FlowContainer.ALIGNMENT_CENTER
+	secondary_controls.add_theme_constant_override("h_separation", 8)
+	secondary_controls.add_theme_constant_override("v_separation", 6)
+	secondary_controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	controls.add_child(secondary_controls)
+	split_button = _button("SPLIT", 14)
+	split_button.custom_minimum_size = Vector2(110, 48)
 	split_button.pressed.connect(_split_hand)
-	controls.add_child(split_button)
+	secondary_controls.add_child(split_button)
 	surrender_button = _button("SURRENDER", 14)
+	surrender_button.custom_minimum_size = Vector2(130, 48)
+	_set_button_palette(surrender_button, "#431f29", "#652d3b", "#995263")
 	surrender_button.pressed.connect(_surrender)
-	controls.add_child(surrender_button)
-	class_ability_button = _button("CLASS ABILITY", 14)
+	secondary_controls.add_child(surrender_button)
+	class_ability_button = _button("CLASS ABILITY", 13)
+	class_ability_button.custom_minimum_size = Vector2(155, 48)
 	class_ability_button.pressed.connect(_use_class_ability)
-	controls.add_child(class_ability_button)
-	trump_button = _button("TRUMP: SECOND CHANCE", 16)
+	secondary_controls.add_child(class_ability_button)
+	trump_button = _button("TRUMP: SECOND CHANCE", 13)
+	trump_button.custom_minimum_size = Vector2(185, 48)
 	trump_button.pressed.connect(_use_trump)
-	controls.add_child(trump_button)
-	trump_cycle_button = _button("NEXT TRUMP", 14)
+	secondary_controls.add_child(trump_button)
+	trump_cycle_button = _button("NEXT TRUMP", 13)
+	trump_cycle_button.custom_minimum_size = Vector2(120, 48)
 	trump_cycle_button.pressed.connect(_cycle_trump_card)
-	controls.add_child(trump_cycle_button)
-	next_button = _button("NEXT HAND", 17)
+	secondary_controls.add_child(trump_cycle_button)
+	next_button = _button("NEXT HAND", 14)
+	next_button.custom_minimum_size = Vector2(140, 48)
 	next_button.pressed.connect(_next_hand)
-	controls.add_child(next_button)
-	content.add_child(_label("TRUMP CARDS  •  PASSIVES  •  CLASS ABILITIES", 12, Color(0.57, 0.54, 0.50), HORIZONTAL_ALIGNMENT_CENTER))
+	secondary_controls.add_child(next_button)
 
 	upgrade_panel = PanelContainer.new()
 	upgrade_panel.set_anchors_preset(Control.PRESET_CENTER)
@@ -1185,29 +1534,40 @@ func _build_interface() -> void:
 
 func _hand_box(heading: String) -> PanelContainer:
 	var panel := PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", _panel_style(Color(0.08, 0.065, 0.06, 0.92), Color(0.30, 0.24, 0.18)))
-	var box := VBoxContainer.new()
-	box.name = "Content"
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 16)
-	panel.add_child(box)
-	box.add_child(_label(heading, 14, Color(0.68, 0.60, 0.48), HORIZONTAL_ALIGNMENT_CENTER))
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	panel.custom_minimum_size = Vector2(1180, 134)
+	panel.add_theme_stylebox_override("panel", _hand_panel_style())
+	var row := HBoxContainer.new()
+	row.name = "Content"
+	row.alignment = BoxContainer.ALIGNMENT_BEGIN
+	row.add_theme_constant_override("separation", 10)
+	panel.add_child(row)
+	var identity := VBoxContainer.new()
+	identity.name = "Identity"
+	identity.custom_minimum_size.x = 130
+	identity.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	identity.alignment = BoxContainer.ALIGNMENT_CENTER
+	identity.add_theme_constant_override("separation", 2)
+	identity.add_child(_label(heading, 12, Color("#c7a66f"), HORIZONTAL_ALIGNMENT_LEFT))
+	var cards := _label("—", 11, Color(0.78, 0.74, 0.66), HORIZONTAL_ALIGNMENT_LEFT)
+	cards.name = "Cards"
+	cards.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	identity.add_child(cards)
+	row.add_child(identity)
 	var visuals := HFlowContainer.new()
 	visuals.name = "Visuals"
 	visuals.alignment = FlowContainer.ALIGNMENT_CENTER
-	visuals.add_theme_constant_override("h_separation", 5)
+	visuals.add_theme_constant_override("h_separation", 8)
 	visuals.add_theme_constant_override("v_separation", 5)
 	visuals.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_child(visuals)
-	var cards := _label("—", 12, Color(0.62, 0.59, 0.54), HORIZONTAL_ALIGNMENT_CENTER)
-	cards.name = "Cards"
-	cards.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(cards)
-	var score := _label("TOTAL  —", 17, Color(0.82, 0.76, 0.65), HORIZONTAL_ALIGNMENT_CENTER)
+	row.add_child(visuals)
+	var score := _label("TOTAL  —", 18, Color("#f0e2c9"), HORIZONTAL_ALIGNMENT_RIGHT)
 	score.name = "Score"
-	box.add_child(score)
+	score.custom_minimum_size.x = 130
+	score.size_flags_horizontal = Control.SIZE_SHRINK_END
+	row.add_child(score)
 	return panel
+
 
 func _label(value: String, font_size: int, color: Color, alignment: int = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var label := Label.new()
@@ -1230,6 +1590,41 @@ func _button(value: String, font_size: int) -> Button:
 	button.add_theme_stylebox_override("hover", _panel_style(Color(0.27, 0.14, 0.09), Color(0.78, 0.55, 0.25)))
 	button.add_theme_stylebox_override("pressed", _panel_style(Color(0.08, 0.06, 0.05), Color(0.78, 0.55, 0.25)))
 	return button
+
+func _hand_panel_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.025, 0.075, 0.060, 0.22)
+	style.border_color = Color(0.46, 0.36, 0.22, 0.52)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(14)
+	style.shadow_color = Color(0.0, 0.0, 0.0, 0.22)
+	style.shadow_size = 5
+	style.shadow_offset = Vector2(0, 3)
+	style.content_margin_left = 4
+	style.content_margin_right = 4
+	style.content_margin_top = 4
+	style.content_margin_bottom = 4
+	return style
+
+func _set_button_palette(button: Button, normal_color: String, hover_color: String, border_color: String) -> void:
+	button.add_theme_stylebox_override("normal", _panel_style(Color(normal_color), Color(border_color)))
+	button.add_theme_stylebox_override("hover", _panel_style(Color(hover_color), Color(border_color)))
+	button.add_theme_stylebox_override("pressed", _panel_style(Color("#151014"), Color(border_color)))
+
+func _menu_panel_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.035, 0.027, 0.035, 0.97)
+	style.border_color = Color("#87633c")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(22)
+	style.shadow_color = Color(0.0, 0.0, 0.0, 0.58)
+	style.shadow_size = 18
+	style.shadow_offset = Vector2(0, 7)
+	style.content_margin_left = 24
+	style.content_margin_right = 24
+	style.content_margin_top = 24
+	style.content_margin_bottom = 24
+	return style
 
 func _panel_style(fill: Color, border: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -1349,6 +1744,7 @@ func _audio_slider(parent: VBoxContainer, title: String, value: float, callback:
 	return slider
 
 func _show_menu() -> void:
+	_hide_effect_overflow()
 	if audio_settings_panel != null:
 		audio_settings_panel.visible = false
 	if accessibility_settings_panel != null:
@@ -1505,7 +1901,7 @@ func _on_route_selected(route_id: String) -> void:
 		"treasure":
 			shield += 4
 			status_message = "TREASURE VAULT: GAINED 4 SHIELD."
-			_pulse_combat_label(effects_label, Color(0.38, 0.72, 1.0))
+			_pulse_combat_label(effects_panel, Color(0.38, 0.72, 1.0))
 			audio.shield()
 		"elite":
 			next_encounter_health_bonus = 4
@@ -1516,6 +1912,17 @@ func _on_route_selected(route_id: String) -> void:
 	next_button.text = "ENTER NEXT ROOM"
 	next_button.visible = true
 	_save_active_run()
+
+func _compact_class_icon(source: Texture2D) -> Texture2D:
+	if source == null:
+		return null
+	if source.get_width() <= 44 and source.get_height() <= 44:
+		return source
+	var icon_image := source.get_image()
+	if icon_image == null or icon_image.is_empty():
+		return source
+	icon_image.resize(44, 44, Image.INTERPOLATE_LANCZOS)
+	return ImageTexture.create_from_image(icon_image)
 
 func _refresh_class_selector() -> void:
 	if class_selector == null:
@@ -1530,7 +1937,7 @@ func _refresh_class_selector() -> void:
 			label += " — LOCKED"
 		var class_icon := load("res://assets/art/class_%s.svg" % class_id) as Texture2D
 		if class_icon != null:
-			class_selector.add_icon_item(class_icon, label)
+			class_selector.add_icon_item(_compact_class_icon(class_icon), label)
 		else:
 			class_selector.add_item(label)
 		class_selector.set_item_metadata(class_selector.item_count - 1, class_id)
@@ -1552,6 +1959,7 @@ func _on_class_selected(index: int) -> void:
 	status_message = "%s — %s: %s" % [definition.name, definition.passive_name, definition.passive_description]
 
 func _start_game(selected_mode: String) -> void:
+	_hide_effect_overflow()
 	mode = selected_mode
 	audio.call("set_music_state", mode)
 	encounter_index = 0
@@ -1830,7 +2238,7 @@ func _use_class_ability() -> void:
 		_pulse_combat_label(player_health_label, Color(0.35, 1.0, 0.58))
 		audio.heal()
 	if shield > shield_before_ability:
-		_pulse_combat_label(effects_label, Color(0.38, 0.72, 1.0))
+		_pulse_combat_label(effects_panel, Color(0.38, 0.72, 1.0))
 		audio.shield()
 	if enemy_health < enemy_health_before_ability:
 		_pulse_combat_label(enemy_health_label, Color(1.0, 0.72, 0.34))
@@ -2071,7 +2479,7 @@ func _resolve_round() -> void:
 		_play_opponent_attack()
 		_play_player_hit_reaction()
 	if shield < shield_before:
-		_pulse_combat_label(effects_label, Color(0.38, 0.72, 1.0))
+		_pulse_combat_label(effects_panel, Color(0.38, 0.72, 1.0))
 	if enemy_health <= 0:
 		_record_encounter_victory()
 	if player_health <= 0:
@@ -2082,6 +2490,258 @@ func _resolve_round() -> void:
 		next_button.text = "RUN ENDED"
 	_set_action_buttons(false)
 	next_button.visible = player_health > 0 and not reward_pending
+
+func _effect_chip_category(effect_text: String) -> String:
+	var normalized := effect_text.to_upper()
+	for token in ["GUARD -", "PRESSURE", "CURSE", "POISON", "BURN", "BLEED", "WEAK", "DAMAGE TAKEN", "INJURY", "PENALTY", "VULNERABLE", "EXPOSED"]:
+		if normalized.contains(token):
+			return "harmful"
+	for token in ["SHIELD", "NEXT WIN +", "RUN DMG +", "OPPORTUNIST +", "HOUSE EDGE +", "UPGRADES", "SECOND CHANCE", "CLASS ABILITY READY", "HEAL", "GUARD +"]:
+		if normalized.contains(token):
+			return "beneficial"
+	return "neutral"
+
+func _effect_chip_marker(effect_text: String) -> String:
+	match _effect_chip_category(effect_text):
+		"beneficial":
+			return "+"
+		"harmful":
+			return "!"
+		_:
+			return "•"
+
+func _effect_chip_palette(category: String) -> Dictionary:
+	match category:
+		"beneficial":
+			return {"fill": Color("#241B2A"), "border": Color("#A07A3B"), "marker": Color("#D6B56F"), "text": Color("#F2EAD8")}
+		"harmful":
+			return {"fill": Color("#2A1119"), "border": Color("#8A343E"), "marker": Color("#E08A84"), "text": Color("#F2EAD8")}
+		_:
+			return {"fill": Color("#19161E"), "border": Color("#5C4B3B"), "marker": Color("#C8BDAA"), "text": Color("#E8DDCC")}
+
+func _truncate_effect_chip_label(value: String, label: Label, max_width: float) -> String:
+	var font := label.get_theme_font("font")
+	var font_size := label.get_theme_font_size("font_size")
+	var visible_text := value
+	var truncated := false
+	while true:
+		var candidate := visible_text + ("…" if truncated else "")
+		if font == null or font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x <= max_width:
+			return candidate
+		if visible_text.length() <= 1:
+			return visible_text + "…"
+		visible_text = visible_text.substr(0, visible_text.length() - 1).strip_edges()
+		truncated = true
+	return visible_text + ("…" if truncated else "")
+
+func _effect_chip_style(category: String) -> StyleBoxFlat:
+	var palette := _effect_chip_palette(category)
+	var fill_color: Color = palette["fill"]
+	var border_color: Color = palette["border"]
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill_color
+	style.border_color = border_color
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(5)
+	style.content_margin_left = 6
+	style.content_margin_right = 6
+	style.content_margin_top = 2
+	style.content_margin_bottom = 2
+	return style
+
+func _effect_button_style(fill: Color, border: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 8
+	style.content_margin_right = 8
+	style.content_margin_top = 4
+	style.content_margin_bottom = 4
+	return style
+
+func _effects_rail_max_width(viewport_width: float) -> float:
+	var expansion := clampf((viewport_width - 960.0) / 320.0, 0.0, 1.0)
+	return lerpf(EFFECTS_RAIL_COMPACT_MAX_WIDTH, EFFECTS_RAIL_MAX_WIDTH, expansion)
+
+func _effect_chip_available_width(include_overflow_button: bool = true) -> float:
+	var panel_width := EFFECTS_RAIL_MAX_WIDTH
+	if effects_panel != null:
+		panel_width = effects_panel.custom_minimum_size.x
+		if panel_width <= 1.0:
+			panel_width = effects_panel.size.x
+	var available_width := panel_width - EFFECTS_RAIL_HORIZONTAL_PADDING - EFFECTS_RAIL_HEADER_WIDTH - EFFECTS_RAIL_HEADER_GAP
+	if include_overflow_button and effects_overflow_button != null and effects_overflow_button.visible:
+		available_width -= EFFECTS_RAIL_HEADER_GAP + EFFECT_MORE_BUTTON_WIDTH
+	return maxf(0.0, available_width)
+
+func _effect_chip_layout_fits(chip_widths: Array[float], visible_count: int, available_width: float) -> bool:
+	if visible_count <= 0:
+		return true
+	if available_width <= 0.0:
+		return false
+	var row_count := 1
+	var row_width := 0.0
+	for index in range(visible_count):
+		var chip_width := chip_widths[index]
+		if chip_width > available_width:
+			return false
+		var gap := float(EFFECT_CHIP_GAP) if row_width > 0.0 else 0.0
+		if row_width + gap + chip_width > available_width:
+			row_count += 1
+			row_width = chip_width
+		else:
+			row_width += gap + chip_width
+		if row_count > EFFECT_CHIP_MAX_ROWS:
+			return false
+	return true
+
+func _calculate_visible_effect_chip_count(chip_widths: Array[float], available_width: float) -> int:
+	var maximum_visible := mini(chip_widths.size(), EFFECT_CHIP_MAX_VISIBLE)
+	for visible_count in range(maximum_visible, -1, -1):
+		if _effect_chip_layout_fits(chip_widths, visible_count, available_width):
+			return visible_count
+	return 0
+
+func _make_effect_chip(effect_text: String, max_chip_width: float = EFFECT_CHIP_MAX_WIDTH) -> PanelContainer:
+	var category := _effect_chip_category(effect_text)
+	var palette := _effect_chip_palette(category)
+	var text_color: Color = palette["text"]
+	var marker_color: Color = palette["marker"]
+	var marker_width := 16.0
+	var marker_gap := 4.0
+	var chip := PanelContainer.new()
+	chip.name = "EffectChip"
+	chip.custom_minimum_size.y = 24
+	chip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	chip.tooltip_text = effect_text
+	chip.add_theme_stylebox_override("panel", _effect_chip_style(category))
+	var chip_content := HBoxContainer.new()
+	chip_content.add_theme_constant_override("separation", int(marker_gap))
+	chip_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chip.add_child(chip_content)
+	var scale := float(accessibility_state.get("text_scale", 1.0))
+	var scaled_font_size := maxi(8, roundi(12.0 * scale))
+	var marker_label := _label(_effect_chip_marker(effect_text), 12, marker_color)
+	marker_label.name = "EffectChipMarker"
+	marker_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	marker_label.custom_minimum_size = Vector2(marker_width, 16)
+	marker_label.add_theme_font_size_override("font_size", scaled_font_size)
+	marker_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	chip_content.add_child(marker_label)
+	var chip_label := _label("", 12, text_color)
+	chip_label.name = "EffectChipLabel"
+	chip_label.set_meta("accessibility_base_font_size", 12)
+	chip_label.add_theme_font_size_override("font_size", scaled_font_size)
+	chip_label.text = _truncate_effect_chip_label(effect_text, chip_label, max_chip_width - 24.0 - marker_width - marker_gap)
+	chip_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chip_label.custom_minimum_size.y = 16
+	chip_label.clip_text = true
+	var chip_font := chip_label.get_theme_font("font")
+	var measured_width := chip_font.get_string_size(chip_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, scaled_font_size).x if chip_font != null else maxf(0.0, max_chip_width - 24.0 - marker_width - marker_gap)
+	var minimum_chip_width := minf(EFFECT_CHIP_MIN_WIDTH, max_chip_width)
+	chip.custom_minimum_size.x = clampf(measured_width + 24.0 + marker_width + marker_gap, minimum_chip_width, max_chip_width)
+	chip_content.add_child(chip_label)
+	return chip
+
+func _render_effect_chips(active_effects: Array[String]) -> void:
+	active_effects_cache = active_effects.duplicate()
+	if effects_chip_row == null:
+		return
+	for child in effects_chip_row.get_children():
+		effects_chip_row.remove_child(child)
+		child.queue_free()
+	effects_overflow_items.clear()
+	if effects_overflow_button != null:
+		effects_overflow_button.visible = false
+	if active_effects.is_empty():
+		effects_chip_row.add_child(_make_effect_chip("CLEAR", maxf(96.0, EFFECT_CHIP_MIN_WIDTH)))
+		_hide_effect_overflow()
+		return
+
+	var initial_available_width := _effect_chip_available_width(false)
+	var candidate_chips: Array[PanelContainer] = []
+	var chip_widths: Array[float] = []
+	var initial_max_chip_width := minf(EFFECT_CHIP_MAX_WIDTH, maxf(EFFECT_CHIP_MIN_WIDTH, initial_available_width))
+	for effect_text in active_effects:
+		var chip := _make_effect_chip(effect_text, initial_max_chip_width)
+		candidate_chips.append(chip)
+		chip_widths.append(chip.custom_minimum_size.x)
+	var visible_count := _calculate_visible_effect_chip_count(chip_widths, initial_available_width)
+	var overflow_required := visible_count < active_effects.size()
+	if overflow_required and effects_overflow_button != null:
+		effects_overflow_button.visible = true
+		var overflow_available_width := _effect_chip_available_width(true)
+		if overflow_available_width < initial_available_width:
+			for chip in candidate_chips:
+				chip.free()
+			candidate_chips.clear()
+			chip_widths.clear()
+			var overflow_max_chip_width := minf(EFFECT_CHIP_MAX_WIDTH, maxf(EFFECT_CHIP_MIN_WIDTH, overflow_available_width))
+			for effect_text in active_effects:
+				var chip := _make_effect_chip(effect_text, overflow_max_chip_width)
+				candidate_chips.append(chip)
+				chip_widths.append(chip.custom_minimum_size.x)
+			visible_count = _calculate_visible_effect_chip_count(chip_widths, overflow_available_width)
+
+	for index in range(active_effects.size()):
+		if index < visible_count:
+			effects_chip_row.add_child(candidate_chips[index])
+		else:
+			candidate_chips[index].free()
+			effects_overflow_items.append(active_effects[index])
+
+	if not effects_overflow_items.is_empty():
+		if effects_overflow_button != null:
+			effects_overflow_button.text = "%d MORE" % effects_overflow_items.size()
+			effects_overflow_button.tooltip_text = "\n".join(effects_overflow_items)
+			effects_overflow_button.visible = true
+		if effects_overflow_popup != null and effects_overflow_popup.visible:
+			_show_effect_overflow()
+	else:
+		if effects_overflow_button != null:
+			effects_overflow_button.visible = false
+		_hide_effect_overflow()
+
+func _show_effect_overflow() -> void:
+	if effects_overflow_popup == null or effects_overflow_list == null or effects_overflow_items.is_empty():
+		return
+	for child in effects_overflow_list.get_children():
+		effects_overflow_list.remove_child(child)
+		child.queue_free()
+	for effect_text in effects_overflow_items:
+		var palette := _effect_chip_palette(_effect_chip_category(effect_text))
+		var text_color: Color = palette["text"]
+		var marker_color: Color = palette["marker"]
+		var text_scale := float(accessibility_state.get("text_scale", 1.0))
+		var scaled_font_size := maxi(8, roundi(13.0 * text_scale))
+		var row := HBoxContainer.new()
+		row.name = "OverflowEffectRow"
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_theme_constant_override("separation", 8)
+		var marker_label := _label(_effect_chip_marker(effect_text), 13, marker_color)
+		marker_label.name = "OverflowEffectMarker"
+		marker_label.set_meta("accessibility_base_font_size", 13)
+		marker_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		marker_label.custom_minimum_size = Vector2(18, maxf(22.0, float(scaled_font_size + 8)))
+		marker_label.add_theme_font_size_override("font_size", scaled_font_size)
+		row.add_child(marker_label)
+		var effect_label := _label(effect_text, 13, text_color)
+		effect_label.name = "OverflowEffectLabel"
+		effect_label.set_meta("accessibility_base_font_size", 13)
+		effect_label.add_theme_font_size_override("font_size", scaled_font_size)
+		effect_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		effect_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		effect_label.custom_minimum_size.y = maxf(22.0, float(scaled_font_size + 8))
+		row.add_child(effect_label)
+		effects_overflow_list.add_child(row)
+	effects_overflow_popup.visible = true
+	effects_overflow_popup.move_to_front()
+
+func _hide_effect_overflow() -> void:
+	if effects_overflow_popup != null:
+		effects_overflow_popup.visible = false
 
 func _pulse_combat_label(target: Control, accent: Color) -> void:
 	if target == null or not is_instance_valid(target):
@@ -2300,8 +2960,8 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 		var suit_texture_path := _suit_texture_path(suit)
 		var suit_texture := load(suit_texture_path) as Texture2D if not suit_texture_path.is_empty() else null
 		var card_panel := PanelContainer.new()
-		card_panel.custom_minimum_size = Vector2(48, 70)
-		card_panel.pivot_offset = Vector2(24, 35)
+		card_panel.custom_minimum_size = Vector2(88, 126)
+		card_panel.pivot_offset = Vector2(44, 63)
 		if hidden:
 			var hidden_style := StyleBoxFlat.new()
 			hidden_style.bg_color = Color(0.075, 0.045, 0.055)
@@ -2317,7 +2977,7 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 			card_back.texture = load("res://assets/art/card_back.svg")
 			card_back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			card_back.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			card_back.custom_minimum_size = Vector2(40, 62)
+			card_back.custom_minimum_size = Vector2(80, 118)
 			card_panel.add_child(card_back)
 		else:
 			var face_style := StyleBoxTexture.new()
@@ -2338,7 +2998,7 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 			var corner_top := Label.new()
 			corner_top.text = "%s %s" % [rank, suit]
 			corner_top.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			corner_top.add_theme_font_size_override("font_size", 10)
+			corner_top.add_theme_font_size_override("font_size", 14)
 			corner_top.add_theme_color_override("font_color", Color(0.62, 0.12, 0.16) if is_red else Color(0.10, 0.09, 0.09))
 			face_layout.add_child(corner_top)
 			var suit_center := CenterContainer.new()
@@ -2351,14 +3011,14 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 				court_portrait.texture = load(_court_portrait_texture_path(rank, suit))
 				court_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				court_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				court_portrait.custom_minimum_size = Vector2(28, 28)
+				court_portrait.custom_minimum_size = Vector2(54, 54)
 				court_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				court_stack.add_child(court_portrait)
 				var court_suit := TextureRect.new()
 				court_suit.texture = suit_texture
 				court_suit.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				court_suit.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				court_suit.custom_minimum_size = Vector2(10, 10)
+				court_suit.custom_minimum_size = Vector2(20, 20)
 				court_stack.add_child(court_suit)
 				suit_center.add_child(court_stack)
 			elif rank.is_valid_int() and int(rank) >= 2 and int(rank) <= 10:
@@ -2366,7 +3026,7 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 				pip_grid.columns = 4
 				pip_grid.add_theme_constant_override("h_separation", 0)
 				pip_grid.add_theme_constant_override("v_separation", 0)
-				pip_grid.custom_minimum_size = Vector2(40, 50)
+				pip_grid.custom_minimum_size = Vector2(72, 96)
 				var pip_positions := _numeric_pip_positions(int(rank))
 				for pip_row in range(5):
 					for pip_column in range(4):
@@ -2374,7 +3034,7 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 						pip.texture = suit_texture if pip_positions.has(Vector2i(pip_column, pip_row)) else null
 						pip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 						pip.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-						pip.custom_minimum_size = Vector2(10, 10)
+						pip.custom_minimum_size = Vector2(18, 18)
 						pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 						pip_grid.add_child(pip)
 				suit_center.add_child(pip_grid)
@@ -2383,14 +3043,14 @@ func _render_card_visuals(container: HFlowContainer, hand: Array, hide_dealer_ho
 				suit_glyph.texture = suit_texture
 				suit_glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				suit_glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				suit_glyph.custom_minimum_size = Vector2(27, 27)
+				suit_glyph.custom_minimum_size = Vector2(54, 54)
 				suit_glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				suit_center.add_child(suit_glyph)
 			face_layout.add_child(suit_center)
 			var corner_bottom := Label.new()
 			corner_bottom.text = "%s %s" % [suit, rank]
 			corner_bottom.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			corner_bottom.add_theme_font_size_override("font_size", 10)
+			corner_bottom.add_theme_font_size_override("font_size", 14)
 			corner_bottom.add_theme_color_override("font_color", Color(0.62, 0.12, 0.16) if is_red else Color(0.10, 0.09, 0.09))
 			face_layout.add_child(corner_bottom)
 			card_panel.add_child(face_layout)
@@ -2528,27 +3188,27 @@ func _update_ui() -> void:
 	status_label.text = status_message
 	var class_definition := ClassSystem.get_class_definition(selected_class_id)
 	class_ability_button.text = str(class_definition.get("ability_name", "CLASS ABILITY")).to_upper()
-	var active_effects: Array[String] = ["CLASS: " + str(class_definition.get("name", selected_class_id)).to_upper()]
+	var active_effects: Array[String] = [str(class_definition.get("name", selected_class_id)).to_upper()]
 	var active_encounter := _get_encounter_for_index(mode, encounter_index)
 	var active_opponent := OpponentRules.get_definition(str(active_encounter.get("name", "THE DEALER")))
-	active_effects.append("OPPONENT: " + str(active_opponent.get("ability_name", "HOUSE RULES")))
+	active_effects.append(str(active_opponent.get("ability_name", "HOUSE RULES")).to_upper())
 	if selected_class_id == "knight":
-		active_effects.append("IRON RESOLVE: -1 INCOMING")
+		active_effects.append("GUARD -1")
 	elif selected_class_id == "rogue" and not rogue_passive_used:
-		active_effects.append("OPPORTUNIST: +2 NEXT WIN")
+		active_effects.append("OPPORTUNIST +2")
 	elif selected_class_id == "dealer":
-		active_effects.append("HOUSE EDGE: +2 NATURAL")
+		active_effects.append("HOUSE EDGE +2")
 	if shield > 0:
-		active_effects.append("IRON VEIL SHIELD %d" % shield)
+		active_effects.append("SHIELD %d" % shield)
 	if next_damage_bonus > 0:
-		active_effects.append("NEXT WIN +%d DAMAGE" % next_damage_bonus)
+		active_effects.append("NEXT WIN +%d" % next_damage_bonus)
 	if run_damage_bonus > 0:
-		active_effects.append("RUN DAMAGE +%d" % run_damage_bonus)
+		active_effects.append("RUN DMG +%d" % run_damage_bonus)
 	if not owned_builds.is_empty():
-		active_effects.append("%d RUN UPGRADE(S)" % owned_builds.size())
+		active_effects.append("UPGRADES %d" % owned_builds.size())
 	if not used_trump_cards.is_empty():
-		active_effects.append("%d TRUMP CARD(S) USED" % used_trump_cards.size())
-	effects_label.text = "COMBAT STATUS: " + ("CLEAR" if active_effects.is_empty() else "  •  ".join(active_effects))
+		active_effects.append("TRUMP USED %d" % used_trump_cards.size())
+	_render_effect_chips(active_effects)
 	insurance_controls.visible = insurance_offer
 	insurance_button.disabled = player_health <= 1
 	_set_action_buttons(not round_finished and game_active and player_health > 0)
@@ -2572,4 +3232,5 @@ func _update_ui() -> void:
 	else:
 		stand_button.text = "STAND"
 	_apply_accessibility_settings()
-	_save_active_run()
+	if not gameplay_preview_mode:
+		_save_active_run()

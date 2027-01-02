@@ -5,7 +5,7 @@ Record consequential architecture and dependency decisions here.
 ## Decision record template
 - **ID / date / status:**
 - **Context and problem:**
-- **Constraints:** Android, Windows, Godot version, offline-first behavior, free/local preference, performance and accessibility.
+- **Constraints:** Android ARM64 release, x86_64 emulator-only CI, Godot version, offline-first behavior, free/local preference, performance and accessibility. Windows is retired.
 - **Options considered:**
 - **Evidence and sources:** authoritative links and date checked where freshness matters.
 - **Decision and rationale:**
@@ -330,3 +330,13 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Finding:** Removing the scheduled activity workflow and AI activity snapshot left `scripts/ci/ai_activity.py` and `tests/ci/test_ai_activity.py` with no remaining workflow or source caller. The active prompt also retained malformed legacy aliases from a broad command-name replacement.
 - **Decision:** Remove the two orphaned helper/test files. Correct all active start/resume instructions so the only one-word trigger is `GAME`, with case-insensitive forms `game`, `Game`, and `GAME`. Keep `ARISE_COMMAND.md` only as a deprecated compatibility link.
 - **Verification:** Confirm exact GitHub read-back, tree absence for every removed path, no remaining active collaboration/heartbeat references, and the post-change GitHub Actions result. No gameplay code or test logic is changed.
+
+
+## PLATFORM-001 — Android-only product and release target (2 January 2027)
+
+- **Context:** The intended game is a phone-first Android title. A Windows executable is not a supported player deliverable and its export/runtime jobs have added work without supporting the target product.
+- **Options considered:** (1) Keep Windows export/headless CI checks as a second official platform; (2) focus active engineering and release evidence on Android while retaining past Windows runs only as historical records. Option 2 is selected.
+- **Decision:** Android ARM64 is the sole distributable release. Android x86_64 is a CI emulator-only APK. Remove Windows export presets, Windows workflow jobs and Windows release checklist entries. Do not delete past Windows commits/artifact references; classify them as historical evidence only.
+- **Quality gates:** Retain platform-neutral logic/save tests; require Android ARM64 package/signature/ABI/ZIP verification, x86_64 emulator runtime/visual review, Android default-path save/Continue smoke, and separate physical-device validation.
+- **Revisit:** Only if the user explicitly changes the supported platform decision.
+- **Owner:** ChatGPT.

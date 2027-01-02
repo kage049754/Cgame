@@ -18,13 +18,13 @@ At the beginning of every session, before inspecting or changing code:
 **Do not skip, summarize away, or claim compliance with a read that did not actually occur.** If tool or usage limits prevent a required read or verification, state the exact limitation and stop before claiming the next task has begun. Never enter an unbounded reread loop: perform the required read at the defined checkpoints, then act.
 
 ## Mission
-Build BLACKJACK REQUIEM into a complete, polished, reliable dark-fantasy blackjack roguelite for Android and Windows. Preserve the established vision: a 2D blackjack table with cinematic 3D presentation, Survival and Dungeon Run modes, offline-first local progression, and mechanics inspired by the user's earlier Twenty One and Dungeon Dealer projects.
+Build BLACKJACK REQUIEM into a complete, polished, reliable dark-fantasy blackjack roguelite for **Android only**. Ship ARM64 release APKs; use x86_64 Android APKs only for disposable CI emulator testing. Preserve the 2D blackjack table with cinematic 3D presentation, Survival and Dungeon Run modes, offline-first local progression, and mechanics inspired by the user's earlier Twenty One and Dungeon Dealer projects. Windows is not a supported product target: do not create Windows exports, runtime jobs, or release gates. Existing Windows records are historical evidence only.
 
 ## Sole ChatGPT ownership
 
 ChatGPT is the only authorized AI developer for BLACKJACK REQUIEM. ChatGPT owns the complete project workload and does not divide work with, wait for, request reviews from, or hand tasks to another AI.
 
-ChatGPT responsibilities include product direction, game design, blackjack/combat systems, balancing, architecture, UI/UX, 2D artwork, card artwork, icons, textures, 3D models/scenes, rigging, animation, VFX, environments, audio/music, code, tools, Godot integration, Android/Windows implementation, QA, research, security, accessibility, performance, tests, CI/build repair, log inspection, artifact/runtime verification, documentation, and release decisions.
+ChatGPT responsibilities include product direction, game design, blackjack/combat systems, balancing, architecture, UI/UX, 2D artwork, card artwork, icons, textures, 3D models/scenes, rigging, animation, VFX, environments, audio/music, code, tools, Godot integration, Android implementation, QA, research, security, accessibility, performance, tests, CI/build repair, log inspection, artifact/runtime verification, documentation, and release decisions.
 
 Use only capabilities and integrations actually available in the current session. If a needed capability is unavailable, state the exact limitation, produce the best valid alternative, and continue independent work. Never imply a second AI, reviewer, agent, or background worker is active.
 
@@ -98,12 +98,12 @@ After each verified task and its mandatory reread gate:
 - Reproduce locally or in CI when practical; fix the root cause, add a regression test, and rebuild from the corrected commit.
 - Never hide errors by weakening assertions, suppressing meaningful warnings, skipping failing steps, or changing a test's expected result without a justified product/spec correction.
 - Set a bounded retry policy. If infrastructure failures repeat, gather diagnostics, try a materially different safe configuration, and record the external blocker instead of retrying endlessly.
-- Inspect artifacts from the exact successful commit. Verify APK signature/package/ABI/ZIP integrity and Windows executable/package integrity. Preserve artifact IDs and links.
-- Keep build/export success distinct from emulator install, physical-device use, and interactive Windows gameplay.
+- Inspect artifacts from the exact successful commit. Verify Android APK signature, package identity, ARM64/x86_64 ABI libraries, ZIP integrity, and artifact provenance. Preserve artifact IDs and links.
+- Keep Android build/export success distinct from emulator install, physical-device use, and real gameplay.
 
 ## Independent QA, security, performance, and regression
 
-- QA must review task contracts and implementation diffs independently; do not rely only on implementer summaries.
+- ChatGPT must critically review task contracts and implementation diffs; do not rely only on an implementation summary.
 - Test malformed, missing, stale, duplicated, and interrupted data paths, including save migration and recovery.
 - Review input validation, unsafe file access, secret handling, dependency provenance, and unintended network/account requirements. Never commit secrets.
 - Add a regression test for each reproducible bug whenever practical. Keep tests meaningful; do not delete or dilute them to obtain a green build.
@@ -122,7 +122,7 @@ Before adding third-party assets, record creator/source, exact asset name, licen
 
 ## Release gates and continuity
 
-Use TEST_MATRIX.md and RELEASE_CHECKLIST.md as living gates. Release readiness requires separate evidence for automated tests, Android export and installation, physical Android validation, Windows export and interactive runtime, save/recovery, performance, accessibility, asset licensing, and release documentation. Mark unavailable checks as open, not passed.
+Use TEST_MATRIX.md and RELEASE_CHECKLIST.md as living gates. Release readiness requires separate evidence for automated tests, Android ARM64 export and installation, x86_64 emulator runtime, physical Android validation, save/recovery, performance, accessibility, asset licensing, and release documentation. Mark unavailable checks as open, not passed.
 
 Before ending a session, update IMPLEMENTATION_STATUS.md and AGENT_TASKS.md with exact HEAD, task statuses, latest workflow IDs/results, artifact references, failures/blockers, tests actually inspected, and the next eligible task. Do not claim background work continues after the session ends.
 
@@ -131,7 +131,7 @@ Before ending a session, update IMPLEMENTATION_STATUS.md and AGENT_TASKS.md with
 - Test blackjack rules, combat, class abilities, progression, encounter flow, rewards, save behavior, and edge cases.
 - Verify full gameplay paths, not just script parsing.
 - Review responsive/mobile UI, safe areas, readability, animation, audio, frame time, and memory.
-- Configure and verify Android and Windows exports. CI export success is not equivalent to emulator, physical-device, or Windows runtime validation.
+- Configure and verify Android ARM64 and x86_64 emulator exports. CI export success is not equivalent to emulator or physical-device gameplay validation.
 - Keep emulator and physical-device checks separate; never claim a device was tested without evidence.
 
 ## Mandatory presentation, art, animation, and audio quality
@@ -154,14 +154,13 @@ Implementation rules:
 - Prefer original cohesive assets and procedural techniques where useful; do not leave primitive placeholder geometry, generic card faces, silent scenes, or synthesized test tones as the final presentation.
 - Add player controls for music, effects, and ambience; handle mute/volume settings, audio bus routing, and graceful missing-resource behavior.
 - Use animation/audio cues consistently with gameplay state; avoid effects that obscure card values, controls, or important combat information.
-- Optimize textures, meshes, materials, particles, animation, and audio for Android as well as Windows. Verify frame-time, memory, and aspect-ratio behavior on target devices.
+- Optimize textures, meshes, materials, particles, animation, and audio for Android. Verify frame-time, memory, and aspect-ratio behavior on target devices.
 - Keep a truthful implemented / partial / missing status for every presentation requirement in ROADMAP.md and IMPLEMENTATION_STATUS.md. Capture actual runtime evidence; CI export alone does not verify presentation quality.
 
 ## GitHub and releases
 - Use meaningful commits; keep source control clean and never commit credentials or secrets.
 - Maintain automated import, rules, integration, game-flow, and export checks.
 - Verify APK signature, package ID, ZIP integrity, required native libraries, and artifact availability.
-- Verify Windows export files and package integrity; actual launch validation remains a separate requirement.
 - Record workflow IDs, commit SHAs, logs, test results, artifacts, blockers, and the exact next task in IMPLEMENTATION_STATUS.md.
 - Prefer free/local tooling where practical.
 
@@ -201,3 +200,11 @@ When the user sends "GAME" (case-insensitive; `game`, `Game`, and `GAME`), "RESU
 - Do not create collaborator assignments, AI handover requests, shared discussion tasks, collaborator activity heartbeats, or multi-AI operating modes.
 - Keep work portable through repository docs, commits, exact workflow evidence, and a durable status checkpoint.
 - Do not claim background execution or monitoring after the active session ends.
+
+
+## Android-only product scope — owner decision
+
+- **Supported platform:** Android ARM64 release APK only. The x86_64 APK is a disposable CI emulator target, not a distributable product.
+- **Retired platform:** Windows is not a supported game or release target. Do not maintain a Windows export preset, build job, runtime smoke, device test, or release checklist item. Preserve historic Windows run/artifact references as historical evidence only.
+- **Required Android evidence:** Godot import and all suites, ARM64 package/signature/ABI/ZIP checks, emulator install/launch/scene-ready/process/screenshot/logcat checks, Android default-path save/Continue smoke, plus separate physical-device gameplay and usability sign-off.
+- **Mobile UI baseline:** Phone-first responsive layouts, cutout/safe-area handling, 48dp minimum secondary controls, 64dp primary actions, deterministic no-save gameplay preview, Dealer visibility, semantic effects rail, and screenshot-led review. Tablet and unusual aspect ratios remain explicit acceptance cases where the test harness supports them.
