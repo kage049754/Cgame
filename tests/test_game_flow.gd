@@ -203,6 +203,13 @@ func _run() -> void:
 	await process_frame
 	var landscape_visible_rect := game.get_viewport().get_visible_rect()
 	var landscape_menu_rect := menu.get_global_rect()
+	if menu_scroll != null and menu_scroll.get_child_count() > 0:
+		print("LANDSCAPE MENU METRICS viewport=", menu_scroll.size, " content_min=", (menu_scroll.get_child(0) as Control).get_combined_minimum_size(), " scroll_max=", menu_scroll.get_v_scroll_bar().max_value, " page=", menu_scroll.get_v_scroll_bar().page)
+		var diagnostic_menu_content := menu_scroll.get_child(0) as Control
+		for diagnostic_child in diagnostic_menu_content.get_children():
+			if diagnostic_child is Control:
+				var diagnostic_control := diagnostic_child as Control
+				print("LANDSCAPE MENU CHILD name=", diagnostic_control.name, " visible=", diagnostic_control.visible, " min=", diagnostic_control.get_combined_minimum_size(), " rect=", diagnostic_control.size)
 	_check(menu_scroll != null and not menu_scroll.get_v_scroll_bar().visible, "Android landscape lobby should fit without a vertical scrollbar when Continue Run is available.")
 	_check(landscape_visible_rect.encloses(landscape_menu_rect), "Android landscape lobby should remain inside the viewport.")
 	_check(landscape_menu_rect.position.x <= 20.0 and landscape_menu_rect.end.x <= landscape_visible_rect.size.x * 0.45, "Landscape lobby should remain left-aligned to expose the 3D table.")
@@ -247,7 +254,12 @@ func _run() -> void:
 	_check(bool(game.get("gameplay_preview_mode")), "Gameplay preview should explicitly enter its no-save mode.")
 	_check(panel.visible and not menu.visible, "Gameplay preview should show the production gameplay panel, not the lobby.")
 	if gameplay_scroll != null and gameplay_scroll.get_child_count() > 0:
-		print("GAMEPLAY HUD LANDSCAPE METRICS scroll=", gameplay_scroll.size, " content_min=", gameplay_scroll.get_child(0).get_combined_minimum_size(), " vertical_max=", gameplay_scroll.get_v_scroll_bar().max_value, " page=", gameplay_scroll.get_v_scroll_bar().page)
+		var diagnostic_game_content := gameplay_scroll.get_child(0) as Control
+		print("GAMEPLAY HUD LANDSCAPE METRICS scroll=", gameplay_scroll.size, " content_min=", diagnostic_game_content.get_combined_minimum_size(), " vertical_max=", gameplay_scroll.get_v_scroll_bar().max_value, " page=", gameplay_scroll.get_v_scroll_bar().page)
+		for diagnostic_child in diagnostic_game_content.get_children():
+			if diagnostic_child is Control:
+				var diagnostic_control := diagnostic_child as Control
+				print("GAMEPLAY HUD CHILD name=", diagnostic_control.name, " class=", diagnostic_control.get_class(), " visible=", diagnostic_control.visible, " min=", diagnostic_control.get_combined_minimum_size(), " rect=", diagnostic_control.size)
 	_check(gameplay_scroll != null and not gameplay_scroll.get_v_scroll_bar().visible, "Landscape gameplay HUD should fit without a vertical scrollbar.")
 	_check(preview_hand_panels.size() == 2, "Gameplay HUD should expose distinct dealer and player hand panels.")
 	if preview_hand_panels.size() == 2:

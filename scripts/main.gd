@@ -96,6 +96,15 @@ var root_ui: Control
 var menu_panel: PanelContainer
 var menu_title_label: Label
 var menu_subtitle_label: Label
+var menu_tagline_label: Label
+var menu_divider: HSeparator
+var menu_class_heading_label: Label
+var menu_descent_heading_label: Label
+var menu_survival_hint_label: Label
+var menu_dungeon_hint_label: Label
+var menu_settings_heading_label: Label
+var menu_footer_label: Label
+var tactical_options_label: Label
 var audio_settings_panel: PanelContainer
 var audio_settings_button: Button
 var accessibility_settings_panel: PanelContainer
@@ -186,6 +195,7 @@ func _show_gameplay_hud_preview() -> void:
 	# Build the production HUD state directly so random opening cards cannot
 	# trigger a blackjack, reward, or defeat cinematic before the screenshot.
 	gameplay_preview_mode = true
+	effects_panel.visible = true
 	mode = "survival"
 	encounter_index = 0
 	selected_class_id = "knight"
@@ -783,16 +793,18 @@ func _apply_responsive_layout() -> void:
 	var safe_right := safe_insets.z
 	var safe_bottom := safe_insets.w
 	var usable_width := maxf(200.0, viewport_size.x - safe_left - safe_right)
-	if effects_panel != null:
-		var effects_rail_max_width := _effects_rail_max_width(viewport_size.x)
-		var effects_rail_width := minf(effects_rail_max_width, maxf(200.0, usable_width - 32.0))
-		effects_panel.custom_minimum_size.x = effects_rail_width
-		effects_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		if effects_chip_row != null and not active_effects_cache.is_empty():
-			_render_effect_chips(active_effects_cache)
 	var usable_height := maxf(280.0, viewport_size.y - safe_top - safe_bottom)
 	var safe_center_offset := Vector2((safe_left - safe_right) * 0.5, (safe_top - safe_bottom) * 0.5)
 	var is_landscape := viewport_size.x > viewport_size.y
+	if effects_panel != null:
+		var effects_rail_max_width := _effects_rail_max_width(viewport_size.x)
+		var effects_rail_width := minf(effects_rail_max_width, maxf(200.0, usable_width - 32.0))
+		var effects_panel_height := maxf(48.0, effects_panel.get_combined_minimum_size().y)
+		effects_panel.custom_minimum_size = Vector2(effects_rail_width, effects_panel_height)
+		effects_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		_set_left_panel_layout(effects_panel, Vector2(effects_rail_width, effects_panel_height), safe_left + 12.0, safe_top + (82.0 if is_landscape else 96.0))
+		if effects_chip_row != null and not active_effects_cache.is_empty():
+			_render_effect_chips(active_effects_cache)
 	# Keep the landscape lobby compact without hiding controls or disabling
 	# scrolling for genuinely narrow/short displays.
 	var menu_content := menu_panel.find_child("MenuContent", true, false) as VBoxContainer
@@ -815,9 +827,18 @@ func _apply_responsive_layout() -> void:
 	else:
 		_set_centered_panel_layout(menu_panel, Vector2(menu_width, menu_height), safe_center_offset)
 	if menu_title_label != null:
-		_set_accessibility_font_size(menu_title_label, 25 if is_landscape else (29 if viewport_size.x < 520.0 else 36))
+		menu_title_label.text = "BLACKJACK REQUIEM" if is_landscape else "BLACKJACK\nREQUIEM"
+		_set_accessibility_font_size(menu_title_label, 21 if is_landscape else (29 if viewport_size.x < 520.0 else 36))
 	if menu_subtitle_label != null:
 		_set_accessibility_font_size(menu_subtitle_label, 12 if viewport_size.x < 520.0 else 14)
+	# Landscape uses a condensed hierarchy while keeping every actionable control visible.
+	for decorative_label in [menu_tagline_label, menu_subtitle_label, menu_divider, menu_survival_hint_label, menu_dungeon_hint_label, menu_settings_heading_label, menu_footer_label]:
+		if decorative_label != null:
+			decorative_label.visible = not is_landscape
+	if menu_class_heading_label != null:
+		menu_class_heading_label.visible = true
+	if menu_descent_heading_label != null:
+		menu_descent_heading_label.visible = true
 	if audio_settings_panel != null:
 		var settings_size := Vector2(minf(520.0, maxf(240.0, usable_width - 24.0)), minf(560.0, maxf(300.0, usable_height - 24.0)))
 		_set_centered_panel_layout(audio_settings_panel, settings_size, safe_center_offset)
@@ -869,7 +890,11 @@ func _apply_responsive_layout() -> void:
 	var compact := viewport_size.x < 520.0
 	if hands_container != null:
 		hands_container.vertical = true
-		hands_container.add_theme_constant_override("separation", 4)
+		hands_container.add_theme_constant_override("separation", 0)
+	if subtitle_label != null:
+		subtitle_label.visible = not is_landscape
+	if tactical_options_label != null:
+		tactical_options_label.visible = not is_landscape
 	if title_label != null:
 		_set_accessibility_font_size(title_label, 20 if compact else 25)
 	if subtitle_label != null:
@@ -879,7 +904,7 @@ func _apply_responsive_layout() -> void:
 	if enemy_health_label != null:
 		_set_accessibility_font_size(enemy_health_label, 14 if compact else 17)
 	if status_label != null:
-		_set_accessibility_font_size(status_label, 14 if compact else 17)
+		_set_accessibility_font_size(status_label, 13 if is_landscape else (14 if compact else 17))
 	_apply_accessibility_settings()
 
 func _build_3d_table() -> void:
@@ -1097,7 +1122,9 @@ func _build_interface() -> void:
 	menu_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	menu_scroll.add_child(menu_box)
 
-	menu_box.add_child(_label("A GAME OF CHANCE. A FIGHT FOR SURVIVAL.", 11, Color("#c5a46b"), HORIZONTAL_ALIGNMENT_CENTER))
+	menu_tagline_label = _label("A GAME OF CHANCE. A FIGHT FOR SURVIVAL.", 11, Color("#c5a46b"), HORIZONTAL_ALIGNMENT_CENTER)
+	menu_tagline_label.name = "MenuTagline"
+	menu_box.add_child(menu_tagline_label)
 	menu_title_label = _label("BLACKJACK\nREQUIEM", 36, Color("#f1e2c7"), HORIZONTAL_ALIGNMENT_CENTER)
 	menu_title_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.72))
 	menu_title_label.add_theme_constant_override("shadow_offset_x", 0)
@@ -1105,28 +1132,35 @@ func _build_interface() -> void:
 	menu_box.add_child(menu_title_label)
 	menu_subtitle_label = _label("EVERY HAND HAS A PRICE", 14, Color("#b99a72"), HORIZONTAL_ALIGNMENT_CENTER)
 	menu_box.add_child(menu_subtitle_label)
-	var menu_divider := HSeparator.new()
+	menu_divider = HSeparator.new()
+	menu_divider.name = "MenuDivider"
 	menu_divider.add_theme_color_override("separator", Color("#60452f"))
 	menu_box.add_child(menu_divider)
-	menu_box.add_child(_label("CHOOSE YOUR CLASS", 12, Color("#d0b88f"), HORIZONTAL_ALIGNMENT_CENTER))
+	menu_class_heading_label = _label("CHOOSE YOUR CLASS", 12, Color("#d0b88f"), HORIZONTAL_ALIGNMENT_CENTER)
+	menu_class_heading_label.name = "MenuClassHeading"
+	menu_box.add_child(menu_class_heading_label)
 	class_selector = OptionButton.new()
-	class_selector.custom_minimum_size = Vector2(360, 50)
+	class_selector.custom_minimum_size = Vector2(360, 44)
 	class_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	class_selector.item_selected.connect(_on_class_selected)
 	menu_box.add_child(class_selector)
 	_refresh_class_selector()
 
-	menu_box.add_child(_label("CHOOSE YOUR DESCENT", 12, Color("#d0b88f"), HORIZONTAL_ALIGNMENT_CENTER))
+	menu_descent_heading_label = _label("CHOOSE YOUR DESCENT", 12, Color("#d0b88f"), HORIZONTAL_ALIGNMENT_CENTER)
+	menu_descent_heading_label.name = "MenuDescentHeading"
+	menu_box.add_child(menu_descent_heading_label)
 	var survival := _button("SURVIVAL", 21)
 	survival.name = "SurvivalModeButton"
 	survival.custom_minimum_size = Vector2(130, 48)
 	survival.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	survival.add_theme_color_override("font_color", Color("#f5e7ce"))
 	survival.pressed.connect(func(): _start_game("survival"))
+	_set_button_vertical_padding(survival, 4.0)
 	menu_box.add_child(survival)
-	var survival_hint := _label("Endure the table. Build your deck. Outlast the house.", 12, Color("#a99b8b"), HORIZONTAL_ALIGNMENT_CENTER)
-	survival_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	menu_box.add_child(survival_hint)
+	menu_survival_hint_label = _label("Endure the table. Build your deck. Outlast the house.", 12, Color("#a99b8b"), HORIZONTAL_ALIGNMENT_CENTER)
+	menu_survival_hint_label.name = "SurvivalHint"
+	menu_survival_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	menu_box.add_child(menu_survival_hint_label)
 	var dungeon := _button("DUNGEON RUN", 21)
 	dungeon.name = "DungeonRunModeButton"
 	dungeon.custom_minimum_size = Vector2(130, 48)
@@ -1136,18 +1170,23 @@ func _build_interface() -> void:
 	dungeon.add_theme_stylebox_override("hover", _panel_style(Color("#3b242b"), Color("#bd7563")))
 	dungeon.add_theme_stylebox_override("pressed", _panel_style(Color("#1a1216"), Color("#bd7563")))
 	dungeon.pressed.connect(func(): _start_game("dungeon"))
+	_set_button_vertical_padding(dungeon, 4.0)
 	menu_box.add_child(dungeon)
-	var dungeon_hint := _label("Descend through hostile encounters and claim your way out.", 12, Color("#a99b8b"), HORIZONTAL_ALIGNMENT_CENTER)
-	dungeon_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	menu_box.add_child(dungeon_hint)
+	menu_dungeon_hint_label = _label("Descend through hostile encounters and claim your way out.", 12, Color("#a99b8b"), HORIZONTAL_ALIGNMENT_CENTER)
+	menu_dungeon_hint_label.name = "DungeonHint"
+	menu_dungeon_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	menu_box.add_child(menu_dungeon_hint_label)
 
 	continue_button = _button("CONTINUE RUN", 17)
 	continue_button.name = "ContinueRunButton"
 	continue_button.custom_minimum_size = Vector2(130, 48)
 	continue_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	continue_button.pressed.connect(_continue_run)
+	_set_button_vertical_padding(continue_button, 4.0)
 	menu_box.add_child(continue_button)
-	menu_box.add_child(_label("SETTINGS", 11, Color("#8e7c68"), HORIZONTAL_ALIGNMENT_CENTER))
+	menu_settings_heading_label = _label("SETTINGS", 11, Color("#8e7c68"), HORIZONTAL_ALIGNMENT_CENTER)
+	menu_settings_heading_label.name = "MenuSettingsHeading"
+	menu_box.add_child(menu_settings_heading_label)
 	var menu_utility_row := HBoxContainer.new()
 	menu_utility_row.add_theme_constant_override("separation", 10)
 	menu_box.add_child(menu_utility_row)
@@ -1155,13 +1194,17 @@ func _build_interface() -> void:
 	audio_settings_button.custom_minimum_size = Vector2(110, 44)
 	audio_settings_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	audio_settings_button.pressed.connect(_show_audio_settings)
+	_set_button_vertical_padding(audio_settings_button, 4.0)
 	menu_utility_row.add_child(audio_settings_button)
 	accessibility_settings_button = _button("ACCESSIBILITY", 14)
 	accessibility_settings_button.custom_minimum_size = Vector2(110, 44)
 	accessibility_settings_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	accessibility_settings_button.pressed.connect(_show_accessibility_settings)
+	_set_button_vertical_padding(accessibility_settings_button, 4.0)
 	menu_utility_row.add_child(accessibility_settings_button)
-	menu_box.add_child(_label("A DARK-FANTASY BLACKJACK ROGUELIKE", 10, Color("#786b5e"), HORIZONTAL_ALIGNMENT_CENTER))
+	menu_footer_label = _label("A DARK-FANTASY BLACKJACK ROGUELIKE", 10, Color("#786b5e"), HORIZONTAL_ALIGNMENT_CENTER)
+	menu_footer_label.name = "MenuFooter"
+	menu_box.add_child(menu_footer_label)
 	audio_settings_panel = PanelContainer.new()
 	audio_settings_panel.set_anchors_preset(Control.PRESET_CENTER)
 	audio_settings_panel.size = Vector2(520, 560)
@@ -1263,6 +1306,7 @@ func _build_interface() -> void:
 	top.add_child(mode_label)
 	var exit_button := _button("MENU", 14)
 	exit_button.pressed.connect(_show_menu)
+	_set_button_vertical_padding(exit_button, 4.0)
 	top.add_child(exit_button)
 
 	subtitle_label = _label("THE HOUSE ALWAYS WATCHES", 16, Color(0.78, 0.42, 0.31), HORIZONTAL_ALIGNMENT_CENTER)
@@ -1317,8 +1361,10 @@ func _build_interface() -> void:
 	effects_overflow_button.tooltip_text = "View all active effects"
 	effects_overflow_button.visible = false
 	effects_overflow_button.pressed.connect(_show_effect_overflow)
+	_set_button_vertical_padding(effects_overflow_button, 4.0)
 	effects_layout.add_child(effects_overflow_button)
-	content.add_child(effects_panel)
+	# Bounded HUD overlay: long effect lists must not increase hand/action flow height.
+	root_ui.add_child(effects_panel)
 
 	effects_overflow_popup = PanelContainer.new()
 	effects_overflow_popup.name = "EffectsOverflowPopup"
@@ -1421,19 +1467,24 @@ func _build_interface() -> void:
 	hit_button.custom_minimum_size = Vector2(170, 64)
 	_set_button_palette(hit_button, "#173c31", "#245744", "#67977b")
 	hit_button.pressed.connect(_hit)
+	_set_button_vertical_padding(hit_button, 4.0)
 	primary_controls.add_child(hit_button)
 	stand_button = _button("STAND", 18)
 	stand_button.custom_minimum_size = Vector2(170, 64)
 	_set_button_palette(stand_button, "#59451f", "#80652e", "#b3914c")
 	stand_button.pressed.connect(_stand)
+	_set_button_vertical_padding(stand_button, 4.0)
 	primary_controls.add_child(stand_button)
 	double_button = _button("DOUBLE", 18)
 	double_button.custom_minimum_size = Vector2(170, 64)
 	_set_button_palette(double_button, "#4b3024", "#70452f", "#a97850")
 	double_button.pressed.connect(_double_down)
+	_set_button_vertical_padding(double_button, 4.0)
 	primary_controls.add_child(double_button)
 
-	controls.add_child(_label("TACTICAL OPTIONS", 11, Color(0.66, 0.58, 0.45), HORIZONTAL_ALIGNMENT_CENTER))
+	tactical_options_label = _label("TACTICAL OPTIONS", 11, Color(0.66, 0.58, 0.45), HORIZONTAL_ALIGNMENT_CENTER)
+	tactical_options_label.name = "TacticalOptionsHeading"
+	controls.add_child(tactical_options_label)
 	var secondary_controls := HFlowContainer.new()
 	secondary_controls.name = "SecondaryActions"
 	secondary_controls.alignment = FlowContainer.ALIGNMENT_CENTER
@@ -1444,27 +1495,33 @@ func _build_interface() -> void:
 	split_button = _button("SPLIT", 14)
 	split_button.custom_minimum_size = Vector2(110, 48)
 	split_button.pressed.connect(_split_hand)
+	_set_button_vertical_padding(split_button, 4.0)
 	secondary_controls.add_child(split_button)
 	surrender_button = _button("SURRENDER", 14)
 	surrender_button.custom_minimum_size = Vector2(130, 48)
 	_set_button_palette(surrender_button, "#431f29", "#652d3b", "#995263")
 	surrender_button.pressed.connect(_surrender)
+	_set_button_vertical_padding(surrender_button, 4.0)
 	secondary_controls.add_child(surrender_button)
 	class_ability_button = _button("CLASS ABILITY", 13)
 	class_ability_button.custom_minimum_size = Vector2(155, 48)
 	class_ability_button.pressed.connect(_use_class_ability)
+	_set_button_vertical_padding(class_ability_button, 4.0)
 	secondary_controls.add_child(class_ability_button)
 	trump_button = _button("TRUMP: SECOND CHANCE", 13)
 	trump_button.custom_minimum_size = Vector2(185, 48)
 	trump_button.pressed.connect(_use_trump)
+	_set_button_vertical_padding(trump_button, 4.0)
 	secondary_controls.add_child(trump_button)
 	trump_cycle_button = _button("NEXT TRUMP", 13)
 	trump_cycle_button.custom_minimum_size = Vector2(120, 48)
 	trump_cycle_button.pressed.connect(_cycle_trump_card)
+	_set_button_vertical_padding(trump_cycle_button, 4.0)
 	secondary_controls.add_child(trump_cycle_button)
 	next_button = _button("NEXT HAND", 14)
 	next_button.custom_minimum_size = Vector2(140, 48)
 	next_button.pressed.connect(_next_hand)
+	_set_button_vertical_padding(next_button, 4.0)
 	secondary_controls.add_child(next_button)
 
 	upgrade_panel = PanelContainer.new()
@@ -1535,7 +1592,7 @@ func _build_interface() -> void:
 func _hand_box(heading: String) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	panel.custom_minimum_size = Vector2(1180, 134)
+	panel.custom_minimum_size = Vector2(1180, 126)
 	panel.add_theme_stylebox_override("panel", _hand_panel_style())
 	var row := HBoxContainer.new()
 	row.name = "Content"
@@ -1602,14 +1659,27 @@ func _hand_panel_style() -> StyleBoxFlat:
 	style.shadow_offset = Vector2(0, 3)
 	style.content_margin_left = 4
 	style.content_margin_right = 4
-	style.content_margin_top = 4
-	style.content_margin_bottom = 4
+	style.content_margin_top = 0
+	style.content_margin_bottom = 0
 	return style
 
 func _set_button_palette(button: Button, normal_color: String, hover_color: String, border_color: String) -> void:
 	button.add_theme_stylebox_override("normal", _panel_style(Color(normal_color), Color(border_color)))
 	button.add_theme_stylebox_override("hover", _panel_style(Color(hover_color), Color(border_color)))
 	button.add_theme_stylebox_override("pressed", _panel_style(Color("#151014"), Color(border_color)))
+	_set_button_vertical_padding(button, 4.0)
+
+func _set_button_vertical_padding(button: Button, padding: float) -> void:
+	if button == null:
+		return
+	for state in ["normal", "hover", "pressed"]:
+		var base_style := button.get_theme_stylebox(state) as StyleBoxFlat
+		if base_style == null:
+			continue
+		var compact_style := base_style.duplicate() as StyleBoxFlat
+		compact_style.content_margin_top = padding
+		compact_style.content_margin_bottom = padding
+		button.add_theme_stylebox_override(state, compact_style)
 
 func _menu_panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -1755,6 +1825,8 @@ func _show_menu() -> void:
 	_refresh_class_selector()
 	menu_panel.visible = true
 	game_panel.visible = false
+	if effects_panel != null:
+		effects_panel.visible = false
 	upgrade_panel.visible = false
 	run_summary_panel.visible = false
 	route_panel.visible = false
@@ -1850,6 +1922,8 @@ func _continue_run() -> void:
 	game_active = true
 	menu_panel.visible = false
 	game_panel.visible = true
+	if effects_panel != null:
+		effects_panel.visible = true
 	mode_label.text = "SURVIVAL" if mode == "survival" else "DUNGEON RUN"
 	_update_ui()
 	if reward_pending:
@@ -1987,6 +2061,8 @@ func _start_game(selected_mode: String) -> void:
 	game_active = true
 	menu_panel.visible = false
 	game_panel.visible = true
+	if effects_panel != null:
+		effects_panel.visible = true
 	mode_label.text = "SURVIVAL" if mode == "survival" else "DUNGEON RUN"
 	_start_encounter()
 
