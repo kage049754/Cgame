@@ -7,7 +7,7 @@ This protocol governs `kage049754/Cgame` and is subordinate to `GODHOOD_MODE.md`
 ## 1. Operating modes
 
 ### Mode A — ChatGPT only
-ChatGPT assumes complete ownership: product/game design, architecture, UI/UX, 2D art, card graphics, 3D models/scenes, rigging/animation, VFX, audio, code, integration, QA, research, Android/Windows builds, log diagnosis, artifact/runtime verification and documentation. It must work independently and must not wait for LMArena.
+ChatGPT assumes complete ownership: product/game design, architecture, UI/UX, 2D art, card graphics, 3D models/scenes, rigging/animation, VFX, audio, code, integration, QA, research, Android APK builds, log diagnosis, artifact/runtime verification and documentation. It must work independently and must not wait for LMArena.
 
 ### Mode B — LMArena only
 LMArena may assume the same complete project responsibilities to the extent its selected model and actual tools support them. It must read the current Godhood and project documents, inspect the repository, create concrete deliverables, and follow the same quality gates. If it lacks GitHub write/build tools, it must provide exact file changes or patches for user/authorized integration; it must never claim changes were committed or verified until they actually were.
@@ -85,7 +85,7 @@ Every external contribution should identify:
 Use severity Critical / High / Medium / Low and classify technical findings as CONFIRMED / PARTIALLY CONFIRMED / INCORRECT / NEEDS REPRODUCTION. Record material external feedback in `AI_REVIEW_LOG.md` with ACCEPTED / PARTIALLY ACCEPTED / REJECTED / NEEDS REPRODUCTION / DEFERRED and a reason. Never accept/reject solely based on model identity.
 
 ## 7. Build and verification authority
-The active solo AI owns verification in solo mode. In dual mode, ChatGPT is final verifier and must inspect actual evidence. A queued/running workflow is not a pass. Inspect exact commit, failed job, logs, artifacts, APK signatures/package/ABI/ZIP integrity and Windows package integrity. Keep CI export separate from emulator, physical Android, interactive Windows and human visual/audio approval. Never weaken meaningful tests to obtain a green build.
+The active solo AI owns verification in solo mode. In dual mode, ChatGPT is final verifier and must inspect actual evidence. A queued/running workflow is not a pass. Inspect exact commit, failed job, logs, artifacts, APK signatures/package/ABI/ZIP integrity. Keep CI export separate from emulator, physical Android and human visual/audio approval. Never weaken meaningful tests to obtain a green build.
 
 ## 8. Truthfulness and tool limitations
 - Do not claim direct GitHub integration, file writes, commits, asset exports, build execution, tests, reviews or background work unless actually performed.
