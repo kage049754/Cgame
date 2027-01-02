@@ -115,3 +115,12 @@ UI-005 verified: the Dealer face, both shoulders and upper torso now project abo
 - Use contrast of at least 7:1 for chip text/fill and at least 4.5:1 for markers/fill. Preserve reduced-motion behavior and full effect visibility via overflow.
 - The table felt uses near-black plum/charcoal (#1B151F), matte/high-roughness and non-metallic; the existing warm metallic rim and inlays remain.
 - Automated coverage verifies classification, markers, measured widths, overflow count and contents, tooltip preservation, safe-area bounds, accessibility scaling/contrast, no-scroll, table material and rim. Acceptance still requires exact-head Android emulator screenshots; source assertions alone are insufficient.
+
+
+## UI-005-R2 — Dealer upper-body visibility after Run #864 screenshot review
+
+- **Exact evidence:** Run #864 / 53267118333, Android runtime evidence artifact 18453780976, screenshot gameplay-hud-preview/blackjack-requiem.png at 2400×1080 (1600×720 logical). Normal lobby screenshot is blackjack-requiem.png.
+- **Finding:** The gameplay panel, effect rail, table and cards are now composed without scrolling; however the Dealer screenshot shows mainly the top hat/head, with shoulders and chest detail largely obscured by the dealer-hand panel. The prior geometric landmarks projected above the panel, but do not guarantee the actual mesh silhouette is visible. Do not use those checks alone for visual sign-off.
+- **Correction:** Increase the gameplay-only Dealer model_root scale to 1.20 while keeping its BossStage rings unchanged; reserve a 64px logical upper-body stage above the dealer cards; lower hand-panel scrim to alpha 0.12 and border to 0.46.
+- **Acceptance:** Actual screenshot must show face, both shoulders and a substantial upper-torso/medallion silhouette above the dealer band; the table remains visible, all cards are legible, primary/secondary action rows remain intact, and the 1600×720 gameplay content has no vertical scroll. Keep compact 640×360 effect rail safe-area/overflow coverage and physical-device review separate.
+- **Status:** In progress pending exact-head emulator screenshot and source/CI regression verification.

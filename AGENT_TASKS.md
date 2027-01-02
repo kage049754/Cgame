@@ -1146,3 +1146,13 @@ A workstream report is a claim, not evidence. ChatGPT review must inspect diffs,
 - **Evidence required:** Exact commit and CI run/job IDs, complete Godot test logs, APK SHA-256/signature/package/ABI/ZIP results, emulator screenshots at 2400×1080 (1600×720 logical), screenshot inspection, process markers/PID and app-scoped logcat, QA-019 save smoke evidence.
 - **Owner:** ChatGPT only.
 - **Status:** In progress. Task contract recorded before implementation. The starting mainline Run #862 completed successfully on `d0f204064641235d6e45b25c3c6570b78ba3209c`; its three jobs passed the existing Android/Windows matrix. Windows remains historical and will be removed from the active target pipeline in this task.
+
+
+## UI-005-R2 — Exact screenshot Dealer silhouette visibility correction
+
+- **Priority:** P0 visual acceptance blocker within AND-UI-001.
+- **Observed evidence:** Run #864 / 53267118333, artifact 18453780976, gameplay HUD screenshot at 2400×1080. The Dealer model is present and its projected shoulder landmark assertions pass, but the rendered screenshot shows mostly the hat/head; the upper torso blends into/behind the opaque dealer-hand band. Therefore UI-005 is not visually accepted on this branch yet.
+- **Implementation:** Scale only the Dealer's model_root to 1.20 (leave opponent-stage rings/platform at the current size), increase the gameplay opponent-stage spacer from 48 to 64 logical pixels, reduce hand-panel background alpha from 0.22 to 0.12 and border alpha from 0.52 to 0.46. Keep all card dimensions, actions, touch targets, combat rules and save behavior unchanged.
+- **Regression:** Require 64px stage, Dealer face/shoulders at least 18 logical px above dealer-panel top, upper torso/medallion at least 16 logical px above it, projected shoulder width at least the previous measured 36.8px threshold, gameplay-only model scale ≥1.19, and panel alpha ≤0.14 / border alpha ≤0.48. Preserve the no-scroll and 640/1280/1600/1920 layout checks.
+- **Visual acceptance:** Inspect a fresh exact-head gameplay screenshot. The face, both shoulders and substantial upper torso/medallion must be plainly visible above the dealer hand panel; the character must not look like only a hat/head peeking over the cards. The table remains legible behind the translucent bands and the card faces remain the focal element.
+- **Status:** In progress. Exact-head CI and screenshot review required; do not claim visual verification from geometry assertions alone.

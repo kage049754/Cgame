@@ -974,6 +974,10 @@ func _build_3d_table() -> void:
 	opponent_visuals.scale = Vector3(0.66, 0.66, 0.66)
 	opponent_home_transform = opponent_visuals.transform
 	add_child(opponent_visuals)
+	var initial_dealer_model_root := opponent_visuals.get("model_root") as Node3D
+	if initial_dealer_model_root != null:
+		# Scale the character alone; the stage rings remain grounded at their original size.
+		initial_dealer_model_root.scale = Vector3.ONE * 1.20
 
 func _add_dressing_mesh(parent: Node3D, node_name: String, mesh: Mesh, position: Vector3, material: Material, rotation_degrees: Vector3 = Vector3.ZERO) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
@@ -1417,7 +1421,7 @@ func _build_interface() -> void:
 
 	var opponent_stage_spacer := Control.new()
 	opponent_stage_spacer.name = "OpponentStageSpacer"
-	opponent_stage_spacer.custom_minimum_size.y = 48.0
+	opponent_stage_spacer.custom_minimum_size.y = 64.0
 	opponent_stage_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_child(opponent_stage_spacer)
 
@@ -1650,8 +1654,8 @@ func _button(value: String, font_size: int) -> Button:
 
 func _hand_panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.025, 0.075, 0.060, 0.22)
-	style.border_color = Color(0.46, 0.36, 0.22, 0.52)
+	style.bg_color = Color(0.025, 0.075, 0.060, 0.12)
+	style.border_color = Color(0.46, 0.36, 0.22, 0.46)
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(14)
 	style.shadow_color = Color(0.0, 0.0, 0.0, 0.22)
@@ -2098,6 +2102,10 @@ func _set_opponent_scene(opponent_name: String) -> void:
 	var replacement := selected_scene.instantiate() as Node3D
 	replacement.transform = previous_transform
 	parent.add_child(replacement)
+	if opponent_name == "THE DEALER":
+		var replacement_model_root := replacement.get("model_root") as Node3D
+		if replacement_model_root != null:
+			replacement_model_root.scale = Vector3.ONE * 1.20
 	if previous != null:
 		previous.queue_free()
 	opponent_visuals = replacement

@@ -340,3 +340,11 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Quality gates:** Retain platform-neutral logic/save tests; require Android ARM64 package/signature/ABI/ZIP verification, x86_64 emulator runtime/visual review, Android default-path save/Continue smoke, and separate physical-device validation.
 - **Revisit:** Only if the user explicitly changes the supported platform decision.
 - **Owner:** ChatGPT.
+
+
+## UI-005-R2 — Separate Dealer model scale from stage scale (2 January 2027)
+
+- **Context:** Run #864's automated geometry checks passed, but the actual 2400×1080 gameplay screenshot still showed mostly the Dealer hat/head above the card band. This demonstrates that landmark positions alone do not prove the rendered upper-body silhouette is visually distinct.
+- **Decision:** Enlarge the Dealer's model_root to 1.20 only in gameplay, leaving the parent OpponentVisuals transform and BossStage ring sizes unchanged. Increase the 2D opponent stage gap to 64 logical px, and lower hand panel scrim/border alpha to 0.12/0.46.
+- **Alternatives rejected:** Scaling the complete OpponentVisuals root (would also enlarge/floating-scale the floor/rings); reducing card size (conflicts with the established 88×126 logical target); relaxing the no-scroll or silhouette assertions.
+- **Verification:** Exact-head Android emulator screenshot must be inspected. Regression checks preserve 88×126 cards, 64dp/48dp controls, no-scroll, safe-area, compact effects-rail and stage-projection guarantees.

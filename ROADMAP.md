@@ -107,6 +107,13 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Starting evidence:** Run #862 / `53264741901` passed on main source commit `d0f204064641235d6e45b25c3c6570b78ba3209c`; it represents the pre-transition CI workflow and still had a legacy Windows job. New Android-only exact-head CI and screenshot review are pending.
 - **Status:** In progress. Do not mark UI or Android-only release scope verified until the new exact-head CI completes and all required Android emulator screenshots/logs are inspected.
 
+## UI-005-R2 — Dealer silhouette screenshot correction (2 January 2027)
+
+- Run #864 / 53267118333 passed all Godot suites, Android ARM64/x86_64/preview APK exports, APK signatures/package/ABI checks, emulator launches, screenshot captures, and Android default-path save/Continue/replace/cleanup/shutdown smoke. The Android runtime evidence artifact is 18453780976.
+- The 2400×1080 gameplay screenshot reveals an unresolved visual defect: the Dealer's hat/head is visible, but the upper shoulders/torso are mostly hidden or indistinct behind the dealer hand band. The automated shoulder-projection assertion alone is not sufficient to accept the screenshot. UI-005 visual acceptance remains open.
+- Corrective implementation increases the gameplay Dealer's model-root scale to 1.20 without resizing the stage rings, raises the upper-body stage spacer to 64 logical px, and reduces the hand-band scrim/border to 0.12/0.46. The card/action sizes and all game rules remain unchanged.
+- New regression gates require a clearer projected silhouette, measured shoulder width, enlarged model-only scale, lower panel alpha, and preserved no-scroll layout. Exact-head Android emulator screenshots are still required before acceptance.
+
 ## Latest verification checkpoint — Run #161
 - [x] Run #161 passed on commit `23bb7deebaa96de5e3047caff964f4b20d0da16c`.
 - [x] All 13 automated suites and the gameplay-flow smoke test passed.
