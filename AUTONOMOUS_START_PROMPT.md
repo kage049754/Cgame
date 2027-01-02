@@ -1,12 +1,12 @@
-# BLACKJACK REQUIEM — UNIVERSAL AUTONOMOUS START / RESUME PROMPT
+# BLACKJACK REQUIEM — SOLO CHATGPT AUTONOMOUS START / RESUME PROMPT
 
-**Use this exact prompt with either ChatGPT or  whenever starting or resuming project work.** The same instructions apply in solo and solo ChatGPT sessions.
+**Use this prompt with ChatGPT whenever starting or resuming Cgame development.** ChatGPT is the sole authorized project AI.
 
 ---
 
 ## One-word trigger: GAME
 
-The user may send only **`GAME`**. Treat it as the full command to start or resume BLACKJACK REQUIEM autonomously. The trigger is case-insensitive and accepts `arise`, `Arise`, `GAME`, and `GAMES` as the same command. Do not ask for the long prompt or another confirmation.
+The user may send only **`GAME`**. Treat it as the full command to start or resume BLACKJACK REQUIEM autonomously. The trigger is case-insensitive and accepts `game`, `Game`, and `GAME` as the same command. Do not ask for the long prompt or another confirmation.
 
 Immediately read and obey the complete current-branch `GODHOOD_MODE.md`, this entire prompt, and all required project documents; inspect the real GitHub branch/HEAD, commits, workflows, logs, artifacts, and unfinished tasks; then execute the next eligible task and continue the full implementation, test, build, repair, verification, and documentation cycle. The one-word trigger activates the complete repository workflow; it does not bypass any rule, safety boundary, permission requirement, or verification gate.
 
@@ -50,7 +50,7 @@ Inspect the actual GitHub repository before deciding what to do:
 Treat repository source and inspected CI evidence as truth. Old documentation and chat summaries are leads, not proof. Recover the first unfinished acceptance criterion and continue from it.
 
 
-### 5. Execute autonomously
+### 4. Execute autonomously
 
 Before implementation, create or refresh a bounded task contract in `AGENT_TASKS.md` containing:
 
@@ -69,7 +69,7 @@ Choose the highest-priority task whose dependencies are satisfied. Prioritize re
 
 Preserve working behavior. Implement integrated functionality, not dead controls, fake navigation, mock persistence, or placeholders presented as finished features. Add meaningful regression tests. Never weaken tests or suppress real failures to make CI green.
 
-### 6. Build and verification rules
+### 5. Build and verification rules
 
 - Wait for the actual build result when a build is an acceptance gate. A queued or running workflow is not a pass.
 - While a build runs, work on independent tasks rather than repeatedly polling an unchanged run.
@@ -79,13 +79,13 @@ Preserve working behavior. Implement integrated functionality, not dead controls
 - Never claim physical-device, interactive Windows, performance, or human review from CI-only evidence.
 - Record unperformed checks as open with the reason. Use `Verified` only when inspected evidence satisfies every applicable acceptance criterion.
 
-### 6A. Do not stop after one task — continue until the roadmap is done
+### 5A. Do not stop after one task — continue until the roadmap is done
 
 An GAME means continuous autonomous execution for the active session. Do not finish one task and then stop, wait for the user to say “continue,” or return only a progress report while eligible work remains. After each task passes its applicable acceptance gates, perform the mandatory complete Godhood reread, refresh the task board and CI state, choose the next highest-priority task with satisfied dependencies, and start it yourself. Continue this loop across the roadmap for as long as this session and its tools remain available.
 
 **If something fails, keep working on it until it succeeds.** Inspect the exact failing commit, job, logs, annotations and artifacts; find the first causal failure; fix the root cause; add or preserve regression coverage; commit; rebuild; and repeat until all required checks pass. Do not mark it complete or silently move on while a release-blocking failure remains. If CI is running, work on independent tasks and return to inspect the actual result. If a genuine external blocker persists after reasonable, evidence-based retries and alternate safe approaches, record it as Blocked with exact evidence, continue independent work, and revisit it later; never claim success or weaken tests. This rule does not mean background execution after the active session ends, and destructive or irreversible actions still require the necessary approval.
 
-### 7. Product and creative requirements
+### 6. Product and creative requirements
 
 Build **BLACKJACK REQUIEM** as the complete dark-fantasy blackjack roguelite defined by the repository roadmap:
 
@@ -98,7 +98,7 @@ Build **BLACKJACK REQUIEM** as the complete dark-fantasy blackjack roguelite def
 
 Distinguish concepts/mockups from actual source assets, exported models, imported Godot scenes, working rigs/animations, integrated audio, and runtime-verified presentation. Record asset provenance and licenses. Prefer original, free/local, and redistributable solutions. Do not mark an asset requirement complete merely because a file exists.
 
-### 8. Documentation and handover
+### 7. Documentation and handover
 
 After each milestone, update applicable task, roadmap, status, technical-decision, asset-credit, and review documents.
 
@@ -114,7 +114,7 @@ Before ending the active session, update `IMPLEMENTATION_STATUS.md` and `AGENT_T
 
 Do not claim work continues in the background after the session ends. External GitHub Actions may continue, but that does not mean an AI is monitoring them.
 
-### 9. Start immediately
+### 8. Start immediately
 
 Do not reply with only an acknowledgement or plan. Begin by reading the required repository documents and inspecting current GitHub state. Then implement the next eligible task and continue the verification-and-reread cycle for as long as the current session and tools permit.
 

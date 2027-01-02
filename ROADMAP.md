@@ -1,8 +1,10 @@
 # BLACKJACK REQUIEM — Living Roadmap
 
-## AI operating model
+## Solo ChatGPT operating model
 
-The only active AI owns the complete project workload. ChatGPT alone must handle design, UI/2D graphics, 3D assets, gameplay, code, integration, QA, builds and verification. LMArena alone may assume the same full role within its actual tools. When both are active, ChatGPT leads implementation and final verification while LMArena contributes original creative/technical work and challenges. No automatic inactivity detection or background takeover is assumed. See [GODHOOD_MODE.md](GODHOOD_MODE.md), [AI_COLLABORATION_PROTOCOL.md](AI_COLLABORATION_PROTOCOL.md), [AUTONOMOUS_START_PROMPT.md](AUTONOMOUS_START_PROMPT.md), and [AI_REVIEW_LOG.md](AI_REVIEW_LOG.md).
+ChatGPT is the sole authorized AI developer for Cgame and owns every project workstream: game design, gameplay, architecture, UI/UX, 2D and 3D art, animation, VFX, audio, code, integration, QA, research, security, accessibility, Android/Windows build work, log diagnosis, artifact/runtime verification, and documentation.
+
+Do not assign work to, wait for, or request reviews from another AI. There is no active multi-AI collaboration protocol, shared discussion channel, or AI activity heartbeat. The canonical one-word start/resume command is **`GAME`** (case-insensitive). See [GAME_COMMAND.md](GAME_COMMAND.md), [GODHOOD_MODE.md](GODHOOD_MODE.md), and [AUTONOMOUS_START_PROMPT.md](AUTONOMOUS_START_PROMPT.md).
 
 ## Governance — GOV-002 solo ChatGPT and GAME command
 
@@ -263,7 +265,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 ## Engineering governance and release-quality system
 
 - [x] Mandatory AI startup read and per-task full Godhood reread gate.
-- [x] Two-AI collaboration model: ChatGPT builds, LMArena challenges, ChatGPT improves and verifies.
+- [x] Solo ChatGPT ownership, continuous execution, task contracts, evidence-based verification, and per-task Godhood reread.
 - [x] Task contracts, dependency-aware prioritization, and automatic next-task selection rules.
 - [x] No-false-completion verification ladder and evidence-based task acceptance.
 - [x] Build failure root-cause investigation, regression coverage, bounded retries, and artifact verification policy.
@@ -825,13 +827,13 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 ## QA-016 — Active-run save integrity hardening (19 December 2026)
 - **Implemented:** Save writes are staged and validated before the current save is moved aside. A `.bak` recovery path protects the last known-good snapshot across the two-step replacement used to accommodate Godot 4.4.1 Windows rename semantics. Missing/corrupt primary saves recover from a valid backup.
 - **Regression coverage:** Existing round-trip and validation suites plus overwrite, invalid replacement preservation, stale temporary cleanup, missing-primary recovery and corrupt-primary recovery.
-- **Status:** Verified for the current main source/workflow tree in Run #730 (all three jobs passed). The run's tested commit is c9dc11e; current main HEAD differs only in generated AI_ACTIVITY.md. Physical power-loss/storage-interruption behavior remains open.
+- **Status:** Verified for the current main source/workflow tree in Run #730 (all three jobs passed). The run's tested commit was c9dc11e; the then-current HEAD differed only in an AI activity snapshot. The activity heartbeat has since been removed from the solo project governance. Physical power-loss/storage-interruption behavior remains open.
 
 
 ## QA-017 — Windows exported-app default-path save/continue smoke
 
 - **Priority:** P1 platform-specific save/resume coverage.
-- **Decision:** Accept LMArena's test concept; ChatGPT will port an isolated version onto current main. Do not merge the divergent LMArena branch.
+- **Historical decision:** The default-path save/Continue smoke idea was first explored on a separate branch. Current main owns the integrated implementation and verification; no external-AI review or assignment is active.
 - **Contract:** Verify default user://active_run.json save, Continue Run menu visibility, restoration, replacement with distinguishable state, second restoration, cleanup, and a marker-gated Windows exported-runtime job.
 - **Out of scope:** Save-format or ActiveRunStore algorithm changes, process-restart claims, interactive Windows testing, Android device testing, and power-loss durability.
 - **Status:** Superseded by the completed QA-017 implementation and verification record below. QA-016 remains verified; physical power-loss remains open.

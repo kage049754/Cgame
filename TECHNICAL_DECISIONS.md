@@ -323,3 +323,10 @@ Separate confirmed facts, measured results, assumptions, and recommendations. Do
 - **Scope:** Governance and documentation only; no gameplay code, meaningful tests, assets, export settings, release-platform configuration, or Godot CI workflow changes.
 - **Verification:** Confirm deleted paths are absent; read back all changed instructions; inspect exact commit diff and actual Actions result. A documentation update does not certify a new game build.
 - **Revisit:** Only if the user explicitly authorizes a different project operating model.
+
+
+## GOV-002 implementation cleanup — remove orphaned heartbeat helper and repair command aliases (2 January 2027)
+
+- **Finding:** Removing the scheduled activity workflow and AI activity snapshot left `scripts/ci/ai_activity.py` and `tests/ci/test_ai_activity.py` with no remaining workflow or source caller. The active prompt also retained malformed legacy aliases from a broad command-name replacement.
+- **Decision:** Remove the two orphaned helper/test files. Correct all active start/resume instructions so the only one-word trigger is `GAME`, with case-insensitive forms `game`, `Game`, and `GAME`. Keep `ARISE_COMMAND.md` only as a deprecated compatibility link.
+- **Verification:** Confirm exact GitHub read-back, tree absence for every removed path, no remaining active collaboration/heartbeat references, and the post-change GitHub Actions result. No gameplay code or test logic is changed.

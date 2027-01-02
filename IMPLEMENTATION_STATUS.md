@@ -2,6 +2,22 @@
 
 - **Canonical command:** `GAME` (case-insensitive: `game`, `Game`, `GAME`).
 - **Ownership:** ChatGPT is the sole authorized AI developer and owns every workstream. No second AI, collaborator review, shared discussion thread, or AI activity heartbeat is part of the active workflow.
+- **Verified repository commit:** `c6aa19dfba5eef065f3de23a7807807f74dc717f` switched the start/resume command to GAME and removed the collaboration/communication/review documents, AI activity snapshot, and heartbeat workflow.
+- **Godot validation:** Run #861 / [53263680900](https://github.com/kage049754/Cgame/actions/runs/53263680900) completed successfully on commit `c6aa19dfba5eef065f3de23a7807807f74dc717f`. All three jobs passed: main import/rules/game-flow/Android+Windows exports; Windows exported-app runtime; Android API 34 emulator runtime.
+- **Main validation:** All registered Godot suites and game-flow passed. Android ARM64 debug and x86_64 emulator APK exports passed signature/package/ABI/ZIP checks; Windows x64 export passed.
+- **Windows runtime:** Exit code 0; 1.88 seconds; default-path save/replace/Continue Run smoke passed; Windows active-run store suite passed all 10 suites. Artifact `18452630500`.
+- **Android emulator runtime:** Main app plus card-art, Dealer, Shark, and Reaper preview paths reached their readiness markers, retained their PID after screenshot, and showed no fatal exception, Godot/script error, ANR, or resource-leak marker. Runtime evidence artifact `18452705833`.
+- **Build artifacts:** Android debug `18450724591`; Android emulator x86_64 `18451996255`; card-art preview `18452155952`; Dealer preview `18452515067`; Shark preview `18451452614`; Reaper preview `18451836628`; Windows x64 `18450794520`. Downloaded Android/Windows package archives passed ZIP integrity; contained APK included `lib/arm64-v8a`; Windows executable was PE32+ x86-64.
+- **Release boundaries still open:** Physical Android gameplay, interactive Windows gameplay, process-restart/power-loss save durability, sustained physical-device performance, and human visual/audio review.
+- **Current task:** Complete solo-only cleanup by fixing stale command aliases, removing orphaned heartbeat helpers, and aligning the roadmap/task board. This is documentation/tooling only; no gameplay-source change is included.
+- **Next development task:** Port and verify the mobile-first lobby/gameplay layout foundation against main while preserving current Android and Windows CI coverage.
+
+---
+
+## 2 January 2027 — GOV-002 solo ChatGPT operating model
+
+- **Canonical command:** `GAME` (case-insensitive: `game`, `Game`, `GAME`).
+- **Ownership:** ChatGPT is the sole authorized AI developer and owns every workstream. No second AI, collaborator review, shared discussion thread, or AI activity heartbeat is part of the active workflow.
 - **Repository baseline:** `main`; pre-change HEAD `8439b24510ee706bedf0e37d132f3ad2681601c3`. Latest verified game-build evidence found: Godot CI Run #745 / `50366971402`, source commit `7337f69e3004e954c09869d49e89806cb063780b`, all three jobs passed. Later January 2 commits were automated heartbeat updates, not game builds.
 - **Scope:** Governance/documentation only. Collaboration protocol, communication log, review log, AI activity status and its heartbeat workflow are being removed. Historical issues/commits are retained.
 - **Release boundaries still open:** Physical Android gameplay, interactive Windows gameplay, process-restart/power-loss save durability, sustained physical-device performance, and human visual/audio review.
