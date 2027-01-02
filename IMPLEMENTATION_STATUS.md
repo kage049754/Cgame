@@ -1,28 +1,19 @@
-## 2 January 2027 — GOV-002 solo ChatGPT operating model
+# Current Implementation Checkpoint — 2 January 2027
 
-- **Canonical command:** `GAME` (case-insensitive: `game`, `Game`, `GAME`).
-- **Ownership:** ChatGPT is the sole authorized AI developer and owns every workstream. No second AI, collaborator review, shared discussion thread, or AI activity heartbeat is part of the active workflow.
-- **Verified repository commit:** `c6aa19dfba5eef065f3de23a7807807f74dc717f` switched the start/resume command to GAME and removed the collaboration/communication/review documents, AI activity snapshot, and heartbeat workflow.
-- **Godot validation:** Run #861 / [53263680900](https://github.com/kage049754/Cgame/actions/runs/53263680900) completed successfully on commit `c6aa19dfba5eef065f3de23a7807807f74dc717f`. All three jobs passed: main import/rules/game-flow/Android+Windows exports; Windows exported-app runtime; Android API 34 emulator runtime.
-- **Main validation:** All registered Godot suites and game-flow passed. Android ARM64 debug and x86_64 emulator APK exports passed signature/package/ABI/ZIP checks; Windows x64 export passed.
-- **Windows runtime:** Exit code 0; 1.88 seconds; default-path save/replace/Continue Run smoke passed; Windows active-run store suite passed all 10 suites. Artifact `18452630500`.
-- **Android emulator runtime:** Main app plus card-art, Dealer, Shark, and Reaper preview paths reached their readiness markers, retained their PID after screenshot, and showed no fatal exception, Godot/script error, ANR, or resource-leak marker. Runtime evidence artifact `18452705833`.
-- **Build artifacts:** Android debug `18450724591`; Android emulator x86_64 `18451996255`; card-art preview `18452155952`; Dealer preview `18452515067`; Shark preview `18451452614`; Reaper preview `18451836628`; Windows x64 `18450794520`. Downloaded Android/Windows package archives passed ZIP integrity; contained APK included `lib/arm64-v8a`; Windows executable was PE32+ x86-64.
-- **Release boundaries still open:** Physical Android gameplay, interactive Windows gameplay, process-restart/power-loss save durability, sustained physical-device performance, and human visual/audio review.
-- **Current task:** Complete solo-only cleanup by fixing stale command aliases, removing orphaned heartbeat helpers, and aligning the roadmap/task board. This is documentation/tooling only; no gameplay-source change is included.
-- **Next development task:** Port and verify the mobile-first lobby/gameplay layout foundation against main while preserving current Android and Windows CI coverage.
+## AND-UI-001 — Android-only platform and mobile UI integration
 
----
-
-## 2 January 2027 — GOV-002 solo ChatGPT operating model
-
-- **Canonical command:** `GAME` (case-insensitive: `game`, `Game`, `GAME`).
-- **Ownership:** ChatGPT is the sole authorized AI developer and owns every workstream. No second AI, collaborator review, shared discussion thread, or AI activity heartbeat is part of the active workflow.
-- **Repository baseline:** `main`; pre-change HEAD `8439b24510ee706bedf0e37d132f3ad2681601c3`. Latest verified game-build evidence found: Godot CI Run #745 / `50366971402`, source commit `7337f69e3004e954c09869d49e89806cb063780b`, all three jobs passed. Later January 2 commits were automated heartbeat updates, not game builds.
-- **Scope:** Governance/documentation only. Collaboration protocol, communication log, review log, AI activity status and its heartbeat workflow are being removed. Historical issues/commits are retained.
-- **Release boundaries still open:** Physical Android gameplay, interactive Windows gameplay, process-restart/power-loss save durability, sustained physical-device performance, and human visual/audio review.
-- **Verification state:** Read-back and the real post-push Actions outcome are pending. No new Godot build or gameplay test is claimed by this documentation change.
-- **Next action:** Verify changed/deleted paths and the exact commit diff; inspect any Actions runs triggered by the push; then resume the highest-priority unfinished gameplay/platform task.
+- **Active branch:** `game/android-only-ui-redesign`.
+- **Base main SHA:** `d0f204064641235d6e45b25c3c6570b78ba3209c`.
+- **Task contract commit:** `755308fb3821f744f6bc859f170ca8aa6f96babd`.
+- **Baseline CI:** Run #862 / [53264741901](https://github.com/kage049754/Cgame/actions/runs/53264741901) completed successfully on the base source. Main Godot/test/export job, legacy Windows runtime job, and Android API 34 emulator job all passed. This is baseline evidence only; the legacy Windows job will be removed by this task.
+- **Product platform:** Android ARM64 is the only distributable target; x86_64 is emulator-only CI. Windows export/runtime/release gates are retired.
+- **Implementation in progress:** Port the mobile lobby, active gameplay HUD, deterministic no-save preview, semantic effects rail, plum-charcoal table, Android export/preset matrix, and Android default-path save/Continue smoke. Preserve existing gameplay/save behavior and regression coverage.
+- **Run #864 baseline:** 53267118333 passed on pre-R2 commit 5638b0b1ff59dbac5bb984d7b2a7b2142f16b27f. All Godot suites and Android exports passed. Emulator normal/card art/Dealer/Shark/Reaper/gameplay HUD and save-smoke paths passed. Artifact 18453780976 was downloaded and inspected. Save smoke logged SAVE/CONTINUE/RESTORE, CLEANUP and AudioDirector SHUTDOWN markers and exited SIGNALED(9) after the app's graceful quit sequence; no crash or ANR was recorded.
+- **Visual review:** The exact gameplay screenshot is not yet acceptable: only the Dealer's hat/head is clearly visible above the cards; the upper torso/shoulders blend behind the dealer hand panel. Geometry assertions alone did not catch the screenshot quality defect.
+- **Corrective task:** UI-005-R2 enlarges the gameplay Dealer model root to 1.20 (not the stage), increases the stage gap to 64 logical px, and reduces hand-panel alpha/border to 0.12/0.46. New screenshot and no-scroll regression evidence pending.
+- **Acceptance pending:** Exact-head Android-only CI; APK signature/package/ABI/ZIP checks; API 34 emulator install/launch/screenshot/logcat for normal and preview paths; default-path save/Continue/replace/cleanup/shutdown markers; inspect the corrected gameplay/lobby screenshots from the exact build.
+- **Not claimed:** Physical Android gameplay, touch ergonomics, tablet/human usability, sustained performance/thermal behavior, power-loss durability, or human art/audio sign-off.
+- **Next action:** Complete source/test/workflow/preset/documentation port; open PR to main; inspect complete CI logs/artifacts and fix any failure before merge.
 
 ---
 
@@ -105,15 +96,16 @@ Physical haptic behavior, device-level contrast/readability, focus/navigation, a
 
 ## Next priorities
 
-1. Android emulator installation and gameplay validation.
+1. Android emulator install/launch and the exact gameplay/lobby screenshot review for the latest Android-only main commit.
 2. Physical Android device installation and gameplay validation, separate from emulator testing.
-3. Mobile safe areas, aspect ratios, touch targets, readability, performance, memory, and haptic checks on real hardware.
-4. Windows executable runtime launch and gameplay validation.
-5. Replace procedural opponent prototypes with production-quality Dealer, Shark, and Reaper models, materials, staged scenes, rigs, and full reaction choreography.
-6. Original numeric-card illustrations, alternate card backs, and complete casino/environment art.
-7. Designed/recorded music, ambience, and sound effects.
-8. Complete attack, stand, damage, healing, ability, victory, defeat, and boss-transition choreography.
+3. Mobile safe areas, portrait/landscape/tablet aspect ratios, touch targets, readability, text scaling and haptics on real hardware.
+4. Sustained frame-time, memory, battery and thermal measurements on physical Android devices.
+5. Save/continue/recovery validation, including process restart and storage-interruption durability.
+6. Production Dealer/Shark/Reaper models, materials, rigs, staged scenes and reaction choreography.
+7. Original numeric-card illustrations, alternate card backs, and complete casino/environment art.
+8. Designed/recorded music, ambience, sound effects, and the remaining attack/result cinematics.
 9. Broader accessibility polish, including focus/navigation and device-level validation.
+
 
 ## Release verification boundaries
 

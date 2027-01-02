@@ -23,11 +23,8 @@ A release is ready only when every applicable gate is verified or explicitly doc
 - [ ] Physical Android installation and gameplay verified separately.
 - [ ] Touch controls, safe areas, aspect ratios, readability, audio, accessibility, performance, and memory checked.
 
-## Windows
-- [ ] Windows x86-64 package exported from the release commit.
-- [ ] Executable and archive integrity verified.
-- [ ] Actual Windows launch and interactive gameplay verified (not only headless startup).
-- [ ] Controls, display/window behavior, save/recovery, audio, accessibility, performance, and stability checked.
+## Retired platform
+Windows is not a supported target. Do not export, test, or release a Windows package. Historical Windows evidence in older records is not part of current release acceptance.
 
 ## Product quality and release materials
 - [ ] Survival and Dungeon Run end-to-end paths verified.
@@ -40,7 +37,28 @@ A release is ready only when every applicable gate is verified or explicitly doc
 ## Sign-off record
 - **Release version / commit:**
 - **Android artifact / workflow:**
-- **Windows artifact / workflow:**
 - **Outstanding limitations:**
 - **Evidence reviewed by coordinator:**
 - **Decision:** Not ready / Ready with documented limitations / Ready
+
+
+## Android-only release scope (19 December 2026)
+
+- [ ] Confirm exact release commit and passing Godot/game-flow/save/recovery suites.
+- [ ] Export Android ARM64 APK from that exact commit.
+- [ ] Verify APK ZIP integrity, package ID, signature, version, and ARM64 native libraries.
+- [ ] Export and verify Android x86_64 emulator APK.
+- [ ] Install and launch on Android emulator; verify game flow, process survival, logcat, and screenshots.
+- [ ] Review visual quality on phone-sized portrait and landscape layouts, plus tablet/large aspect ratios.
+- [ ] Verify safe areas, notch/cutout handling, readable text, minimum touch targets, audio, accessibility, performance, and memory.
+- [ ] Install and play on a physical Android device; record device model, Android version, APK SHA-256, and test evidence. Do not substitute emulator evidence.
+- [ ] Verify Survival and Dungeon Run end-to-end, save/continue/recovery, rewards, settings, and app lifecycle.
+- [ ] Record artifact IDs, checksums, workflow URL, commit SHA, known limitations, and release decision.
+
+**Windows:** Not a supported target. No Windows executable or Windows release gate is required.
+
+
+## Android default-path save smoke status
+
+- Pre-UI-005 run 50444962279 passed all three app markers, save/Continue/restore/replace/cleanup, process termination and fatal/Godot/script/ANR checks. Artifact 17292711183 records SIGNALED status=9 after GodotActivity's force-quit log; no CRASH/ANR.
+- Rebased QA-019 changes onto the UI-005 merged head. Do not release until the combined exact-head PR run repeats APK package/signature/ABI/ZIP checks and emulator save-smoke evidence.

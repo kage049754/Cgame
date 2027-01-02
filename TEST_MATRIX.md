@@ -1,21 +1,23 @@
 # Test Matrix — BLACKJACK REQUIEM
 
-Use this matrix to distinguish automated checks from actual platform/runtime validation. Update evidence only after inspecting the result.
+Use this matrix to distinguish automated checks from actual Android runtime validation. Update evidence only after inspecting the result.
 
-| Area | Automated / CI coverage | Android emulator | Physical Android | Windows headless | Windows interactive |
-|---|---|---|---|---|---|
-| Import / startup | Record workflow and commit | Open | Open | Open | Open |
-| Core blackjack / combat | Record suite and run | Open | Open | Open | Open |
-| Survival / Dungeon flow | Record game-flow evidence | Open | Open | Open | Open |
-| Save / continue / recovery | QA-016 suites and QA-017 default-path app smoke passed in Run #745; Windows store suite passed 10 suites | Five-path emulator install/launch smoke passed; emulator interaction with real save/continue remains unclaimed | Open | QA-017 exported-app save/replace/Continue passed in Run #745 | Open |
-| Touch / keyboard / controller | Automated where practical | Open | Open | Open | Open |
-| Safe areas / aspect ratios | Geometry tests | Open | Open | N/A | Open |
-| Audio / settings | Record integration tests | Open | Open | Open | Open |
-| Accessibility | Record settings tests | Open | Open | Open | Open |
-| Performance / memory | Run #608 emulator telemetry; raw/summary matched | Emulator-only baseline recorded (API 34 x86_64) | Open | Open | Open |
-| Card-art / court portraits | Run #607 card-art suite; 12 unique J/Q/K SVG mappings; 256×320 imports; gallery screenshot | Emulator gallery inspected (Run #607) | Open | Headless load | Open |
-| Package / export integrity | Record artifact and checks | APK checks | APK checks | Export checks | Export checks |
-| Long-session / stability | Automated soak where practical | Open | Open | Open | Open |
+| Area | Automated / CI coverage | Android emulator | Physical Android | Status |
+|---|---|---|---|---|
+| Import / startup | Godot headless import and scene-ready tests | Install, launch, process survival and scene-ready marker | Open | In progress |
+| Core blackjack / combat | Rules, effects, class, progression and game-flow suites | Deterministic gameplay HUD and normal launch paths | Open | In progress |
+| Survival / Dungeon flow | Full game-flow and Dungeon route suites | Emulator gameplay path; inspect both modes | Open | In progress |
+| Save / continue / recovery | ActiveRunStore suite; QA-019 Android default-path app smoke pending | QA-019 must verify save, replacement, Continue Run and cleanup | Open | In progress |
+| Touch / keyboard / controller | Layout and input tests where practical | Android touch targets, thumb reach and supported input paths | Open | Open |
+| Safe areas / aspect ratios | Geometry and safe-area tests | Landscape phone plus tablet/large-aspect screenshot checks | Open | In progress |
+| Audio / settings | AudioDirector, state-routing and settings tests | Emulator playback/state checks; listening review remains open | Open | In progress |
+| Accessibility | Accessibility settings and touch-target tests | Android text scaling, contrast, reduced motion and navigation | Open | Open |
+| Performance / memory | Android runtime telemetry parser and diagnostic summaries | Emulator-only baseline; not a physical-device budget | Open | Open |
+| Card art / court portraits | Card-art suite; unique J/Q/K mappings and import checks | Emulator gallery screenshot review | Open | In progress |
+| Package / export integrity | Android ARM64 and x86_64 APK structure, signature, ABI and ZIP checks | Install the x86_64 APK | Install ARM64 APK separately | In progress |
+| Long-session / stability | Automated soak where practical | Emulator lifecycle and stability checks | Open | Open |
+
+**Platform scope:** Android only. Any Windows references in legacy evidence records below describe retired historical checks only; they are not active test, export, runtime, or release gates. QA-019 replaces the old Windows-only app-level save smoke with Android emulator coverage.
 
 ## Evidence record template
 - **Date / commit / game version:**
@@ -27,17 +29,17 @@ Use this matrix to distinguish automated checks from actual platform/runtime val
 - **Defects filed:**
 - **Tester and limitations:**
 
-Do not invent target performance budgets. Establish provisional targets only with an explicit rationale, then replace them with measured device results. Emulator evidence never substitutes for physical-device evidence. Windows headless startup never substitutes for interactive gameplay.
+Do not invent target performance budgets. Establish provisional targets only with an explicit rationale, then replace them with measured device results. Emulator evidence never substitutes for physical-device evidence.
 
 
-## ART-012-R1 evidence — 18 December 2026
+## Archived historical record — ART-012-R1 evidence (18 December 2026; Windows checks retired)
 - **Commit / workflow:** `affc20d8f9f5e1f59354fc34a311aa58a151a33e`, Run #607 (`50238592927`). Main build/export, Windows runtime and Android emulator jobs all passed.
 - **Android artifacts:** debug `17201052067`, x86_64 `17201210975`, card-art preview `17201540835`; five emulator smoke paths passed. Runtime evidence `17201875235` contains 2400×1080 screenshots; the court portrait gallery was inspected.
 - **Windows:** executable artifact `17201615774`; headless runtime evidence `17201550930`, exit 0, 2.09 seconds.
-- **Limitations:** Android emulator is not physical-device validation; Windows headless is not interactive gameplay. Both remain open.
+- **Limitations:** Android emulator is not physical-device validation; physical Android gameplay remains open. Windows headless/desktop validation is historical only and is not a release gate.
 
 
-## AND-012 emulator telemetry baseline — Run #608
+## Archived historical record — AND-012 emulator telemetry baseline — Run #608
 **Scope:** Android 14 / API 34 x86_64 CI emulator (`emu64x`), 1080×2400, density 420, landscape. These are emulator-only diagnostic samples, not physical-device measurements or release performance budgets.
 
 | Smoke path | PSS KB | RSS KB | Launch→ready ms | Frames | p50 ms | p95 ms | Max ms |
@@ -49,18 +51,18 @@ Do not invent target performance budgets. Establish provisional targets only wit
 | Reaper | 192782 | 302804 | 8900 | 7 | 286.002 | 700.290 | 700.290 |
 
 - Evidence artifact `17200998500` ZIP integrity passed. Raw memory, launch timing and gfxinfo frame samples were independently compared against each `runtime-metrics.json`; all matched.
-- Seven parser tests passed. Five Android emulator smoke paths and Windows headless runtime passed.
+- Seven parser tests passed. Five Android emulator smoke paths and the historical Windows headless runtime passed.
 - Frame sample counts (7–9) cover only the startup capture window; do not infer sustained FPS or set budgets from these values. Physical Android remains open.
 
-## Combined-branch verification gate — pending
+## Archived historical gate — combined-branch verification (superseded by Android-only matrix)
 - Run #611 was green but is not accepted as clean because the card-art log contained an ObjectDB audio playback leak. The new CI step now rejects this condition; verify a fresh run on the fix commit.
 - AUD-002 source evidence Run #568 is isolated branch evidence only. The combined branch must regenerate six WAVs twice with identical SHA-256 manifests and pass the AudioDirector/game-flow suites.
-- Keep Android emulator evidence separate from physical-device validation; keep Windows headless startup separate from interactive gameplay/audio listening.
+- Keep Android emulator evidence separate from physical-device validation and human audio/gameplay review.
 
 
-## ART-012-ANIM verification gate — pending
+## ART-012-ANIM verification gate — Android-only
 - Game-flow assertions cover alternating initial tilt, active tween, cancellation on removal, neutral settle, active dealer reveal tween, fully face-up reveal completion, and reduced-motion immediate entrance/reveal.
-- Combined CI must show no Godot ERROR/SCRIPT ERROR/ObjectDB leak/target-freed warnings. Android emulator and Windows headless checks remain separate from physical-device and interactive desktop validation.
+- Combined Android CI must show no Godot ERROR/SCRIPT ERROR/ObjectDB leak/target-freed warnings. Emulator checks remain separate from physical-device validation.
 
 
 ## ART-013 — Opponent PBR surface shader integration gate
@@ -69,7 +71,7 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - Inspect Dealer/Shark/Reaper Android preview screenshots for palette identity, visible silhouette, emission clipping, and first-use shader-cache behavior. Keep physical-device profiling open.
 
 
-## AND-013 — gfxinfo timestamp validity regression
+## AND-013 — gfxinfo timestamp validity regression (Android-only)
 - Parser must validate FrameCompleted against SwapBuffers (fallback IntendedVsync if absent) before calculating frame duration percentiles.
 - Exact Run #618 Shark outlier row is a required regression fixture; report invalid sample count/reason separately from valid frame count and p50/p95/max.
 - The 60-second threshold is solely a clock-domain sanity check, not a device performance budget. Do not discard ordinary slow frames.
@@ -80,22 +82,22 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - **Run #623 (`50271032337`) passed:** all 8 parser unit tests, including exact malformed-row fixture; five emulator runtime summaries report valid frame counts and invalid sample counts/reasons.
 - Invalid sample totals by path: normal 0, card-art 0, Dealer 0, Shark 0, Reaper 1 (`invalid_or_reversed_vsync`). No mixed-clock outlier recurred in these five runs.
 - Five emulator paths passed install/launch/scene-ready/resumed-activity/PID-after-screenshot/no-ANR checks. Emulator only; frame samples (7–8 per path) are startup diagnostics, not performance benchmarks.
-- Windows headless runtime passed, exit code 0; interactive desktop testing remains open.
+- Historical Windows headless runtime passed, exit code 0; interactive desktop validation is retired and not a release gate.
 
 
 ## ART-014 — opponent arena environment regression (pending)
 - Every opponent must include a grounded CylinderMesh arena floor with shadow casting disabled and an outer trim ring.
 - Dealer clockwork arch/columns, Shark pressure gate/reef pylons, and Reaper crypt pillars/obelisk/lintel must exist as named meshes behind the opponent (`z < -1`), with at least five arena meshes total.
 - Switching opponents must remove previous arena architecture; existing ring, accent-light, shader palette and rig tests remain intact.
-- CI must pass full opponent/game-flow/card/audio suites, Android five-path install/launch/screenshot/no-ANR checks, and Windows headless runtime. Inspect all three opponent screenshots for clipping and readability; CI screenshots do not replace human art review or physical-device profiling.
+- CI must pass full opponent/game-flow/card/audio suites and Android install/launch/screenshot/no-ANR checks. Inspect all three opponent screenshots for clipping and readability; CI screenshots do not replace human art review or physical-device profiling.
 
-## QA-016 — Active-run save integrity regression
+## QA-016 — Active-run save integrity regression (platform-neutral source coverage)
 - Automated save-store coverage must verify staged write/readback, overwrite of an existing save, invalid replacement preserving the prior valid snapshot, stale `.tmp` cleanup, missing-primary `.bak` recovery, corrupt-primary `.bak` recovery and backup cleanup after successful replacement.
-- Run the save suite and full game-flow on the exact main commit. Inspect Android emulator install/launch and Windows headless runtime separately; verify Android/Windows package artifacts from that same successful workflow.
+- Run the save suite and full game-flow on the exact Android release commit. Inspect Android emulator install/launch and verify Android package artifacts from that same successful workflow.
 - **Status:** Verified for the current source/workflow tree in Run #730; physical storage interruption/power-loss and physical-device validation remain open. Physical storage interruption, abrupt process termination on a real device, and power-loss durability remain open. Godot `FileAccess.flush()` is not represented as a hardware fsync guarantee.
 
 
-## QA-016 verification record — Run #730
+## Historical QA-016 verification record — Run #730 (Windows artifacts retired)
 
 - **Tested source commit:** c9dc11eae7206515e7dac64262080d2a34ad1dd0; current main HEAD differs only by generated AI_ACTIVITY.md.
 - **Main job:** all Godot import, rules, progression, active-run store, game-flow, visual, audio, and scene suites passed; Android ARM64/x86_64 and Windows exports passed.
@@ -103,14 +105,51 @@ Do not invent target performance budgets. Establish provisional targets only wit
 - **Android emulator:** API 34 / Android 14, landscape 2400×1080; main game and card-art/Dealer/Shark/Reaper preview packages all installed, launched, reached scene-ready markers, retained resumed activity, produced screenshots, and passed fatal-error/ANR checks.
 - **Artifacts:** Android debug 17255275641; Android emulator runtime evidence 17254772140; Windows x64 17255475791; Windows runtime evidence 17254626484.
 - **Measurements:** emulator launch-to-scene-ready 8.9–14.1 s; PSS approximately 191,922–198,473 KB. Only 6–7 frame samples per run, with invalid samples in some previews; no sustained FPS or physical-device performance conclusion.
-- **Still open:** physical Android gameplay/performance, interactive Windows gameplay, physical storage interruption/power-loss durability, and human art/audio approval.
+- **Still open:** physical Android gameplay/performance, physical storage interruption/power-loss durability, and human art/audio approval. Interactive Windows gameplay is retired and not a release gate.
 
 
-## QA-017 — Windows exported-app default-path save smoke (pending)
+## Retired QA-017 — Windows exported-app default-path save smoke (historical only; not a release gate)
 
 - **Scenario:** Run --blackjack-runtime-smoke in the exported Windows executable. Use ActiveRunStore.DEFAULT_PATH (user://active_run.json), show the menu and assert Continue Run is visible, restore the first snapshot, replace it with a distinct health value, show the menu again, and restore the replacement.
 - **Success requirements:** No .tmp/.bak residue after successful replacement; cleanup the default save; emit ACTIVE_RUN_RUNTIME_SMOKE: PASS only after all assertions; exit nonzero on failure.
 - **Workflow gate:** The Windows runtime job must require the marker and exit code 0 and reject fatal/script/resource-leak diagnostics.
 - **Limitations:** Same-process app-level restore only; not process restart, interactive UI, Android device, or power-loss coverage.
 - **Verification record — Run #745 (`50366971402`), source commit `7337f69e3004e954c09869d49e89806cb063780b`:** four-case preflight regression passed; all Godot suites and game-flow passed; Android/Windows exports passed; Windows runtime emitted `ACTIVE_RUN_RUNTIME_SMOKE: PASS`, exited 0, and Windows active-run store tests passed 10 suites. Android emulator five-path install/launch/screenshot/PID/no-fatal/no-ANR checks passed. Artifacts: Android debug `17258481907`, Android emulator runtime evidence `17257913081`, Windows x64 `17258921467`, Windows runtime evidence `17258980831`. APK v1/v2/v3 signing verification and ZIP integrity checks passed.
-- **Status:** Verified for automated and CI runtime scope. Same-process Windows save/replace/Continue only; process restart, physical storage interruption/power loss, interactive Windows gameplay, and physical Android gameplay remain open.
+- **Status:** Historical verification only. Windows is retired and this result is not part of Android release acceptance. Android exported-app save/continue coverage is tracked by QA-019; physical storage interruption/power loss and physical Android gameplay remain open.
+
+
+## Android-only platform matrix (19 December 2026)
+
+| Area | Required evidence | Status rule |
+|---|---|---|
+| Godot source/import and rules | Headless import plus all engine/rules/game-flow/save tests | Must pass on exact release SHA |
+| Android ARM64 package | APK ZIP integrity, package ID, signature, ARM64 libraries | Must pass; release APK |
+| Android emulator package | x86_64 APK integrity and package checks | Must pass |
+| Emulator runtime | Install, launch, process survival, logcat, gameplay markers and screenshots | Must pass; emulator only |
+| Physical Android | Install, launch, touch play, lifecycle, visual/performance review | Separate mandatory release sign-off; never infer from emulator |
+| Windows | No supported package or runtime | Out of scope |
+
+
+## UI-REDESIGN-005 — Gameplay opponent visibility and responsive hand panels
+
+- **Automated coverage:** `tests/test_game_flow.gd` asserts two distinct hand panels, responsive maximum width and horizontal centering, restrained panel fill/border alpha, visible opponent model, projected Dealer-face position above the dealer panel, five-card visual bounds, split-hand status/active-hand rendering, 1280×720 and 1920×720 landscape width behavior, and long effect/status text without vertical scrolling.
+- **Required runtime evidence:** Exact-head Android 14/API 34 emulator gameplay screenshot at 2400×1080 (1600×720 logical). Visually confirm the Dealer face/upper silhouette is unobstructed, the table remains visible around the centered hand panels, and no header/effects/card/action overlap occurs.
+- **Separate manual evidence:** Physical Android touch reachability, safe-area/cutout behavior and real-device performance remain open; emulator screenshot does not satisfy these checks.
+- **Current status:** Verified on Run 50445117210; screenshot artifact 17291554021 inspected. Dealer face/shoulders/upper torso visible, both hand panels and actions legible, no overlap/scroll. Physical Android review remains separate.
+
+## UI-005 composition regression evidence
+
+- Project the Dealer face, left/right shoulder landmarks and upper-torso/medallion point from the live opponent model through the gameplay camera. Require both shoulders and upper torso to be above the Dealer hand panel; face visibility alone is insufficient.
+- Reserve a 48 logical-pixel stage spacer above hand panels; preserve 88×126 logical cards and 64dp/48dp action targets.
+- Verify no vertical scrollbar at 1600×720, 1280×720 and 1920×720; inspect the exact 2400×1080 screenshot for table rim, upper-body silhouette, both hands, status and actions without overlap.
+
+- Log the projected shoulder span as `UI005_DEALER_SHOULDER_WIDTH_LOGICAL`; minimum accepted width is 28 logical pixels.
+
+
+## QA-019 Android default-path save smoke — combined release verification
+
+- Previous run 50444962279 passed on the pre-UI-005 branch: save, Continue discovery, restore, replacement, second restore and cleanup; all three markers present; process terminated; no fatal/Godot/script/ANR diagnostics; no residual save siblings.
+- Artifact 17292711183 records exit-info SIGNALED status=9 immediately after GodotActivity logged its force-quit sequence. Record this reason; do not label it graceful exit or CRASH/ANR.
+- QA-019 changes have been ported onto the merged UI-005 base in qa019-android-save-smoke-rebased. Require a new exact-head combined Godot/export/emulator run before marking Verified.
+
+- QA-018 randomized Dungeon next-hand path: expected ambience now derives from round_finished after _next_hand(); active hand→table, immediately resolved hand→dungeon intermission. Exact-head combined run pending after Run 50446373812 exposed the stale unconditional assertion.

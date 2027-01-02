@@ -2,7 +2,7 @@
 
 ## Solo ChatGPT operating model
 
-ChatGPT is the sole authorized AI developer for Cgame and owns every project workstream: game design, gameplay, architecture, UI/UX, 2D and 3D art, animation, VFX, audio, code, integration, QA, research, security, accessibility, Android/Windows build work, log diagnosis, artifact/runtime verification, and documentation.
+ChatGPT is the sole authorized AI developer for Cgame and owns every project workstream: game design, gameplay, architecture, UI/UX, 2D and 3D art, animation, VFX, audio, code, integration, QA, research, security, accessibility, Android build work, log diagnosis, artifact/runtime verification, and documentation.
 
 Do not assign work to, wait for, or request reviews from another AI. There is no active multi-AI collaboration protocol, shared discussion channel, or AI activity heartbeat. The canonical one-word start/resume command is **`GAME`** (case-insensitive). See [GAME_COMMAND.md](GAME_COMMAND.md), [GODHOOD_MODE.md](GODHOOD_MODE.md), and [AUTONOMOUS_START_PROMPT.md](AUTONOMOUS_START_PROMPT.md).
 
@@ -15,7 +15,7 @@ Do not assign work to, wait for, or request reviews from another AI. There is no
 - **Status:** Governance changes in progress; verify the exact commit and post-push Actions result before marking complete.
 
 ## Product direction
-A dark-fantasy blackjack roguelite built with Godot 4.4.1 / GDScript. Preserve the 2D card-table interface with cinematic 3D presentation, Survival and Dungeon Run modes, offline-first local progression, and Android + Windows targets. The game should combine tactical blackjack decisions, class identity, Trump Cards, run upgrades, distinct encounters, and increasingly rich presentation.
+A dark-fantasy blackjack roguelite built with Godot 4.4.1 / GDScript. Preserve the 2D card-table interface with cinematic 3D presentation, Survival and Dungeon Run modes, offline-first local progression, and Android-only target (ARM64 release; x86_64 emulator-only CI). The game should combine tactical blackjack decisions, class identity, Trump Cards, run upgrades, distinct encounters, and increasingly rich presentation.
 
 Roadmap rule: update this document whenever inspection discovers missing work or implementation changes. A feature is only complete when integrated and verified; CI export does not count as device/runtime playtesting.
 
@@ -30,9 +30,8 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Godot 4.4.1 import and blackjack rules tests.
 - [x] Scene/mode-flow smoke test with no engine errors (latest Run #161 gameplay-flow smoke test passed).
 - [x] Android ARM64 debug APK export, signing, package metadata, ZIP integrity, and native-library checks in CI.
-- [x] Windows x86-64 export in CI.
-- [ ] Android emulator/device launch, rendered UI, safe areas, and gameplay validation.
-- [~] Windows native executable headless scene-startup and graceful-shutdown smoke check passes on Runs #257, #259, and #260. Full desktop UI launch, interaction, gameplay, and long-session validation remain open.
+- [ ] Android emulator and physical-device launch, rendered UI, safe areas, touch and gameplay validation.
+- [x] Historical Windows export/runtime checks are retired and are not release gates.
 
 ## Milestone 2 — Blackjack rules and combat
 - [x] Split, surrender, and insurance decision rules.
@@ -75,7 +74,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [~] Generated low-drone ambience loop is integrated; state-aware ambience transitions and final mix remain outstanding.
 - [x] Audio settings screen provides separate persisted music/effects/ambience volume sliders and enable/disable controls (Run #186).
 - [x] SFX, Music, and Ambience each route through a dedicated AudioServer bus to Master; independent bus volume/mute behavior and music re-enable transitions are covered by live game-flow regression tests (Runs #259–#260).
-- [ ] Presentation integration and runtime verification on Android and Windows; verify performance, readability, safe areas, and reduced-motion behavior on real target devices.
+- [ ] Presentation integration and runtime verification on Android; verify performance, readability, safe areas, and reduced-motion behavior on real target devices.
 - [~] Music/effects/ambience controls are implemented and persisted. Accessibility settings now include persisted reduced motion, high contrast, haptic feedback toggle, and 100%/115%/130% text scaling with game-flow and settings-store tests. Physical haptic behavior, device readability, focus/navigation, and remaining accessibility QA are open.
 - [x] Responsive mobile-first layout: viewport-aware menu/reward panels, scrollable gameplay content, wrapping action controls, and compact typography.
 - [ ] Safe-area handling, aspect-ratio/device validation, and small-screen interaction checks on actual Android hardware (inset calculation and geometry tests passed Run #135; real-device verification remains open).
@@ -83,23 +82,37 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 
 ## Milestone 6 — Release verification
 - [x] Android debug APK exported and structurally checked in CI.
-- [x] Windows x86-64 build exported in CI.
+- [x] Historical Windows x86-64 export is retained as archived evidence only; no active Windows build is produced.
 - [x] Run #235 remains the last fully completed release-gate baseline. Later Runs #257, #259, and #260 also passed all core tests, game-flow tests, Android ARM64/x86_64 APK export and verification, Windows export, and Windows headless runtime smoke; Run #262 has passed the main validation/export job, with runtime jobs still pending.
 - [ ] Android emulator install, launch, and full gameplay validation. Runs #257 and #259 failed before installation when the runner's animation-disable settings mutation broke Android's settings service; Run #261 removes post-boot settings/display-service mutations and Run #262 is validating the updated path.
 - [ ] Physical Android device install and gameplay validation (separate from emulator testing).
-- [ ] Windows runtime launch and gameplay validation.
 - [ ] Performance, accessibility, and edge-case testing.
 - [ ] Versioned release package, release notes, and installation instructions.
 
 ## Current engineering priorities
-1. **P0 — Android runtime verification:** install the exported APK on an emulator and physical Android devices separately; validate first launch, onboarding/menu, Survival, Dungeon, Continue Run, touch controls, audio, and safe areas.
-2. **P0 — Mobile quality:** measure frame time and memory on target hardware; validate narrow/tall aspect ratios, cutouts/insets, readability, text scaling, and haptic feedback.
-3. **P1 — Windows runtime verification:** launch the exported executable on Windows and exercise menu, both modes, progression, audio, and save recovery.
-4. **P1 — Production opponent presentation:** replace primitive procedural Dealer, Shark, and Reaper prototypes with original production-quality models, materials, staged boss scenes, animation rigs, and verified gameplay reactions.
-5. **P1 — Complete card and environment art:** add original illustrated numeric card faces, alternate card backs, complete environment dressing, and visual variation while preserving pip readability.
-6. **P2 — Final audio:** replace procedural music, ambience, and synthesized effects with a cohesive designed or properly licensed sound library.
-7. **P2 — Animation and accessibility polish:** complete attack/stand/heal/ability/victory/defeat choreography; add focus/navigation support and perform broader accessibility checks.
 
+1. **P0 — Android runtime and mobile UX:** exact-head emulator install/launch, gameplay HUD, compact lobby, effects rail, safe areas, and save/Continue smoke.
+2. **P0 — Physical Android validation:** phone installation, real touch ergonomics, safe areas/cutouts, audio, memory, thermal behavior, and sustained gameplay.
+3. **P1 — Production opponent presentation:** advance Dealer, Shark, and Reaper from procedural prototypes toward original production-quality models, materials, rigs, staged scenes, and verified reactions.
+4. **P1 — Complete card and environment art:** original illustrated numeric faces, alternate backs, complete environment dressing, and visual variation while preserving pip readability.
+5. **P2 — Final audio:** cohesive designed or properly licensed music, ambience, and effects, with human speaker/mix review.
+6. **P2 — Animation and accessibility:** complete attack/stand/heal/ability/victory/defeat choreography; add focus/navigation and broader device accessibility checks.
+
+## AND-UI-001 — Android-only release and mobile UI integration (2 January 2027)
+
+- **Task contract:** AND-UI-001 was recorded before implementation in `AGENT_TASKS.md` on branch `game/android-only-ui-redesign`.
+- **Release policy:** Android ARM64 is the only distributable target; x86_64 is CI emulator-only. Windows is retired; older Windows checkpoints below are historical and do not define release acceptance.
+- **UI acceptance:** compact left-aligned landscape lobby; deterministic no-save gameplay preview; readable Dealer/hand composition; 88×126 logical cards; 64dp primary and 48dp secondary controls; semantic effects rail with overflow; matte plum-charcoal table; responsive/no-scroll and accessibility tests.
+- **Save validation:** disposable Android emulator default-path save/Continue/replace/cleanup/shutdown smoke.
+- **Starting evidence:** Run #862 / `53264741901` passed on main source commit `d0f204064641235d6e45b25c3c6570b78ba3209c`; it represents the pre-transition CI workflow and still had a legacy Windows job. New Android-only exact-head CI and screenshot review are pending.
+- **Status:** In progress. Do not mark UI or Android-only release scope verified until the new exact-head CI completes and all required Android emulator screenshots/logs are inspected.
+
+## UI-005-R2 — Dealer silhouette screenshot correction (2 January 2027)
+
+- Run #864 / 53267118333 passed all Godot suites, Android ARM64/x86_64/preview APK exports, APK signatures/package/ABI checks, emulator launches, screenshot captures, and Android default-path save/Continue/replace/cleanup/shutdown smoke. The Android runtime evidence artifact is 18453780976.
+- The 2400×1080 gameplay screenshot reveals an unresolved visual defect: the Dealer's hat/head is visible, but the upper shoulders/torso are mostly hidden or indistinct behind the dealer hand band. The automated shoulder-projection assertion alone is not sufficient to accept the screenshot. UI-005 visual acceptance remains open.
+- Corrective implementation increases the gameplay Dealer's model-root scale to 1.20 without resizing the stage rings, raises the upper-body stage spacer to 64 logical px, and reduces the hand-band scrim/border to 0.12/0.46. The card/action sizes and all game rules remain unchanged.
+- New regression gates require a clearer projected silhouette, measured shoulder width, enlarged model-only scale, lower panel alpha, and preserved no-scroll layout. Exact-head Android emulator screenshots are still required before acceptance.
 
 ## Latest verification checkpoint — Run #161
 - [x] Run #161 passed on commit `23bb7deebaa96de5e3047caff964f4b20d0da16c`.
@@ -272,7 +285,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Independent QA/security, save/recovery, performance, accessibility, and regression policies.
 - [x] Technical decision, bug, test matrix, asset provenance, and release checklist records.
 - [ ] Apply the new task contracts to active engineering work; first priority is the current game-flow/shutdown failure investigation.
-- [ ] Populate test matrix with measured Android/Windows target results; do not invent performance budgets.
+- [ ] Populate test matrix with measured Android target results; do not invent performance budgets.
 - [ ] Keep asset credits complete as new third-party assets are introduced.
 
 ## Audio shutdown remediation — Run #290 (16 December 2026)
@@ -310,7 +323,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 
 ## Run #308 documentation-checkpoint build — 16 December 2026
 - Documentation-only commit 83efa590228998f10f864b752e3317347e3c53db records the Run #306 false-positive diagnosis and the PID-scoped smoke-test correction. No gameplay or build source changed in this commit.
-- Run #308 (49661381579): main import/tests/game-flow and Android/Windows exports passed; Windows headless runtime passed. Android emulator job 152962536438 completed with failure after severe emulator system-service ANRs and Monkey abort; no game PID was confirmed.
+- Run #308 (49661381579): main import/tests/game-flow and Android exports passed; Windows headless runtime passed. Android emulator job 152962536438 completed with failure after severe emulator system-service ANRs and Monkey abort; no game PID was confirmed.
 - Run #307 (49659424790): main validation/export and Windows headless runtime passed; Android job completed after APK installation and game activity launch (PID 3767, top-resumed); the old `/sdcard` screenshot write was denied.
 - Current source HEAD is 83efa590228998f10f864b752e3317347e3c53db. Both Android runtime jobs must be inspected independently; the first successful screenshot and PID-scoped app log will verify the smoke-script correction, while repeated emulator infrastructure failures must remain distinct from game failures.
 
@@ -342,7 +355,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 ## ART-002 — House sigil card-back artwork
 - **In progress:** Replace the generic geometric hidden-card back with an original 512×768 dark-fantasy House sigil illustration: layered border filigree, central crimson-and-gold emblem, radial engraving and corner ornaments.
 - **Integration:** Existing hidden dealer card continues to load `res://assets/art/card_back.svg`; card dimensions, rank visibility and reveal animation remain unchanged.
-- **Verification:** Game-flow assertion checks the imported card-back texture dimensions; full CI import/tests/game-flow and Android/Windows exports must pass. Review rendered card screenshot before calling the artwork final.
+- **Verification:** Game-flow assertion checks the imported card-back texture dimensions; full CI import/tests/game-flow and Android exports must pass. Review rendered card screenshot before calling the artwork final.
 - **Limitations:** This upgrades the back only. Illustrated numeric faces, additional backs, complete environment textures and character texture maps remain open.
 
 
@@ -420,7 +433,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **In progress:** Replace generic Unicode-only center pips with original vector suit icons for spade, heart, diamond and club. Use the same icon language for numeric pips, court-card center marks and Ace center marks.
 - **Design:** Transparent 64×64 SVG glyphs with suit-specific silhouettes, dark/crimson enamel fills and restrained gold edging; keep corner rank/suit labels for quick reading.
 - **Integration:** Load each icon through a single suit-to-resource mapping helper; preserve existing card sizing, pip layout, rank text, reveal animation and tooltip behavior.
-- **Verification:** Add a card-art test for mapping, import and 64×64 texture dimensions plus real rendered numeric pips, court marks and Ace marks; run full import/tests/game-flow and Android/Windows exports. Review rendered screenshot when available.
+- **Verification:** Add a card-art test for mapping, import and 64×64 texture dimensions plus real rendered numeric pips, court marks and Ace marks; run full import/tests/game-flow and Android exports. Review rendered screenshot when available.
 - **Limitations:** This upgrades pip/icon artwork; full illustrated numeric faces, richer court portraits, and complete table/environment texture atlases remain open.
 
 
@@ -476,7 +489,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - **Regression coverage:** `tests/test_opponent_visuals.gd` now asserts each imported core exists, exposes material surfaces, and has a non-trivial 3D bound while preserving opponent-specific attack/stage checks.
 - **Provenance:** `ASSET_CREDITS.md` records these as original static OBJ/MTL assets with no third-party dependencies and explicitly documents their current limitations.
 - **Commits:** Dealer OBJ 1fe19b8036937bb42e62f810652a1526a419ae7c; Dealer MTL d228110473f174800f21f0612f4d08b2797e2752; Shark OBJ 00f6c4387a274df761504d715af5b692b2c254c5; Shark MTL 35f0615ba1fba630dac22251b2f44113083388a4; Reaper OBJ 63e370e8e4829d5e7289865f67901f4ae526fc82; Reaper MTL f5b9fc92a7ba750727dfab81efe94b88c2acd5ea; integration 30fa750545852c94af95baa9e4e9705e60f3cab6; tests 01607550e449d6b3b0631a13c48778855e7c7a80; provenance af7b1eb6f7d4c5e24fefab24dbee362a34104d9a.
-- **Verification:** Source and OBJ structure inspected; Godot import, visual tests, gameplay flow, Android/Windows exports and runtime verification are pending on the latest workflow. Do not mark ART-006 verified. Rigging, UV/texture work, animation-ready per-part pivots, rendered screenshot review and Android performance remain open.
+- **Verification:** Source and OBJ structure inspected; Godot import, visual tests, gameplay flow, Android exports and runtime verification are pending on the latest workflow. Do not mark ART-006 verified. Rigging, UV/texture work, animation-ready per-part pivots, rendered screenshot review and Android performance remain open.
 
 
 ## ART-006 — first imported-core CI regression and correction (16 December 2026)
@@ -549,7 +562,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 ## AUD-001 — Original integrated gameplay SFX (17 December 2026)
 - Status: In progress. The deterministic generator, WAV resource loader/cache, dedicated regression test, and CI generation/validation step are implemented. Twelve 22,050 Hz mono 16-bit PCM effects are generated from original procedural synthesis with normalized headroom.
 - Current verification: Not yet accepted. Runs #454 and #456 failed during Ubuntu APT mirror synchronization (package index size mismatch). Run #457 passed dependency installation and SDK license acceptance but exited 141 because strict pipefail treated the expected yes SIGPIPE as failure. The workflow now retries transient APT index sync and scopes pipefail off only for the yes | sdkmanager --licenses pipeline, restoring strict mode immediately afterward.
-- Next gate: Run #458 / 49853713704 on commit 83b37557023ff119d05f20e679daaae69e75a76e. Inspect WAV generation, Godot import/audio tests, game flow, Android/Windows exports and both runtime jobs. Do not mark the sound library complete until its cue integration is verified in runtime; physical mix review remains separately open.
+- Next gate: Run #458 / 49853713704 on commit 83b37557023ff119d05f20e679daaae69e75a76e. Inspect WAV generation, Godot import/audio tests, game flow, Android exports and both runtime jobs. Do not mark the sound library complete until its cue integration is verified in runtime; physical mix review remains separately open.
 
 
 ## Latest verification checkpoint — AUD-001 / Run #467 (17 December 2026)
@@ -563,7 +576,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [ ] Interactive Windows gameplay and long-session performance validation.
 - [ ] Final authored/recorded SFX, music and ambience remain presentation improvements.
 
-- [~] ART-007 adds four original suit-specific illustrated numeric-card face watermarks behind the existing 2–10 pip grids. PR #8 / Run #482 is validating import, all tests, Android/Windows exports and runtime. Four vector SVGs and expanded card-art assertions are committed on the PR branch; rendered card-gallery review and physical-device readability remain open.
+- [~] ART-007 adds four original suit-specific illustrated numeric-card face watermarks behind the existing 2–10 pip grids. PR #8 / Run #482 is validating import, all tests, Android exports and runtime. Four vector SVGs and expanded card-art assertions are committed on the PR branch; rendered card-gallery review and physical-device readability remain open.
 
 - [ ] AND-010: Lock Android CI emulator to landscape before Godot launch and verify orientation state to prevent native startup relaunch crashes. PR #9 / Run #484 is the corrected validation; physical-device orientation behavior remains a separate check.
 
@@ -674,7 +687,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 
 
 ## ART-011 runtime correction checkpoint — Run #545 (17 December 2026)
-- [x] Main validation job `154316389865` passed on Run #545 (`50056575766`); test suites/game-flow and Android/Windows exports passed.
+- [x] Main validation job `154316389865` passed on Run #545 (`50056575766`); test suites/game-flow and Android exports passed.
 - [x] Windows headless runtime job `154318893218` passed.
 - [x] Android normal, card-art, Dealer and Shark emulator smoke checks passed.
 - [ ] Reaper emulator preview did not pass: job `154318893133` logged an app-side pose assertion error; APK installed and Reaper scene rendered, but attack-pose readiness was not certified.
@@ -705,7 +718,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Add twelve validated original Jack/Queen/King SVG portraits across all four suits.
 - [x] Integrate deterministic rank+suit mapping into rendered cards and the 52-card review gallery.
 - [x] Verify SVG import dimensions, unique mapping, face-card rendering, numeric pips, Ace and House back.
-- [x] Run full tests, Android/Windows exports, five Android emulator smokes, Windows headless runtime, and inspect the gallery screenshot.
+- [x] Run full tests, Android exports, five Android emulator smokes, Windows headless runtime, and inspect the gallery screenshot.
 - [x] Record exact CI and artifact evidence; keep physical-device readability open.
 - **Verification:** Run #607 / `50238592927`, commit `affc20d8f9f5e1f59354fc34a311aa58a151a33e`; all three jobs passed. Android runtime evidence `17201875235`, card-art preview `17201540835`, Windows runtime evidence `17201550930`.
 - **Residual scope:** Physical-device readability, interactive Windows play and final production art polish remain open. The overall custom-card-art roadmap item is still partial; this task delivers the first original court-portrait set.
@@ -715,7 +728,7 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 - [x] Capture launch-to-scene-ready timing, process identity and emulator build/display metadata for all five smoke paths.
 - [x] Capture raw meminfo and gfxinfo frame stats; represent unsupported stats explicitly.
 - [x] Add and pass seven parser/summary fixture tests without weakening app error or ANR gates.
-- [x] Run all game tests, Android/Windows exports, five Android emulator smokes and Windows headless runtime.
+- [x] Run all game tests, Android exports, five Android emulator smokes and Windows headless runtime.
 - [x] Independently compare raw PSS/RSS, launch timestamps and frame samples against all five generated JSON summaries.
 - **Verification:** Run #608 / `50238754193`; all three jobs passed. Android runtime evidence `17200998500`, Windows runtime evidence `17201252120`.
 - **Measured baseline:** API 34 x86_64 CI emulator only; PSS 189–196 MB, RSS 299–306 MB, launch-to-ready 6.6–8.9 s. Frame-stat samples are only 7–9 startup frames and are not a sustained FPS benchmark. No performance budget is inferred.
@@ -842,5 +855,5 @@ Roadmap rule: update this document whenever inspection discovers missing work or
 ## QA-017 — Windows default-path save and Continue Run integration (Verified)
 - The exported Windows app smoke exercises the production default save path, menu discovery, initial restore, replacement restore, and success-only cleanup. A non-destructive preflight refuses to touch a non-empty primary/.tmp/.bak namespace.
 - Four isolated regression cases cover an empty namespace and each primary, temporary, and backup collision; sentinel bytes are compared after refusal.
-- Main Run #745 (`50366971402`) passed all three jobs on source commit `7337f69e3004e954c09869d49e89806cb063780b`. Windows runtime marker, exit code 0, 10-suite save-store test, Android five-path emulator launch evidence, APK signing, and Android/Windows artifact ZIP integrity were inspected. Artifacts: Android debug `17258481907`, Android emulator evidence `17257913081`, Windows x64 `17258921467`, Windows runtime evidence `17258980831`.
+- Main Run #745 (`50366971402`) passed all three jobs on source commit `7337f69e3004e954c09869d49e89806cb063780b`. Windows runtime marker, exit code 0, 10-suite save-store test, Android five-path emulator launch evidence, APK signing, and Android artifact ZIP integrity were inspected. Artifacts: Android debug `17258481907`, Android emulator evidence `17257913081`, Windows x64 `17258921467`, Windows runtime evidence `17258980831`.
 - **Status:** Verified for automated and CI runtime scope. Process restart, interactive Windows gameplay, physical Android gameplay, and power-loss durability remain separate open checks.
